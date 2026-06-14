@@ -33,33 +33,34 @@ export default function CreateCustomBundlePage() {
     const [bundleDescription, setBundleDescription] = useState('');
     const [creating, setCreating] = useState(false);
 
-    // Pagination state
+    // Pagination state (server-side). currentPage is 1-indexed for the UI.
     const [currentPage, setCurrentPage] = useState(1);
+    const [totalPapers, setTotalPapers] = useState(0);
+    // Details for selected papers, which may not be on the current search page.
+    const [selectedDetails, setSelectedDetails] = useState<Record<number, PaperDto>>({});
     const pageSize = 10;
 
     const MAX_PAPERS = 5;
 
-    // Load initial data
+    // Load price + existing draft (and the details of already-selected papers).
     useEffect(() => {
-        const fetchData = async () => {
+        const init = async () => {
             try {
                 setLoading(true);
-
-                // Get price per paper
                 const price = await customBundleService.getPricePerPaper();
                 setPricePerPaper(price);
 
-                // Check for existing draft
                 const draft = await customBundleService.getMyDraft();
                 if (draft) {
                     setBundle(draft);
                     setSelectedPapers(new Set(draft.paperIds));
+                    const details = await Promise.all(
+                        draft.paperIds.map(id => paperService.getPaper(id).catch(() => null))
+                    );
+                    const map: Record<number, PaperDto> = {};
+                    details.forEach(p => { if (p) map[p.id] = p; });
+                    setSelectedDetails(map);
                 }
-
-                // Load all available papers
-                const allPapers = await paperService.getAllPapers();
-                setPapers(allPapers);
-
             } catch (error) {
                 console.error('Error loading data:', error);
                 message.error('Failed to load data');
@@ -67,9 +68,23 @@ export default function CreateCustomBundlePage() {
                 setLoading(false);
             }
         };
-
-        fetchData();
+        init();
     }, []);
+
+    // SCALE-3: server-side search + pagination (debounced). Never loads the whole table.
+    useEffect(() => {
+        const handle = setTimeout(async () => {
+            try {
+                const result = await paperService.searchPapers(searchQuery, currentPage - 1, pageSize);
+                setPapers(result.content);
+                setTotalPapers(result.totalElements);
+            } catch (error) {
+                console.error('Error loading papers:', error);
+                message.error('Failed to load papers');
+            }
+        }, 300);
+        return () => clearTimeout(handle);
+    }, [searchQuery, currentPage]);
 
     // Create new bundle
     const handleCreateBundle = async () => {
@@ -108,6 +123,10 @@ export default function CreateCustomBundlePage() {
             const updated = await customBundleService.addPaper(bundle.id, paperId);
             setBundle(updated);
             setSelectedPapers(new Set(updated.paperIds));
+            // Remember the paper's details so the summary list can render it even when it
+            // is no longer on the current search page.
+            const paper = papers.find(p => p.id === paperId);
+            if (paper) setSelectedDetails(prev => ({ ...prev, [paperId]: paper }));
             message.success('Paper added');
         } catch (error: any) {
             message.error(error.response?.data?.message || 'Failed to add paper');
@@ -175,12 +194,8 @@ export default function CreateCustomBundlePage() {
         setShowPayment(true);
     };
 
-    // Filter papers by search
-    const filteredPapers = papers.filter(paper =>
-        paper.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        paper.description?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-
+    // Papers are searched + paged server-side (see the effect above); `papers` already
+    // holds just the current page, so render it directly.
     const totalPrice = selectedPapers.size * pricePerPaper;
 
     if (loading) {
@@ -252,8 +267,7 @@ export default function CreateCustomBundlePage() {
                                 >
                                     <div className="flex flex-col h-full">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-y-auto max-h-[600px]">
-                                            {filteredPapers
-                                                .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                                            {papers
                                                 .map(paper => {
                                                     const isSelected = selectedPapers.has(paper.id);
                                                     return (
@@ -294,12 +308,12 @@ export default function CreateCustomBundlePage() {
                                                 })}
                                         </div>
 
-                                        {/* Pagination Controls */}
-                                        {filteredPapers.length > pageSize && (
+                                        {/* Pagination Controls (server-side total) */}
+                                        {totalPapers > pageSize && (
                                             <div className="mt-6 flex justify-end border-t pt-4">
                                                 <Pagination
                                                     current={currentPage}
-                                                    total={filteredPapers.length}
+                                                    total={totalPapers}
                                                     pageSize={pageSize}
                                                     onChange={page => setCurrentPage(page)}
                                                     showSizeChanger={false}
@@ -345,7 +359,7 @@ export default function CreateCustomBundlePage() {
                                             <h4 className="font-semibold text-gray-700 mb-2">Selected Papers:</h4>
                                             <div className="space-y-2 max-h-40 overflow-y-auto">
                                                 {Array.from(selectedPapers).map(id => {
-                                                    const paper = papers.find(p => p.id === id);
+                                                    const paper = selectedDetails[id];
                                                     return paper ? (
                                                         <div key={id} className="flex justify-between items-center text-sm">
                                                             <span className="truncate flex-1">{paper.name}</span>

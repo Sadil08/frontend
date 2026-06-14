@@ -2,6 +2,16 @@
  * User authentication and profile types
  */
 
+/** Spring Data `Page<T>` envelope returned by paginated endpoints. */
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  /** current page (0-indexed) */
+  number: number;
+  size: number;
+}
+
 /** Authenticated user information */
 export interface User {
   id: number;

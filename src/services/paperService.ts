@@ -6,7 +6,8 @@ import {
     StudentPaperAttemptDto,
     AttemptHistoryItem,
     AttemptDetails,
-    AttemptInfo
+    AttemptInfo,
+    Page
 } from '@/types';
 
 /**
@@ -28,10 +29,24 @@ export const paperService = {
 
     /**
      * Get all available papers (for custom bundle selection)
+     * @deprecated loads every paper — does not scale. Use {@link searchPapers} instead.
      * @returns Array of all papers
      */
     getAllPapers: async (): Promise<PaperDto[]> => {
         const response = await apiClient.get<PaperDto[]>('/api/papers/available');
+        return response.data;
+    },
+
+    /**
+     * SCALE-3: server-side paginated + name-searched papers (custom-bundle picker etc.).
+     * @param q     name search (empty = all)
+     * @param page  0-indexed page
+     * @param size  page size (server caps at 100)
+     */
+    searchPapers: async (q = '', page = 0, size = 10): Promise<Page<PaperDto>> => {
+        const response = await apiClient.get<Page<PaperDto>>('/api/papers/search', {
+            params: { q, page, size }
+        });
         return response.data;
     },
 
