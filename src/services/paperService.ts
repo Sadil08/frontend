@@ -21,10 +21,11 @@ export const paperService = {
      * @returns Array of papers
      */
     getBundlePapers: async (bundleId: number): Promise<PaperDto[]> => {
-        const response = await apiClient.get<PaperDto[]>('/api/papers', {
-            params: { bundleId }
-        });
-        return response.data;
+        // N-SC2/B1: GET /api/papers is now ADMIN-only + paginated. Papers for a bundle come
+        // from the bundle detail endpoint (access-gated), which embeds them under `.papers`.
+        // (The previous call passed an *ignored* bundleId to the admin endpoint — broken.)
+        const response = await apiClient.get<{ papers: PaperDto[] }>(`/api/paper-bundles/${bundleId}`);
+        return response.data.papers ?? [];
     },
 
     /**

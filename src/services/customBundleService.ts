@@ -1,5 +1,5 @@
 import apiClient from '@/utils/apiClient';
-import { PaperDto } from '@/types';
+import { PaperDto, Page } from '@/types';
 
 // Types
 export interface CustomBundleDto {
@@ -129,18 +129,22 @@ export const customBundleService = {
     // Admin endpoints
     admin: {
         /**
-         * Get all pending bundles
+         * SCALE-4: paginated pending bundles.
          */
-        getPending: async (): Promise<CustomBundleDto[]> => {
-            const response = await apiClient.get<CustomBundleDto[]>('/api/admin/custom-bundles/pending');
+        getPending: async (page = 0, size = 20): Promise<Page<CustomBundleDto>> => {
+            const response = await apiClient.get<Page<CustomBundleDto>>('/api/admin/custom-bundles/pending', {
+                params: { page, size }
+            });
             return response.data;
         },
 
         /**
-         * Get all approved bundles
+         * SCALE-4: paginated approved bundles.
          */
-        getApproved: async (): Promise<CustomBundleDto[]> => {
-            const response = await apiClient.get<CustomBundleDto[]>('/api/admin/custom-bundles/approved');
+        getApproved: async (page = 0, size = 20): Promise<Page<CustomBundleDto>> => {
+            const response = await apiClient.get<Page<CustomBundleDto>>('/api/admin/custom-bundles/approved', {
+                params: { page, size }
+            });
             return response.data;
         },
 

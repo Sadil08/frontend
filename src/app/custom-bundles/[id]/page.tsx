@@ -99,7 +99,7 @@ export default function CustomBundleDetailPage() {
     }, [bundleId, fetchBundleData]);
 
     return (
-        <ProtectedRoute role="STUDENT">
+        <ProtectedRoute allowedRoles="STUDENT">
             <div className="page-wrapper">
                 <div className="page-content">
                     <nav className="flex items-center gap-2 text-sm text-gray-600 mb-6 animate-slide-up">

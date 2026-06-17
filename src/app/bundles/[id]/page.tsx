@@ -98,7 +98,7 @@ export default function BundleDetailPage() {
     };
 
     return (
-        <ProtectedRoute role="STUDENT">
+        <ProtectedRoute allowedRoles="STUDENT">
             <div className="page-wrapper">
 
 

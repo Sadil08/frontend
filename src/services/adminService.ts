@@ -1,4 +1,5 @@
 import apiClient from '@/utils/apiClient';
+import { Page } from '@/types';
 import {
     SystemStatsDto,
     AdminBundleDto,
@@ -41,12 +42,16 @@ export const adminService = {
     // ============================================================================
 
     /**
-     * Get all bundles with statistics
-     * GET /api/admin/bundles
+     * Get all bundles with statistics.
+     * GET /api/admin/bundles — N-SC2/B2: backend now returns a Page. We request the max page
+     * size and unwrap `.content` so callers keep receiving a flat array (UI unchanged).
+     * TODO(N-SC2): wire real server-side paging into the admin bundles table for >100 bundles.
      */
     getBundles: async (): Promise<AdminBundleDto[]> => {
-        const response = await apiClient.get<AdminBundleDto[]>('/api/admin/bundles');
-        return response.data;
+        const response = await apiClient.get<Page<AdminBundleDto>>('/api/admin/bundles', {
+            params: { page: 0, size: 100 },
+        });
+        return response.data.content;
     },
 
     /**
@@ -105,11 +110,13 @@ export const adminService = {
     // ============================================================================
 
     /**
-     * Get all papers with statistics
-     * GET /api/admin/papers
+     * SCALE-3: paginated + name-searched papers for the admin table.
+     * GET /api/admin/papers?q=&page=&size=
      */
-    getPapers: async (): Promise<AdminPaperDto[]> => {
-        const response = await apiClient.get<AdminPaperDto[]>('/api/admin/papers');
+    getPapers: async (q = '', page = 0, size = 20): Promise<Page<AdminPaperDto>> => {
+        const response = await apiClient.get<Page<AdminPaperDto>>('/api/admin/papers', {
+            params: { q, page, size }
+        });
         return response.data;
     },
 

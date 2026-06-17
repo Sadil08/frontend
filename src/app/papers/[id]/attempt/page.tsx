@@ -163,7 +163,7 @@ export default function PaperAttemptPage() {
     };
 
     return (
-        <ProtectedRoute role="STUDENT">
+        <ProtectedRoute allowedRoles="STUDENT">
             <div className="page-wrapper">
 
 

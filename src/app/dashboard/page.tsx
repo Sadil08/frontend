@@ -47,7 +47,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <ProtectedRoute role="STUDENT">
+    <ProtectedRoute allowedRoles="STUDENT">
       <div className="page-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header */}
         <div className="mb-10 animate-slide-up">

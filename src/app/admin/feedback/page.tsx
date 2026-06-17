@@ -4,35 +4,47 @@ import { useState, useEffect } from 'react';
 import { Card, Tabs, Table, Modal, Button, Tag, Rate, Select, Input, message, Statistic, Row, Col } from 'antd';
 import { ReviewDto } from '@/services/reviewService';
 import { ImprovementDto } from '@/services/improvementService';
-import { adminFeedbackService, ReviewStatus, ImprovementStatus } from '@/services/adminFeedbackService';
+import { adminFeedbackService, ReviewStatus, ImprovementStatus, FeedbackStats } from '@/services/adminFeedbackService';
 import type { ColumnsType } from 'antd/es/table';
 
 const { TextArea } = Input;
+const PAGE_SIZE = 10;
 
 export default function AdminFeedbackPage() {
     const [loading, setLoading] = useState(false);
+    const [stats, setStats] = useState<FeedbackStats | null>(null);
 
-    // Reviews
+    // Reviews (server-side paginated + status filter)
     const [reviews, setReviews] = useState<ReviewDto[]>([]);
+    const [reviewsTotal, setReviewsTotal] = useState(0);
+    const [reviewsPage, setReviewsPage] = useState(1);
+    const [reviewStatusFilter, setReviewStatusFilter] = useState<ReviewStatus | undefined>(undefined);
     const [selectedReview, setSelectedReview] = useState<ReviewDto | null>(null);
     const [showReviewModal, setShowReviewModal] = useState(false);
 
-    // Improvements
+    // Improvements (server-side paginated + status filter)
     const [improvements, setImprovements] = useState<ImprovementDto[]>([]);
+    const [improvementsTotal, setImprovementsTotal] = useState(0);
+    const [improvementsPage, setImprovementsPage] = useState(1);
+    const [improvementStatusFilter, setImprovementStatusFilter] = useState<ImprovementStatus | undefined>(undefined);
     const [selectedImprovement, setSelectedImprovement] = useState<ImprovementDto | null>(null);
     const [showImprovementModal, setShowImprovementModal] = useState(false);
     const [improvementStatus, setImprovementStatus] = useState<ImprovementStatus>('PENDING');
     const [adminNotes, setAdminNotes] = useState('');
 
-    useEffect(() => {
-        loadReviews();
-        loadImprovements();
-    }, []);
+    const loadStats = async () => {
+        try {
+            setStats(await adminFeedbackService.getStats());
+        } catch (error) {
+            console.error('Failed to load feedback stats', error);
+        }
+    };
 
     const loadReviews = async () => {
         try {
-            const data = await adminFeedbackService.getAllReviews();
-            setReviews(data);
+            const data = await adminFeedbackService.getAllReviews(reviewStatusFilter, reviewsPage - 1, PAGE_SIZE);
+            setReviews(data.content);
+            setReviewsTotal(data.totalElements);
         } catch (error) {
             message.error('Failed to load reviews');
         }
@@ -40,12 +52,19 @@ export default function AdminFeedbackPage() {
 
     const loadImprovements = async () => {
         try {
-            const data = await adminFeedbackService.getAllImprovements();
-            setImprovements(data);
+            const data = await adminFeedbackService.getAllImprovements(improvementStatusFilter, improvementsPage - 1, PAGE_SIZE);
+            setImprovements(data.content);
+            setImprovementsTotal(data.totalElements);
         } catch (error) {
             message.error('Failed to load improvements');
         }
     };
+
+    useEffect(() => { loadStats(); }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { loadReviews(); }, [reviewStatusFilter, reviewsPage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { loadImprovements(); }, [improvementStatusFilter, improvementsPage]);
 
     const handleApproveReview = async (id: number) => {
         setLoading(true);
@@ -53,6 +72,7 @@ export default function AdminFeedbackPage() {
             await adminFeedbackService.approveReview(id);
             message.success('Review approved');
             loadReviews();
+            loadStats();
             setShowReviewModal(false);
         } catch (error) {
             message.error('Failed to approve review');
@@ -67,6 +87,7 @@ export default function AdminFeedbackPage() {
             await adminFeedbackService.rejectReview(id);
             message.success('Review rejected');
             loadReviews();
+            loadStats();
             setShowReviewModal(false);
         } catch (error) {
             message.error('Failed to reject review');
@@ -87,6 +108,7 @@ export default function AdminFeedbackPage() {
             );
             message.success('Improvement updated');
             loadImprovements();
+            loadStats();
             setShowImprovementModal(false);
         } catch (error) {
             message.error('Failed to update improvement');
@@ -196,9 +218,11 @@ export default function AdminFeedbackPage() {
         },
     ];
 
-    const pendingReviews = reviews.filter(r => r.status === 'PENDING').length;
-    const pendingImprovements = improvements.filter(i => i.status === 'PENDING').length;
-    const approvedReviews = reviews.filter(r => r.status === 'APPROVED').length;
+    // SCALE-4: summary counts come from cheap COUNT queries, not from the loaded page.
+    const pendingReviews = stats?.pendingReviews ?? 0;
+    const pendingImprovements = stats?.pendingImprovements ?? 0;
+    const approvedReviews = stats?.approvedReviews ?? 0;
+    const totalImprovements = stats?.totalImprovements ?? 0;
 
     return (
         <div className="min-h-screen bg-gray-50 p-8">
@@ -224,7 +248,7 @@ export default function AdminFeedbackPage() {
                     </Col>
                     <Col span={6}>
                         <Card>
-                            <Statistic title="Total Improvements" value={improvements.length} />
+                            <Statistic title="Total Improvements" value={totalImprovements} />
                         </Card>
                     </Col>
                 </Row>
@@ -232,20 +256,61 @@ export default function AdminFeedbackPage() {
                 <Card>
                     <Tabs defaultActiveKey="reviews">
                         <Tabs.TabPane tab="Reviews" key="reviews">
+                            <div className="mb-4">
+                                <Select
+                                    allowClear
+                                    placeholder="Filter by status"
+                                    style={{ width: 200 }}
+                                    value={reviewStatusFilter}
+                                    onChange={v => { setReviewStatusFilter(v); setReviewsPage(1); }}
+                                    options={[
+                                        { value: 'PENDING', label: 'Pending' },
+                                        { value: 'APPROVED', label: 'Approved' },
+                                        { value: 'REJECTED', label: 'Rejected' },
+                                    ]}
+                                />
+                            </div>
                             <Table
                                 columns={reviewColumns}
                                 dataSource={reviews}
                                 rowKey="id"
-                                pagination={{ pageSize: 10 }}
+                                pagination={{
+                                    current: reviewsPage,
+                                    pageSize: PAGE_SIZE,
+                                    total: reviewsTotal,
+                                    showSizeChanger: false,
+                                    onChange: (p) => setReviewsPage(p),
+                                }}
                             />
                         </Tabs.TabPane>
 
                         <Tabs.TabPane tab="Improvements" key="improvements">
+                            <div className="mb-4">
+                                <Select
+                                    allowClear
+                                    placeholder="Filter by status"
+                                    style={{ width: 200 }}
+                                    value={improvementStatusFilter}
+                                    onChange={v => { setImprovementStatusFilter(v); setImprovementsPage(1); }}
+                                    options={[
+                                        { value: 'PENDING', label: 'Pending' },
+                                        { value: 'UNDER_REVIEW', label: 'Under Review' },
+                                        { value: 'IMPLEMENTED', label: 'Implemented' },
+                                        { value: 'REJECTED', label: 'Rejected' },
+                                    ]}
+                                />
+                            </div>
                             <Table
                                 columns={improvementColumns}
                                 dataSource={improvements}
                                 rowKey="id"
-                                pagination={{ pageSize: 10 }}
+                                pagination={{
+                                    current: improvementsPage,
+                                    pageSize: PAGE_SIZE,
+                                    total: improvementsTotal,
+                                    showSizeChanger: false,
+                                    onChange: (p) => setImprovementsPage(p),
+                                }}
                             />
                         </Tabs.TabPane>
                     </Tabs>

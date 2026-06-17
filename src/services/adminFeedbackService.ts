@@ -1,20 +1,36 @@
 import apiClient from '@/utils/apiClient';
+import { Page } from '@/types';
 import { ReviewDto } from './reviewService';
 import { ImprovementDto } from './improvementService';
 
 export type ReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type ImprovementStatus = 'PENDING' | 'UNDER_REVIEW' | 'IMPLEMENTED' | 'REJECTED';
 
+export interface FeedbackStats {
+    pendingReviews: number;
+    approvedReviews: number;
+    rejectedReviews: number;
+    totalReviews: number;
+    pendingImprovements: number;
+    totalImprovements: number;
+}
+
 export const adminFeedbackService = {
     /**
-     * Get all reviews with optional status filter
+     * SCALE-4: paginated reviews with optional status filter.
      */
-    async getAllReviews(status?: ReviewStatus): Promise<ReviewDto[]> {
-        const url = status
-            ? `/api/admin/feedback/reviews?status=${status}`
-            : '/api/admin/feedback/reviews';
+    async getAllReviews(status?: ReviewStatus, page = 0, size = 20): Promise<Page<ReviewDto>> {
+        const response = await apiClient.get<Page<ReviewDto>>('/api/admin/feedback/reviews', {
+            params: { status, page, size }
+        });
+        return response.data;
+    },
 
-        const response = await apiClient.get<ReviewDto[]>(url);
+    /**
+     * Cheap COUNT-based feedback totals for the summary cards.
+     */
+    async getStats(): Promise<FeedbackStats> {
+        const response = await apiClient.get<FeedbackStats>('/api/admin/feedback/stats');
         return response.data;
     },
 
@@ -37,12 +53,10 @@ export const adminFeedbackService = {
     /**
      * Get all improvements with optional status filter
      */
-    async getAllImprovements(status?: ImprovementStatus): Promise<ImprovementDto[]> {
-        const url = status
-            ? `/api/admin/feedback/improvements?status=${status}`
-            : '/api/admin/feedback/improvements';
-
-        const response = await apiClient.get<ImprovementDto[]>(url);
+    async getAllImprovements(status?: ImprovementStatus, page = 0, size = 20): Promise<Page<ImprovementDto>> {
+        const response = await apiClient.get<Page<ImprovementDto>>('/api/admin/feedback/improvements', {
+            params: { status, page, size }
+        });
         return response.data;
     },
 

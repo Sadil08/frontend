@@ -2,9 +2,14 @@
  * Batch Extraction Service
  * Utility for batch processing multiple images with AI extraction
  * Use this for admin operations like creating papers with multiple questions
+ *
+ * FE-A3.3: routes through the shared apiClient (auth header, base URL, error handling) with an
+ * AbortController timeout, instead of a raw fetch with manual token handling.
  */
+import apiClient from '@/utils/apiClient';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+/** Large multi-image uploads can be slow; cap the wait so the tab never hangs forever. */
+const BATCH_TIMEOUT_MS = 120_000;
 
 export interface BatchExtractionItem {
     id: string;
@@ -24,73 +29,50 @@ export interface BatchExtractionResponse {
 
 /**
  * Extract text from multiple images in a single API call.
- * Reduces API overhead compared to individual calls.
- * 
+ *
  * @param items Array of {id, file} pairs
  * @param subject Optional subject for specialized extraction
- * @returns Promise with extraction results
  */
 export async function extractBatch(
     items: BatchExtractionItem[],
     subject?: string
 ): Promise<BatchExtractionResponse> {
     const formData = new FormData();
-
-    // Add all files
-    items.forEach(item => {
-        formData.append('files', item.file);
-    });
-
-    // Add comma-separated IDs
-    const ids = items.map(item => item.id).join(',');
-    formData.append('ids', ids);
-
-    // Add subject if provided
+    items.forEach(item => formData.append('files', item.file));
+    formData.append('ids', items.map(item => item.id).join(','));
     if (subject) {
         formData.append('subject', subject);
     }
 
-    const token = localStorage.getItem('token');
-
-    const response = await fetch(`${API_URL}/api/questions/extract-batch`, {
-        method: 'POST',
-        headers: {
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
-        body: formData
-    });
-
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw new Error(error.error || 'Batch extraction failed');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), BATCH_TIMEOUT_MS);
+    try {
+        const response = await apiClient.post<BatchExtractionResponse>(
+            '/api/questions/extract-batch',
+            formData,
+            { signal: controller.signal }
+        );
+        return response.data;
+    } finally {
+        clearTimeout(timeout);
     }
-
-    return response.json();
 }
 
 /**
- * Helper to extract text from multiple files with progress callback.
- * 
- * @param files Array of files to process
- * @param subject Optional subject
- * @param onProgress Progress callback (0-100)
+ * Helper to extract text from multiple files with a progress callback.
  */
 export async function extractBatchWithProgress(
     files: File[],
     subject?: string,
     onProgress?: (percent: number) => void
 ): Promise<BatchExtractionResult[]> {
-    // Create items with auto-generated IDs
     const items: BatchExtractionItem[] = files.map((file, index) => ({
         id: `q${index + 1}`,
-        file
+        file,
     }));
 
-    onProgress?.(10); // Started
-
+    onProgress?.(10);
     const response = await extractBatch(items, subject);
-
-    onProgress?.(100); // Complete
-
+    onProgress?.(100);
     return response.results;
 }

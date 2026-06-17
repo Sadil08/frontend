@@ -70,7 +70,7 @@ export default function PaperLeaderboardPage() {
     // Loading State
     if (loading) {
         return (
-            <ProtectedRoute role="STUDENT">
+            <ProtectedRoute allowedRoles="STUDENT">
                 <div className="page-wrapper">
 
                     <div className="page-content">
@@ -91,7 +91,7 @@ export default function PaperLeaderboardPage() {
     // Error State
     if (error) {
         return (
-            <ProtectedRoute role="STUDENT">
+            <ProtectedRoute allowedRoles="STUDENT">
                 <div className="page-wrapper">
 
                     <div className="page-content max-w-4xl mx-auto">
@@ -118,7 +118,7 @@ export default function PaperLeaderboardPage() {
     }
 
     return (
-        <ProtectedRoute role="STUDENT">
+        <ProtectedRoute allowedRoles="STUDENT">
             <div className="page-wrapper">
 
 

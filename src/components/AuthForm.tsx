@@ -5,6 +5,7 @@ import { Form, Input, Button, Card, message, Typography } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { login, register } from '@/services/authService';
+import { roleHome } from '@/utils/roles';
 import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
 import Link from 'next/link';
 
@@ -24,18 +25,14 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
     setLoading(true);
     try {
       if (isRegister) {
-        const userResponse = await register(values.email, values.password, values.name, values.referralCode);
-        const jwtResponse = await login(values.email, values.password);
-        setAuth(jwtResponse.token, { id: userResponse.id, role: userResponse.role, email: userResponse.email });
-        message.success('Registration successful! Welcome to EduApp.');
-        router.push(userResponse.role === 'ADMIN' ? '/admin' : '/dashboard');
-      } else {
-        const jwtResponse = await login(values.email, values.password);
-        const payload = JSON.parse(atob(jwtResponse.token.split('.')[1]));
-        setAuth(jwtResponse.token, { id: payload.id, role: payload.role, email: payload.sub });
-        message.success('Welcome back!');
-        router.push(payload.role === 'ADMIN' ? '/admin' : '/dashboard');
+        await register(values.email, values.password, values.name, values.referralCode);
       }
+      const jwtResponse = await login(values.email, values.password);
+      // FE-A1.1: identity/role come from the server-validated /api/auth/me (via context), not
+      // from a client-decoded JWT.
+      const authUser = await setAuth(jwtResponse.token);
+      message.success(isRegister ? 'Registration successful! Welcome to EduApp.' : 'Welcome back!');
+      router.push(roleHome(authUser?.role));
     } catch (error: any) {
       const status = error?.response?.status;
       if (status === 401 || status === 403) {

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { Button, Modal, Form, Input, Select, InputNumber, message, Tag, Statistic } from 'antd';
+import { Button, Modal, Form, Input, Select, InputNumber, message, Tag, Statistic, Pagination } from 'antd';
 import { PlusOutlined, EditOutlined } from '@ant-design/icons';
 import { adminService } from '@/services/adminService';
-import { AdminPaperDto, PaperCreateDto, AdminBundleDto } from '@/types/admin';
+import { AdminPaperDto, PaperCreateDto, AdminBundleDto, SystemStatsDto } from '@/types/admin';
 import { ListTable } from '@/components/ListTable';
 
 import { useRouter } from 'next/navigation';
@@ -15,33 +15,58 @@ export default function PaperManagementPage() {
     const [papers, setPapers] = useState<AdminPaperDto[]>([]);
     const [bundles, setBundles] = useState<AdminBundleDto[]>([]);
     const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+    const [stats, setStats] = useState<SystemStatsDto | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPapers, setTotalPapers] = useState(0);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [form] = Form.useForm();
+    const pageSize = 10;
 
+    // SCALE-3: reload only the current page of papers + the (cheap COUNT) global stats.
+    // Used on mount, on search/page change, and after create/update/delete.
     const fetchData = async () => {
-        setLoading(true);
         try {
-            const [papersData, bundlesData, subjectsData] = await Promise.all([
-                adminService.getPapers(),
-                adminService.getBundles(),
-                adminService.getSubjects()
+            const [page, statsData] = await Promise.all([
+                adminService.getPapers(searchQuery, currentPage - 1, pageSize),
+                adminService.getSystemStats()
             ]);
-            setPapers(papersData);
-            setBundles(bundlesData);
-            setSubjects(subjectsData);
+            setPapers(page.content);
+            setTotalPapers(page.totalElements);
+            setStats(statsData);
         } catch (error) {
-            console.error('Failed to load data:', error);
-            message.error('Failed to load data');
-        } finally {
-            setLoading(false);
+            console.error('Failed to load papers:', error);
+            message.error('Failed to load papers');
         }
     };
 
+    // Form option data (bundles, subjects) — loaded once, not per page.
     useEffect(() => {
-        fetchData();
+        (async () => {
+            try {
+                const [bundlesData, subjectsData] = await Promise.all([
+                    adminService.getBundles(),
+                    adminService.getSubjects()
+                ]);
+                setBundles(bundlesData);
+                setSubjects(subjectsData);
+            } catch (error) {
+                console.error('Failed to load form options:', error);
+            }
+        })();
     }, []);
+
+    // Debounced server-side search + pagination.
+    useEffect(() => {
+        const handle = setTimeout(async () => {
+            await fetchData();
+            setLoading(false);
+        }, 300);
+        return () => clearTimeout(handle);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchQuery, currentPage]);
 
     const handleAdd = () => {
         setEditingId(null);
@@ -248,46 +273,65 @@ export default function PaperManagementPage() {
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                         <Statistic
                             title={<span className="text-gray-500 font-medium">Total Papers</span>}
-                            value={papers.length}
+                            value={stats?.totalPapers ?? totalPapers}
                             valueStyle={{ color: '#2563eb', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                         <Statistic
                             title={<span className="text-gray-500 font-medium">Total Questions</span>}
-                            value={papers.reduce((sum, p) => sum + p.questions.length, 0)}
+                            value={stats?.totalQuestions ?? 0}
                             valueStyle={{ color: '#16a34a', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                         <Statistic
                             title={<span className="text-gray-500 font-medium">Total Attempts</span>}
-                            value={papers.reduce((sum, p) => sum + p.totalAttempts, 0)}
+                            value={stats?.totalAttempts ?? 0}
                             valueStyle={{ color: '#9333ea', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                         <Statistic
-                            title={<span className="text-gray-500 font-medium">Avg Score</span>}
-                            value={
-                                papers.length > 0
-                                    ? (papers.reduce((sum, p) => sum + p.averageScore, 0) / papers.length).toFixed(1)
-                                    : 0
-                            }
-                            suffix="%"
+                            title={<span className="text-gray-500 font-medium">Total Users</span>}
+                            value={stats?.totalUsers ?? 0}
                             valueStyle={{ color: '#ea580c', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-slide-up" style={{ animationDelay: '0.2s' }}>
+                    <div className="p-4 border-b border-gray-100">
+                        <Input.Search
+                            placeholder="Search papers by name..."
+                            allowClear
+                            value={searchQuery}
+                            onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                            style={{ maxWidth: 320 }}
+                        />
+                    </div>
+                    {/* Disable the Table's own pagination (it would re-slice the page data)
+                        and drive pages from the server total below. */}
                     <ListTable
                         data={papers}
                         columns={columns}
                         loading={loading}
                         onEdit={handleEdit}
                         onDelete={handleDelete}
+                        pagination={false}
                     />
+                    {totalPapers > pageSize && (
+                        <div className="flex justify-end px-6 py-4 border-t border-gray-100">
+                            <Pagination
+                                current={currentPage}
+                                total={totalPapers}
+                                pageSize={pageSize}
+                                showSizeChanger={false}
+                                showTotal={t => `Total ${t} papers`}
+                                onChange={p => setCurrentPage(p)}
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <Modal

@@ -1,8 +1,14 @@
 import apiClient from '@/utils/apiClient';
-import { JwtResponse, UserResponse } from '@/types';
+import { JwtResponse, UserResponse, MeResponse } from '@/types';
 
 export const login = async (email: string, password: string): Promise<JwtResponse> => {
   const response = await apiClient.post<JwtResponse>('/api/auth/login', { email, password });
+  return response.data;
+};
+
+/** FE-A1.1: server-validated identity — the only trusted source of role/identity. */
+export const getMe = async (): Promise<MeResponse> => {
+  const response = await apiClient.get<MeResponse>('/api/auth/me');
   return response.data;
 };
 

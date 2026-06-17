@@ -7,42 +7,56 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
 
 export default function AdminCustomBundlesPage() {
+    const PAGE_SIZE = 10;
     const [loading, setLoading] = useState(true);
     const [pendingBundles, setPendingBundles] = useState<CustomBundleDto[]>([]);
+    const [pendingTotal, setPendingTotal] = useState(0);
+    const [pendingPage, setPendingPage] = useState(1);
     const [approvedBundles, setApprovedBundles] = useState<CustomBundleDto[]>([]);
+    const [approvedTotal, setApprovedTotal] = useState(0);
+    const [approvedPage, setApprovedPage] = useState(1);
     const [pricePerPaper, setPricePerPaper] = useState(2);
     const [newPrice, setNewPrice] = useState(2);
     const [approving, setApproving] = useState<number | null>(null);
 
+    const loadPending = async () => {
+        const data = await customBundleService.admin.getPending(pendingPage - 1, PAGE_SIZE);
+        setPendingBundles(data.content);
+        setPendingTotal(data.totalElements);
+    };
+
+    const loadApproved = async () => {
+        const data = await customBundleService.admin.getApproved(approvedPage - 1, PAGE_SIZE);
+        setApprovedBundles(data.content);
+        setApprovedTotal(data.totalElements);
+    };
+
+    // Price (loaded once).
     useEffect(() => {
-        fetchData();
+        (async () => {
+            try {
+                const price = await customBundleService.getPricePerPaper();
+                setPricePerPaper(price);
+                setNewPrice(price);
+            } catch (error) {
+                console.error('Failed to load price', error);
+            }
+        })();
     }, []);
 
-    const fetchData = async () => {
-        try {
-            setLoading(true);
-            const [pending, approved, price] = await Promise.all([
-                customBundleService.admin.getPending(),
-                customBundleService.admin.getApproved(),
-                customBundleService.getPricePerPaper()
-            ]);
-            setPendingBundles(pending);
-            setApprovedBundles(approved);
-            setPricePerPaper(price);
-            setNewPrice(price);
-        } catch (error) {
-            message.error('Failed to load custom bundles');
-        } finally {
-            setLoading(false);
-        }
-    };
+    // Pending + approved reload on their page change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { loadPending().catch(() => message.error('Failed to load pending bundles')).finally(() => setLoading(false)); }, [pendingPage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { loadApproved().catch(() => message.error('Failed to load approved bundles')); }, [approvedPage]);
 
     const handleApprove = async (bundleId: number) => {
         try {
             setApproving(bundleId);
             await customBundleService.admin.approveBundle(bundleId);
             message.success('Bundle approved for public display');
-            fetchData();
+            loadPending();
+            loadApproved();
         } catch (error) {
             message.error('Failed to approve bundle');
         } finally {
@@ -136,7 +150,7 @@ export default function AdminCustomBundlesPage() {
 
     if (loading) {
         return (
-            <ProtectedRoute role="ADMIN">
+            <ProtectedRoute allowedRoles="ADMIN">
                 <div className="min-h-screen flex items-center justify-center">
                     <Spin size="large" />
                 </div>
@@ -145,7 +159,7 @@ export default function AdminCustomBundlesPage() {
     }
 
     return (
-        <ProtectedRoute role="ADMIN">
+        <ProtectedRoute allowedRoles="ADMIN">
             <div className="min-h-screen bg-gray-50 p-6">
                 <div className="max-w-7xl mx-auto">
                     {/* Header */}
@@ -196,17 +210,23 @@ export default function AdminCustomBundlesPage() {
                                     label: (
                                         <span>
                                             Pending Approval
-                                            {pendingBundles.length > 0 && (
-                                                <Tag color="orange" className="ml-2">{pendingBundles.length}</Tag>
+                                            {pendingTotal > 0 && (
+                                                <Tag color="orange" className="ml-2">{pendingTotal}</Tag>
                                             )}
                                         </span>
                                     ),
-                                    children: pendingBundles.length > 0 ? (
+                                    children: pendingTotal > 0 ? (
                                         <Table
                                             dataSource={pendingBundles}
                                             columns={columns}
                                             rowKey="id"
-                                            pagination={false}
+                                            pagination={{
+                                                current: pendingPage,
+                                                pageSize: PAGE_SIZE,
+                                                total: pendingTotal,
+                                                showSizeChanger: false,
+                                                onChange: (p) => setPendingPage(p),
+                                            }}
                                         />
                                     ) : (
                                         <Empty description="No bundles pending approval" />
@@ -217,15 +237,21 @@ export default function AdminCustomBundlesPage() {
                                     label: (
                                         <span>
                                             Approved Bundles
-                                            <Tag color="green" className="ml-2">{approvedBundles.length}</Tag>
+                                            <Tag color="green" className="ml-2">{approvedTotal}</Tag>
                                         </span>
                                     ),
-                                    children: approvedBundles.length > 0 ? (
+                                    children: approvedTotal > 0 ? (
                                         <Table
                                             dataSource={approvedBundles}
                                             columns={columns}
                                             rowKey="id"
-                                            pagination={{ pageSize: 10 }}
+                                            pagination={{
+                                                current: approvedPage,
+                                                pageSize: PAGE_SIZE,
+                                                total: approvedTotal,
+                                                showSizeChanger: false,
+                                                onChange: (p) => setApprovedPage(p),
+                                            }}
                                         />
                                     ) : (
                                         <Empty description="No approved bundles yet" />

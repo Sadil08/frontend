@@ -194,8 +194,10 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
                 }
             }
 
+            // Persist the canonical stored URL; preview with the short-lived signed URL
+            // (the bucket is private, so the raw stored URL is not directly viewable).
             onExtractionComplete(data.extractedText, data.imageUrl);
-            setFileList([{ ...originalFile, status: 'done', url: data.imageUrl }]);
+            setFileList([{ ...originalFile, status: 'done', url: data.signedImageUrl || data.imageUrl }]);
             if (onSuccess) onSuccess(data);
             setStatus('extracted');
 

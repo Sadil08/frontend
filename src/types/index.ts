@@ -12,11 +12,28 @@ export interface Page<T> {
   size: number;
 }
 
-/** Authenticated user information */
+/** All user roles across the consumer and school tiers. */
+export type Role = 'STUDENT' | 'SCHOOL_STUDENT' | 'TEACHER' | 'SCHOOL_ADMIN' | 'ADMIN';
+
+/** Authenticated user information (server-validated via GET /api/auth/me). */
 export interface User {
   id: number;
-  role: 'STUDENT' | 'ADMIN';
+  role: Role;
   email: string;
+  name?: string;
+  /** present for school-tier users (SCHOOL_ADMIN / TEACHER / SCHOOL_STUDENT) */
+  schoolId?: number | null;
+  referralCode?: string;
+}
+
+/** Response shape of GET /api/auth/me. */
+export interface MeResponse {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  schoolId: number | null;
+  referralCode?: string;
 }
 
 /** JWT authentication response */
@@ -29,7 +46,7 @@ export interface UserResponse {
   id: number;
   name: string;
   email: string;
-  role: 'STUDENT' | 'ADMIN';
+  role: Role;
 }
 
 /** Generic Spring Data Page */

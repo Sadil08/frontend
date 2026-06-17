@@ -103,7 +103,7 @@ export default function PaperDetailsPage() {
     }, [paperId, fetchPaper, fetchAttemptHistory, fetchLeaderboard]);
 
     return (
-        <ProtectedRoute role="STUDENT">
+        <ProtectedRoute allowedRoles="STUDENT">
             <div className="page-wrapper">
 
 

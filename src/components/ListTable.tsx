@@ -70,7 +70,7 @@ export function ListTable<T extends { id: number | string }>({
                 columns={tableColumns}
                 rowKey={rowKey}
                 loading={loading}
-                pagination={pagination || {
+                pagination={pagination !== undefined ? pagination : {
                     pageSize: 10,
                     showSizeChanger: true,
                     showTotal: (total) => `Total ${total} items`,

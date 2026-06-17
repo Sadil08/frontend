@@ -1,23 +1,38 @@
 /** @type {import('next').NextConfig} */
+const isProd = process.env.NODE_ENV === 'production';
+
+// FE-A4.2: prefer the exact Supabase project host when provided; fall back to the wildcard.
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_HOST || '**.supabase.co';
+
+const imageRemotePatterns = [
+  { protocol: 'https', hostname: supabaseHost },
+  // localhost images only outside production.
+  ...(!isProd ? [{ protocol: 'http', hostname: 'localhost' }] : []),
+];
+
+// FE-A4.3: baseline security headers for all routes.
+const securityHeaders = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  // Clickjacking defence that doesn't risk breaking scripts/styles. A full script/style CSP
+  // (nonce-based) is a follow-up — tighten once hydration/antd inline-style sources are mapped.
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+];
+
 const nextConfig = {
-  /* config options here */
   eslint: {
+    // FE-A4.1 follow-up: flip to false after a lint-cleanup pass (currently many pre-existing
+    // warnings would fail the build). Run `npm run lint` in CI as a gate in the meantime.
     ignoreDuringBuilds: true,
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.supabase.co',
-      },
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-      }
-    ],
+    remotePatterns: imageRemotePatterns,
+  },
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
   },
 };
 
-
 module.exports = nextConfig;
-
