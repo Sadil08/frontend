@@ -12,6 +12,12 @@ export const getMe = async (): Promise<MeResponse> => {
   return response.data;
 };
 
+/** C4.1: a teacher accepts a school invite — sets their name + password (token-gated). */
+export const acceptInvite = async (token: string, name: string, password: string): Promise<UserResponse> => {
+  const response = await apiClient.post<UserResponse>('/api/invites/accept', { token, name, password });
+  return response.data;
+};
+
 export const register = async (email: string, password: string, name: string, referralCode?: string): Promise<UserResponse> => {
   const response = await apiClient.post<UserResponse>('/api/auth/register', { email, password, name, referralCode });
   return response.data;

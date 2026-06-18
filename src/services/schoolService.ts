@@ -1,0 +1,52 @@
+import apiClient from '@/utils/apiClient';
+import {
+  SchoolClassDto,
+  SchoolClassCreate,
+  SchoolEnrolmentDto,
+  SchoolInviteDto,
+  EnrolmentStatus,
+} from '@/types/school';
+
+/** B1: SCHOOL_ADMIN / TEACHER operations against /api/school/*. */
+export const schoolClassService = {
+  list: async (): Promise<SchoolClassDto[]> =>
+    (await apiClient.get<SchoolClassDto[]>('/api/school/classes')).data,
+
+  get: async (id: number): Promise<SchoolClassDto> =>
+    (await apiClient.get<SchoolClassDto>(`/api/school/classes/${id}`)).data,
+
+  create: async (body: SchoolClassCreate): Promise<SchoolClassDto> =>
+    (await apiClient.post<SchoolClassDto>('/api/school/classes', body)).data,
+
+  assignTeacher: async (classId: number, teacherId: number): Promise<SchoolClassDto> =>
+    (await apiClient.post<SchoolClassDto>(`/api/school/classes/${classId}/teachers/${teacherId}`)).data,
+
+  removeTeacher: async (classId: number, teacherId: number): Promise<SchoolClassDto> =>
+    (await apiClient.delete<SchoolClassDto>(`/api/school/classes/${classId}/teachers/${teacherId}`)).data,
+};
+
+/** B1: enrolment review (pending join requests + direct enrol). */
+export const enrolmentReviewService = {
+  list: async (classId: number, status?: EnrolmentStatus): Promise<SchoolEnrolmentDto[]> =>
+    (await apiClient.get<SchoolEnrolmentDto[]>(`/api/school/classes/${classId}/enrolments`, {
+      params: status ? { status } : {},
+    })).data,
+
+  accept: async (classId: number, enrolmentId: number): Promise<SchoolEnrolmentDto> =>
+    (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/${enrolmentId}/accept`)).data,
+
+  reject: async (classId: number, enrolmentId: number): Promise<SchoolEnrolmentDto> =>
+    (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/${enrolmentId}/reject`)).data,
+
+  directEnrol: async (classId: number, studentId: number): Promise<SchoolEnrolmentDto> =>
+    (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/students/${studentId}`)).data,
+};
+
+/** B1: teacher invites (SCHOOL_ADMIN). */
+export const schoolInviteService = {
+  list: async (): Promise<SchoolInviteDto[]> =>
+    (await apiClient.get<SchoolInviteDto[]>('/api/school/invites')).data,
+
+  create: async (email: string): Promise<SchoolInviteDto> =>
+    (await apiClient.post<SchoolInviteDto>('/api/school/invites', { email })).data,
+};
