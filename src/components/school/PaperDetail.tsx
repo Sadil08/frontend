@@ -6,9 +6,11 @@ import {
 } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { schoolPaperService } from '@/services/schoolPaperService';
+import { schoolPaperService, attemptReviewService } from '@/services/schoolPaperService';
 import { schoolClassService } from '@/services/schoolService';
-import { SchoolPaperDto, SchoolQuestionDto, SchoolClassDto, QuestionType } from '@/types/school';
+import {
+  SchoolPaperDto, SchoolQuestionDto, SchoolClassDto, QuestionType, SchoolAttemptReviewDto,
+} from '@/types/school';
 
 const { Title } = Typography;
 const statusColor: Record<string, string> = { DRAFT: 'default', APPROVED: 'blue', ASSIGNED: 'green' };
@@ -19,10 +21,13 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
   const [questions, setQuestions] = useState<SchoolQuestionDto[]>([]);
   const [classes, setClasses] = useState<SchoolClassDto[]>([]);
   const [loading, setLoading] = useState(false);
+  const [attempts, setAttempts] = useState<SchoolAttemptReviewDto[]>([]);
   const [qOpen, setQOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
+  const [overrideFor, setOverrideFor] = useState<SchoolAttemptReviewDto | null>(null);
   const [qForm] = Form.useForm();
   const [assignForm] = Form.useForm();
+  const [overrideForm] = Form.useForm();
 
   const refresh = useCallback(async () => {
     if (!paperId) return;
@@ -31,6 +36,12 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
       const [p, q] = await Promise.all([schoolPaperService.get(paperId), schoolPaperService.questions(paperId)]);
       setPaper(p);
       setQuestions(q);
+      // Submissions only exist once the paper is assigned.
+      if (p.status === 'ASSIGNED') {
+        try { setAttempts(await attemptReviewService.forPaper(paperId)); } catch { /* toasted */ }
+      } else {
+        setAttempts([]);
+      }
     } catch {
       /* toast handled by apiClient */
     } finally {
@@ -93,6 +104,46 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
         extra={status === 'DRAFT' ? <Button icon={<PlusOutlined />} onClick={() => setQOpen(true)}>Add question</Button> : null}>
         <Table rowKey="id" loading={loading} columns={qColumns} dataSource={questions} pagination={false} />
       </Card>
+
+      {status === 'ASSIGNED' && (
+        <Card title={`Submissions (${attempts.length})`} className="mt-4">
+          <Table rowKey="id" loading={loading} pagination={{ pageSize: 20 }} dataSource={attempts}
+            columns={[
+              { title: 'Student', key: 's', render: (_: unknown, r: SchoolAttemptReviewDto) => r.studentName || `#${r.studentId}` },
+              { title: 'Status', dataIndex: 'status', key: 'st', width: 130, render: (s: string) => <Tag>{s}</Tag> },
+              { title: 'AI mark', dataIndex: 'aiMark', key: 'ai', width: 90, render: (m: number | null) => m ?? '—' },
+              { title: 'Override', dataIndex: 'teacherOverrideMark', key: 'ov', width: 90, render: (m: number | null) => m ?? '—' },
+              { title: 'Effective', dataIndex: 'effectiveMark', key: 'ef', width: 90, render: (m: number | null) => <strong>{m ?? '—'}</strong> },
+              {
+                title: 'Action', key: 'a', width: 130,
+                render: (_: unknown, r: SchoolAttemptReviewDto) => (
+                  <Button size="small" onClick={() => { setOverrideFor(r); overrideForm.setFieldsValue({ mark: r.effectiveMark ?? r.aiMark ?? 0, note: '' }); }}>
+                    Override
+                  </Button>
+                ),
+              },
+            ]} />
+        </Card>
+      )}
+
+      <Modal title={`Override mark${overrideFor?.studentName ? ` — ${overrideFor.studentName}` : ''}`}
+        open={!!overrideFor} okText="Save override" destroyOnClose onCancel={() => setOverrideFor(null)}
+        onOk={async () => {
+          const v = await overrideForm.validateFields();
+          if (!overrideFor) return;
+          await act(() => attemptReviewService.override(overrideFor.id, v.mark, v.note), 'Mark overridden');
+          setOverrideFor(null); overrideForm.resetFields();
+        }}>
+        <Form form={overrideForm} layout="vertical">
+          <Form.Item name="mark" label="Mark" rules={[{ required: true, message: 'Required' }]}>
+            <InputNumber min={0} max={totalMarks || 1000} className="w-full" />
+          </Form.Item>
+          <Form.Item name="note" label="Justification note (required, audit trail)"
+            rules={[{ required: true, message: 'A note is required' }]}>
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Form>
+      </Modal>
 
       <Modal title="Add question" open={qOpen} okText="Add" destroyOnClose onCancel={() => setQOpen(false)}
         onOk={async () => {

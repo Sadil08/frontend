@@ -78,3 +78,18 @@ export interface StudentAttemptResultDto {
   released: boolean;
   mark?: number | null;
 }
+
+/** Teacher-facing attempt review row (enriched with student identity). */
+export interface SchoolAttemptReviewDto {
+  id: number;
+  studentId: number;
+  studentName?: string;
+  studentEmail?: string;
+  schoolPaperId: number;
+  status: string;
+  aiMark?: number | null;
+  teacherOverrideMark?: number | null;
+  teacherOverrideNote?: string | null;
+  effectiveMark?: number | null;
+  timeTakenMinutes?: number | null;
+}
