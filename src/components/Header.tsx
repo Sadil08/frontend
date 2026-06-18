@@ -73,10 +73,14 @@ const Header: React.FC = () => {
           <Link href="/school" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/school')} text-lg`}>School</Link>
           <Link href="/school/classes" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/school/classes')} text-lg`}>Classes</Link>
           <Link href="/school/teachers" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/school/teachers')} text-lg`}>Teachers</Link>
+          <Link href="/school/papers" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/school/papers')} text-lg`}>Papers</Link>
         </>
       )}
       {user && user.role === 'TEACHER' && (
-        <Link href="/teacher" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/teacher')} text-lg`}>My Classes</Link>
+        <>
+          <Link href="/teacher" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/teacher')} text-lg`}>My Classes</Link>
+          <Link href="/teacher/papers" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/teacher/papers')} text-lg`}>Papers</Link>
+        </>
       )}
       {user && user.role === 'SCHOOL_STUDENT' && (
         <>
@@ -133,10 +137,14 @@ const Header: React.FC = () => {
                 <Link href="/school" className={`${isActive('/school')} transition-colors duration-200`}>School</Link>
                 <Link href="/school/classes" className={`${isActive('/school/classes')} transition-colors duration-200`}>Classes</Link>
                 <Link href="/school/teachers" className={`${isActive('/school/teachers')} transition-colors duration-200`}>Teachers</Link>
+                <Link href="/school/papers" className={`${isActive('/school/papers')} transition-colors duration-200`}>Papers</Link>
               </>
             )}
             {user && user.role === 'TEACHER' && (
-              <Link href="/teacher" className={`${isActive('/teacher')} transition-colors duration-200`}>My Classes</Link>
+              <>
+                <Link href="/teacher" className={`${isActive('/teacher')} transition-colors duration-200`}>My Classes</Link>
+                <Link href="/teacher/papers" className={`${isActive('/teacher/papers')} transition-colors duration-200`}>Papers</Link>
+              </>
             )}
             {user && user.role === 'SCHOOL_STUDENT' && (
               <>

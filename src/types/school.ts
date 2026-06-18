@@ -37,3 +37,44 @@ export interface SchoolInviteDto {
   token: string;
   expiresAt: string;
 }
+
+export type PaperType = 'MCQ' | 'ESSAY' | 'MIXED';
+export type QuestionType = 'MCQ' | 'ESSAY';
+export type SchoolPaperStatus = 'DRAFT' | 'APPROVED' | 'ASSIGNED';
+
+export interface SchoolPaperDto {
+  id: number;
+  schoolId: number;
+  classId: number | null;
+  name: string;
+  description?: string;
+  type: PaperType;
+  status: SchoolPaperStatus;
+  timeLimitMinutes?: number | null;
+  examWindowStart?: string | null;
+  examWindowEnd?: string | null;
+  resultsReleased: boolean;
+}
+
+export interface SchoolQuestionDto {
+  id: number;
+  text: string;
+  type: QuestionType;
+  marks?: number;
+  correctAnswerText?: string;
+}
+
+export interface SchoolAttemptDto {
+  id: number;
+  studentId: number;
+  schoolPaperId: number;
+  status: string;
+  effectiveMark?: number | null;
+}
+
+export interface StudentAttemptResultDto {
+  attemptId: number;
+  status: string;
+  released: boolean;
+  mark?: number | null;
+}
