@@ -70,6 +70,7 @@ export interface SchoolAttemptDto {
   schoolPaperId: number;
   status: string;
   effectiveMark?: number | null;
+  startedAt?: string | null;
 }
 
 export interface StudentAttemptResultDto {

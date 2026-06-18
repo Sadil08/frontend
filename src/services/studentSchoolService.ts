@@ -11,6 +11,10 @@ export const studentSchoolService = {
   assignedPapers: async (classId: number): Promise<SchoolPaperDto[]> =>
     (await apiClient.get<SchoolPaperDto[]>('/api/student/papers', { params: { classId } })).data,
 
+  /** Single paper metadata (exam window, time limit) for the attempt screen. */
+  paper: async (paperId: number): Promise<SchoolPaperDto> =>
+    (await apiClient.get<SchoolPaperDto>(`/api/student/papers/${paperId}`)).data,
+
   /** Questions to attempt — WITHOUT the marking scheme (student-safe view). */
   questions: async (paperId: number): Promise<SchoolQuestionDto[]> =>
     (await apiClient.get<SchoolQuestionDto[]>(`/api/student/papers/${paperId}/questions`)).data,
