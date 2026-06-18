@@ -1,6 +1,6 @@
 import apiClient from '@/utils/apiClient';
 import {
-  SchoolPaperDto, SchoolQuestionDto, PaperType, QuestionType, SchoolAttemptReviewDto,
+  SchoolPaperDto, SchoolQuestionDto, PaperType, QuestionType, SchoolAttemptReviewDto, AttemptAnswerReviewDto,
 } from '@/types/school';
 
 export interface CreatePaperBody {
@@ -54,6 +54,9 @@ export const schoolPaperService = {
 export const attemptReviewService = {
   forPaper: async (paperId: number): Promise<SchoolAttemptReviewDto[]> =>
     (await apiClient.get<SchoolAttemptReviewDto[]>('/api/school/attempts', { params: { paperId } })).data,
+
+  answers: async (attemptId: number): Promise<AttemptAnswerReviewDto[]> =>
+    (await apiClient.get<AttemptAnswerReviewDto[]>(`/api/school/attempts/${attemptId}/answers`)).data,
 
   override: async (attemptId: number, mark: number, note: string): Promise<SchoolAttemptReviewDto> =>
     (await apiClient.post<SchoolAttemptReviewDto>(`/api/school/attempts/${attemptId}/override`, { mark, note })).data,

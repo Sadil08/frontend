@@ -2,17 +2,18 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Card, Typography, Tag, Table, Button, Space, message, Modal, Form, Input, Select, InputNumber, DatePicker, Descriptions,
+  Card, Typography, Tag, Table, Button, Space, message, Modal, Form, Input, Select, InputNumber, DatePicker,
+  Descriptions, Drawer, Divider, Spin,
 } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { schoolPaperService, attemptReviewService } from '@/services/schoolPaperService';
 import { schoolClassService } from '@/services/schoolService';
 import {
-  SchoolPaperDto, SchoolQuestionDto, SchoolClassDto, QuestionType, SchoolAttemptReviewDto,
+  SchoolPaperDto, SchoolQuestionDto, SchoolClassDto, QuestionType, SchoolAttemptReviewDto, AttemptAnswerReviewDto,
 } from '@/types/school';
 
-const { Title } = Typography;
+const { Title, Paragraph } = Typography;
 const statusColor: Record<string, string> = { DRAFT: 'default', APPROVED: 'blue', ASSIGNED: 'green' };
 
 /** Shared paper authoring + lifecycle surface (SCHOOL_ADMIN and TEACHER). */
@@ -25,9 +26,25 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
   const [qOpen, setQOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [overrideFor, setOverrideFor] = useState<SchoolAttemptReviewDto | null>(null);
+  const [reviewAnswers, setReviewAnswers] = useState<AttemptAnswerReviewDto[]>([]);
+  const [reviewLoading, setReviewLoading] = useState(false);
   const [qForm] = Form.useForm();
   const [assignForm] = Form.useForm();
   const [overrideForm] = Form.useForm();
+
+  const openReview = async (r: SchoolAttemptReviewDto) => {
+    setOverrideFor(r);
+    overrideForm.setFieldsValue({ mark: r.effectiveMark ?? r.aiMark ?? 0, note: '' });
+    setReviewLoading(true);
+    setReviewAnswers([]);
+    try {
+      setReviewAnswers(await attemptReviewService.answers(r.id));
+    } catch {
+      /* toasted */
+    } finally {
+      setReviewLoading(false);
+    }
+  };
 
   const refresh = useCallback(async () => {
     if (!paperId) return;
@@ -117,33 +134,50 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
               {
                 title: 'Action', key: 'a', width: 130,
                 render: (_: unknown, r: SchoolAttemptReviewDto) => (
-                  <Button size="small" onClick={() => { setOverrideFor(r); overrideForm.setFieldsValue({ mark: r.effectiveMark ?? r.aiMark ?? 0, note: '' }); }}>
-                    Override
-                  </Button>
+                  <Button size="small" onClick={() => openReview(r)}>Review</Button>
                 ),
               },
             ]} />
         </Card>
       )}
 
-      <Modal title={`Override mark${overrideFor?.studentName ? ` — ${overrideFor.studentName}` : ''}`}
-        open={!!overrideFor} okText="Save override" destroyOnClose onCancel={() => setOverrideFor(null)}
-        onOk={async () => {
-          const v = await overrideForm.validateFields();
-          if (!overrideFor) return;
-          await act(() => attemptReviewService.override(overrideFor.id, v.mark, v.note), 'Mark overridden');
-          setOverrideFor(null); overrideForm.resetFields();
-        }}>
-        <Form form={overrideForm} layout="vertical">
-          <Form.Item name="mark" label="Mark" rules={[{ required: true, message: 'Required' }]}>
-            <InputNumber min={0} max={totalMarks || 1000} className="w-full" />
-          </Form.Item>
-          <Form.Item name="note" label="Justification note (required, audit trail)"
-            rules={[{ required: true, message: 'A note is required' }]}>
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Form>
-      </Modal>
+      <Drawer width={620} open={!!overrideFor} onClose={() => setOverrideFor(null)}
+        title={`Review${overrideFor?.studentName ? ` — ${overrideFor.studentName}` : ''}`}>
+        {reviewLoading ? (
+          <div className="flex justify-center py-10"><Spin /></div>
+        ) : (
+          <Space direction="vertical" size="middle" className="w-full">
+            {reviewAnswers.map((a, i) => (
+              <Card key={a.questionId} size="small"
+                title={<>Q{i + 1} {a.maxMarks != null && <Tag>{a.maxMarks} marks</Tag>}
+                  {a.aiMark != null && <Tag color="blue">AI: {a.aiMark}</Tag>}</>}>
+                <Paragraph className="!mb-1"><strong>Question:</strong> {a.questionText || '—'}</Paragraph>
+                <Paragraph className="!mb-1"><strong>Answer:</strong> {a.answerText || <em>(no answer)</em>}</Paragraph>
+                {a.aiFeedback && <Paragraph type="secondary" className="!mb-1"><strong>AI feedback:</strong> {a.aiFeedback}</Paragraph>}
+                {a.markingScheme && <Paragraph type="secondary" className="!mb-0"><strong>Marking scheme:</strong> {a.markingScheme}</Paragraph>}
+              </Card>
+            ))}
+            {reviewAnswers.length === 0 && <Card size="small">No answers recorded.</Card>}
+
+            <Divider className="!my-2" />
+            <Title level={5}>Override total mark</Title>
+            <Form form={overrideForm} layout="vertical" onFinish={async (v) => {
+              if (!overrideFor) return;
+              await act(() => attemptReviewService.override(overrideFor.id, v.mark, v.note), 'Mark overridden');
+              setOverrideFor(null); overrideForm.resetFields();
+            }}>
+              <Form.Item name="mark" label={`Mark (out of ${totalMarks || '?'})`} rules={[{ required: true, message: 'Required' }]}>
+                <InputNumber min={0} max={totalMarks || 1000} className="w-full" />
+              </Form.Item>
+              <Form.Item name="note" label="Justification note (required, audit trail)"
+                rules={[{ required: true, message: 'A note is required' }]}>
+                <Input.TextArea rows={3} />
+              </Form.Item>
+              <Button type="primary" htmlType="submit">Save override</Button>
+            </Form>
+          </Space>
+        )}
+      </Drawer>
 
       <Modal title="Add question" open={qOpen} okText="Add" destroyOnClose onCancel={() => setQOpen(false)}
         onOk={async () => {

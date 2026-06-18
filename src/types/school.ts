@@ -79,6 +79,17 @@ export interface StudentAttemptResultDto {
   mark?: number | null;
 }
 
+/** One question + the student's answer for the teacher review drawer (incl. marking scheme). */
+export interface AttemptAnswerReviewDto {
+  questionId: number;
+  questionText?: string;
+  maxMarks?: number | null;
+  markingScheme?: string | null;
+  answerText?: string | null;
+  aiMark?: number | null;
+  aiFeedback?: string | null;
+}
+
 /** Teacher-facing attempt review row (enriched with student identity). */
 export interface SchoolAttemptReviewDto {
   id: number;
