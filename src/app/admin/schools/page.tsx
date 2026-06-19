@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Table, Button, Modal, Form, Input, message, Card, Tag, Typography } from 'antd';
-import { PlusOutlined, BankOutlined } from '@ant-design/icons';
+import { Table, Button, Modal, Form, Input, message, Card, Tag, Typography, Popconfirm } from 'antd';
+import { PlusOutlined, BankOutlined, MailOutlined } from '@ant-design/icons';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { schoolAdminService, SchoolDto, SchoolCreateRequest } from '@/services/schoolAdminService';
 import { unwrapPage } from '@/utils/pagination';
@@ -67,6 +67,27 @@ const SchoolsPage: React.FC = () => {
       render: (s: string) => <Tag color={s === 'ACTIVE' ? 'green' : 'default'}>{s}</Tag>,
     },
     { title: 'Plan', dataIndex: 'planTier', key: 'planTier', width: 110 },
+    {
+      title: 'Admin access',
+      key: 'resend',
+      width: 160,
+      render: (_: unknown, r: SchoolDto) => (
+        <Popconfirm
+          title="Resend set-password link?"
+          description="Sends a fresh OTP to this school's admin(s)."
+          onConfirm={async () => {
+            try {
+              const res = await schoolAdminService.resendAdminInvite(r.id);
+              message.success(`Set-password OTP resent to ${res.emails.join(', ') || 'the school admin'}`);
+            } catch {
+              /* apiClient toasts the error */
+            }
+          }}
+        >
+          <Button size="small" icon={<MailOutlined />}>Resend invite</Button>
+        </Popconfirm>
+      ),
+    },
   ];
 
   return (

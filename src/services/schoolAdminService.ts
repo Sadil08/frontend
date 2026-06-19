@@ -36,4 +36,10 @@ export const schoolAdminService = {
     const res = await apiClient.post<SchoolDto>('/api/admin/schools', req);
     return res.data;
   },
+
+  /** Resend the set-password OTP to the school's admin(s). */
+  resendAdminInvite: async (id: number): Promise<{ emails: string[]; count: number }> => {
+    const res = await apiClient.post<{ emails: string[]; count: number }>(`/api/admin/schools/${id}/resend-admin-invite`);
+    return res.data;
+  },
 };
