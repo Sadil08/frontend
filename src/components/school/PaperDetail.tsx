@@ -152,7 +152,19 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
                 title={<>Q{i + 1} {a.maxMarks != null && <Tag>{a.maxMarks} marks</Tag>}
                   {a.aiMark != null && <Tag color="blue">AI: {a.aiMark}</Tag>}</>}>
                 <Paragraph className="!mb-1"><strong>Question:</strong> {a.questionText || '—'}</Paragraph>
-                <Paragraph className="!mb-1"><strong>Answer:</strong> {a.answerText || <em>(no answer)</em>}</Paragraph>
+                {a.imageUrl && (
+                  <div className="mb-2">
+                    <Typography.Text type="secondary">Handwritten answer:</Typography.Text>
+                    <a href={a.imageUrl} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={a.imageUrl} alt="Student handwritten answer"
+                        style={{ maxWidth: '100%', maxHeight: 240, display: 'block', border: '1px solid #eee', borderRadius: 6 }} />
+                    </a>
+                  </div>
+                )}
+                <Paragraph className="!mb-1">
+                  <strong>{a.imageUrl ? 'Extracted answer:' : 'Answer:'}</strong> {a.answerText || <em>(no answer)</em>}
+                </Paragraph>
                 {a.aiFeedback && <Paragraph type="secondary" className="!mb-1"><strong>AI feedback:</strong> {a.aiFeedback}</Paragraph>}
                 {a.markingScheme && <Paragraph type="secondary" className="!mb-0"><strong>Marking scheme:</strong> {a.markingScheme}</Paragraph>}
               </Card>

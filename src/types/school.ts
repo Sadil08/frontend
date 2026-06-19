@@ -87,6 +87,7 @@ export interface AttemptAnswerReviewDto {
   maxMarks?: number | null;
   markingScheme?: string | null;
   answerText?: string | null;
+  imageUrl?: string | null;
   aiMark?: number | null;
   aiFeedback?: string | null;
 }
