@@ -4,8 +4,15 @@ import {
   SchoolClassCreate,
   SchoolEnrolmentDto,
   SchoolInviteDto,
+  SchoolTeacherDto,
   EnrolmentStatus,
 } from '@/types/school';
+
+/** B1: the school's teachers (for assignment pickers). */
+export const schoolTeacherService = {
+  list: async (): Promise<SchoolTeacherDto[]> =>
+    (await apiClient.get<SchoolTeacherDto[]>('/api/school/teachers')).data,
+};
 
 /** B1: SCHOOL_ADMIN / TEACHER operations against /api/school/*. */
 export const schoolClassService = {

@@ -2,11 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Card, Typography, Tag, Table, Button, Space, message, Descriptions, Input, Modal, Form, Popconfirm,
+  Card, Typography, Tag, Table, Button, Space, message, Descriptions, Input, Modal, Form, Popconfirm, Select, Empty,
 } from 'antd';
 import { CheckOutlined, CloseOutlined, CopyOutlined, UserAddOutlined } from '@ant-design/icons';
-import { schoolClassService, enrolmentReviewService } from '@/services/schoolService';
-import { SchoolClassDto, SchoolEnrolmentDto } from '@/types/school';
+import { schoolClassService, enrolmentReviewService, schoolTeacherService } from '@/services/schoolService';
+import { SchoolClassDto, SchoolEnrolmentDto, SchoolTeacherDto } from '@/types/school';
 
 const { Title } = Typography;
 
@@ -22,6 +22,7 @@ const statusColor: Record<string, string> = {
 export default function ClassManager({ classId, canManageTeachers }: { classId: number; canManageTeachers: boolean }) {
   const [cls, setCls] = useState<SchoolClassDto | null>(null);
   const [enrolments, setEnrolments] = useState<SchoolEnrolmentDto[]>([]);
+  const [teachers, setTeachers] = useState<SchoolTeacherDto[]>([]);
   const [loading, setLoading] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [enrolOpen, setEnrolOpen] = useState(false);
@@ -38,12 +39,15 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
       ]);
       setCls(c);
       setEnrolments(e);
+      try { setTeachers(await schoolTeacherService.list()); } catch { /* optional */ }
     } catch {
       /* toast handled by apiClient */
     } finally {
       setLoading(false);
     }
   }, [classId]);
+
+  const teacherById = (id: number) => teachers.find((t) => t.id === id);
 
   useEffect(() => {
     refresh();
@@ -88,7 +92,13 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
   ];
 
   const teacherColumns = [
-    { title: 'Teacher (user id)', dataIndex: 'id', key: 'id' },
+    {
+      title: 'Teacher', key: 'name',
+      render: (_: unknown, t: { id: number }) => {
+        const found = teacherById(t.id);
+        return found ? `${found.name} (${found.email})` : `User #${t.id}`;
+      },
+    },
     ...(canManageTeachers ? [{
       title: 'Actions', key: 'a',
       render: (_: unknown, t: { id: number }) => (
@@ -137,8 +147,19 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
             setAssignOpen(false); form.resetFields();
           }}>
           <Form form={form} layout="vertical">
-            <Form.Item name="id" label="Teacher user id" rules={[{ required: true, message: 'Required' }]}>
-              <Input placeholder="e.g. 42" />
+            <Form.Item name="id" label="Teacher" rules={[{ required: true, message: 'Pick a teacher' }]}>
+              {(() => {
+                const assigned = new Set(cls?.teacherIds ?? []);
+                const available = teachers.filter((t) => !assigned.has(t.id));
+                return available.length === 0 ? (
+                  <Empty description={teachers.length === 0
+                    ? 'No teachers yet — invite one from the Teachers page first.'
+                    : 'All your teachers are already on this class.'} />
+                ) : (
+                  <Select placeholder="Select a teacher"
+                    options={available.map((t) => ({ value: t.id, label: `${t.name} (${t.email})` }))} />
+                );
+              })()}
             </Form.Item>
           </Form>
         </Modal>

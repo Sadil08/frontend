@@ -29,6 +29,13 @@ export interface SchoolEnrolmentDto {
   status: EnrolmentStatus;
 }
 
+export interface SchoolTeacherDto {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+}
+
 export interface SchoolInviteDto {
   id: number;
   email: string;
