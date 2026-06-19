@@ -107,7 +107,10 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
               />
             </Form.Item>
             {!isRegister && (
-              <div className="flex justify-end -mt-4 mb-4">
+              <div className="flex justify-between -mt-4 mb-4">
+                <Link href="/set-password" className="text-sm font-medium text-primary-600 hover:text-primary-500">
+                  First time? Activate with OTP
+                </Link>
                 <Link href="/forgot-password" className="text-sm font-medium text-primary-600 hover:text-primary-500">
                   Forgot password?
                 </Link>
