@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Card, Typography, Input, Button, message, Result, Spin, Space, Tag, Modal, Alert, Statistic } from 'antd';
+import { Card, Typography, Input, Button, message, Result, Spin, Space, Tag, Modal, Alert, Statistic, Upload } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { studentSchoolService } from '@/services/studentSchoolService';
 import { SchoolQuestionDto, SchoolAttemptDto, StudentAttemptResultDto, SchoolPaperDto } from '@/types/school';
@@ -31,6 +32,7 @@ function AttemptInner() {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [result, setResult] = useState<StudentAttemptResultDto | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingQ, setUploadingQ] = useState<number | null>(null);
   const [notOpen, setNotOpen] = useState<string | null>(null);
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const deadlineRef = useRef<number | null>(null);
@@ -111,6 +113,21 @@ function AttemptInner() {
     return () => clearInterval(timer);
   }, [result, notOpen, loading]);
 
+  const uploadImage = async (questionId: number, file: File) => {
+    if (!attempt) return false;
+    setUploadingQ(questionId);
+    try {
+      const res = await studentSchoolService.answerImage(attempt.id, questionId, file);
+      setAnswers((a) => ({ ...a, [questionId]: res.extractedText || '' }));
+      message.success('Text extracted from your image — review and edit if needed.');
+    } catch {
+      /* toasted by apiClient */
+    } finally {
+      setUploadingQ(null);
+    }
+    return false; // stop antd's default upload
+  };
+
   const confirmSubmit = () => {
     Modal.confirm({
       title: 'Submit your answers?',
@@ -174,7 +191,16 @@ function AttemptInner() {
         {questions.map((q, i) => (
           <Card key={q.id} title={<>Question {i + 1} {q.marks ? <Tag>{q.marks} marks</Tag> : null}</>}>
             <Paragraph>{q.text}</Paragraph>
-            <Input.TextArea rows={5} placeholder="Your answer…" value={answers[q.id] || ''}
+            <Space className="mb-2">
+              <Upload accept="image/*" showUploadList={false} maxCount={1}
+                beforeUpload={(file) => uploadImage(q.id, file as File)}>
+                <Button icon={<UploadOutlined />} loading={uploadingQ === q.id} size="small">
+                  Upload handwritten answer
+                </Button>
+              </Upload>
+              <Typography.Text type="secondary">We&apos;ll read your handwriting — edit the text if needed.</Typography.Text>
+            </Space>
+            <Input.TextArea rows={5} placeholder="Type your answer, or upload a photo above…" value={answers[q.id] || ''}
               onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
           </Card>
         ))}
