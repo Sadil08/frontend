@@ -19,23 +19,6 @@ const CartPage: React.FC = () => {
     // WALLET_DISABLED: Wallet balance fetching removed.
     // When re-enabling wallet, restore the useEffect here to fetch wallet balance.
 
-    const handlePaymentSuccess = async (paymentReference: string) => {
-        setShowPayment(false);
-        setProcessing(true);
-        try {
-            await apiClient.post('/api/purchase/checkout', { paymentReference });
-
-            message.success("Purchase successful! You can now access your bundles.");
-            clearCart();
-            router.push('/dashboard');
-        } catch (error) {
-            console.error("Checkout failed", error);
-            message.error("Checkout failed. Please try again.");
-        } finally {
-            setProcessing(false);
-        }
-    };
-
     if (items.length === 0) {
         return (
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -158,7 +141,7 @@ const CartPage: React.FC = () => {
                 visible={showPayment}
                 amount={total}
                 description={`${items.length} bundle${items.length !== 1 ? 's' : ''} purchase`}
-                onSuccess={handlePaymentSuccess}
+                order={{ kind: 'CART' }}
                 onClose={() => setShowPayment(false)}
             />
         </div>

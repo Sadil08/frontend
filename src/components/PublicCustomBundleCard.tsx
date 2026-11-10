@@ -14,20 +14,6 @@ export const PublicCustomBundleCard: React.FC<PublicCustomBundleCardProps> = ({ 
     const [purchasing, setPurchasing] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
-    const handlePaymentSuccess = async (paymentReference: string) => {
-        setShowPayment(false);
-        setPurchasing(true);
-        try {
-            await customBundleService.purchaseBundle(bundle.id, paymentReference);
-            message.success('Bundle purchased successfully!');
-            router.push('/dashboard');
-        } catch (error: any) {
-            message.error(error.response?.data?.message || 'Failed to purchase bundle');
-        } finally {
-            setPurchasing(false);
-        }
-    };
-
     return (
         <>
             <div className="bg-white rounded-xl shadow-sm border border-purple-100 overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
@@ -77,7 +63,7 @@ export const PublicCustomBundleCard: React.FC<PublicCustomBundleCardProps> = ({ 
                 visible={showPayment}
                 amount={bundle.totalPrice || 0}
                 description={`Custom Bundle: ${bundle.name}`}
-                onSuccess={handlePaymentSuccess}
+                order={{ kind: 'CUSTOM_BUNDLE', customBundleId: bundle.id }}
                 onClose={() => setShowPayment(false)}
             />
         </>

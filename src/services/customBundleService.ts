@@ -105,20 +105,6 @@ export const customBundleService = {
     },
 
     /**
-     * Purchase the bundle
-     */
-    /**
-     * Purchase the bundle
-     */
-    purchaseBundle: async (bundleId: number, paymentReference: string): Promise<CustomBundleDto> => {
-        const response = await apiClient.post<CustomBundleDto>(
-            `/api/custom-bundles/${bundleId}/purchase`,
-            { paymentReference }
-        );
-        return response.data;
-    },
-
-    /**
      * Get current price per paper
      */
     getPricePerPaper: async (): Promise<number> => {

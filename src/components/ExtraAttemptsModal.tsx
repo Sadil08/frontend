@@ -3,9 +3,7 @@
 import React, { useState } from 'react';
 import { Modal, Button, InputNumber, message } from 'antd';
 import { ShoppingCartOutlined, ThunderboltOutlined, CreditCardOutlined } from '@ant-design/icons';
-import axios from 'axios';
 import PayHereCheckout from '@/components/PayHereCheckout';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 interface ExtraAttemptsModalProps {
     visible: boolean;
     onClose: () => void;
@@ -33,45 +31,6 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
 
     const pricePerAttempt = 5.00;
     const totalPrice = quantity * pricePerAttempt;
-
-    const handlePaymentSuccess = async (paymentReference: string) => {
-        setShowPayment(false);
-        try {
-            setPurchasing(true);
-            const token = localStorage.getItem('token')?.trim();
-
-            if (!token) {
-                message.error('Please login to purchase extra attempts');
-                return;
-            }
-
-            const url = bundleId
-                ? `${API_URL}/api/papers/${paperId}/extra-attempts/purchase?bundleId=${bundleId}`
-                : `${API_URL}/api/papers/${paperId}/extra-attempts/purchase`;
-
-            await axios.post(
-                url,
-                { attemptsCount: quantity, paymentReference },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
-
-            message.success(`Successfully purchased ${quantity} extra attempt${quantity > 1 ? 's' : ''}!`);
-            onPurchaseSuccess();
-            onClose();
-            setQuantity(1);
-
-            // Auto-refresh the page after a brief delay so the user sees the success message
-            setTimeout(() => {
-                window.location.reload();
-            }, 1200);
-        } catch (error: any) {
-            console.error('Purchase failed:', error);
-            const errorMsg = error?.response?.data?.message || error?.response?.data || 'Failed to purchase extra attempts. Please try again.';
-            message.error(typeof errorMsg === 'string' ? errorMsg : 'Failed to purchase extra attempts. Please try again.');
-        } finally {
-            setPurchasing(false);
-        }
-    };
 
     return (
         <>
@@ -168,7 +127,7 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
                 visible={showPayment}
                 amount={totalPrice}
                 description={`${quantity} extra attempt${quantity > 1 ? 's' : ''} purchase`}
-                onSuccess={handlePaymentSuccess}
+                order={{ kind: 'EXTRA_ATTEMPTS', paperId, bundleId: bundleId as number, attemptsCount: quantity }}
                 onClose={() => setShowPayment(false)}
             />
         </>

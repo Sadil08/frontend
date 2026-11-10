@@ -167,24 +167,6 @@ export default function CreateCustomBundlePage() {
         });
     };
 
-    // Handle Mock PayHere Payment Success
-    const handlePaymentSuccess = async (paymentReference: string) => {
-        if (!bundle) return;
-
-        setShowPayment(false);
-        setPurchasing(true);
-
-        try {
-            await customBundleService.purchaseBundle(bundle.id, paymentReference);
-            message.success('Bundle purchased! You can now access the papers.');
-            router.push('/dashboard');
-        } catch (error: any) {
-            message.error(error.response?.data?.message || 'Failed to purchase bundle');
-        } finally {
-            setPurchasing(false);
-        }
-    };
-
     // Purchase bundle (opens payment modal)
     const handlePurchaseClick = () => {
         if (!bundle || selectedPapers.size === 0) {
@@ -446,7 +428,7 @@ export default function CreateCustomBundlePage() {
                             visible={showPayment}
                             amount={totalPrice}
                             description={`Custom Bundle: ${bundle.name} (${selectedPapers.size} papers)`}
-                            onSuccess={handlePaymentSuccess}
+                            order={{ kind: 'CUSTOM_BUNDLE', customBundleId: bundle.id }}
                             onClose={() => setShowPayment(false)}
                         />
                     )}
