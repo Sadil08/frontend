@@ -91,6 +91,10 @@ export default function BundleDetailPage() {
             fetchBundleData(); // Refresh to get papers
         } catch (err: any) {
             console.error('Error purchasing bundle:', err);
+            if (err.response?.status === 402) {
+                message.warning('This bundle is not free. Add it to your cart and check out.');
+                return;
+            }
             message.error(err.response?.data?.message || 'Failed to purchase bundle');
         } finally {
             setPurchasing(false);
