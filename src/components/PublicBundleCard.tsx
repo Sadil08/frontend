@@ -24,12 +24,13 @@ import { ShoppingCartOutlined, CheckOutlined } from '@ant-design/icons';
  * PublicBundleCard Component
  * Displays bundle information for public listings (no purchase data)
  */
-export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle }) => {
+export const PublicBundleCard: React.FC<PublicBundleCardProps & { owned?: boolean }> = ({ bundle, owned = false }) => {
     const router = useRouter();
     const { addToCart, items } = useCart();
 
     const handleClick = () => {
-        router.push(`/bundles/${bundle.id}/papers`);
+        // Detail page: shows the buy/add-to-cart controls, and the papers once the bundle is owned.
+        router.push(`/bundles/${bundle.id}`);
     };
 
     const isInCart = items.some(item => item.id === bundle.id);
@@ -81,6 +82,15 @@ export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle }) =>
                         ${typeof bundle.price === 'number' ? bundle.price.toFixed(2) : '0.00'}
                     </span>
                 </div>
+                {owned ? (
+                    <Button
+                        icon={<CheckOutlined />}
+                        onClick={(e) => { e.stopPropagation(); router.push(`/bundles/${bundle.id}`); }}
+                        className="flex items-center text-green-600 border-green-600"
+                    >
+                        Owned · Open
+                    </Button>
+                ) : (
                 <Button
                     type={isInCart ? "default" : "primary"}
                     icon={isInCart ? <CheckOutlined /> : <ShoppingCartOutlined />}
@@ -89,6 +99,7 @@ export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle }) =>
                 >
                     {isInCart ? 'In Cart' : 'Add to Cart'}
                 </Button>
+                )}
             </div>
         </div>
     );

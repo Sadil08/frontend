@@ -21,7 +21,7 @@ export default function AttemptDetailsPage() {
     const paperId = Number(params.id);
 
     return (
-        <ProtectedRoute allowedRoles="STUDENT">
+        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
             <div className="min-h-screen bg-gray-50">
 
                 <div className="max-w-7xl mx-auto p-6">

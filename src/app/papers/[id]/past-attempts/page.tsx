@@ -132,7 +132,7 @@ export default function PastAttemptsPage() {
     // Loading State
     if (loading) {
         return (
-            <ProtectedRoute allowedRoles="STUDENT">
+            <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
                 <div className="page-wrapper">
                     <Header />
                     <div className="page-content">
@@ -153,7 +153,7 @@ export default function PastAttemptsPage() {
     // Error State
     if (error) {
         return (
-            <ProtectedRoute allowedRoles="STUDENT">
+            <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
                 <div className="page-wrapper">
                     <Header />
                     <div className="page-content max-w-4xl mx-auto">
@@ -181,7 +181,7 @@ export default function PastAttemptsPage() {
 
     console.log('PastAttemptsPage - rendering success state'); // Debug logging
     return (
-        <ProtectedRoute allowedRoles="STUDENT">
+        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
             <div className="page-wrapper">
 
 

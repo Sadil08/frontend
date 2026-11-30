@@ -9,11 +9,29 @@ export interface CreatePaperBody {
   type: PaperType;
 }
 
+export interface McqOptionInput {
+  text: string;
+  correct: boolean;
+}
+
 export interface AddQuestionBody {
   text: string;
   type: QuestionType;
   marks?: number;
   correctAnswerText?: string;
+  imageUrl?: string;
+  modelAnswerImageUrl?: string;
+  options?: McqOptionInput[];
+}
+
+export interface ExtractResult {
+  imageUrl: string;
+  extractedText: string;
+}
+
+export interface UpdatePaperBody {
+  name: string;
+  description?: string;
 }
 
 export interface AssignBody {
@@ -37,8 +55,28 @@ export const schoolPaperService = {
   create: async (body: CreatePaperBody): Promise<SchoolPaperDto> =>
     (await apiClient.post<SchoolPaperDto>('/api/school/papers', body)).data,
 
+  update: async (id: number, body: UpdatePaperBody): Promise<SchoolPaperDto> =>
+    (await apiClient.put<SchoolPaperDto>(`/api/school/papers/${id}`, body)).data,
+
   addQuestion: async (id: number, body: AddQuestionBody): Promise<SchoolQuestionDto> =>
     (await apiClient.post<SchoolQuestionDto>(`/api/school/papers/${id}/questions`, body)).data,
+
+  updateQuestion: async (id: number, questionId: number, body: AddQuestionBody): Promise<SchoolQuestionDto> =>
+    (await apiClient.put<SchoolQuestionDto>(`/api/school/papers/${id}/questions/${questionId}`, body)).data,
+
+  deleteQuestion: async (id: number, questionId: number): Promise<void> => {
+    await apiClient.delete(`/api/school/papers/${id}/questions/${questionId}`);
+  },
+
+  /** Upload a question/model-answer image → stored + AI-extracted text. docType: 'question' | 'answer'. */
+  extract: async (id: number, file: File, docType: 'question' | 'answer'): Promise<ExtractResult> => {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await apiClient.post<ExtractResult>(`/api/school/papers/${id}/extract`, form, {
+      params: { docType },
+    });
+    return res.data;
+  },
 
   approve: async (id: number): Promise<SchoolPaperDto> =>
     (await apiClient.post<SchoolPaperDto>(`/api/school/papers/${id}/approve`)).data,
@@ -57,6 +95,9 @@ export const attemptReviewService = {
 
   answers: async (attemptId: number): Promise<AttemptAnswerReviewDto[]> =>
     (await apiClient.get<AttemptAnswerReviewDto[]>(`/api/school/attempts/${attemptId}/answers`)).data,
+
+  retryAiMarking: async (attemptId: number): Promise<SchoolAttemptReviewDto> =>
+    (await apiClient.post<SchoolAttemptReviewDto>(`/api/school/attempts/${attemptId}/ai-mark`)).data,
 
   override: async (attemptId: number, mark: number, note: string): Promise<SchoolAttemptReviewDto> =>
     (await apiClient.post<SchoolAttemptReviewDto>(`/api/school/attempts/${attemptId}/override`, { mark, note })).data,

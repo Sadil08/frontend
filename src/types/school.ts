@@ -26,6 +26,7 @@ export interface SchoolEnrolmentDto {
   studentId: number;
   studentName?: string;
   studentEmail?: string;
+  className?: string;
   status: EnrolmentStatus;
 }
 
@@ -63,12 +64,24 @@ export interface SchoolPaperDto {
   resultsReleased: boolean;
 }
 
+export interface McqOption {
+  id: number;
+  keyLabel?: string;
+  text: string;
+  correct?: boolean; // present only in the teacher view; never on the student endpoint
+  orderIndex?: number;
+}
+
 export interface SchoolQuestionDto {
   id: number;
   text: string;
   type: QuestionType;
   marks?: number;
   correctAnswerText?: string;
+  imageUrl?: string;
+  // Teacher view only — never populated on the student-facing endpoint.
+  modelAnswerImageUrl?: string;
+  options?: McqOption[];
 }
 
 export interface SchoolAttemptDto {
@@ -80,11 +93,38 @@ export interface SchoolAttemptDto {
   startedAt?: string | null;
 }
 
+export interface StudentResultOption {
+  id: number;
+  keyLabel?: string;
+  text: string;
+  correct: boolean;
+  selected: boolean;
+}
+
+export interface StudentAnswerResultDto {
+  questionId: number;
+  questionText?: string;
+  type?: QuestionType;
+  maxMarks?: number | null;
+  marksAwarded?: number | null;
+  answerText?: string | null;
+  imageUrl?: string | null;
+  aiFeedback?: string | null;
+  correctAnswerText?: string | null;
+  modelAnswerImageUrl?: string | null;
+  selectedOptionId?: number | null;
+  options?: StudentResultOption[];
+}
+
 export interface StudentAttemptResultDto {
   attemptId: number;
   status: string;
   released: boolean;
+  aiMarkingStatus?: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED' | null;
+  overallFeedback?: string | null;
   mark?: number | null;
+  totalMarks?: number | null;
+  answers?: StudentAnswerResultDto[];
 }
 
 /** One question + the student's answer for the teacher review drawer (incl. marking scheme). */
@@ -112,4 +152,8 @@ export interface SchoolAttemptReviewDto {
   teacherOverrideNote?: string | null;
   effectiveMark?: number | null;
   timeTakenMinutes?: number | null;
+  aiMarkingStatus?: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED' | null;
+  aiMarkingError?: string | null;
+  aiOverallFeedback?: string | null;
+  aiFlagged?: boolean;
 }

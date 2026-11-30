@@ -26,6 +26,17 @@ export default function BundlePapers() {
     useEffect(() => {
         const fetchData = async () => {
             try {
+                // Only owners can attempt papers; everyone else goes to the detail page (buy / log in).
+                try {
+                    const mine = await bundleService.getMyBundles();
+                    if (!mine.some(b => b.bundleId === Number(id))) {
+                        router.replace(`/bundles/${id}`);
+                        return;
+                    }
+                } catch {
+                    router.replace(`/bundles/${id}`);
+                    return;
+                }
                 const bundleData = await bundleService.getBundle(Number(id));
                 setBundle(bundleData);
                 const papersData = bundleData.papers || [];

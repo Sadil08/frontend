@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Card, Typography, Input, Button, message, Result, Spin, Space, Tag, Modal, Alert, Statistic, Upload } from 'antd';
+import { Card, Typography, Input, Button, message, Result, Spin, Space, Tag, Modal, Alert, Statistic, Upload, Radio } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { studentSchoolService } from '@/services/studentSchoolService';
@@ -30,6 +30,7 @@ function AttemptInner() {
   const [questions, setQuestions] = useState<SchoolQuestionDto[]>([]);
   const [attempt, setAttempt] = useState<SchoolAttemptDto | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [mcqAnswers, setMcqAnswers] = useState<Record<number, number>>({}); // questionId -> selected optionId
   const [result, setResult] = useState<StudentAttemptResultDto | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingQ, setUploadingQ] = useState<number | null>(null);
@@ -51,6 +52,13 @@ function AttemptInner() {
         return;
       }
       if (p.examWindowEnd && now > new Date(p.examWindowEnd).getTime()) {
+        // The window is closed, but a student who already submitted must still reach their result.
+        const done = await studentSchoolService.start(paperId).catch(() => null);
+        if (done && done.status && done.status !== 'IN_PROGRESS') {
+          setAttempt(done);
+          setResult(await studentSchoolService.result(done.id));
+          return;
+        }
         setNotOpen('The exam window for this paper has closed.');
         return;
       }
@@ -78,9 +86,16 @@ function AttemptInner() {
     setSubmitting(true);
     try {
       for (const q of questions) {
-        const text = answers[q.id];
-        if (text && text.trim()) {
-          await studentSchoolService.answer(attempt.id, q.id, text);
+        if (q.type === 'MCQ') {
+          const optId = mcqAnswers[q.id];
+          if (optId != null) {
+            await studentSchoolService.answer(attempt.id, q.id, '', optId);
+          }
+        } else {
+          const text = answers[q.id];
+          if (text && text.trim()) {
+            await studentSchoolService.answer(attempt.id, q.id, text);
+          }
         }
       }
       const submitted = await studentSchoolService.submit(attempt.id);
@@ -92,7 +107,7 @@ function AttemptInner() {
     } finally {
       setSubmitting(false);
     }
-  }, [attempt, questions, answers]);
+  }, [attempt, questions, answers, mcqAnswers]);
 
   // keep a ref so the countdown can trigger auto-submit without re-subscribing
   submitRef.current = submit;
@@ -137,6 +152,17 @@ function AttemptInner() {
     });
   };
 
+  // Written answers are AI-marked in the background: refresh the result until it settles.
+  const markingPending = result?.aiMarkingStatus === 'PENDING' || result?.aiMarkingStatus === 'RUNNING';
+  const resultAttemptId = result?.attemptId;
+  useEffect(() => {
+    if (!markingPending || !resultAttemptId) return;
+    const t = setTimeout(async () => {
+      try { setResult(await studentSchoolService.result(resultAttemptId)); } catch { /* toasted */ }
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [markingPending, resultAttemptId, result]);
+
   if (loading) {
     return <div className="min-h-[50vh] flex items-center justify-center"><Spin size="large" /></div>;
   }
@@ -152,15 +178,86 @@ function AttemptInner() {
 
   if (result) {
     return (
-      <div className="max-w-2xl mx-auto p-6">
+      <div className="max-w-3xl mx-auto p-6">
         <Result
           status={result.released ? 'success' : 'info'}
-          title={result.released ? `Your mark: ${result.mark ?? '—'}` : 'Submitted'}
+          title={result.released
+            ? (result.mark != null
+              ? `Your mark: ${result.mark}${result.totalMarks != null ? ` / ${result.totalMarks}` : ''}`
+              : 'Results released — your mark is not ready yet')
+            : 'Submitted'}
           subTitle={result.released
-            ? 'Your teacher has released the results.'
+            ? (result.mark != null ? 'Your teacher has released the results.' : 'Your written answers are still being marked.')
             : 'Your answers were submitted. Results will appear once your teacher releases them.'}
           extra={<Button type="primary" onClick={() => router.push('/student')}>Back to dashboard</Button>}
         />
+
+        {(result.aiMarkingStatus === 'PENDING' || result.aiMarkingStatus === 'RUNNING') && (
+          <Alert type="info" showIcon className="mb-4" message="Marking your written answers…"
+            description="This usually takes under a minute. This page updates automatically." />
+        )}
+        {result.aiMarkingStatus === 'FAILED' && (
+          <Alert type="warning" showIcon className="mb-4" message="Automatic marking of your written answers is delayed"
+            description="Your teacher has been given a way to mark them. Your submission is safe." />
+        )}
+        {result.released && result.overallFeedback && (
+          <Card size="small" title="Overall feedback" className="mb-4">
+            <Paragraph className="!mb-0" style={{ whiteSpace: 'pre-wrap' }}>{result.overallFeedback}</Paragraph>
+          </Card>
+        )}
+
+        {result.released && result.answers && result.answers.length > 0 && (
+          <Space direction="vertical" size="middle" className="w-full mt-4">
+            <Title level={4}>Question breakdown</Title>
+            {result.answers.map((a, i) => {
+              const correctMcq = a.type === 'MCQ'
+                ? (a.options || []).find((o) => o.correct)
+                : undefined;
+              const gotItRight = a.maxMarks != null && a.marksAwarded === a.maxMarks;
+              return (
+                <Card key={a.questionId} size="small"
+                  title={<Space>
+                    <span>Question {i + 1}</span>
+                    <Tag color={gotItRight ? 'green' : (a.marksAwarded ? 'orange' : 'red')}>
+                      {a.marksAwarded ?? 0}{a.maxMarks != null ? ` / ${a.maxMarks}` : ''} marks
+                    </Tag>
+                  </Space>}>
+                  {a.questionText && <Paragraph className="!mb-2">{a.questionText}</Paragraph>}
+
+                  {a.type === 'MCQ' ? (
+                    <Space direction="vertical" className="w-full">
+                      {(a.options || []).map((o) => (
+                        <div key={o.id}>
+                          <Tag color={o.correct ? 'green' : (o.selected ? 'red' : 'default')}>
+                            {o.keyLabel ? `${o.keyLabel}. ` : ''}{o.text}
+                          </Tag>
+                          {o.selected && <Typography.Text type="secondary"> — your answer</Typography.Text>}
+                          {o.correct && !o.selected && <Typography.Text type="secondary"> — correct answer</Typography.Text>}
+                        </div>
+                      ))}
+                    </Space>
+                  ) : (
+                    <>
+                      <Paragraph className="!mb-1">
+                        <strong>Your answer:</strong> {a.answerText || <em>(no answer)</em>}
+                      </Paragraph>
+                      {a.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={a.imageUrl} alt="Your answer" style={{ maxHeight: 200, borderRadius: 6, border: '1px solid #eee', marginBottom: 8 }} />
+                      )}
+                      {a.aiFeedback && <Paragraph type="secondary" className="!mb-1"><strong>Feedback:</strong> {a.aiFeedback}</Paragraph>}
+                      {a.correctAnswerText && <Paragraph type="secondary" className="!mb-1"><strong>Model answer:</strong> {a.correctAnswerText}</Paragraph>}
+                      {a.modelAnswerImageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={a.modelAnswerImageUrl} alt="Model answer" style={{ maxHeight: 200, borderRadius: 6, border: '1px solid #eee' }} />
+                      )}
+                    </>
+                  )}
+                </Card>
+              );
+            })}
+          </Space>
+        )}
       </div>
     );
   }
@@ -190,18 +287,38 @@ function AttemptInner() {
       <Space direction="vertical" size="large" className="w-full">
         {questions.map((q, i) => (
           <Card key={q.id} title={<>Question {i + 1} {q.marks ? <Tag>{q.marks} marks</Tag> : null}</>}>
-            <Paragraph>{q.text}</Paragraph>
-            <Space className="mb-2">
-              <Upload accept="image/*" showUploadList={false} maxCount={1}
-                beforeUpload={(file) => uploadImage(q.id, file as File)}>
-                <Button icon={<UploadOutlined />} loading={uploadingQ === q.id} size="small">
-                  Upload handwritten answer
-                </Button>
-              </Upload>
-              <Typography.Text type="secondary">We&apos;ll read your handwriting — edit the text if needed.</Typography.Text>
-            </Space>
-            <Input.TextArea rows={5} placeholder="Type your answer, or upload a photo above…" value={answers[q.id] || ''}
-              onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
+            {q.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={q.imageUrl} alt={`Question ${i + 1}`}
+                style={{ maxWidth: '100%', maxHeight: 320, marginBottom: 12, borderRadius: 6, border: '1px solid #eee' }} />
+            )}
+            {q.text && <Paragraph>{q.text}</Paragraph>}
+            {q.type === 'MCQ' ? (
+              <Radio.Group value={mcqAnswers[q.id]}
+                onChange={(e) => setMcqAnswers((m) => ({ ...m, [q.id]: e.target.value }))}>
+                <Space direction="vertical">
+                  {(q.options || []).map((opt) => (
+                    <Radio key={opt.id} value={opt.id}>
+                      {opt.keyLabel ? `${opt.keyLabel}. ` : ''}{opt.text}
+                    </Radio>
+                  ))}
+                </Space>
+              </Radio.Group>
+            ) : (
+              <>
+                <Space className="mb-2">
+                  <Upload accept="image/*" showUploadList={false} maxCount={1}
+                    beforeUpload={(file) => uploadImage(q.id, file as File)}>
+                    <Button icon={<UploadOutlined />} loading={uploadingQ === q.id} size="small">
+                      Upload handwritten answer
+                    </Button>
+                  </Upload>
+                  <Typography.Text type="secondary">We&apos;ll read your handwriting — edit the text if needed.</Typography.Text>
+                </Space>
+                <Input.TextArea rows={5} placeholder="Type your answer, or upload a photo above…" value={answers[q.id] || ''}
+                  onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
+              </>
+            )}
           </Card>
         ))}
         {questions.length === 0 && <Card>No questions in this paper.</Card>}

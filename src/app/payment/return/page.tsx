@@ -95,7 +95,7 @@ function ReturnContent() {
 
 export default function PaymentReturnPage() {
     return (
-        <ProtectedRoute allowedRoles="STUDENT">
+        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
             <Suspense fallback={<Spin />}>
                 <ReturnContent />
             </Suspense>

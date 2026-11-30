@@ -10,7 +10,7 @@ import { PublicBundleCard } from '@/components/PublicBundleCard';
 import BundleFilters from '@/components/BundleFilters';
 import { useBundles } from '@/hooks/useBundles';
 import { useAuth } from '@/context/AuthContext';
-import { BundleFilterParams } from '@/services/bundleService';
+import { BundleFilterParams, bundleService } from '@/services/bundleService';
 
 import { PublicCustomBundleCard } from '@/components/PublicCustomBundleCard';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
@@ -21,6 +21,7 @@ function BundlesContent() {
   const searchParams = useSearchParams();
   const [isMobile, setIsMobile] = useState(false);
   const [communityBundles, setCommunityBundles] = useState<CustomBundleDto[]>([]);
+  const [ownedIds, setOwnedIds] = useState<Set<number>>(new Set());
 
   // Parse filters from URL
   const filters: BundleFilterParams = useMemo(() => {
@@ -60,6 +61,14 @@ function BundlesContent() {
 
     return params;
   }, [searchParams]);
+
+  // Bundles the signed-in student already owns (shown as "Owned" instead of "Add to Cart").
+  useEffect(() => {
+    if (!user) { setOwnedIds(new Set()); return; }
+    bundleService.getMyBundles()
+      .then(mine => setOwnedIds(new Set(mine.map(b => b.bundleId))))
+      .catch(() => setOwnedIds(new Set()));
+  }, [user]);
 
   useEffect(() => {
     // Fetch community bundles
@@ -106,8 +115,9 @@ function BundlesContent() {
     router.push('/bundles');
   };
 
-  const activeFilterCount = Object.values(filters).filter(
-    (value) => value !== undefined && value !== null && value !== '' && typeof value !== 'function'
+  // page/size are pagination, not user-selected filters
+  const activeFilterCount = Object.entries(filters).filter(
+    ([key, value]) => key !== 'page' && key !== 'size' && value !== undefined && value !== null && value !== '' && typeof value !== 'function'
   ).length;
 
   useEffect(() => {
@@ -222,7 +232,7 @@ function BundlesContent() {
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
                   {bundles.map((bundle) => (
-                    <PublicBundleCard key={bundle.id} bundle={bundle} />
+                    <PublicBundleCard key={bundle.id} bundle={bundle} owned={ownedIds.has(bundle.id)} />
                   ))}
                 </div>
 

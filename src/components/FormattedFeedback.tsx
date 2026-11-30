@@ -43,6 +43,10 @@ export const FormattedFeedback: React.FC<FormattedFeedbackProps> = ({ content, c
     return (
         <div className={`formatted-feedback prose prose-sm max-w-none ${className}`}>
             <ReactMarkdown
+                // Model output is untrusted: never render images or links (markdown exfiltration / phishing vector).
+                disallowedElements={['img', 'a']}
+                unwrapDisallowed
+                skipHtml
                 remarkPlugins={[remarkMath]}
                 rehypePlugins={[rehypeKatex]}
                 components={{

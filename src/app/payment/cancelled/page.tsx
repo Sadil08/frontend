@@ -8,7 +8,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 export default function PaymentCancelledPage() {
     const router = useRouter();
     return (
-        <ProtectedRoute allowedRoles="STUDENT">
+        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
             <Result
                 status="warning"
                 title="Payment cancelled"

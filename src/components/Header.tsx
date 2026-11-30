@@ -50,10 +50,15 @@ const Header: React.FC = () => {
   const mobileMenuContent = (
     <div className="flex flex-col space-y-4 pt-4">
       <Link href="/" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/')} text-lg`}>Home</Link>
+      {!user && (
+        <Link href="/bundles" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/bundles')} text-lg`}>Bundles</Link>
+      )}
       {user && user.role === 'STUDENT' && (
         <>
           <Link href="/bundles" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/bundles')} text-lg`}>Bundles</Link>
           <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/dashboard')} text-lg`}>Dashboard</Link>
+          <Link href="/student" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student')} text-lg`}>My Classes</Link>
+          <Link href="/student/join" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student/join')} text-lg`}>Join Class</Link>
           {/* WALLET_DISABLED: Wallet nav link hidden */}
           {/* <Link href="/wallet" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/wallet')} text-lg`}>Wallet</Link> */}
           <Link href="/feedback" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/feedback')} text-lg`}>Feedback</Link>
@@ -84,7 +89,11 @@ const Header: React.FC = () => {
       )}
       {user && user.role === 'SCHOOL_STUDENT' && (
         <>
+          <Link href="/bundles" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/bundles')} text-lg`}>Bundles</Link>
+          <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/dashboard')} text-lg`}>My Papers</Link>
+          <Link href="/student" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student')} text-lg`}>My Classes</Link>
           <Link href="/student/join" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student/join')} text-lg`}>Join Class</Link>
+          <Link href="/feedback" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/feedback')} text-lg`}>Feedback</Link>
         </>
       )}
       {!user && (
@@ -114,10 +123,15 @@ const Header: React.FC = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
             <Link href="/" className={`${isActive('/')} transition-colors duration-200`}>Home</Link>
+            {!user && (
+              <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
+            )}
             {user && user.role === 'STUDENT' && (
               <>
                 <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
                 <Link href="/dashboard" className={`${isActive('/dashboard')} transition-colors duration-200`}>Dashboard</Link>
+                <Link href="/student" className={`${isActive('/student')} transition-colors duration-200`}>My Classes</Link>
+                <Link href="/student/join" className={`${isActive('/student/join')} transition-colors duration-200`}>Join Class</Link>
                 {/* WALLET_DISABLED: Wallet nav link hidden */}
                 {/* <Link href="/wallet" className={`${isActive('/wallet')} transition-colors duration-200`}>Wallet</Link> */}
                 <Link href="/feedback" className={`${isActive('/feedback')} transition-colors duration-200`}>Feedback</Link>
@@ -148,8 +162,11 @@ const Header: React.FC = () => {
             )}
             {user && user.role === 'SCHOOL_STUDENT' && (
               <>
-                <Link href="/student" className={`${isActive('/student')} transition-colors duration-200`}>Dashboard</Link>
+                <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
+                <Link href="/dashboard" className={`${isActive('/dashboard')} transition-colors duration-200`}>My Papers</Link>
+                <Link href="/student" className={`${isActive('/student')} transition-colors duration-200`}>My Classes</Link>
                 <Link href="/student/join" className={`${isActive('/student/join')} transition-colors duration-200`}>Join Class</Link>
+                <Link href="/feedback" className={`${isActive('/feedback')} transition-colors duration-200`}>Feedback</Link>
               </>
             )}
           </nav>
@@ -158,7 +175,7 @@ const Header: React.FC = () => {
           <div className="flex items-center space-x-4">
             {user ? (
               <>
-                {user.role === 'STUDENT' && (
+                {(user.role === 'STUDENT' || user.role === 'SCHOOL_STUDENT') && (
                   <Link href="/cart" className="text-secondary-500 hover:text-primary-600 transition-colors relative mr-4">
                     <Badge count={cartCount} size="small" offset={[0, 0]}>
                       <ShoppingCartOutlined style={{ fontSize: '20px' }} />
@@ -168,7 +185,7 @@ const Header: React.FC = () => {
                 <Dropdown menu={{ items: menuItems }} placement="bottomRight" arrow>
                   <div className="flex items-center space-x-2 cursor-pointer hover:bg-secondary-50 p-2 rounded-lg transition-colors">
                     <Avatar size="small" icon={<UserOutlined />} className="bg-primary-100 text-primary-600" />
-                    <span className="text-sm font-medium text-secondary-700 hidden sm:block">{user.email}</span>
+                    <span className="text-sm font-medium text-secondary-700 hidden sm:block">{user.name || user.email}</span>
                   </div>
                 </Dropdown>
               </>

@@ -22,8 +22,10 @@ export const studentSchoolService = {
   start: async (paperId: number): Promise<SchoolAttemptDto> =>
     (await apiClient.post<SchoolAttemptDto>('/api/student/attempts/start', { paperId })).data,
 
-  answer: async (attemptId: number, questionId: number, answerText: string): Promise<void> => {
-    await apiClient.post(`/api/student/attempts/${attemptId}/answers`, { questionId, answerText });
+  answer: async (attemptId: number, questionId: number, answerText: string,
+      selectedOptionId?: number): Promise<void> => {
+    await apiClient.post(`/api/student/attempts/${attemptId}/answers`,
+      { questionId, answerText, selectedOptionId });
   },
 
   /** Upload a handwritten answer image; returns the AI-extracted text (and stored image URL). */

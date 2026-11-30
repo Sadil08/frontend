@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import ProtectedRoute from '@/components/ProtectedRoute';
+import { useAuth } from '@/context/AuthContext';
 import { BundleCard } from '@/components/BundleCard';
 import { CustomBundleCard } from '@/components/CustomBundleCard';
 import { BundleCardSkeleton } from '@/components/LoadingSkeleton';
@@ -17,6 +18,7 @@ import { message, Tag } from 'antd';
  * Student dashboard showing purchased bundles
  */
 export default function DashboardPage() {
+    const { user } = useAuth();
   const router = useRouter();
   const [bundles, setBundles] = useState<StudentBundleAccess[]>([]);
   const [customBundles, setCustomBundles] = useState<CustomBundleDto[]>([]);
@@ -47,12 +49,12 @@ export default function DashboardPage() {
   };
 
   return (
-    <ProtectedRoute allowedRoles="STUDENT">
+    <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
       <div className="page-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header */}
         <div className="mb-10 animate-slide-up">
           <h1 className="text-3xl md:text-4xl font-extrabold text-secondary-900 mb-3">
-            Welcome back, Student!
+            Welcome back, {user?.name || 'Student'}!
           </h1>
           <p className="text-secondary-600 text-lg max-w-2xl">
             Track your progress, access your purchased bundles, and continue your learning journey.

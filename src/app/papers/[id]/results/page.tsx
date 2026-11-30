@@ -112,7 +112,7 @@ function ResultsContent() {
     const performancePercentage = getPerformancePercentage();
 
     return (
-        <ProtectedRoute allowedRoles="STUDENT">
+        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
             <div className="page-wrapper">
 
 

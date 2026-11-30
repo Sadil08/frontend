@@ -73,8 +73,9 @@ export const BundleFilters: React.FC<BundleFiltersProps> = ({
         onFilterChange({ ...filters, [key]: value });
     };
 
-    const activeFilterCount = Object.values(filters).filter(
-        (value) => value !== undefined && value !== null && value !== ''
+    // page/size are pagination, not user-selected filters
+    const activeFilterCount = Object.entries(filters).filter(
+        ([key, value]) => key !== 'page' && key !== 'size' && value !== undefined && value !== null && value !== ''
     ).length;
 
     const filterContent = (
