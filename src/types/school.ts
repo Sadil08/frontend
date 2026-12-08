@@ -121,6 +121,7 @@ export interface StudentAttemptResultDto {
   status: string;
   released: boolean;
   aiMarkingStatus?: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED' | null;
+  reviewPending?: boolean;
   overallFeedback?: string | null;
   mark?: number | null;
   totalMarks?: number | null;

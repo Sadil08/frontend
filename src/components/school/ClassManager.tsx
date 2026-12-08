@@ -27,7 +27,7 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
   const [assignOpen, setAssignOpen] = useState(false);
   const [enrolOpen, setEnrolOpen] = useState(false);
   const [form] = Form.useForm<{ id: string }>();
-  const [enrolForm] = Form.useForm<{ studentId: string }>();
+  const [enrolForm] = Form.useForm<{ email: string }>();
 
   const refresh = useCallback(async () => {
     if (!classId) return;
@@ -169,12 +169,12 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
         onCancel={() => setEnrolOpen(false)}
         onOk={async () => {
           const v = await enrolForm.validateFields();
-          await act(() => enrolmentReviewService.directEnrol(classId, Number(v.studentId)), 'Student enrolled');
+          await act(() => enrolmentReviewService.directEnrol(classId, v.email), 'Student enrolled');
           setEnrolOpen(false); enrolForm.resetFields();
         }}>
         <Form form={enrolForm} layout="vertical">
-          <Form.Item name="studentId" label="Student user id" rules={[{ required: true, message: 'Required' }]}>
-            <Input placeholder="e.g. 77" />
+          <Form.Item name="email" label="Student Email" rules={[{ required: true, type: 'email', message: 'Required' }]}>
+            <Input placeholder="student@example.com" />
           </Form.Item>
         </Form>
       </Modal>

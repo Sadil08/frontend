@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Card, Typography, Table, Button, Tag, Modal, Form, Input, Select, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { schoolPaperService } from '@/services/schoolPaperService';
@@ -13,6 +13,7 @@ const statusColor: Record<string, string> = { DRAFT: 'default', APPROVED: 'blue'
 
 /** Shared paper list + create, used by the SCHOOL_ADMIN and TEACHER consoles. */
 export default function PaperList({ basePath }: { basePath: string }) {
+  const router = useRouter();
   const [papers, setPapers] = useState<SchoolPaperDto[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -38,11 +39,12 @@ export default function PaperList({ basePath }: { basePath: string }) {
     try {
       const v = await form.validateFields();
       setSubmitting(true);
-      await schoolPaperService.create({ name: v.name, description: v.description, type: v.type });
-      message.success('Paper created (draft)');
+      const created = await schoolPaperService.create({ name: v.name, description: v.description, type: v.type });
+      message.success('Paper created — now add your questions');
       setOpen(false);
       form.resetFields();
-      fetchPapers();
+      // Drop the teacher straight onto the paper so it's obvious where questions are added.
+      router.push(`${basePath}/${created.id}`);
     } catch (e: any) {
       if (e?.errorFields) return;
     } finally {
@@ -53,7 +55,7 @@ export default function PaperList({ basePath }: { basePath: string }) {
   const columns = [
     {
       title: 'Name', dataIndex: 'name', key: 'name',
-      render: (name: string, r: SchoolPaperDto) => <Link href={`${basePath}/${r.id}`}>{name}</Link>,
+      render: (name: string) => <span className="text-primary-600 font-medium">{name}</span>,
     },
     { title: 'Type', dataIndex: 'type', key: 'type', width: 100 },
     {
@@ -73,7 +75,9 @@ export default function PaperList({ basePath }: { basePath: string }) {
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New paper</Button>
       </div>
       <Card>
-        <Table rowKey="id" loading={loading} columns={columns} dataSource={papers} pagination={{ pageSize: 20 }} />
+        <Table rowKey="id" loading={loading} columns={columns} dataSource={papers} pagination={{ pageSize: 20 }}
+          rowClassName={() => 'cursor-pointer'}
+          onRow={(r) => ({ onClick: () => router.push(`${basePath}/${r.id}`) })} />
       </Card>
 
       <Modal title="New paper" open={open} onOk={handleCreate} confirmLoading={submitting}

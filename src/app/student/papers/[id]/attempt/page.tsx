@@ -184,10 +184,10 @@ function AttemptInner() {
           title={result.released
             ? (result.mark != null
               ? `Your mark: ${result.mark}${result.totalMarks != null ? ` / ${result.totalMarks}` : ''}`
-              : 'Results released — your mark is not ready yet')
+              : (result.reviewPending ? 'Results released — your teacher is reviewing your paper' : 'Results released — your mark is not ready yet'))
             : 'Submitted'}
           subTitle={result.released
-            ? (result.mark != null ? 'Your teacher has released the results.' : 'Your written answers are still being marked.')
+            ? (result.mark != null ? 'Your teacher has released the results.' : (result.reviewPending ? 'Your mark will appear here as soon as your teacher has checked it.' : 'Your written answers are still being marked.'))
             : 'Your answers were submitted. Results will appear once your teacher releases them.'}
           extra={<Button type="primary" onClick={() => router.push('/student')}>Back to dashboard</Button>}
         />

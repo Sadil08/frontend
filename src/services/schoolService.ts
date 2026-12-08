@@ -45,8 +45,8 @@ export const enrolmentReviewService = {
   reject: async (classId: number, enrolmentId: number): Promise<SchoolEnrolmentDto> =>
     (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/${enrolmentId}/reject`)).data,
 
-  directEnrol: async (classId: number, studentId: number): Promise<SchoolEnrolmentDto> =>
-    (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/students/${studentId}`)).data,
+  directEnrol: async (classId: number, email: string): Promise<SchoolEnrolmentDto> =>
+    (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/direct`, { email })).data,
 };
 
 /** B1: teacher invites (SCHOOL_ADMIN). */

@@ -237,7 +237,7 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
                 title: 'AI mark', key: 'ai', width: 130,
                 render: (_: unknown, r: SchoolAttemptReviewDto) => {
                   const flag = r.aiFlagged
-                    ? <Tooltip title="The answer contained text that looks like an instruction to the marker. Marks follow the marking scheme; please review."><Tag color="warning">Flagged</Tag></Tooltip>
+                    ? <Tooltip title="An answer contained text aimed at the AI marker. Treat the AI marks as unreliable. The student cannot see a mark until you set one in the review drawer."><Tag color="warning">Flagged</Tag></Tooltip>
                     : null;
                   if (r.aiMarkingStatus === 'PENDING' || r.aiMarkingStatus === 'RUNNING') return <>{flag}<Tag color="processing">Marking…</Tag></>;
                   if (r.aiMarkingStatus === 'FAILED') {
