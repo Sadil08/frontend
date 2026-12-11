@@ -4,6 +4,7 @@ import React from 'react';
 import { AttemptAnswer } from '@/types';
 import { ImageLightbox } from './ImageLightbox';
 import { FormattedFeedback } from './FormattedFeedback';
+import { API_URL } from '@/utils/apiUrl';
 
 /**
  * Props for ResultsCard component
@@ -82,7 +83,7 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
     const getFullImageUrl = (path?: string) => {
         if (!path) return '';
         if (path.startsWith('http')) return path;
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+        const baseUrl = API_URL;
         const separator = path.startsWith('/') ? '' : '/';
         return `${baseUrl}${separator}${path}`;
     };

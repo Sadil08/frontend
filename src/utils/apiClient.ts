@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { message } from 'antd';
+import { API_URL } from '@/utils/apiUrl';
 
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: API_URL,
 });
 
 const isBrowser = () => typeof window !== 'undefined';

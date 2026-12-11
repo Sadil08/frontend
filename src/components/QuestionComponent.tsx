@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, Radio, Input, Space } from 'antd';
 import { ImageLightbox } from './ImageLightbox';
+import { API_URL } from '@/utils/apiUrl';
 
 interface Option {
     id: number;
@@ -33,7 +34,7 @@ export const QuestionComponent: React.FC<QuestionComponentProps> = ({
     const getFullImageUrl = (url?: string) => {
         if (!url) return '';
         if (url.startsWith('http')) return url;
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+        const baseUrl = API_URL;
         return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
     };
 

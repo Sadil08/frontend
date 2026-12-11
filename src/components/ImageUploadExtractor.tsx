@@ -4,6 +4,7 @@ import { UploadOutlined, DatabaseOutlined, SyncOutlined } from '@ant-design/icon
 import type { UploadFile } from 'antd/es/upload/interface';
 import { useUploadLimit } from '@/hooks/useUploadLimit';
 import { compressImage, formatFileSize, COMPRESSION_PRESETS } from '@/utils/imageCompressor';
+import { API_URL } from '@/utils/apiUrl';
 
 interface ImageUploadExtractorProps {
     endpoint: string;
@@ -158,7 +159,7 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
             });
 
             const token = localStorage.getItem('token');
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'}${endpoint}`, {
+            const response = await fetch(`${API_URL}${endpoint}`, {
                 method: 'POST',
                 headers: {
                     ...(token ? { 'Authorization': `Bearer ${token}` } : {}),

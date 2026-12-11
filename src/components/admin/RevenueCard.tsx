@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { Card, Statistic, message } from 'antd';
 import { DollarCircleOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import axios from 'axios';
+import { API_URL } from '@/utils/apiUrl';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 export const RevenueCard: React.FC = () => {
     const [revenue, setRevenue] = useState<number>(0);
