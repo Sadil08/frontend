@@ -125,6 +125,9 @@ export interface PaperDto {
   totalMarks?: number;
   /** YouTube video URL for paper explanation */
   videoUrl?: string;
+  /** Set by the paper search: the paper is in a past-paper bundle */
+  pastPaper?: boolean;
+  examTypes?: string[];
 }
 
 /**
