@@ -221,7 +221,7 @@ function ResultsContent() {
                                             <br /><br />
                                             <strong>☕ Feel free to grab a coffee!</strong>
                                             <br />
-                                            Your results will be saved automatically. You can check back later in "Past Attempts".
+                                            Your results will be saved automatically. You can check back later in &quot;Past Attempts&quot;.
                                         </p>
 
                                         {/* Manual Retry Trigger for Stuck Attempts */}

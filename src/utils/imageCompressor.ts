@@ -169,3 +169,21 @@ export const COMPRESSION_PRESETS = {
         format: 'image/jpeg' as const
     }
 } as const;
+
+/**
+ * Shrinks a photo before upload. Never blocks the upload: a file that is not an image, cannot be
+ * decoded here (some phone formats), or would not get smaller is sent as it is.
+ */
+export async function shrinkForUpload(
+    file: File,
+    options: CompressionOptions,
+    compress: typeof compressImage = compressImage
+): Promise<File> {
+    if (!file.type.startsWith('image/')) return file;
+    try {
+        const { file: smaller } = await compress(file, options);
+        return smaller.size < file.size ? smaller : file;
+    } catch {
+        return file;
+    }
+}

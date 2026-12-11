@@ -52,7 +52,7 @@ export default function TopUpModal({ isOpen, onClose, onSuccess }: TopUpModalPro
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
             <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl animate-in fade-in zoom-in duration-200">
                 <h3 className="text-2xl font-bold mb-2">Top Up Wallet</h3>
-                <p className="text-gray-500 text-sm mb-6">Enter the amount you'd like to load into your wallet.</p>
+                <p className="text-gray-500 text-sm mb-6">Enter the amount you&apos;d like to load into your wallet.</p>
 
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
                     <p className="text-amber-800 text-xs flex items-start gap-2">

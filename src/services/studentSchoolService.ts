@@ -1,4 +1,5 @@
 import apiClient from '@/utils/apiClient';
+import { shrinkForUpload, COMPRESSION_PRESETS } from '@/utils/imageCompressor';
 import {
   SchoolClassDto, SchoolPaperDto, SchoolQuestionDto, SchoolAttemptDto, StudentAttemptResultDto,
 } from '@/types/school';
@@ -32,7 +33,7 @@ export const studentSchoolService = {
   answerImage: async (attemptId: number, questionId: number, file: File):
       Promise<{ questionId: number; imageUrl: string; extractedText: string }> => {
     const form = new FormData();
-    form.append('file', file);
+    form.append('file', await shrinkForUpload(file, COMPRESSION_PRESETS.ANSWER));
     const res = await apiClient.post(`/api/student/attempts/${attemptId}/answers/image`, form, {
       params: { questionId },
     });
