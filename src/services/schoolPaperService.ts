@@ -1,4 +1,5 @@
 import apiClient from '@/utils/apiClient';
+import { shrinkForUpload, COMPRESSION_PRESETS } from '@/utils/imageCompressor';
 import {
   SchoolPaperDto, SchoolQuestionDto, PaperType, QuestionType, SchoolAttemptReviewDto, AttemptAnswerReviewDto,
 } from '@/types/school';
@@ -71,7 +72,7 @@ export const schoolPaperService = {
   /** Upload a question/model-answer image → stored + AI-extracted text. docType: 'question' | 'answer'. */
   extract: async (id: number, file: File, docType: 'question' | 'answer'): Promise<ExtractResult> => {
     const form = new FormData();
-    form.append('file', file);
+    form.append('file', await shrinkForUpload(file, COMPRESSION_PRESETS.QUESTION));
     const res = await apiClient.post<ExtractResult>(`/api/school/papers/${id}/extract`, form, {
       params: { docType },
     });

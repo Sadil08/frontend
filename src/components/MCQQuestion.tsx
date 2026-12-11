@@ -1,6 +1,7 @@
 import React from 'react';
 import { QuestionAttemptDto } from '@/types';
 import { ImageLightbox } from './ImageLightbox';
+import { API_URL } from '@/utils/apiUrl';
 
 /**
  * Props for MCQQuestion component
@@ -37,7 +38,7 @@ export const MCQQuestion: React.FC<MCQQuestionProps> = ({
     const getFullImageUrl = (url?: string) => {
         if (!url) return '';
         if (url.startsWith('http')) return url;
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+        const baseUrl = API_URL;
         return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
     };
 

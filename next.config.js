@@ -22,6 +22,8 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // Produces a small self-contained server for the Docker image.
+  output: 'standalone',
   eslint: {
     // FE-A4.1 follow-up: flip to false after a lint-cleanup pass (currently many pre-existing
     // warnings would fail the build). Run `npm run lint` in CI as a gate in the meantime.

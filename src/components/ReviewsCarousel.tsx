@@ -60,7 +60,7 @@ export default function ReviewsCarousel() {
 
                         {/* Review Text */}
                         <p className="text-secondary-600 text-center leading-relaxed mb-4 min-h-[80px]">
-                            "{review.reviewText}"
+                            &quot;{review.reviewText}&quot;
                         </p>
 
                         {/* User Name */}

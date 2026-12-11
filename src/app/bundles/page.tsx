@@ -135,7 +135,7 @@ function BundlesContent() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
           <span className="inline-block px-4 py-1 bg-white/10 text-indigo-200 text-sm font-semibold rounded-full mb-5 tracking-wide">
-            Sri Lanka's #1 Exam Prep Platform
+            Sri Lanka&apos;s #1 Exam Prep Platform
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-5 leading-tight">
             Study Smarter,<br className="hidden sm:block" /> Score Higher
@@ -243,7 +243,7 @@ function BundlesContent() {
             <div className="flex flex-wrap items-center gap-2">
               {filters.name && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-semibold">
-                  "{filters.name}"
+                  &quot;{filters.name}&quot;
                   <button onClick={() => updateFilters({ name: undefined, page: 0 })} className="hover:text-indigo-900 ml-0.5">×</button>
                 </span>
               )}

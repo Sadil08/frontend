@@ -28,7 +28,7 @@ const CartPage: React.FC = () => {
                         description={
                             <div className="flex flex-col gap-2">
                                 <Text className="text-lg font-medium text-gray-600">Your cart is empty</Text>
-                                <Text className="text-gray-400">Looks like you haven't added any bundles yet.</Text>
+                                <Text className="text-gray-400">Looks like you haven&apos;t added any bundles yet.</Text>
                             </div>
                         }
                     >

@@ -268,7 +268,7 @@ export default function CreateCustomBundlePage() {
                                 <h2 className="text-2xl font-bold text-gray-900 mb-3">Start Building</h2>
                                 <p className="text-gray-500 mb-8 leading-relaxed">
                                     Give your bundle a name, then hand-pick the papers you want to practice.
-                                    Mix subjects, exam types, past papers — it's yours to design.
+                                    Mix subjects, exam types, past papers — it&apos;s yours to design.
                                 </p>
                                 <Button
                                     type="primary"

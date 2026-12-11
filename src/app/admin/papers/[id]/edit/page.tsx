@@ -473,7 +473,7 @@ export default function PaperEditPage() {
                                 key={question.id}
                                 className={question.isPending ? 'bg-orange-50 border-orange-200' : ''}
                                 actions={question.isPending ? [
-                                    <Tag color="orange" icon={<LoadingOutlined />}>Queued for Batch</Tag>
+                                    <Tag key="queued" color="orange" icon={<LoadingOutlined />}>Queued for Batch</Tag>
                                 ] : [
                                     <Button
                                         key="edit"

@@ -35,13 +35,13 @@ export default function AboutPage() {
               <p className="text-lg text-secondary-600 leading-relaxed mb-4">
                 At EduApp, we believe that quality education should be accessible to everyone, 
                 regardless of their financial background. Our mission is to democratize exam 
-                preparation by providing cutting-edge AI-powered tools at prices that won't 
+                preparation by providing cutting-edge AI-powered tools at prices that won&apos;t 
                 break the bank.
               </p>
               <p className="text-lg text-secondary-600 leading-relaxed">
-                We're committed to helping students achieve their academic goals through 
+                We&apos;re committed to helping students achieve their academic goals through 
                 personalized feedback, comprehensive practice materials, and innovative 
-                technology that adapts to each learner's unique needs.
+                technology that adapts to each learner&apos;s unique needs.
               </p>
             </div>
             <div className="bg-gradient-to-br from-primary-50 to-blue-50 p-8 rounded-2xl shadow-lg animate-slide-up" style={{ animationDelay: '0.1s' }}>
@@ -93,7 +93,7 @@ export default function AboutPage() {
               frustrated with the high costs and limited effectiveness of traditional exam 
               preparation resources. We saw students struggling to afford expensive tutoring 
               and practice materials, while those who could afford them often received generic 
-              feedback that didn't address their specific weaknesses.
+              feedback that didn&apos;t address their specific weaknesses.
             </p>
             <p className="text-lg text-secondary-600 leading-relaxed mb-6">
               We knew there had to be a better way. By combining our expertise in education, 
@@ -102,7 +102,7 @@ export default function AboutPage() {
               traditional alternatives.
             </p>
             <p className="text-lg text-secondary-600 leading-relaxed">
-              Today, we're proud to serve thousands of students, teachers, and parents who 
+              Today, we&apos;re proud to serve thousands of students, teachers, and parents who 
               trust us to help them achieve their academic goals. Our AI technology continues 
               to evolve, learning from every interaction to provide even better feedback and 
               support.
@@ -149,7 +149,7 @@ export default function AboutPage() {
               </div>
               <h3 className="text-xl font-bold text-secondary-900 mb-3">Student-Centric</h3>
               <p className="text-secondary-600">
-                Every decision we make is guided by what's best for our students and their success.
+                Every decision we make is guided by what&apos;s best for our students and their success.
               </p>
             </div>
 
@@ -179,7 +179,7 @@ export default function AboutPage() {
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 animate-slide-up" style={{ animationDelay: '0.1s' }}>
               <h3 className="text-2xl font-bold text-secondary-900 mb-4">AI-Powered Personalization</h3>
               <p className="text-secondary-600 leading-relaxed">
-                Unlike generic feedback systems, our AI analyzes each student's unique strengths 
+                Unlike generic feedback systems, our AI analyzes each student&apos;s unique strengths 
                 and weaknesses, providing tailored recommendations that actually help improve grades.
               </p>
             </div>

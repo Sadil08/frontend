@@ -76,7 +76,7 @@ export default function LandingPage() {
               Why Choose EduApp?
             </h2>
             <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-              We're revolutionizing exam preparation with cutting-edge AI technology and affordable pricing
+              We&apos;re revolutionizing exam preparation with cutting-edge AI technology and affordable pricing
             </p>
           </div>
 
@@ -100,7 +100,7 @@ export default function LandingPage() {
               </div>
               <h3 className="text-2xl font-bold text-secondary-900 mb-4">Unbeatable Pricing</h3>
               <p className="text-secondary-600 leading-relaxed">
-                Quality education shouldn't break the bank. Our bundles are priced significantly lower than
+                Quality education shouldn&apos;t break the bank. Our bundles are priced significantly lower than
                 competitors while offering superior AI-powered features that others charge premium prices for.
               </p>
             </div>
@@ -113,7 +113,7 @@ export default function LandingPage() {
               <h3 className="text-2xl font-bold text-secondary-900 mb-4">Comprehensive Coverage</h3>
               <p className="text-secondary-600 leading-relaxed">
                 Access thousands of past papers, practice questions, and mock exams across all major subjects.
-                From MCQs to essays, we've got everything you need to ace your exams.
+                From MCQs to essays, we&apos;ve got everything you need to ace your exams.
               </p>
             </div>
           </div>
@@ -199,7 +199,7 @@ export default function LandingPage() {
               Perfect For Everyone
             </h2>
             <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-              Whether you're a student, teacher, or parent, EduApp has something for you
+              Whether you&apos;re a student, teacher, or parent, EduApp has something for you
             </p>
           </div>
 
@@ -265,7 +265,7 @@ export default function LandingPage() {
               <ul className="space-y-3">
                 <li className="flex items-start gap-3">
                   <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Track your child's progress</span>
+                  <span className="text-secondary-600">Track your child&apos;s progress</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
@@ -315,7 +315,7 @@ export default function LandingPage() {
             </h2>
             <p className="text-xl text-primary-100 mb-8 max-w-3xl mx-auto">
               While other platforms charge premium prices for basic features, we offer advanced AI-powered
-              feedback, comprehensive past papers, and detailed analytics at prices that won't break the bank.
+              feedback, comprehensive past papers, and detailed analytics at prices that won&apos;t break the bank.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Link

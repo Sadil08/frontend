@@ -5,6 +5,7 @@ import { AttemptAnswer } from '@/types';
 import { CheckCircleOutlined, CloseCircleOutlined, MinusCircleOutlined } from '@ant-design/icons';
 import { ImageLightbox } from './ImageLightbox';
 import { FormattedFeedback } from './FormattedFeedback';
+import { API_URL } from '@/utils/apiUrl';
 
 interface QuestionReviewProps {
     answer: AttemptAnswer;
@@ -64,7 +65,7 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
     const getFullImageUrl = (path?: string) => {
         if (!path) return '';
         if (path.startsWith('http')) return path;
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+        const baseUrl = API_URL;
         const separator = path.startsWith('/') ? '' : '/';
         return `${baseUrl}${separator}${path}`;
     };

@@ -15,6 +15,7 @@ import {
     UpdateAttemptLimitDto
 } from '@/types/admin';
 import { SubjectDto, LessonDto } from '@/types';
+import { API_URL } from '@/utils/apiUrl';
 
 /**
  * Admin Service
@@ -404,7 +405,6 @@ export const adminService = {
         if (data.defaultMarks) formData.append('defaultMarks', data.defaultMarks.toString());
 
         const token = localStorage.getItem('token');
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
         const response = await fetch(`${API_URL}/api/questions/import-from-pdf`, {
             method: 'POST',

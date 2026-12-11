@@ -10,8 +10,8 @@ import { PaperCard } from '@/components/PaperCard';
 import { PaperDto, PaperBundleDetailDto } from '@/types';
 import Header from '@/components/Header';
 import { Button } from 'antd';
+import { API_URL } from '@/utils/apiUrl';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 export default function BundlePapers() {
     const { id } = useParams();

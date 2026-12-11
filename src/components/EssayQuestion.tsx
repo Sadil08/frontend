@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { QuestionAttemptDto } from '@/types';
 import { ImageUploadExtractor } from './ImageUploadExtractor';
 import { ImageLightbox } from './ImageLightbox';
+import { API_URL } from '@/utils/apiUrl';
 
 interface EssayQuestionProps {
     question: QuestionAttemptDto;
@@ -82,7 +83,7 @@ export default function EssayQuestion({
     const getFullImageUrl = (url?: string) => {
         if (!url) return '';
         if (url.startsWith('http')) return url;
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+        const baseUrl = API_URL;
         return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
     };
 
