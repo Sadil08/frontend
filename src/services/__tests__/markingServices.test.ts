@@ -194,3 +194,15 @@ describe('error mapping for credit-spending calls', () => {
     await expect(myPaperService.readQuestions('p')).rejects.toBeInstanceOf(NoCreditError);
   });
 });
+
+describe('jobService.poll back-off and review/result endpoints', () => {
+  it('grows the wait by the back-off factor up to the cap', async () => {
+    const { jobService: js } = await import('../jobService');
+    const waits: number[] = [];
+    let n = 0;
+    const spy = vi.spyOn(js, 'get').mockImplementation(async () => ({ id: 'j', state: ++n < 5 ? 'RUNNING' : 'DONE' }) as never);
+    await js.poll('j', { intervalMs: 1000, backoff: 2, maxIntervalMs: 3000, sleep: async (ms) => void waits.push(ms) });
+    expect(waits).toEqual([1000, 2000, 3000, 3000]);
+    spy.mockRestore();
+  });
+});

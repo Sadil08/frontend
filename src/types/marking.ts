@@ -146,3 +146,68 @@ export interface Workspace {
   /** signed, short-lived read URLs keyed by fileId (relative in local storage mode) */
   fileUrls: Record<string, string>;
 }
+
+// ---- Review and result (SPEC: GET/PUT /jobs/{id}/review, GET /jobs/{id}/result) ----
+export interface ReviewDoubt {
+  id: string;
+  /** the snippet we were unsure about, as it appears in the transcript */
+  text: string;
+  /** plain-language question, e.g. "Is this x² or x³?" */
+  prompt: string;
+  options: string[];
+}
+
+export interface ReviewItem {
+  questionId: string;
+  label: string;
+  imageFileId?: string | null;
+  imageUrl?: string | null;
+  transcript: string;
+  confidence?: number;
+  doubts: ReviewDoubt[];
+}
+
+export interface JobReview {
+  items: ReviewItem[];
+}
+
+export interface ReviewSubmitItem {
+  questionId: string;
+  transcript: string;
+  resolvedDoubtIds: string[];
+}
+
+export interface QuestionResult {
+  questionId: string;
+  label: string;
+  awarded: number;
+  max: number;
+  reasons: string[];
+  schemeLines: string[];
+  feedback?: string | null;
+  confidence?: number;
+  flags: string[];
+}
+
+export interface PracticeTopic {
+  topic: string;
+  subject?: string;
+  reason?: string;
+}
+
+export interface CoachDiagram {
+  questionId: string;
+  type: string;
+  spec: unknown;
+}
+
+export interface JobResult {
+  jobId: string;
+  paperId: string;
+  schemeSource: SchemeSource;
+  totalAwarded: number;
+  totalAvailable: number;
+  percent: number;
+  perQuestion: QuestionResult[];
+  coach: { summary?: string; practiceTopics: PracticeTopic[]; diagrams: CoachDiagram[] };
+}

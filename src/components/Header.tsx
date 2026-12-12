@@ -9,6 +9,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { UserOutlined, LogoutOutlined, DashboardOutlined, ShoppingCartOutlined, TrophyOutlined, BarChartOutlined, MenuOutlined } from '@ant-design/icons';
 import { Badge } from 'antd';
 import { useBrand } from '@/config/brand';
+import CreditChip from '@/components/credits/CreditChip';
 
 const Header: React.FC = () => {
   const { user, logout } = useAuth();
@@ -60,6 +61,7 @@ const Header: React.FC = () => {
           <Link href="/bundles" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/bundles')} text-lg`}>Bundles</Link>
           <Link href="/start" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/start')} text-lg`}>Mark my paper</Link>
           <Link href="/my-papers" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/my-papers')} text-lg`}>My uploads</Link>
+          <Link href="/notebook" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/notebook')} text-lg`}>Notebook</Link>
           <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/dashboard')} text-lg`}>Dashboard</Link>
           <Link href="/student" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student')} text-lg`}>My Classes</Link>
           <Link href="/student/join" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student/join')} text-lg`}>Join Class</Link>
@@ -96,6 +98,7 @@ const Header: React.FC = () => {
           <Link href="/bundles" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/bundles')} text-lg`}>Bundles</Link>
           <Link href="/start" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/start')} text-lg`}>Mark my paper</Link>
           <Link href="/my-papers" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/my-papers')} text-lg`}>My uploads</Link>
+          <Link href="/notebook" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/notebook')} text-lg`}>Notebook</Link>
           <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/dashboard')} text-lg`}>My Papers</Link>
           <Link href="/student" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student')} text-lg`}>My Classes</Link>
           <Link href="/student/join" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student/join')} text-lg`}>Join Class</Link>
@@ -137,6 +140,7 @@ const Header: React.FC = () => {
                 <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
                 <Link href="/start" className={`${isActive('/start')} transition-colors duration-200`}>Mark my paper</Link>
                 <Link href="/my-papers" className={`${isActive('/my-papers')} transition-colors duration-200`}>My uploads</Link>
+                <Link href="/notebook" className={`${isActive('/notebook')} transition-colors duration-200`}>Notebook</Link>
                 <Link href="/dashboard" className={`${isActive('/dashboard')} transition-colors duration-200`}>Dashboard</Link>
                 <Link href="/student" className={`${isActive('/student')} transition-colors duration-200`}>My Classes</Link>
                 <Link href="/student/join" className={`${isActive('/student/join')} transition-colors duration-200`}>Join Class</Link>
@@ -173,6 +177,7 @@ const Header: React.FC = () => {
                 <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
                 <Link href="/start" className={`${isActive('/start')} transition-colors duration-200`}>Mark my paper</Link>
                 <Link href="/my-papers" className={`${isActive('/my-papers')} transition-colors duration-200`}>My uploads</Link>
+                <Link href="/notebook" className={`${isActive('/notebook')} transition-colors duration-200`}>Notebook</Link>
                 <Link href="/dashboard" className={`${isActive('/dashboard')} transition-colors duration-200`}>My Papers</Link>
                 <Link href="/student" className={`${isActive('/student')} transition-colors duration-200`}>My Classes</Link>
                 <Link href="/student/join" className={`${isActive('/student/join')} transition-colors duration-200`}>Join Class</Link>
@@ -185,6 +190,7 @@ const Header: React.FC = () => {
           <div className="flex items-center space-x-4">
             {user ? (
               <>
+                <CreditChip />
                 {(user.role === 'STUDENT' || user.role === 'SCHOOL_STUDENT') && (
                   <Link href="/cart" className="text-secondary-500 hover:text-primary-600 transition-colors relative mr-4">
                     <Badge count={cartCount} size="small" offset={[0, 0]}>

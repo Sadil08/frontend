@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { myPaperService } from '@/services/myPaperService';
 import { jobService } from '@/services/jobService';
 import { MyPaperDetail, PaperQuestion } from '@/types/marking';
+import MarkPanel from './MarkPanel';
 import QuestionsEditor from './QuestionsEditor';
 import StatusChip from './StatusChip';
 import { useLoad } from './useLoad';
 import { ui } from './ui';
 
-export default function PaperDetailView({ id }: { id: string }) {
+export default function PaperDetailView({ id, step }: { id: string; step?: string | null }) {
   const paper = useLoad<MyPaperDetail>(() => myPaperService.get(id), [id]);
   const questions = useLoad<PaperQuestion[]>(
     async () => (paper.data?.status === 'READY' ? myPaperService.getQuestions(id) : []),
@@ -110,6 +111,18 @@ export default function PaperDetailView({ id }: { id: string }) {
         <div className={ui.alertInfo} role="status" aria-live="polite">Reading your paper. This usually takes under a minute. You can leave this page and come back.</div>
       )}
       {readError && <p className={ui.alertError} role="alert">{readError}</p>}
+
+      {step === 'mark' && p.status === 'READY' && !isReading && (
+        <section className={ui.card} aria-labelledby="mark-heading">
+          <h2 id="mark-heading" className={ui.h2}>Mark my paper</h2>
+          <MarkPanel
+            paperId={id}
+            hasSchemeFiles={msFiles.length > 0}
+            summary="Marking uses 1 paper credit. If marking fails, the credit is returned."
+            secondary={<Link href={`/my-papers/${id}/workspace`} className={ui.btnSecondary}>Back to my answers</Link>}
+          />
+        </section>
+      )}
 
       {p.status === 'READY' && !isReading && (
         <>
