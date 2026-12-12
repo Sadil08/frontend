@@ -1,5 +1,5 @@
 /**
- * Admin-specific TypeScript interfaces for EduApp Admin Management System
+ * Admin-specific TypeScript interfaces for Admin Management System
  * All DTOs align with backend API spec documented in admin_managment_api.md
  */
 

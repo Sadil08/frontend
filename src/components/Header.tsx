@@ -8,9 +8,11 @@ import { useCart } from '@/context/CartContext';
 import { useRouter, usePathname } from 'next/navigation';
 import { UserOutlined, LogoutOutlined, DashboardOutlined, ShoppingCartOutlined, TrophyOutlined, BarChartOutlined, MenuOutlined } from '@ant-design/icons';
 import { Badge } from 'antd';
+import { useBrand } from '@/config/brand';
 
 const Header: React.FC = () => {
   const { user, logout } = useAuth();
+  const brand = useBrand();
   const { cartCount } = useCart();
   const router = useRouter();
   const pathname = usePathname();
@@ -116,7 +118,7 @@ const Header: React.FC = () => {
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
             <Link href="/" className="text-2xl font-bold text-primary-600 tracking-tight">
-              EduApp
+              {brand.name}
             </Link>
           </div>
 
