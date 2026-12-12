@@ -8,6 +8,7 @@ import { login, register } from '@/services/authService';
 import { roleHome } from '@/utils/roles';
 import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
 import Link from 'next/link';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 
 const { Title, Text } = Typography;
 
@@ -71,6 +72,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
             size="large"
             className="p-4"
           >
+            <GoogleSignInButton />
             {isRegister && (
               <Form.Item
                 name="name"
