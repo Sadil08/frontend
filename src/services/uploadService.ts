@@ -1,0 +1,109 @@
+import apiClient from '@/utils/apiClient';
+import { API_URL } from '@/utils/apiUrl';
+import { COMPRESSION_PRESETS, shrinkForUpload } from '@/utils/imageCompressor';
+import {
+  ALLOWED_UPLOAD_TYPES,
+  MAX_UPLOAD_BYTES,
+  UploadKind,
+  UploadSlot,
+  UploadedFile,
+} from '@/types/marking';
+import { ApiError, ValidationError, mapStatus, request } from './apiErrors';
+
+export type UploadStage = 'preparing' | 'uploading' | 'finishing' | 'done';
+export interface UploadProgress {
+  stage: UploadStage;
+  /** 0..100 across the whole flow */
+  percent: number;
+}
+
+export interface UploadOptions {
+  onProgress?: (p: UploadProgress) => void;
+  /** injectable for tests */
+  fetchImpl?: typeof fetch;
+  shrink?: (file: File) => Promise<File>;
+}
+
+/** Local storage mode hands back a relative uploadUrl that is served by our own API. */
+export const isLocalUploadUrl = (url: string) => url.startsWith('/');
+
+export function validateFile(file: Pick<File, 'type' | 'size' | 'name'>): void {
+  if (!(ALLOWED_UPLOAD_TYPES as readonly string[]).includes(file.type)) {
+    throw new ValidationError(`"${file.name}" is not a supported file. Use JPG, PNG, WebP or PDF.`);
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new ValidationError(`"${file.name}" is larger than 15 MB.`);
+  }
+  if (file.size === 0) throw new ValidationError(`"${file.name}" is empty.`);
+}
+
+const defaultShrink = (file: File) => shrinkForUpload(file, COMPRESSION_PRESETS.QUESTION);
+
+async function putBytes(slot: UploadSlot, file: File, o: UploadOptions, report: (fraction: number) => void) {
+  const local = isLocalUploadUrl(slot.uploadUrl);
+  const url = local ? `${API_URL}${slot.uploadUrl}` : slot.uploadUrl;
+  const headers: Record<string, string> = { ...slot.headers };
+  if (local) {
+    if (!Object.keys(headers).some((h) => h.toLowerCase() === 'content-type')) headers['Content-Type'] = file.type;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Real progress needs XHR; fetch cannot report upload bytes. Tests (and SSR) use fetch.
+  if (!o.fetchImpl && typeof XMLHttpRequest !== 'undefined') {
+    await new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(slot.method, url);
+      Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+      xhr.upload.onprogress = (e) => e.lengthComputable && report(e.loaded / e.total);
+      xhr.onload = () =>
+        xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(mapStatus(xhr.status));
+      xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection and try again.'));
+      xhr.send(file);
+    });
+    return;
+  }
+  const res = await (o.fetchImpl ?? fetch)(url, { method: slot.method, headers, body: file });
+  if (!res.ok) throw mapStatus(res.status);
+  report(1);
+}
+
+export const uploadService = {
+  requestSlot: (kind: UploadKind, file: Pick<File, 'name' | 'type' | 'size'>) =>
+    request<UploadSlot>(() =>
+      apiClient.post<UploadSlot>('/api/uploads', {
+        kind,
+        filename: file.name,
+        contentType: file.type,
+        bytes: file.size,
+      })
+    ),
+
+  complete: (fileId: string) =>
+    request<UploadedFile>(() => apiClient.post<UploadedFile>(`/api/uploads/${fileId}/complete`)),
+
+  getUrl: (fileId: string) =>
+    request<{ url: string; expiresInSeconds: number }>(() => apiClient.get(`/api/uploads/${fileId}/url`)),
+
+  /** Full flow: shrink -> request slot -> PUT bytes -> complete. Resolves with the READY file. */
+  async upload(original: File, kind: UploadKind, o: UploadOptions = {}): Promise<UploadedFile> {
+    const report = (stage: UploadStage, percent: number) => o.onProgress?.({ stage, percent });
+    validateFile(original);
+    report('preparing', 0);
+    const file = await (o.shrink ?? defaultShrink)(original);
+    // The shrunk file may differ in size/type, so validate again and ask for a slot for what we really send.
+    validateFile(file);
+    const slot = await uploadService.requestSlot(kind, file);
+    report('uploading', 5);
+    try {
+      await putBytes(slot, file, o, (f) => report('uploading', 5 + Math.round(f * 85)));
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError('Upload failed. Check your connection and try again.');
+    }
+    report('finishing', 92);
+    const done = await uploadService.complete(slot.fileId);
+    report('done', 100);
+    return done;
+  },
+};

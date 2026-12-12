@@ -1,0 +1,119 @@
+/** Types for the upload-and-mark product. Shapes follow product/SPEC.md exactly. */
+
+export type UploadKind = 'QUESTION_PAPER' | 'ANSWER_PAGE' | 'MARK_SCHEME';
+export const ALLOWED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
+export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+export const MAX_FILES_PER_PAPER = 40;
+
+export interface UploadSlot {
+  fileId: string;
+  uploadUrl: string;
+  method: 'PUT';
+  headers: Record<string, string>;
+  expiresInSeconds: number;
+}
+
+export interface UploadedFile {
+  fileId: string;
+  kind: UploadKind;
+  contentType: string;
+  bytes: number;
+  status: 'READY';
+}
+
+export type PaperBoard = 'CAMBRIDGE' | 'EDEXCEL' | 'OTHER';
+export type MyPaperStatus = 'DRAFT' | 'READING' | 'READY' | 'FAILED' | (string & {});
+export type JobState = 'QUEUED' | 'RUNNING' | 'AWAITING_REVIEW' | 'DONE' | 'FAILED';
+
+export interface CreateMyPaperRequest {
+  title: string;
+  subject: 'MATHS';
+  board: PaperBoard;
+  level?: string;
+  questionPaperFileIds: string[];
+  markSchemeFileIds?: string[];
+}
+
+export interface MyPaperFile {
+  fileId: string;
+  role: 'QUESTION_PAPER' | 'MARK_SCHEME';
+  filename?: string;
+  contentType?: string;
+  bytes?: number;
+}
+
+export interface MyPaperSummary {
+  id: string;
+  title: string;
+  subject: string;
+  board: PaperBoard;
+  status: MyPaperStatus;
+  createdAt: string;
+  questionCount: number;
+  latestJobId?: string | null;
+  latestJobState?: JobState | null;
+}
+
+export interface MyPaperDetail extends MyPaperSummary {
+  files: MyPaperFile[];
+}
+
+export interface PaperQuestion {
+  id?: string;
+  number: string;
+  partLabel: string;
+  label?: string;
+  text: string;
+  maxMarks: number;
+  hasDiagram?: boolean;
+  orderIndex?: number;
+}
+
+export interface Job {
+  id: string;
+  kind: 'PAPER_READ' | 'MARKING';
+  state: JobState;
+  step?: string | null;
+  stepIndex?: number | null;
+  totalSteps?: number;
+  error?: string | null;
+  paperId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type MistakeTag = 'CARELESS' | 'CONCEPT' | 'METHOD' | 'TIME';
+
+export interface CreateMistakeRequest {
+  jobId: string;
+  questionId: string;
+  tag: MistakeTag;
+  note?: string;
+}
+
+export interface Mistake {
+  id: string;
+  jobId: string;
+  questionId: string;
+  label: string;
+  questionText: string;
+  awarded: number;
+  max: number;
+  topic: string;
+  subject: string;
+  board: string;
+  tag: MistakeTag;
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface MistakeTopic {
+  subject: string;
+  topic: string;
+  count: number;
+}
+
+export interface Credits {
+  paperCredits: number;
+  videoCredits: number;
+}
