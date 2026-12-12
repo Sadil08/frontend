@@ -117,3 +117,32 @@ export interface Credits {
   paperCredits: number;
   videoCredits: number;
 }
+
+export type AnswerMode = 'TYPED' | 'STYLUS' | 'PHOTO';
+export type SchemeSource = 'AI' | 'UPLOADED';
+
+export interface Answer {
+  questionId: string;
+  mode: AnswerMode;
+  text?: string | null;
+  strokesJson?: string | null;
+  fileIds?: string[] | null;
+  version: number;
+  updatedAt?: string;
+}
+
+export interface SaveAnswerRequest {
+  mode: AnswerMode;
+  text?: string;
+  strokesJson?: string;
+  fileIds?: string[];
+  baseVersion: number;
+}
+
+export interface Workspace {
+  paper: MyPaperDetail;
+  questions: PaperQuestion[];
+  answers: Answer[];
+  /** signed, short-lived read URLs keyed by fileId (relative in local storage mode) */
+  fileUrls: Record<string, string>;
+}

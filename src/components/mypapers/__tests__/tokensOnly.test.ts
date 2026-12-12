@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** New screens must use design tokens only, so the final design can re-theme without touching them. */
-const roots = ['src/components/mypapers', 'src/app/start', 'src/app/my-papers'];
+const roots = ['src/components/mypapers', 'src/components/workspace', 'src/app/start', 'src/app/my-papers'];
 const walk = (d: string): string[] =>
   readdirSync(d).flatMap((n) => {
     const p = join(d, n);
