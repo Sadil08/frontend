@@ -1,5 +1,6 @@
 "use client";
 
+import Link from 'next/link';
 import { 
   RocketOutlined, 
   HeartOutlined, 
@@ -213,18 +214,18 @@ export default function AboutPage() {
             Be part of the education revolution. Start your journey to academic excellence today.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-            <a 
+            <Link 
               href="/register" 
               className="px-8 py-4 bg-white text-primary-900 rounded-full font-bold text-lg hover:bg-primary-50 transition-all shadow-lg hover:shadow-2xl hover:scale-105 transform"
             >
               Get Started Free
-            </a>
-            <a 
+            </Link>
+            <Link 
               href="/bundles" 
               className="px-8 py-4 bg-transparent border-2 border-white text-white rounded-full font-bold text-lg hover:bg-white hover:text-primary-900 transition-all shadow-lg"
             >
               Browse Papers
-            </a>
+            </Link>
           </div>
         </div>
       </section>

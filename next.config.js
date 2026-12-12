@@ -30,6 +30,9 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    // No page uses next/image, so the image-optimizer endpoint (the target of several Next.js
+    // security advisories, and unable to write its cache as the non-root container user) is switched off.
+    unoptimized: true,
     remotePatterns: imageRemotePatterns,
   },
   async headers() {
