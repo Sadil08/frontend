@@ -58,6 +58,8 @@ const Header: React.FC = () => {
       {user && user.role === 'STUDENT' && (
         <>
           <Link href="/bundles" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/bundles')} text-lg`}>Bundles</Link>
+          <Link href="/start" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/start')} text-lg`}>Mark my paper</Link>
+          <Link href="/my-papers" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/my-papers')} text-lg`}>My uploads</Link>
           <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/dashboard')} text-lg`}>Dashboard</Link>
           <Link href="/student" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student')} text-lg`}>My Classes</Link>
           <Link href="/student/join" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student/join')} text-lg`}>Join Class</Link>
@@ -92,6 +94,8 @@ const Header: React.FC = () => {
       {user && user.role === 'SCHOOL_STUDENT' && (
         <>
           <Link href="/bundles" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/bundles')} text-lg`}>Bundles</Link>
+          <Link href="/start" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/start')} text-lg`}>Mark my paper</Link>
+          <Link href="/my-papers" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/my-papers')} text-lg`}>My uploads</Link>
           <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/dashboard')} text-lg`}>My Papers</Link>
           <Link href="/student" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student')} text-lg`}>My Classes</Link>
           <Link href="/student/join" onClick={() => setMobileMenuOpen(false)} className={`${isActive('/student/join')} text-lg`}>Join Class</Link>
@@ -131,6 +135,8 @@ const Header: React.FC = () => {
             {user && user.role === 'STUDENT' && (
               <>
                 <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
+                <Link href="/start" className={`${isActive('/start')} transition-colors duration-200`}>Mark my paper</Link>
+                <Link href="/my-papers" className={`${isActive('/my-papers')} transition-colors duration-200`}>My uploads</Link>
                 <Link href="/dashboard" className={`${isActive('/dashboard')} transition-colors duration-200`}>Dashboard</Link>
                 <Link href="/student" className={`${isActive('/student')} transition-colors duration-200`}>My Classes</Link>
                 <Link href="/student/join" className={`${isActive('/student/join')} transition-colors duration-200`}>Join Class</Link>
@@ -165,6 +171,8 @@ const Header: React.FC = () => {
             {user && user.role === 'SCHOOL_STUDENT' && (
               <>
                 <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
+                <Link href="/start" className={`${isActive('/start')} transition-colors duration-200`}>Mark my paper</Link>
+                <Link href="/my-papers" className={`${isActive('/my-papers')} transition-colors duration-200`}>My uploads</Link>
                 <Link href="/dashboard" className={`${isActive('/dashboard')} transition-colors duration-200`}>My Papers</Link>
                 <Link href="/student" className={`${isActive('/student')} transition-colors duration-200`}>My Classes</Link>
                 <Link href="/student/join" className={`${isActive('/student/join')} transition-colors duration-200`}>Join Class</Link>
