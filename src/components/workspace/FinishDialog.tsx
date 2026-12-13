@@ -21,7 +21,7 @@ export default function FinishDialog({ paperId, answered, total, hasSchemeFiles,
       <MarkPanel
         paperId={paperId}
         hasSchemeFiles={hasSchemeFiles}
-        summary={`You answered ${answered} of ${total} questions. Questions you have not answered score zero.`}
+        summary={`You answered ${answered} of ${total} questions. Questions you have not answered are left out of your total.`}
         secondary={<button type="button" className={ui.btnSecondary} onClick={onClose}>Keep answering</button>}
       />
       <p className="mt-t-sm"><Link href={`/my-papers/${paperId}?step=mark`} className={ui.btnLink}>Go to the marking page</Link></p>
