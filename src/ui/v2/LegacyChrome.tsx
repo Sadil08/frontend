@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { isV2FirstRoute, isV2FlowRoute } from './routes';
+import { isStaffRoute, isV2FirstRoute, isV2FlowRoute } from './routes';
 import { isV2AdminRoute } from '@/ui/admin/routes';
 import { useUiSettings } from './settings';
 
@@ -30,7 +30,7 @@ export function isWorkspacePath(pathname: string | null): boolean {
 export default function LegacyChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const v2On = useUiSettings().v2;
-  if (usesV2Shell(pathname, v2On) || isV2FirstRoute(pathname) || (v2On && (isV2FlowRoute(pathname) || isV2AdminRoute(pathname)))) return null;
+  if (usesV2Shell(pathname, v2On) || isV2FirstRoute(pathname) || isStaffRoute(pathname) || (v2On && (isV2FlowRoute(pathname) || isV2AdminRoute(pathname)))) return null;
   // hidden by CSS the moment <html data-ui="v2"> is set (before first paint), so there is no flash of the old header
   if (isWorkspacePath(pathname)) return <div className="v2-hide-when-on">{children}</div>;
   return <>{children}</>;

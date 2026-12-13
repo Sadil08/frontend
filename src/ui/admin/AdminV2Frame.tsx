@@ -1,12 +1,11 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Button as AntButton } from 'antd';
 import type { ReactNode } from 'react';
 import { DEFAULT_BRAND } from '@/config/brand';
 import { useAuth } from '@/context/AuthContext';
-import { AccountMenu, AdminShell, AppShell, Button, ToastProvider, uiSettings, useUiSettings, type AdminGroup, type NavItem } from '@/ui/v2';
-import { isV2AdminRoute } from './routes';
+import { AccountMenu, AdminShell, AppShell, Button, ToastProvider, type AdminGroup, type NavItem } from '@/ui/v2';
+import { StaffRoot } from '@/ui/staff/StaffFrame';
 import './admin.css';
 
 const NAV: Omit<NavItem, 'current'>[] = [
@@ -14,13 +13,17 @@ const NAV: Omit<NavItem, 'current'>[] = [
   { href: '/admin/jobs', label: 'Jobs', icon: 'queue' },
   { href: '/admin/credits', label: 'Credits', icon: 'coin' },
   { href: '/admin/users', label: 'Users', icon: 'people' },
+  { href: '/admin/papers', label: 'Papers', icon: 'doc' },
 ];
 
 export function adminGroups(pathname: string): AdminGroup[] {
   const cur = (href: string) => pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`));
   const g = (title: string, items: { href: string; label: string; icon: AdminGroup['items'][number]['icon'] }[]): AdminGroup => ({ title, items: items.map((i) => ({ ...i, current: cur(i.href) })) });
   return [
-    g('Overview', [{ href: '/admin', label: 'Dashboard', icon: 'chart' }]),
+    g('Overview', [
+      { href: '/admin', label: 'Dashboard', icon: 'chart' },
+      { href: '/admin/analytics', label: 'Analytics', icon: 'chart' },
+    ]),
     g('Operations', [
       { href: '/admin/jobs', label: 'Uploads and jobs', icon: 'queue' },
       { href: '/admin/feedback', label: 'Reviews and feedback', icon: 'wave' },
@@ -30,7 +33,15 @@ export function adminGroups(pathname: string): AdminGroup[] {
       { href: '/admin/users', label: 'Users', icon: 'people' },
       { href: '/admin/schools', label: 'Schools', icon: 'people' },
     ]),
-    g('Content', [{ href: '/admin/papers', label: 'Papers and schemes', icon: 'doc' }]),
+    g('Content', [
+      { href: '/admin/papers', label: 'Papers and schemes', icon: 'doc' },
+      { href: '/admin/exam-types', label: 'Exam types', icon: 'book' },
+      { href: '/admin/subjects', label: 'Subjects', icon: 'book' },
+      { href: '/admin/lessons', label: 'Lessons', icon: 'book' },
+      { href: '/admin/batch-import', label: 'Batch import', icon: 'queue' },
+      { href: '/admin/bundles', label: 'Bundles', icon: 'doc' },
+      { href: '/admin/custom-bundles', label: 'Custom bundles', icon: 'doc' },
+    ]),
     g('System', [{ href: '/admin/settings', label: 'Settings', icon: 'settings' }]),
   ];
 }
@@ -47,9 +58,6 @@ export function AdminV2Frame({ children }: { children: ReactNode }) {
         items={items}
         account={
           <AccountMenu name="Account">
-            <Button variant="quiet" className="justify-start" onClick={() => uiSettings.setV2(false)}>
-              Use the old design
-            </Button>
             <Button variant="quiet" className="justify-start" onClick={logout}>
               Sign out
             </Button>
@@ -57,32 +65,19 @@ export function AdminV2Frame({ children }: { children: ReactNode }) {
         }
       >
         <AdminShell groups={adminGroups(pathname)}>
-          <div className="adm-page">{children}</div>
+          <StaffRoot className="adm-page">{children}</StaffRoot>
         </AdminShell>
       </AppShell>
     </ToastProvider>
   );
 }
 
-/** Used by app/admin/layout.tsx: v2 frame when the flag is on and the route has a v2 screen, nothing otherwise. */
+/** Used by app/admin/layout.tsx: every admin page gets the v2 frame (no flag needed). */
 export function AdminGate({ children }: { children: ReactNode }) {
-  const s = useUiSettings();
-  const pathname = usePathname();
-  if (s.v2 && isV2AdminRoute(pathname)) return <AdminV2Frame>{children}</AdminV2Frame>;
-  return <>{children}</>;
+  return <AdminV2Frame>{children}</AdminV2Frame>;
 }
 
-/** New admin routes exist only in the new design; with the flag off they point the way instead of rendering unstyled. */
-export function V2Only({ name, children }: { name: string; children: ReactNode }) {
-  const s = useUiSettings();
-  if (s.v2) return <>{children}</>;
-  return (
-    <div className="mx-auto max-w-xl p-8">
-      <h1 className="mb-2 text-2xl font-bold">{name}</h1>
-      <p className="mb-4">This page is part of the new design. Switch it on to use it.</p>
-      <AntButton type="primary" onClick={() => uiSettings.setV2(true)}>
-        Switch to the new design
-      </AntButton>
-    </div>
-  );
+/** Kept for the screens that were written behind the flag: the frame is always on now, so this just renders its children. */
+export function V2Only({ children }: { name: string; children: ReactNode }) {
+  return <>{children}</>;
 }

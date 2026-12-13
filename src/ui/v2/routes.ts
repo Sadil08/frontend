@@ -22,3 +22,13 @@ export function isV2FlowRoute(pathname: string | null | undefined): boolean {
   if (/\/workspace\/?$/.test(pathname)) return false;
   return FLOW_PREFIXES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
 }
+
+/**
+ * Staff consoles: every /admin, /school and /teacher page. They always render the v2 look (tokens, day and night, the
+ * staff shell), whether or not the `ui=v2` flag is set, so nothing staff-facing keeps the old header or the purple theme.
+ * `/teachers` (the public landing) is a different route and is not matched.
+ */
+export function isStaffRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return /^\/(admin|school|teacher)(\/|$)/.test(pathname);
+}
