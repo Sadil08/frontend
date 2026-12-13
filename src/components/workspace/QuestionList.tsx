@@ -14,8 +14,8 @@ export const questionLabel = (q: PaperQuestion) => q.label || `${q.number}${q.pa
 
 export default function QuestionList({ questions, activeId, answered, onSelect }: Props) {
   return (
-    <nav aria-label="Questions" className={`${ui.card} !p-t-xs md:row-span-2 lg:row-span-1`}>
-      <ul className="m-0 flex list-none gap-t-2xs overflow-x-auto p-0 md:flex-col md:overflow-visible">
+    <nav aria-label="Questions" className={`${ui.card} min-w-0 max-w-full !p-t-xs md:row-span-2 lg:row-span-1`}>
+      <ul className="m-0 flex min-w-0 list-none gap-t-2xs overflow-x-auto p-0 [contain:paint] md:flex-col md:overflow-visible md:[contain:none]">
         {questions.map((q) => {
           const active = q.id === activeId;
           const done = answered.has(q.id!);

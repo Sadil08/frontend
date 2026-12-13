@@ -35,8 +35,7 @@ export default function CreditChip() {
     <Link
       href="/start"
       data-testid="credit-chip"
-      aria-label={`${credits} paper ${credits === 1 ? 'credit' : 'credits'} left`}
-      className={`inline-flex min-h-[2rem] items-center rounded-t-pill border px-t-xs text-step--1 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
+      className={`inline-flex min-h-[2.75rem] items-center rounded-t-pill border px-t-xs text-step--1 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
         credits > 0 ? 'border-line-strong bg-surface-sunken text-ink' : 'border-caution bg-caution-soft text-ink'
       }`}
     >

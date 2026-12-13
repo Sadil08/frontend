@@ -64,7 +64,9 @@ const GoogleSignInButton: React.FC = () => {
           },
         });
         window.google.accounts.id.renderButton(holder.current, {
-          theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 320,
+          theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
+          // never wider than the card (a fixed 320 clips on a 360 px phone); Google accepts 200..400
+          width: Math.max(200, Math.min(320, Math.floor(holder.current.parentElement?.clientWidth || holder.current.clientWidth || 320))),
         });
         setEnabled(true);
       } catch {

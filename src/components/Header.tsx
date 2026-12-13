@@ -130,7 +130,7 @@ const Header: React.FC = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className={`${user ? 'hidden xl:flex' : 'hidden md:flex'} min-w-0 items-center space-x-6 whitespace-nowrap`}>
             <Link href="/" className={`${isActive('/')} transition-colors duration-200`}>Home</Link>
             {!user && (
               <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
@@ -187,7 +187,7 @@ const Header: React.FC = () => {
           </nav>
 
           {/* Right Side Actions */}
-          <div className="flex items-center space-x-4">
+          <div className="flex shrink-0 items-center space-x-4">
             {user ? (
               <>
                 <CreditChip />
@@ -221,10 +221,11 @@ const Header: React.FC = () => {
             )}
 
             {/* Mobile Menu Button */}
-            <div className="md:hidden">
+            <div className={user ? 'xl:hidden' : 'md:hidden'}>
               <Button
                 type="text"
                 icon={<MenuOutlined style={{ fontSize: '20px' }} />}
+                aria-label="Open the menu"
                 onClick={() => setMobileMenuOpen(true)}
               />
             </div>
