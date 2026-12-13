@@ -1,0 +1,24 @@
+/**
+ * Which routes render the v2 look.
+ *  - v2-first: landing, auth, about, legal and the audience pages. New screens built for the new identity, so they
+ *    ignore the `ui=v2` flag (nothing old exists to protect) and always load the day/night tokens.
+ *  - flow: the signed-in upload-and-mark screens (Start, My uploads, upload, paper, marking progress and review).
+ *    Old screens stay as they are until the flag is on.
+ */
+
+const FIRST_EXACT = ['/', '/login', '/register', '/about', '/privacy', '/terms', '/students', '/parents', '/teachers'];
+
+export function isV2FirstRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return FIRST_EXACT.includes(p);
+}
+
+const FLOW_PREFIXES = ['/start', '/my-papers', '/jobs'];
+
+/** Flag-gated student flow routes. The workspace has its own shell and is deliberately not listed. */
+export function isV2FlowRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  if (/\/workspace\/?$/.test(pathname)) return false;
+  return FLOW_PREFIXES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+}

@@ -1,21 +1,28 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { isV2FirstRoute } from './routes';
 import { applyToDocument, persistUiParam, useUiSettings } from './settings';
 
 /**
  * Keeps <html> in step with the settings after hydration: theme switch from the account menu, OS scheme changes
  * while the preference is Auto, and viewport-fit=cover (safe-area insets only work with it) while the flag is on.
+ * v2-first routes (landing, auth, about, legal) count as "flag on" without changing the stored flag.
  * Renders nothing. The first paint is handled by the inline bootstrap script, not by this component.
  */
 export default function ThemeSync() {
-  const s = useUiSettings();
+  const stored = useUiSettings();
+  const forced = isV2FirstRoute(usePathname());
+  const v2 = stored.v2 || forced;
+  const { theme, motion } = stored;
   useEffect(() => {
     try {
       persistUiParam(window.localStorage, window.location.search);
     } catch {
       /* storage blocked */
     }
+    const s = { v2, theme, motion };
     const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const apply = () => applyToDocument(document, s, !!mq?.matches);
     apply();
@@ -27,6 +34,6 @@ export default function ThemeSync() {
     if (!mq || s.theme !== 'auto') return;
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [s]);
+  }, [v2, theme, motion]);
   return null;
 }
