@@ -35,15 +35,43 @@ export interface PenChange {
   height: number;
 }
 export interface PenCanvasHandle {
-  /** PNG of the pad: white background, dark ink */
+  /** PNG of the pad: white background, dark ink, whatever the on-screen theme is */
   exportPng: () => Promise<Blob | null>;
   getStrokes: () => Stroke[];
+  /** controls for an external toolbar (the v2 workspace draws its own) */
+  undo: () => void;
+  redo: () => void;
+  clear: () => void;
+  setTool: (tool: 'pen' | 'eraser') => void;
+}
+/** What an external toolbar needs to show. */
+export interface PadUiState {
+  canUndo: boolean;
+  canRedo: boolean;
+  hasInk: boolean;
+  tool: 'pen' | 'eraser';
+  penOnly: boolean;
+  /** a real pen has been seen on this pad */
+  penSeen: boolean;
 }
 interface Props {
   initialStrokesJson?: string | null;
   onChange?: (change: PenChange) => void;
   /** CSS height of the pad in px */
   height?: number;
+  /** false: no built-in toolbar or caption; the parent drives the pad through the handle (v2 workspace) */
+  toolbar?: boolean;
+  /** CSS custom property (RGB channels) the ink is drawn with. Strokes never store a colour, so this is purely how they look. */
+  inkToken?: string;
+  /** controlled "pen only" (touch scrolls, a pen writes). Left undefined: the pad turns it on by itself when a pen shows up. */
+  penOnly?: boolean;
+  /** with pen only on, the mouse still draws (desktop); touch stays a scroller */
+  mouseDraws?: boolean;
+  onUiState?: (s: PadUiState) => void;
+  /** a finger touch was ignored (pen only on): lets the parent explain "Finger draws" */
+  onTouchIgnored?: () => void;
+  /** classes for the pad surface (replaces the default dashed card look) */
+  surfaceClassName?: string;
 }
 
 const FALLBACK_WIDTH = 640;
@@ -62,14 +90,32 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
   return null;
 }
 
-const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initialStrokesJson, onChange, height = 360 }, ref) {
+/** Bumps whenever <html data-theme> changes, so the pad repaints its ink in the new theme's colour. */
+function useThemeEpoch(): number {
+  const [epoch, setEpoch] = useState(0);
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const mo = new MutationObserver(() => setEpoch((n) => n + 1));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    return () => mo.disconnect();
+  }, []);
+  return epoch;
+}
+
+const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
+  { initialStrokesJson, onChange, height = 360, toolbar = true, inkToken = '--c-ink', penOnly: penOnlyProp, mouseDraws = false, onUiState, onTouchIgnored, surfaceClassName },
+  ref
+) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<History>(emptyHistory(deserialise(initialStrokesJson).strokes));
   const [history, setHistory] = useState<History>(historyRef.current);
   const [size, setSize] = useState({ w: FALLBACK_WIDTH, h: height });
   const [dpr, setDpr] = useState(1);
-  const [penOnly, setPenOnly] = useState(false);
+  const [penOnlyState, setPenOnly] = useState(false);
+  const penOnly = penOnlyProp ?? penOnlyState;
+  const [penSeen, setPenSeen] = useState(false);
+  const themeEpoch = useThemeEpoch();
   const [activeTool, setActiveTool] = useState<'pen' | 'eraser'>('pen');
   const userToggledPenOnly = useRef(false);
   // Drawing and scrolling have separate slots, so a palm that is only scrolling never blocks the pen.
@@ -132,8 +178,10 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
     const ctx = getCtx();
     if (!ctx) return;
     ctx.clearRect(0, 0, size.w, padH);
-    drawAll(ctx, historyRef.current.present, tokenColor('--c-ink', 'black'));
-  }, [getCtx, size.w, padH]);
+    drawAll(ctx, historyRef.current.present, tokenColor(inkToken, 'black'));
+    // themeEpoch: repaint in the new theme's ink colour when data-theme flips
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [getCtx, size.w, padH, inkToken, themeEpoch]);
 
   // Setting canvas.width clears it, so redraw after any size/dpr/history change.
   useEffect(() => {
@@ -155,11 +203,28 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
   useImperativeHandle(ref, () => ({
     exportPng: () => renderStrokesToBlob(historyRef.current.present, size.w, padH),
     getStrokes: () => historyRef.current.present,
-  }), [size.w, padH]);
+    undo: () => apply(undo),
+    redo: () => apply(redo),
+    clear: () => apply(clearAll),
+    setTool: (t) => setActiveTool(t),
+  }), [size.w, padH, apply]);
+
+  useEffect(() => {
+    onUiState?.({
+      canUndo: canUndo(history),
+      canRedo: canRedo(history),
+      hasInk: history.present.length > 0,
+      tool: activeTool,
+      penOnly,
+      penSeen,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history, activeTool, penOnly, penSeen]);
 
   const detectPen = (e: React.PointerEvent) => {
     if (e.pointerType !== 'pen') return;
     lastPenAt.current = e.timeStamp || Date.now();
+    setPenSeen((v) => v || true);
     if (!userToggledPenOnly.current) setPenOnly(true);
   };
 
@@ -189,13 +254,14 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
       }
     }
     if (gesture.current) return; // one drawing pointer at a time: a second finger or palm never starts a stroke
-    if (penOnly && !isPen) {
+    if (penOnly && !isPen && !(mouseDraws && e.pointerType === 'mouse')) {
       // Finger (or mouse) in pen-only mode: do not draw. Fingers scroll the page by hand because
       // touch-action must stay "none" or a stylus would scroll instead of write. A palm (big contact, or
       // any touch right after the pen) is ignored completely.
       const palm = e.width > PALM_SIZE || e.height > PALM_SIZE || (e.timeStamp || Date.now()) - lastPenAt.current < PEN_RECENT_MS;
       if (e.pointerType === 'touch' && !palm && !scrollG.current) {
         scrollG.current = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, parent: scrollParent(canvasRef.current) };
+        onTouchIgnored?.();
       }
       return;
     }
@@ -216,7 +282,7 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
     const stroke: Stroke = { id: newStrokeId(), width: DEFAULT_PEN_WIDTH, points: [pt] };
     gesture.current = { id: e.pointerId, type: e.pointerType, kind: 'pen', stroke };
     const ctx = getCtx();
-    if (ctx) drawStroke(ctx, stroke, tokenColor('--c-ink', 'black'));
+    if (ctx) drawStroke(ctx, stroke, tokenColor(inkToken, 'black'));
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -244,7 +310,7 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
         if (!shouldKeepPoint(prev, pt)) continue; // decimate: sub-pixel jitter only bloats strokesJson
         g.stroke.points.push(pt);
         const ctx = getCtx();
-        if (ctx) drawSegment(ctx, prev, pt, g.stroke.width, tokenColor('--c-ink', 'black'));
+        if (ctx) drawSegment(ctx, prev, pt, g.stroke.width, tokenColor(inkToken, 'black'));
       }
     }
   };
@@ -273,6 +339,7 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
 
   return (
     <div onKeyDown={onKeyDown}>
+      {toolbar && (
       <div role="toolbar" aria-label="Writing tools" className="mb-t-xs flex flex-wrap items-center gap-t-xs">
         <button type="button" className={tool} aria-pressed={activeTool === 'pen'} onClick={() => setActiveTool('pen')}>Pen</button>
         <button type="button" className={tool} aria-pressed={activeTool === 'eraser'} onClick={() => setActiveTool('eraser')}>Eraser</button>
@@ -292,7 +359,8 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
           Pen only
         </button>
       </div>
-      <div ref={wrapRef} style={{ contain: 'inline-size' }} className="w-full min-w-0 max-w-full overflow-hidden rounded-t-lg border border-dashed border-line-strong bg-surface-raised">
+      )}
+      <div ref={wrapRef} style={{ contain: 'inline-size' }} className={surfaceClassName ?? 'w-full min-w-0 max-w-full overflow-hidden rounded-t-lg border border-dashed border-line-strong bg-surface-raised'}>
         <canvas
           ref={canvasRef}
           role="img"
@@ -311,9 +379,11 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
           onContextMenu={(e) => e.preventDefault()}
         />
       </div>
-      <p className={`${ui.muted} mt-t-2xs`}>
-        {penOnly ? 'Pen only is on: your pen writes, your finger scrolls.' : 'Pen only is off: pen, finger or mouse can write.'}
-      </p>
+      {toolbar && (
+        <p className={`${ui.muted} mt-t-2xs`}>
+          {penOnly ? 'Pen only is on: your pen writes, your finger scrolls.' : 'Pen only is off: pen, finger or mouse can write.'}
+        </p>
+      )}
     </div>
   );
 });
