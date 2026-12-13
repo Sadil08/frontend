@@ -2,7 +2,7 @@
  * Design tokens. The ONLY place new screens get colour, type, spacing, radius and shadow from.
  * Colours are space-separated RGB channels so Tailwind can add opacity (bg-accent/10).
  * Neutral, calm default palette with a single accent. The final design (task T2) re-themes by
- * editing this file only. Dark values apply with the OS setting, or force with data-theme="dark"/"light".
+ * editing this file only. Dark values apply only with data-theme="dark" (opt-in; see note below).
  */
 :root {
   --c-surface: 250 250 249;
@@ -60,33 +60,9 @@
   --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.12);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --c-surface: 18 20 22;
-    --c-surface-raised: 28 31 34;
-    --c-surface-sunken: 13 15 16;
-    --c-ink: 236 237 236;
-    --c-ink-soft: 178 182 186;
-    --c-ink-faint: 136 141 147;
-    --c-line: 52 56 60;
-    --c-line-strong: 78 83 88;
-    --c-accent: 110 190 190;
-    --c-accent-strong: 140 210 210;
-    --c-accent-soft: 28 52 53;
-    --c-on-accent: 12 24 24;
-    --c-positive: 110 200 150;
-    --c-positive-soft: 24 48 36;
-    --c-caution: 232 184 90;
-    --c-caution-soft: 56 44 16;
-    --c-negative: 240 130 122;
-    --c-negative-soft: 62 28 26;
-    --c-focus: 110 190 190;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
-    --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.55);
-  }
-}
-
+/* Dark values are opt-in via data-theme="dark" only. The rest of the site is light-only, so following the OS
+   setting made new screens unreadable on a dark OS (white text on the old light pages). Re-enable the
+   automatic switch only when the whole app supports dark mode. */
 :root[data-theme='dark'] {
   --c-surface: 18 20 22;
   --c-surface-raised: 28 31 34;

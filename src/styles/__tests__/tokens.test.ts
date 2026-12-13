@@ -18,10 +18,15 @@ describe('design tokens', () => {
   });
 
   it('dark theme overrides only declared colour tokens', () => {
-    const light = declared(css.slice(0, css.indexOf('@media')));
-    const dark = declared(css.slice(css.indexOf('@media')));
+    const split = css.indexOf(":root[data-theme='dark']");
+    const light = declared(css.slice(0, split));
+    const dark = declared(css.slice(split));
     expect([...dark].filter((v) => !light.has(v))).toEqual([]);
     expect(dark.has('--c-surface')).toBe(true);
+  });
+
+  it('does not follow the OS dark setting (the rest of the site is light-only)', () => {
+    expect(css).not.toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/);
   });
 
   it('is imported by the global stylesheet', () => {
