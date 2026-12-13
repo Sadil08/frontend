@@ -6,6 +6,8 @@ import { Button, Result, Spin } from 'antd';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useCart } from '@/context/CartContext';
 import { paymentService } from '@/services/paymentService';
+import { PaymentStatusV2 } from '@/components/credits/v2/CreditsV2';
+import { useV2Switch } from '@/components/v2student/useV2';
 
 const POLL_MS = 2000;
 const MAX_POLLS = 15;
@@ -13,6 +15,7 @@ const MAX_POLLS = 15;
 function ReturnContent() {
     const router = useRouter();
     const orderId = useSearchParams().get('order');
+    const mode = useV2Switch();
     const { clearCart } = useCart();
     const [state, setState] = useState<'checking' | 'paid' | 'failed' | 'slow'>('checking');
 
@@ -55,6 +58,8 @@ function ReturnContent() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [orderId]);
 
+    if (mode === 'pending') return null;
+    if (mode === 'v2') return <PaymentStatusV2 view={state} />;
     if (state === 'checking') {
         return (
             <div className="max-w-xl mx-auto px-4 py-20 text-center">
