@@ -4,6 +4,9 @@ import React from 'react';
 import { Button, Typography, Result } from 'antd';
 import { useRouter } from 'next/navigation';
 import { StopOutlined } from '@ant-design/icons';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import CreditsV2 from '@/components/credits/v2/CreditsV2';
+import { useV2Switch } from '@/components/v2student/useV2';
 
 const { Title } = Typography;
 
@@ -18,7 +21,16 @@ const { Title } = Typography;
  */
 const WalletPage: React.FC = () => {
     const router = useRouter();
+    const mode = useV2Switch();
 
+    if (mode === 'pending') return null;
+    if (mode === 'v2') {
+        return (
+            <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
+                <CreditsV2 />
+            </ProtectedRoute>
+        );
+    }
     return (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <Result
