@@ -4,6 +4,7 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/ui/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
@@ -18,6 +19,11 @@ module.exports = {
         caution: { DEFAULT: 'rgb(var(--c-caution) / <alpha-value>)', soft: 'rgb(var(--c-caution-soft) / <alpha-value>)' },
         negative: { DEFAULT: 'rgb(var(--c-negative) / <alpha-value>)', soft: 'rgb(var(--c-negative-soft) / <alpha-value>)' },
         focus: 'rgb(var(--c-focus) / <alpha-value>)',
+        // v2 (examiner's pen): one hue per job. pen = corrected/lost, review = a human is in the loop.
+        pen: { DEFAULT: 'rgb(var(--c-pen) / <alpha-value>)', soft: 'rgb(var(--c-pen-soft) / <alpha-value>)' },
+        review: { DEFAULT: 'rgb(var(--c-review) / <alpha-value>)', soft: 'rgb(var(--c-review-soft) / <alpha-value>)' },
+        student: 'rgb(var(--c-student-ink) / <alpha-value>)',
+        paper: 'rgb(var(--c-paper) / <alpha-value>)',
         primary: {
           50: '#eef2ff',
           100: '#e0e7ff',
@@ -68,6 +74,7 @@ module.exports = {
         sans: ['Inter', 'sans-serif'],
         body: 'var(--font-sans)',
         code: 'var(--font-mono)',
+        serif: 'var(--font-serif)',
       },
       fontSize: {
         'step--1': ['var(--step--1)', 'var(--leading-body)'],
@@ -81,9 +88,9 @@ module.exports = {
         't-2xs': 'var(--space-2xs)', 't-xs': 'var(--space-xs)', 't-sm': 'var(--space-sm)', 't-md': 'var(--space-md)',
         't-lg': 'var(--space-lg)', 't-xl': 'var(--space-xl)', 't-2xl': 'var(--space-2xl)',
       },
-      borderRadius: { 't-sm': 'var(--radius-sm)', 't-md': 'var(--radius-md)', 't-lg': 'var(--radius-lg)', 't-pill': 'var(--radius-pill)' },
+      borderRadius: { 't-sm': 'var(--radius-sm)', 't-md': 'var(--radius-md)', 't-lg': 'var(--radius-lg)', 't-xl': 'var(--radius-xl)', 't-pill': 'var(--radius-pill)' },
       boxShadow: {
-        't-sm': 'var(--shadow-sm)', 't-md': 'var(--shadow-md)', 't-lg': 'var(--shadow-lg)',
+        't-sm': 'var(--shadow-sm)', 't-md': 'var(--shadow-md)', 't-lg': 'var(--shadow-lg)', 't-1': 'var(--shadow-1)', 't-2': 'var(--shadow-2)',
         'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
         'card': '0 0 0 1px rgba(0,0,0,0.05), 0 2px 8px rgba(0,0,0,0.1)',
         'card-hover': '0 0 0 1px rgba(0,0,0,0.05), 0 8px 16px rgba(0,0,0,0.1)',

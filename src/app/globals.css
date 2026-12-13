@@ -1,7 +1,7 @@
-/* Import Inter font for modern typography */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
+/* Inter and Source Serif 4 are self-hosted (styles/fonts.css, public/fonts): no third-party font request. */
+@import '../styles/fonts.css';
 @import '../styles/tokens.css';
+@import '../ui/v2/v2.css';
 
 @tailwind base;
 @tailwind components;

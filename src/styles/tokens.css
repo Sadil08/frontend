@@ -27,8 +27,17 @@
   --c-negative-soft: 250 228 226;
   --c-focus: 38 98 99;
 
+  /* v2 additions (pen layer, review, student ink, paper). Day values so utilities resolve even with the flag off. */
+  --c-pen: 179 38 30;
+  --c-pen-soft: 248 224 219;
+  --c-review: 91 59 168;
+  --c-review-soft: 233 227 246;
+  --c-student-ink: 31 58 138;
+  --c-paper: 255 254 249;
+
   /* type scale (fluid-ish, mobile first) */
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --step--1: 0.8125rem;
   --step-0: 1rem;
@@ -52,12 +61,92 @@
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 1rem;
+  --radius-xl: 1.125rem;
   --radius-pill: 9999px;
 
   /* shadow */
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
   --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.12);
+  --shadow-1: var(--shadow-sm);
+  --shadow-2: var(--shadow-lg);
+}
+
+/*
+ * UI v2 (examiner's pen). Applies only when the ui=v2 flag has set data-ui="v2" on <html>; the theme bootstrap
+ * (src/ui/v2/bootstrap.ts) sets data-theme to "day" (paper) or "night" (blackboard). The values below are the
+ * semantic layer from product/design/UI-PLAN.md section 6 and are checked pair by pair by
+ * src/ui/v2/__tests__/contrast.test.ts, which parses THIS file. Do not hand-tune one mode: change the plan,
+ * the test fixture and this file together. The hex comment is the plan value for each channel triple.
+ */
+:root[data-ui='v2'][data-theme='day'] {
+  color-scheme: light;
+  --c-surface: 247 243 232; /* #F7F3E8 */
+  --c-surface-raised: 255 253 247; /* #FFFDF7 */
+  --c-surface-sunken: 238 232 215; /* #EEE8D7 */
+  --c-ink: 28 27 24; /* #1C1B18 */
+  --c-ink-soft: 71 69 59; /* #47453B */
+  --c-ink-faint: 94 91 78; /* #5E5B4E */
+  --c-line: 216 209 188; /* #D8D1BC */
+  --c-line-strong: 125 120 103; /* #7D7867 */
+  --c-accent: 36 63 143; /* #243F8F */
+  --c-accent-strong: 26 47 110; /* #1A2F6E */
+  --c-on-accent: 255 255 255; /* #FFFFFF */
+  --c-accent-soft: 225 231 246; /* #E1E7F6 */
+  --c-pen: 179 38 30; /* #B3261E */
+  --c-pen-soft: 248 224 219; /* #F8E0DB */
+  --c-positive: 27 107 63; /* #1B6B3F */
+  --c-positive-soft: 221 239 227; /* #DDEFE3 */
+  --c-caution: 127 82 0; /* #7F5200 */
+  --c-caution-soft: 246 232 198; /* #F6E8C6 */
+  --c-review: 91 59 168; /* #5B3BA8 */
+  --c-review-soft: 233 227 246; /* #E9E3F6 */
+  --c-focus: 27 79 216; /* #1B4FD8 */
+  --c-student-ink: 31 58 138; /* #1F3A8A */
+  --c-paper: 255 254 249; /* #FFFEF9 */
+  --c-negative: var(--c-pen);
+  --c-negative-soft: var(--c-pen-soft);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --shadow-1: 0 1px 2px rgb(60 50 20 / 0.06), 0 6px 18px rgb(60 50 20 / 0.08);
+  --shadow-2: 0 12px 32px rgb(60 50 20 / 0.18);
+}
+
+:root[data-ui='v2'][data-theme='night'] {
+  color-scheme: dark;
+  --c-surface: 18 23 21; /* #121715 */
+  --c-surface-raised: 26 33 30; /* #1A211E */
+  --c-surface-sunken: 13 17 15; /* #0D110F */
+  --c-ink: 236 239 232; /* #ECEFE8 */
+  --c-ink-soft: 186 193 182; /* #BAC1B6 */
+  --c-ink-faint: 151 160 148; /* #97A094 */
+  --c-line: 43 52 48; /* #2B3430 */
+  --c-line-strong: 118 129 122; /* #76817A */
+  --c-accent: 163 188 255; /* #A3BCFF */
+  --c-accent-strong: 194 211 255; /* #C2D3FF */
+  --c-on-accent: 14 26 61; /* #0E1A3D */
+  --c-accent-soft: 30 42 75; /* #1E2A4B */
+  --c-pen: 255 158 143; /* #FF9E8F */
+  --c-pen-soft: 58 32 28; /* #3A201C */
+  --c-positive: 138 216 165; /* #8AD8A5 */
+  --c-positive-soft: 26 51 37; /* #1A3325 */
+  --c-caution: 235 187 90; /* #EBBB5A */
+  --c-caution-soft: 56 45 18; /* #382D12 */
+  --c-review: 196 176 255; /* #C4B0FF */
+  --c-review-soft: 42 35 71; /* #2A2347 */
+  --c-focus: 179 200 255; /* #B3C8FF */
+  --c-student-ink: 187 208 255; /* #BBD0FF */
+  --c-paper: 28 36 32; /* #1C2420 */
+  --c-negative: var(--c-pen);
+  --c-negative-soft: var(--c-pen-soft);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --shadow-1: 0 0 0 1px rgb(236 239 232 / 0.06), 0 24px 48px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 0 0 1px rgb(236 239 232 / 0.08), 0 16px 40px rgb(0 0 0 / 0.55);
 }
 
 /* Dark values are opt-in via data-theme="dark" only. The rest of the site is light-only, so following the OS

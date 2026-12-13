@@ -6,6 +6,9 @@ import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { DEFAULT_BRAND } from "@/config/brand";
+import { BOOTSTRAP_SCRIPT } from "@/ui/v2/bootstrap";
+import ThemeSync from "@/ui/v2/ThemeSync";
+import LegacyChrome from "@/ui/v2/LegacyChrome";
 
 export const metadata: Metadata = {
   title: DEFAULT_BRAND.name,
@@ -14,15 +17,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* UI v2: sets data-ui/data-theme before first paint when the ui=v2 flag is on; does nothing otherwise. */}
+        <script dangerouslySetInnerHTML={{ __html: BOOTSTRAP_SCRIPT }} />
+      </head>
       <body className="antialiased bg-gray-50 text-gray-900 min-h-screen flex flex-col">
         <AuthProvider>
           <CartProvider>
-            <Header />
+            <ThemeSync />
+            <LegacyChrome><Header /></LegacyChrome>
             <main className="flex-grow">
               {children}
             </main>
-            <Footer />
+            <LegacyChrome><Footer /></LegacyChrome>
           </CartProvider>
         </AuthProvider>
       </body>
