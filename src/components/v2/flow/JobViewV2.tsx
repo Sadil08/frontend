@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { notifyCreditsChanged } from '@/components/credits/events';
-import ResultView from '@/components/jobs/ResultView';
+import ResultV2 from '@/components/jobs/v2/ResultV2';
+import { FailedJob } from '@/components/jobs/v2/JobViewV2';
 import { jobService } from '@/services/jobService';
 import type { Job } from '@/types/marking';
 import { Callout } from '@/ui/v2/Callout';
@@ -14,7 +15,7 @@ import ReviewV2 from './ReviewV2';
 /**
  * One page that follows a marking job: progress -> check what we read -> result. Same polling rules as the old screen
  * (it asks the server first, so a refresh or coming back from My uploads resumes; backs off; pauses while the tab is hidden).
- * The result itself is still the existing ResultView until the result screen task replaces it.
+ * Result and failed states come from the v2 result screen (T-UI-4).
  */
 export default function JobViewV2({ jobId }: { jobId: string }) {
   return (
@@ -72,7 +73,9 @@ function Body({ jobId }: { jobId: string }) {
           }}
         />
       ) : job.state === 'DONE' ? (
-        <ResultView jobId={jobId} />
+        <ResultV2 jobId={jobId} />
+      ) : job.state === 'FAILED' ? (
+        <FailedJob paperId={job.paperId} />
       ) : (
         <ProgressV2 job={job} />
       )}
