@@ -79,7 +79,7 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
     return (
         <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
             {/* Score Summary Card */}
-            <Card className="bg-surface-sunken border-2 border-accent shadow-xl">
+            <Card className="bg-surface-sunken border-2 border-accent">
                 <div className="text-center space-y-4">
                     <div className="flex justify-center">
                         <TrophyOutlined className="text-6xl text-caution" />

@@ -71,7 +71,7 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
     };
 
     return (
-        <div className={`card-base border-l-4 ${getCardStyle()} p-4 sm:p-6 mb-6 animate-slide-up hover:shadow-lg transition-all duration-300`}>
+        <div className={` border-l-4 ${getCardStyle()} p-4 sm:p-6 mb-6    `}>
             {/* Question Header */}
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 pb-4 border-b border-line-strong gap-4">
                 <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
                 </div>
 
                 {/* Marks Badge */}
-                <div className="flex items-center gap-2 bg-surface-raised px-3 sm:px-4 py-2 rounded-lg shadow-sm border border-line self-start sm:self-auto">
+                <div className="flex items-center gap-2 bg-surface-raised px-3 sm:px-4 py-2 rounded-lg border border-line self-start sm:self-auto">
                     <span className={`text-2xl sm:text-3xl font-bold ${isCorrect ? 'text-positive' :
  isPartiallyCorrect ? 'text-caution' :
  'text-pen'
@@ -109,14 +109,14 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
                 <h4 className="text-sm font-semibold text-ink-soft uppercase tracking-wide mb-2">
                     Question Reference
                 </h4>
-                <div className="bg-surface-raised p-4 rounded-lg border border-line shadow-sm">
+                <div className="bg-surface-raised p-4 rounded-lg border border-line">
                     {answer.questionImageUrl && (
                         <div className="mb-4">
                             <span className="text-xs font-semibold text-ink-soft block mb-2 font-bold uppercase tracking-tight">Question Image:</span>
                             <ImageLightbox
                                 src={getFullImageUrl(answer.questionImageUrl)}
                                 alt="Question Reference"
-                                className="max-w-full h-auto rounded-lg border border-line shadow-sm hover:shadow-md transition-shadow"
+                                className="max-w-full h-auto rounded-lg border border-line"
                                 style={{ maxHeight: '400px' }}
                                 onError={(e) => {
                                     console.error('Failed to load question image:', answer.questionImageUrl);
@@ -146,7 +146,7 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
                     </svg>
                     Your Answer
                 </h4>
-                <div className="bg-caution-soft border-l-4 border-caution p-3 sm:p-4 rounded-lg min-h-[100px] hover:bg-caution-soft transition-colors duration-200 space-y-4">
+                <div className="bg-caution-soft border-l-4 border-caution p-3 sm:p-4 rounded-lg min-h-[100px] hover:bg-caution-soft space-y-4">
                     {/* Display Handwritten Image if available */}
                     {answer.imageUrl && (
                         <div className="mb-2">
@@ -154,7 +154,7 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
                             <ImageLightbox
                                 src={getFullImageUrl(answer.imageUrl)}
                                 alt="Handwritten Answer"
-                                className="max-w-full h-auto rounded border border-caution shadow-sm hover:shadow-md transition-all"
+                                className="max-w-full h-auto rounded border border-caution"
                                 style={{ maxHeight: '400px' }}
                                 onError={(e) => {
                                     console.error('Failed to load student answer image:', answer.imageUrl);
@@ -213,10 +213,10 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
                     </svg>
                     AI Feedback & Explanation
                 </h4>
-                <div className="bg-accent-soft border border-accent rounded-lg p-5 shadow-sm">
+                <div className="bg-accent-soft border border-accent rounded-lg p-5">
                     <div className="flex gap-4">
                         <div className="flex-shrink-0">
-                            <div className="w-12 h-12 bg-accent rounded-xl flex items-center justify-center shadow-lg transform rotate-3">
+                            <div className="w-12 h-12 bg-accent rounded-xl flex items-center justify-center rotate-3">
                                 <svg className="w-7 h-7 text-accent-on" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                                 </svg>

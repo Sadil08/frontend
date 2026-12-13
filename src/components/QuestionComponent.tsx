@@ -1,7 +1,7 @@
 import React from 'react';
-import { Card, Radio, Input, Space } from 'antd';
 import { ImageLightbox } from './ImageLightbox';
 import { API_URL } from '@/utils/apiUrl';
+import { Card } from '@/ui/v2';
 
 interface Option {
     id: number;
@@ -25,74 +25,59 @@ interface QuestionComponentProps {
     index: number;
 }
 
-export const QuestionComponent: React.FC<QuestionComponentProps> = ({
-    question,
-    value,
-    onChange,
-    index
-}) => {
+const FOCUS = 'focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-focus';
+
+/** One question for the school-paper attempt: numbered, optional image, radio options or a text box. */
+export const QuestionComponent: React.FC<QuestionComponentProps> = ({ question, value, onChange, index }) => {
     const getFullImageUrl = (url?: string) => {
         if (!url) return '';
         if (url.startsWith('http')) return url;
-        const baseUrl = API_URL;
-        return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+        return `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`;
     };
 
     return (
-        <div className="bg-surface-raised rounded-xl shadow-sm border border-line p-6 mb-6 transition-all hover:shadow-md">
-            <div className="flex gap-4 mb-6">
-                <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-accent-soft text-accent-strong rounded-full font-bold text-sm border border-accent">
+        <Card className="p-4 sm:p-6">
+            <div className="mb-4 flex gap-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-t-pill border border-accent bg-accent-soft font-serif text-step-0 font-bold tabular-nums text-accent-strong">
                     {index + 1}
+                    <span className="v2-sr-only"> question</span>
                 </span>
-                <div className="flex-1">
-                    {!question.hideQuestionText && (
-                        <div className="text-lg font-medium text-ink pt-0.5 leading-relaxed">
-                            {question.text}
-                        </div>
-                    )}
-                    {question.requiresImageDisplay && question.imageUrl && (
+                <div className="min-w-0 flex-1">
+                    {!question.hideQuestionText ? <p className="font-serif text-step-1 leading-relaxed text-ink [overflow-wrap:anywhere]">{question.text}</p> : null}
+                    {question.requiresImageDisplay && question.imageUrl ? (
                         <div className="mt-4">
-                            <ImageLightbox
-                                src={getFullImageUrl(question.imageUrl)}
-                                alt="Question Reference"
-                                className="max-w-full h-auto rounded-lg border border-line shadow-sm"
-                                style={{ maxHeight: '300px' }}
-                            />
+                            <ImageLightbox src={getFullImageUrl(question.imageUrl)} alt="Question reference" className="h-auto max-w-full rounded-t-md border border-line" style={{ maxHeight: '300px' }} />
                         </div>
-                    )}
+                    ) : null}
                 </div>
             </div>
 
-            <div className="pl-12">
-                {question.type === 'MCQ' ? (
-                    <Radio.Group onChange={(e) => onChange(e.target.value)} value={value} className="w-full">
-                        <Space direction="vertical" className="w-full gap-3">
-                            {question.options?.map((option) => (
-                                <Radio
-                                    key={option.id}
-                                    value={option.id}
-                                    className={`w-full p-4 border rounded-xl transition-all duration-200 flex items-center ${value === option.id
- ? 'border-accent bg-accent-soft shadow-sm'
- : 'border-line hover:bg-surface-sunken hover:border-line-strong'
- }`}
-                                >
-                                    <span className={`text-base ${value === option.id ? 'text-accent-strong font-medium' : 'text-ink-soft'}`}>
-                                        {option.text}
-                                    </span>
-                                </Radio>
-                            ))}
-                        </Space>
-                    </Radio.Group>
-                ) : (
-                    <Input.TextArea
-                        rows={8}
-                        value={value}
-                        onChange={(e) => onChange(e.target.value)}
-                        placeholder="Type your answer here..."
-                        className="w-full p-4 text-base border-line-strong rounded-xl focus:border-accent focus:ring-1 focus:ring-focus hover:border-line-strong transition-colors resize-y min-h-[150px]"
-                    />
-                )}
-            </div>
-        </div>
+            {question.type === 'MCQ' ? (
+                <fieldset className="flex flex-col gap-3">
+                    <legend className="v2-sr-only">Answer options for question {index + 1}</legend>
+                    {question.options?.map((option) => (
+                        <label
+                            key={option.id}
+                            className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-t-lg border-2 p-3 ${FOCUS} ${value === option.id ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface-raised text-ink hover:bg-surface-sunken'}`}
+                        >
+                            <input type="radio" name={`q-${question.id}`} value={option.id} checked={value === option.id} onChange={() => onChange(option.id)} className="v2-sr-only" />
+                            <span aria-hidden="true" className={`grid h-6 w-6 shrink-0 place-items-center rounded-t-pill border-2 ${value === option.id ? 'border-accent bg-accent' : 'border-line-strong bg-surface-raised'}`}>
+                                {value === option.id ? <span className="h-2.5 w-2.5 rounded-t-pill bg-accent-on" /> : null}
+                            </span>
+                            <span className="text-step-0 [overflow-wrap:anywhere]">{option.text}</span>
+                        </label>
+                    ))}
+                </fieldset>
+            ) : (
+                <textarea
+                    rows={8}
+                    value={value ?? ''}
+                    onChange={(e) => onChange(e.target.value)}
+                    aria-label={`Your answer to question ${index + 1}`}
+                    placeholder="Type your answer here..."
+                    className="v2-focus min-h-[150px] w-full resize-y rounded-t-md border border-line-strong bg-surface-sunken p-3 text-[16px] text-ink placeholder:text-ink-faint"
+                />
+            )}
+        </Card>
     );
 };

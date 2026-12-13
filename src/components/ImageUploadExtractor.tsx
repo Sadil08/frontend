@@ -228,11 +228,11 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
             {/* Compression Progress */}
             {compressing && (
                 <div className="bg-accent-soft border border-accent rounded-lg p-3 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-step--1">
                         <span className="text-accent-strong font-medium">Compressing...</span>
                         <span className="text-accent">{compressionProgress}%</span>
                     </div>
-                    <Progress percent={compressionProgress} strokeColor="#3b82f6" showInfo={false} size="small" />
+                    <Progress percent={compressionProgress} strokeColor="rgb(var(--c-accent))" showInfo={false} size="small" />
                 </div>
             )}
 
@@ -279,13 +279,13 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
                     disabled={isProcessing || !canExtract}
                 >
                     {isExtractionTracking ? (
-                        <Badge count={`${extractionsUsed}/${extractionsMax}`} style={{ backgroundColor: canExtract ? '#52c41a' : '#ff4d4f' }}>
+                        <Badge count={`${extractionsUsed}/${extractionsMax}`} style={{ backgroundColor: canExtract ? 'rgb(var(--c-positive))' : 'rgb(var(--c-pen))' }}>
                             <Button icon={isProcessing ? <Spin size="small" /> : <UploadOutlined />} disabled={!canExtract || isProcessing}>
                                 {label}
                             </Button>
                         </Badge>
                     ) : answerId ? (
-                        <Badge count={`${uploadCount}/${maxUploads}`} style={{ backgroundColor: uploadLimit.canUpload ? '#52c41a' : '#ff4d4f' }}>
+                        <Badge count={`${uploadCount}/${maxUploads}`} style={{ backgroundColor: uploadLimit.canUpload ? 'rgb(var(--c-positive))' : 'rgb(var(--c-pen))' }}>
                             <Button icon={isProcessing ? <Spin size="small" /> : <UploadOutlined />} disabled={!uploadLimit.canUpload || isProcessing}>
                                 {label}
                             </Button>
@@ -299,14 +299,14 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
 
                 {/* Counter text (New Extraction Tracking) */}
                 {isExtractionTracking && (
-                    <span className={`text-xs font-medium ${canExtract ? 'text-ink-soft' : 'text-pen'}`}>
+                    <span className={`text-step--1 font-medium ${canExtract ? 'text-ink-soft' : 'text-pen'}`}>
                         {canExtract ? `${extractionsRemaining} extraction${extractionsRemaining !== 1 ? 's' : ''} remaining` : 'Extraction limit reached'}
                     </span>
                 )}
 
                 {/* Counter text (Legacy System) */}
                 {answerId && !isExtractionTracking && (
-                    <span className={`text-xs font-medium ${uploadLimit.canUpload ? 'text-ink-soft' : 'text-pen'}`}>
+                    <span className={`text-step--1 font-medium ${uploadLimit.canUpload ? 'text-ink-soft' : 'text-pen'}`}>
                         {uploadLimit.message}
                     </span>
                 )}
@@ -333,7 +333,7 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
             </div>
 
             {loading && !compressing && (
-                <div className="text-xs text-accent font-medium flex items-center gap-2">
+                <div className="text-step--1 text-accent font-medium flex items-center gap-2">
                     <Spin size="small" /> Extracting text with AI...
                 </div>
             )}

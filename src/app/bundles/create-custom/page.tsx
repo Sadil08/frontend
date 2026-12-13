@@ -194,7 +194,7 @@ export default function CreateCustomBundlePage() {
     if (loading) {
         return (
             <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-                <div className="min-h-screen flex items-center justify-center bg-surface-sunken ">
+                <div className="min-h-screen flex items-center justify-center bg-surface-sunken">
                     <div className="text-center">
                         <Spin size="large" />
                         <p className="mt-4 text-ink-soft font-medium">Loading your workspace...</p>
@@ -208,10 +208,10 @@ export default function CreateCustomBundlePage() {
 
     return (
         <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-            <div className="min-h-screen bg-surface-sunken ">
+            <div className="min-h-screen bg-surface-sunken">
 
                 {/* ── Page Header ── */}
-                <div className="bg-surface-raised border-b border-line shadow-sm">
+                <div className="bg-surface-raised border-b border-line">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
                         <div className="flex items-center justify-between flex-wrap gap-4">
                             <div>
@@ -230,7 +230,7 @@ export default function CreateCustomBundlePage() {
                                         </span>
                                         <div className="w-48 h-2 bg-line rounded-full overflow-hidden">
                                             <div
-                                                className="h-full rounded-full transition-all duration-500"
+                                                className="h-full rounded-full"
                                                 style={{
                                                     width: `${progressPct}%`,
                                                     background: selectedCount === MAX_PAPERS
@@ -246,7 +246,7 @@ export default function CreateCustomBundlePage() {
                                         icon={<CreditCardOutlined />}
                                         onClick={handlePurchaseClick}
                                         disabled={selectedCount === 0}
-                                        className="bg-accent hover:bg-accent border-none font-semibold shadow-md"
+                                        className="bg-accent hover:bg-accent border-none font-semibold"
                                     >
                                         Pay ${totalPrice.toFixed(2)}
                                     </Button>
@@ -275,7 +275,7 @@ export default function CreateCustomBundlePage() {
                                     icon={<PlusOutlined />}
                                     onClick={() => setShowCreateModal(true)}
                                     size="large"
-                                    className="bg-accent hover:bg-accent border-none font-semibold px-8 shadow-lg"
+                                    className="bg-accent hover:bg-accent border-none font-semibold px-8"
                                 >
                                     Create New Bundle
                                 </Button>
@@ -291,7 +291,7 @@ export default function CreateCustomBundlePage() {
                             <div className="lg:col-span-2 space-y-4">
 
                                 {/* Search & Filter Bar */}
-                                <div className="bg-surface-raised rounded-xl shadow-sm border border-line p-4 space-y-3">
+                                <div className="bg-surface-raised rounded-xl border border-line p-4 space-y-3">
                                     <Input
                                         prefix={<SearchOutlined className="text-ink-soft" />}
                                         placeholder="Search by name or description..."
@@ -308,9 +308,9 @@ export default function CreateCustomBundlePage() {
                                             <button
                                                 key={t}
                                                 onClick={() => { setTypeFilter(t); setCurrentPage(1); }}
-                                                className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all ${
+                                                className={`px-4 py-1.5 rounded-full text-sm font-semibold border  ${
  typeFilter === t
- ? 'bg-accent text-accent-on border-accent shadow-sm'
+ ? 'bg-accent text-accent-on border-accent '
  : 'bg-surface-raised text-ink-soft border-line-strong hover:border-accent hover:text-accent'
  }`}
                                             >
@@ -319,9 +319,9 @@ export default function CreateCustomBundlePage() {
                                         ))}
                                         <button
                                             onClick={() => { setPastPaperOnly(p => !p); setCurrentPage(1); }}
-                                            className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all flex items-center gap-1.5 ${
+                                            className={`px-4 py-1.5 rounded-full text-sm font-semibold border  flex items-center gap-1.5 ${
  pastPaperOnly
- ? 'bg-caution text-accent-on border-caution shadow-sm'
+ ? 'bg-caution text-accent-on border-caution '
  : 'bg-surface-raised text-ink-soft border-line-strong hover:border-caution hover:text-caution'
  }`}
                                         >
@@ -340,7 +340,7 @@ export default function CreateCustomBundlePage() {
 
                                 {/* Paper Grid */}
                                 {papers.length === 0 ? (
-                                    <div className="bg-surface-raised rounded-xl border border-line shadow-sm p-12 text-center">
+                                    <div className="bg-surface-raised rounded-xl border border-line p-12 text-center">
                                         <div className="text-5xl mb-4">🔍</div>
                                         <h3 className="text-lg font-bold text-ink-soft mb-2">No papers match</h3>
                                         <p className="text-ink-soft text-sm">Try adjusting your search or filters</p>
@@ -363,12 +363,12 @@ export default function CreateCustomBundlePage() {
                                                 <div
                                                     key={paper.id}
                                                     onClick={() => !isDisabled && (isSelected ? handleRemovePaper(paper.id) : handleAddPaper(paper.id))}
-                                                    className={`relative bg-surface-raised rounded-xl border-2 transition-all duration-200 overflow-hidden ${
+                                                    className={`relative bg-surface-raised rounded-xl border-2   overflow-hidden ${
  isSelected
- ? 'border-accent shadow-md cursor-pointer'
+ ? 'border-accent  cursor-pointer'
  : isDisabled
  ? 'border-line opacity-50 cursor-not-allowed'
- : 'border-line hover:border-accent hover:shadow-md cursor-pointer'
+ : 'border-line hover:border-accent  cursor-pointer'
  }`}
                                                 >
                                                     {/* Coloured top strip */}
@@ -415,7 +415,7 @@ export default function CreateCustomBundlePage() {
                                                                     }
                                                                 }}
                                                                 disabled={isDisabled}
-                                                                className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-all ${
+                                                                className={`text-xs font-semibold px-3 py-1.5 rounded-lg  ${
  isSelected
  ? 'bg-accent text-accent-on hover:bg-pen'
  : isDisabled
@@ -446,7 +446,7 @@ export default function CreateCustomBundlePage() {
                                         <button
                                             disabled={currentPage === 1}
                                             onClick={() => setCurrentPage(p => p - 1)}
-                                            className="px-4 py-2 text-sm font-medium rounded-lg border border-line hover:border-accent disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                                            className="px-4 py-2 text-sm font-medium rounded-lg border border-line hover:border-accent disabled:opacity-40 disabled:cursor-not-allowed"
                                         >
                                             ← Previous
                                         </button>
@@ -456,7 +456,7 @@ export default function CreateCustomBundlePage() {
                                         <button
                                             disabled={currentPage >= totalPages}
                                             onClick={() => setCurrentPage(p => p + 1)}
-                                            className="px-4 py-2 text-sm font-medium rounded-lg border border-line hover:border-accent disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                                            className="px-4 py-2 text-sm font-medium rounded-lg border border-line hover:border-accent disabled:opacity-40 disabled:cursor-not-allowed"
                                         >
                                             Next →
                                         </button>
@@ -469,7 +469,7 @@ export default function CreateCustomBundlePage() {
                                 <div className="sticky top-6 space-y-4">
 
                                     {/* Progress + Price Card */}
-                                    <div className="bg-surface-raised rounded-xl border border-line shadow-sm p-5">
+                                    <div className="bg-surface-raised rounded-xl border border-line p-5">
                                         <div className="mb-4">
                                             <h2 className="font-bold text-ink">{bundle.name}</h2>
                                             {bundle.description && (
@@ -485,7 +485,7 @@ export default function CreateCustomBundlePage() {
                                                 return (
                                                     <div
                                                         key={i}
-                                                        className={`flex-1 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all ${
+                                                        className={`flex-1 h-8 rounded-lg flex items-center justify-center text-xs font-bold  ${
  paper
  ? 'bg-accent text-accent-on'
  : 'bg-surface-sunken text-ink-soft border-2 border-dashed border-line'
@@ -504,7 +504,7 @@ export default function CreateCustomBundlePage() {
                                             </div>
                                             <div className="w-full h-2 bg-surface-sunken rounded-full overflow-hidden">
                                                 <div
-                                                    className="h-full rounded-full transition-all duration-500 bg-accent"
+                                                    className="h-full rounded-full bg-accent"
                                                     style={{ width: `${progressPct}%` }}
                                                 />
                                             </div>
@@ -525,7 +525,7 @@ export default function CreateCustomBundlePage() {
 
                                     {/* Selected Papers List */}
                                     {selectedCount > 0 && (
-                                        <div className="bg-surface-raised rounded-xl border border-line shadow-sm p-5">
+                                        <div className="bg-surface-raised rounded-xl border border-line p-5">
                                             <h4 className="font-semibold text-ink-soft text-sm mb-3">Selected Papers</h4>
                                             <div className="space-y-2 max-h-52 overflow-y-auto">
                                                 {Array.from(selectedPapers).map(id => {
@@ -538,7 +538,7 @@ export default function CreateCustomBundlePage() {
                                                             </div>
                                                             <button
                                                                 onClick={() => handleRemovePaper(id)}
-                                                                className="text-ink-soft hover:text-pen transition-colors flex-shrink-0 text-lg leading-none opacity-0 group-hover/item:opacity-100"
+                                                                className="text-ink-soft hover:text-pen flex-shrink-0 text-lg leading-none opacity-0 group-hover/item:opacity-100"
                                                             >
                                                                 ×
                                                             </button>
@@ -558,7 +558,7 @@ export default function CreateCustomBundlePage() {
                                             icon={<CreditCardOutlined />}
                                             onClick={handlePurchaseClick}
                                                 disabled={selectedCount === 0}
-                                            className="bg-accent hover:bg-accent border-none font-semibold h-12 shadow-md"
+                                            className="bg-accent hover:bg-accent border-none font-semibold h-12"
                                         >
                                             {selectedCount === 0
                                                 ? 'Select papers to continue'

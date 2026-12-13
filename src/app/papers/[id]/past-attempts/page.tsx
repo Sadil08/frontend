@@ -133,9 +133,9 @@ export default function PastAttemptsPage() {
     if (loading) {
         return (
             <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-                <div className="page-wrapper">
+                <div >
                     <Header />
-                    <div className="page-content">
+                    <div >
                         <div className="flex items-center justify-center h-96">
                             <div className="text-center">
                                 <Spin size="large" />
@@ -154,10 +154,10 @@ export default function PastAttemptsPage() {
     if (error) {
         return (
             <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-                <div className="page-wrapper">
+                <div >
                     <Header />
-                    <div className="page-content max-w-4xl mx-auto">
-                        <Card className="card-base text-center">
+                    <div className="max-w-4xl mx-auto">
+                        <Card className="text-center">
                             <div className="py-8">
                                 <Title level={3} className="text-ink mb-4">
                                     Unable to Load Attempts
@@ -182,12 +182,12 @@ export default function PastAttemptsPage() {
     console.log('PastAttemptsPage - rendering success state'); // Debug logging
     return (
         <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-            <div className="page-wrapper">
+            <div >
 
 
-                <div className="page-content max-w-6xl mx-auto">
+                <div className="max-w-6xl mx-auto">
                     {/* Breadcrumb Navigation */}
-                    <nav className="flex items-center gap-2 text-sm text-ink-soft mb-8 animate-slide-up">
+                    <nav className="flex items-center gap-2 text-sm text-ink-soft mb-8">
                         <Button
                             type="link"
                             icon={<ArrowLeftOutlined />}
@@ -214,7 +214,7 @@ export default function PastAttemptsPage() {
 
                     {/* Paper Explanation Video */}
                     {paper?.videoUrl && (
-                        <div className="mb-8 bg-surface-raised p-6 rounded-lg shadow-sm border border-line">
+                        <div className="mb-8 bg-surface-raised p-6 rounded-lg border border-line">
                             <h2 className="text-xl font-bold text-ink mb-4 flex items-center gap-2">
                                 <span>🎬</span> Paper Explanation
                             </h2>
@@ -224,7 +224,7 @@ export default function PastAttemptsPage() {
 
                     {/* Attempts Summary */}
                     {attempts.length > 0 && (
-                        <Card className="card-elevated mb-8 bg-surface-sunken border-accent">
+                        <Card className="mb-8 bg-surface-sunken border-accent">
                             <div className="text-center">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div className="stat-box">
@@ -258,7 +258,7 @@ export default function PastAttemptsPage() {
 
                     {/* Attempts List */}
                     {attempts.length === 0 ? (
-                        <Card className="card-base text-center py-12">
+                        <Card className="text-center py-12">
                             <Empty
                                 description={
                                     <div>
@@ -301,7 +301,7 @@ export default function PastAttemptsPage() {
                                     return (
                                         <Card
                                             key={attempt.id}
-                                            className="card-interactive hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                                            className="cursor-pointer group"
                                             onClick={() => handleAttemptClick(attempt.id)}
                                             hoverable
                                             styles={{ body: { padding: '24px' } }}
@@ -310,7 +310,7 @@ export default function PastAttemptsPage() {
                                                 {/* Left: Attempt Info */}
                                                 <div className="flex items-start gap-4 flex-1">
                                                     {/* Attempt Number Badge */}
-                                                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-surface-sunken text-accent-on font-bold text-xl shadow-lg group-hover:scale-110 transition-transform duration-200">
+                                                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-surface-sunken text-accent-on font-bold text-xl">
                                                         #{attempt.attemptNumber}
                                                     </div>
 
@@ -375,7 +375,7 @@ export default function PastAttemptsPage() {
                                                         </div>
                                                         <div className="w-20 h-2 bg-line rounded-full mx-auto overflow-hidden">
                                                             <div
-                                                                className={`h-full rounded-full transition-all duration-500 ${percentage >= 80 ? 'bg-positive' :
+                                                                className={`h-full rounded-full   ${percentage >= 80 ? 'bg-positive' :
  percentage >= 60 ? 'bg-accent' :
  percentage >= 40 ? 'bg-caution' : 'bg-pen'
  }`}
@@ -405,7 +405,7 @@ export default function PastAttemptsPage() {
                                             <div className="mt-4 pt-4 border-t border-line">
                                                 <Button
                                                     type="link"
-                                                    className="p-0 text-accent hover:text-accent-strong group-hover:translate-x-1 transition-transform duration-200"
+                                                    className="p-0 text-accent hover:text-accent-strong"
                                                     icon={<EyeOutlined />}
                                                 >
                                                     View Full Details
@@ -420,7 +420,7 @@ export default function PastAttemptsPage() {
 
                     {/* Navigation Footer */}
                     <div className="mt-12 text-center">
-                        <Card className="card-base">
+                        <Card >
                             <div className="space-y-4">
                                 <Title level={4} className="text-ink-soft">
                                     {attemptInfo?.inProgressAttemptId

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Modal, Button, InputNumber, message } from 'antd';
-import { ShoppingCartOutlined, ThunderboltOutlined, CreditCardOutlined } from '@ant-design/icons';
 import PayHereCheckout from '@/components/PayHereCheckout';
+import { Button, Card, Sheet } from '@/ui/v2';
+import { Input } from '@/ui/v2/Input';
+
 interface ExtraAttemptsModalProps {
     visible: boolean;
     onClose: () => void;
@@ -13,116 +14,47 @@ interface ExtraAttemptsModalProps {
 }
 
 /**
- * Modal for purchasing extra attempts for a paper.
- * 
+ * Sheet for buying extra attempts for a paper.
+ *
  * WALLET_DISABLED: Previously debited wallet directly.
- * Now uses PayHere payment flow for card-based payments.
+ * Now uses the PayHere payment flow for card-based payments.
  */
-export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
-    visible,
-    onClose,
-    paperId,
-    bundleId,
-    onPurchaseSuccess
-}) => {
+export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({ visible, onClose, paperId, bundleId }) => {
     const [quantity, setQuantity] = useState(1);
-    const [purchasing, setPurchasing] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
-    const pricePerAttempt = 5.00;
+    const pricePerAttempt = 5.0;
     const totalPrice = quantity * pricePerAttempt;
 
     return (
         <>
-            <Modal
-                title={
-                    <div className="flex items-center gap-2">
-                        <ThunderboltOutlined className="text-accent" />
-                        <span>Purchase Extra Attempts</span>
-                    </div>
-                }
-                open={visible}
-                onCancel={onClose}
-                footer={null}
-                width={500}
-            >
-                <div className="py-4">
-                    {/* Info Section */}
-                    <div className="bg-accent-soft border border-accent rounded-lg p-4 mb-6">
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 bg-accent-soft rounded-full flex items-center justify-center flex-shrink-0">
-                                <ShoppingCartOutlined className="text-accent text-lg" />
-                            </div>
-                            <div>
-                                <h4 className="font-semibold text-ink mb-1">Get More Attempts</h4>
-                                <p className="text-sm text-ink-soft">
-                                    Purchase additional attempts to continue practicing this paper.
-                                    Each attempt gives you another chance to improve your score.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Quantity Selector */}
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium text-ink-soft mb-2">
-                            Number of Attempts
-                        </label>
-                        <InputNumber
-                            min={1}
-                            max={10}
-                            value={quantity}
-                            onChange={(value) => setQuantity(value || 1)}
-                            className="w-full"
-                            size="large"
-                        />
-                        <p className="text-xs text-ink-soft mt-1">
-                            You can purchase up to 10 extra attempts at a time
-                        </p>
-                    </div>
-
-                    {/* Price Breakdown */}
-                    <div className="bg-surface-sunken rounded-lg p-4 mb-6">
-                        <div className="flex justify-between items-center mb-2">
-                            <span className="text-ink-soft">Price per attempt</span>
-                            <span className="font-medium">${pricePerAttempt.toFixed(2)}</span>
-                        </div>
-                        <div className="flex justify-between items-center mb-2">
-                            <span className="text-ink-soft">Quantity</span>
-                            <span className="font-medium">×{quantity}</span>
-                        </div>
-                        <div className="border-t border-line-strong my-2"></div>
-                        <div className="flex justify-between items-center">
-                            <span className="text-lg font-bold text-ink">Total</span>
-                            <span className="text-2xl font-bold text-accent">${totalPrice.toFixed(2)}</span>
-                        </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex gap-3">
-                        <Button
-                            onClick={onClose}
-                            size="large"
-                            className="flex-1"
-                            disabled={purchasing}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="primary"
-                            onClick={() => setShowPayment(true)}
-                            loading={purchasing}
-                            size="large"
-                            icon={<CreditCardOutlined />}
-                            className="flex-1 bg-accent hover:bg-accent"
-                        >
-                            Pay with Card
-                        </Button>
+            <Sheet open={visible && !showPayment} onClose={onClose} title="Purchase extra attempts">
+                <div className="flex flex-col gap-4">
+                    <p className="text-step-0 text-ink-soft">Each extra attempt gives you another chance to improve your score on this paper.</p>
+                    <Input
+                        label="Number of attempts"
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={10}
+                        value={quantity}
+                        onChange={(e) => setQuantity(Math.min(10, Math.max(1, Math.floor(Number(e.target.value)) || 1)))}
+                        hint="You can purchase up to 10 extra attempts at a time."
+                    />
+                    <Card className="bg-surface-sunken">
+                        <dl className="flex flex-col gap-2">
+                            <div className="flex justify-between gap-4"><dt className="text-ink-soft">Price per attempt</dt><dd className="font-semibold tabular-nums text-ink">${pricePerAttempt.toFixed(2)}</dd></div>
+                            <div className="flex justify-between gap-4"><dt className="text-ink-soft">Quantity</dt><dd className="font-semibold tabular-nums text-ink">×{quantity}</dd></div>
+                            <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2"><dt className="text-step-1 font-semibold text-ink">Total</dt><dd className="font-serif text-step-3 font-bold tabular-nums text-ink">${totalPrice.toFixed(2)}</dd></div>
+                        </dl>
+                    </Card>
+                    <div className="flex flex-wrap gap-3">
+                        <Button variant="secondary" onClick={onClose}>Cancel</Button>
+                        <Button onClick={() => setShowPayment(true)}>Pay with card</Button>
                     </div>
                 </div>
-            </Modal>
+            </Sheet>
 
-            {/* PayHere Checkout Modal */}
             <PayHereCheckout
                 visible={showPayment}
                 amount={totalPrice}

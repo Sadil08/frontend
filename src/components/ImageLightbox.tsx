@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback } from 'react';
+import { Sheet } from '@/ui/v2';
 
 interface ImageLightboxProps {
     src: string;
@@ -11,58 +12,24 @@ interface ImageLightboxProps {
 }
 
 /**
- * ImageLightbox Component
- * Wraps an image that can be clicked/tapped to open full-size in a modal overlay.
+ * An image that opens full size in a dialog. The thumbnail is a real button (keyboard and screen reader friendly);
+ * the dialog traps focus, closes with Escape and returns focus to the thumbnail.
  */
-export const ImageLightbox: React.FC<ImageLightboxProps> = ({
-    src,
-    alt,
-    className = '',
-    style,
-    onError
-}) => {
+export const ImageLightbox: React.FC<ImageLightboxProps> = ({ src, alt, className = '', style, onError }) => {
     const [isOpen, setIsOpen] = useState(false);
-
     const openLightbox = useCallback(() => setIsOpen(true), []);
     const closeLightbox = useCallback(() => setIsOpen(false), []);
 
     return (
         <>
-            {/* Thumbnail */}
-            <img
-                src={src}
-                alt={alt}
-                className={`${className} cursor-pointer hover:opacity-90 transition-opacity`}
-                style={style}
-                onClick={openLightbox}
-                onError={onError}
-                title="Click to enlarge"
-            />
-
-            {/* Lightbox Overlay */}
-            {isOpen && (
-                <div
-                    className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink backdrop-blur-sm animate-fade-in"
-                    onClick={closeLightbox}
-                >
-                    {/* Close Button */}
-                    <button
-                        onClick={closeLightbox}
-                        className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-surface-raised hover:bg-surface-raised text-accent-on text-2xl transition-colors"
-                        aria-label="Close"
-                    >
-                        ✕
-                    </button>
-
-                    {/* Full-size Image */}
-                    <img
-                        src={src}
-                        alt={alt}
-                        className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                    />
-                </div>
-            )}
+            <button type="button" onClick={openLightbox} className="v2-focus inline-block max-w-full rounded-t-md" aria-label={`Enlarge image: ${alt}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" className={className} style={style} onError={onError} />
+            </button>
+            <Sheet open={isOpen} onClose={closeLightbox} title={alt}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={alt} className="mx-auto max-h-[70dvh] max-w-full object-contain" />
+            </Sheet>
         </>
     );
 };

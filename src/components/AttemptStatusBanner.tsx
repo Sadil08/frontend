@@ -1,9 +1,8 @@
 'use client';
 
-import { Alert, Button, message } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import answerService from '@/services/answerService';
+import { Button, Callout } from '@/ui/v2';
 
 interface Props {
     attempt: {
@@ -15,8 +14,10 @@ interface Props {
     onRetrySuccess?: () => void;
 }
 
+/** Shown when the AI analysis of an attempt failed: says what happened and offers a retry while retries remain. */
 export const AttemptStatusBanner: React.FC<Props> = ({ attempt, onRetrySuccess }) => {
     const [retrying, setRetrying] = useState(false);
+    const [problem, setProblem] = useState<string | null>(null);
 
     // Only show if there's an error and analysis is not completed
     if (!attempt.analysisError || attempt.analysisCompleted) return null;
@@ -26,51 +27,33 @@ export const AttemptStatusBanner: React.FC<Props> = ({ attempt, onRetrySuccess }
 
     const handleRetry = async () => {
         setRetrying(true);
+        setProblem(null);
         try {
             await answerService.retryAnalysis(attempt.id);
-            message.success('Analysis resubmitted successfully');
             if (onRetrySuccess) {
                 onRetrySuccess();
             }
         } catch (error: any) {
             console.error('Retry failed:', error);
-            message.error(error.response?.data?.message || 'Failed to retry analysis');
+            setProblem(error.response?.data?.message || 'Failed to retry the analysis.');
         } finally {
             setRetrying(false);
         }
     };
 
     return (
-        <div className="mb-6 animate-slide-up">
-            <Alert
-                type="error"
-                message={
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div>
-                            <span className="font-bold text-lg">Analysis Failed</span>
-                            <p className="mt-1 text-sm opacity-90">{attempt.analysisError}</p>
-                        </div>
-
-                        {canRetry ? (
-                            <Button
-                                type="primary"
-                                danger
-                                icon={<ReloadOutlined spin={retrying} />}
-                                loading={retrying}
-                                onClick={handleRetry}
-                                className="shrink-0"
-                            >
-                                Retry Analysis ({remainingAttempts} attempts left)
-                            </Button>
-                        ) : (
-                            <div className="text-pen font-medium shrink-0 bg-pen-soft px-3 py-1 rounded">
-                                Max retries reached
-                            </div>
-                        )}
-                    </div>
-                }
-                showIcon
-            />
-        </div>
+        <Callout tone="pen" title="Analysis failed" className="mb-6">
+            <p className="[overflow-wrap:anywhere]">{attempt.analysisError}</p>
+            {problem ? <p className="mt-2 font-semibold">{problem}</p> : null}
+            <div className="mt-3">
+                {canRetry ? (
+                    <Button variant="danger" loading={retrying} loadingLabel="Retrying" onClick={handleRetry}>
+                        Retry analysis ({remainingAttempts} attempts left)
+                    </Button>
+                ) : (
+                    <p className="font-semibold">Maximum retries reached.</p>
+                )}
+            </div>
+        </Callout>
     );
 };
