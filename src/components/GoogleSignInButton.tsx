@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { getGoogleConfig, googleLogin } from '@/services/authService';
 import { roleHome } from '@/utils/roles';
+import type { Role } from '@/types';
 
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 
@@ -34,12 +35,22 @@ function loadGsi(): Promise<void> {
   });
 }
 
+interface GoogleSignInButtonProps {
+  /** v2 draws the divider with tokens and reports errors through onError instead of the global toast */
+  variant?: 'legacy' | 'v2';
+  /** where to go after sign-in; defaults to the role home */
+  redirectFor?: (role: Role | undefined | null) => string;
+  onError?: (message: string) => void;
+}
+
 /** "Continue with Google". Renders nothing unless the server says Google sign-in is switched on. */
-const GoogleSignInButton: React.FC = () => {
+const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({ variant = 'legacy', redirectFor = roleHome, onError }) => {
   const { login: setAuth } = useAuth();
   const router = useRouter();
   const holder = React.useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = React.useState(false);
+  const onErrorRef = React.useRef(onError);
+  onErrorRef.current = onError;
 
   React.useEffect(() => {
     let cancelled = false;
@@ -56,10 +67,11 @@ const GoogleSignInButton: React.FC = () => {
             try {
               const { token } = await googleLogin(resp.credential);
               const user = await setAuth(token);
-              message.success('Welcome!');
-              router.push(roleHome(user?.role));
+              if (!onErrorRef.current) message.success('Welcome!');
+              router.push(redirectFor(user?.role));
             } catch {
-              message.error('Google sign-in failed. Please try again.');
+              if (onErrorRef.current) onErrorRef.current('Google sign-in did not work. Please try again, or use your email below.');
+              else message.error('Google sign-in failed. Please try again.');
             }
           },
         });
@@ -74,14 +86,21 @@ const GoogleSignInButton: React.FC = () => {
       }
     })();
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setAuth, router]);
 
   return (
     <div className={enabled ? 'mb-4' : 'hidden'}>
       <div ref={holder} className="flex justify-center" />
-      <div className="flex items-center my-4 text-xs text-gray-400">
-        <div className="flex-1 border-t" /><span className="px-3">or use email</span><div className="flex-1 border-t" />
-      </div>
+      {variant === 'v2' ? (
+        <div className="my-4 flex items-center text-step--1 text-ink-soft">
+          <div className="flex-1 border-t border-line" /><span className="px-3">or use email</span><div className="flex-1 border-t border-line" />
+        </div>
+      ) : (
+        <div className="flex items-center my-4 text-xs text-gray-400">
+          <div className="flex-1 border-t" /><span className="px-3">or use email</span><div className="flex-1 border-t" />
+        </div>
+      )}
     </div>
   );
 };

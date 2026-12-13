@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import FlowGate from '@/components/v2/FlowGate';
+import StartV2 from '@/components/v2/flow/StartV2';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import CreditBalance from '@/components/mypapers/CreditBalance';
 import { ui } from '@/components/mypapers/ui';
 
-export default function StartPage() {
+function LegacyStartPage() {
   return (
     <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
       <div className={ui.page}>
@@ -27,4 +29,8 @@ export default function StartPage() {
       </div>
     </ProtectedRoute>
   );
+}
+
+export default function StartPage() {
+  return <FlowGate v2={<StartV2 />} legacy={<LegacyStartPage />} />;
 }

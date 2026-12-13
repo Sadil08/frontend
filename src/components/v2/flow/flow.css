@@ -1,0 +1,49 @@
+/*
+ * Layout rules for the v2 upload-and-mark flow that Tailwind utilities cannot express (container queries).
+ * Colours come from tokens only. Shell width (container "app", set by .v2-app) decides, like the rest of v2.
+ */
+
+/* Review: one reading per screen on a phone-width shell, a list from 600px of shell width. */
+.fl-rv-nav {
+  display: none;
+}
+@container app (max-width: 599px) {
+  .fl-rv-item[data-active='false'] {
+    display: none;
+  }
+  .fl-rv-nav {
+    display: flex;
+  }
+}
+
+/* Old shared editors reused inside v2 cards: keep every control at the 44px target size. */
+.fl-touch button,
+.fl-touch a,
+.fl-touch select,
+.fl-touch input:not([type='checkbox']):not([type='radio']),
+.fl-touch textarea {
+  min-height: 44px;
+}
+.fl-touch button,
+.fl-touch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+}
+.fl-touch :focus-visible {
+  outline: 3px solid rgb(var(--c-focus));
+  outline-offset: 2px;
+}
+
+/* Wavy underline marks a doubtful reading: shape, not colour alone (the chip beside it carries the word). */
+.fl-doubt {
+  text-decoration: underline wavy;
+  text-decoration-color: rgb(var(--c-review));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.fl-doubt[data-resolved='true'] {
+  text-decoration: none;
+  background: rgb(var(--c-positive-soft));
+}

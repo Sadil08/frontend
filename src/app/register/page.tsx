@@ -1,11 +1,17 @@
-import AuthForm from '@/components/AuthForm';
+import type { Metadata } from 'next';
+import { DEFAULT_BRAND } from '@/config/brandDefaults';
+import { pageMetadata } from '@/content/seo';
+import AuthLayoutV2 from '@/components/v2/auth/AuthLayoutV2';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata: Metadata = pageMetadata(DEFAULT_BRAND, {
+  path: '/register',
+  title: `Create your account | ${DEFAULT_BRAND.name}`,
+  description: `Create a ${DEFAULT_BRAND.name} account. Your first maths paper is free, no card needed.`,
+  index: false,
+});
+
 export default function RegisterPage() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900 p-4">
-      <AuthForm isRegister={true} />
-    </div>
-  );
+  return <AuthLayoutV2 isRegister />;
 }
