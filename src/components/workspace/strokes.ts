@@ -177,3 +177,63 @@ export function deserialise(json: string | null | undefined): StrokeDocument {
     return empty;
   }
 }
+
+/* ---------- resize, decimation and size limits (RV3 M4, M5) ---------- */
+
+/** Backend rejects a strokesJson above 2 MB; warn well before that. */
+export const STROKES_MAX_BYTES = 2_000_000;
+export const STROKES_WARN_BYTES = 1_500_000;
+/** Raw points closer than this (CSS px) to the previous kept point are dropped while drawing. */
+export const MIN_POINT_DISTANCE = 0.75;
+/** Ramer-Douglas-Peucker tolerance (CSS px) applied when a stroke ends. */
+export const SIMPLIFY_EPSILON = 0.35;
+
+/** True when `next` is far enough from `prev` to be worth keeping (the first point is always kept). */
+export function shouldKeepPoint(prev: Point | undefined, next: Point, minDistance = MIN_POINT_DISTANCE): boolean {
+  if (!prev) return true;
+  return Math.hypot(next.x - prev.x, next.y - prev.y) >= minDistance;
+}
+
+/** Ramer-Douglas-Peucker simplification. Keeps first and last points; pressure and time of kept points are untouched. */
+export function simplifyPoints(points: Point[], epsilon = SIMPLIFY_EPSILON): Point[] {
+  if (points.length <= 2) return points;
+  const keep = new Array<boolean>(points.length).fill(false);
+  keep[0] = keep[points.length - 1] = true;
+  const stack: [number, number][] = [[0, points.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    let worst = -1;
+    let at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const d = distanceToSegment(points[i].x, points[i].y, points[a], points[b]);
+      if (d > worst) {
+        worst = d;
+        at = i;
+      }
+    }
+    if (at >= 0 && worst > epsilon) {
+      keep[at] = true;
+      stack.push([a, at], [at, b]);
+    }
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+export const simplifyStroke = (s: Stroke, epsilon = SIMPLIFY_EPSILON): Stroke => ({ ...s, points: simplifyPoints(s.points, epsilon) });
+
+/** Uniformly scale positions (not pressure/time, not the pen width) so ink keeps its shape when the pad width changes. */
+export function scaleStrokes(strokes: Stroke[], factor: number): Stroke[] {
+  if (!Number.isFinite(factor) || factor <= 0 || factor === 1) return strokes;
+  return strokes.map((s) => ({ ...s, points: s.points.map((p) => ({ ...p, x: p.x * factor, y: p.y * factor })) }));
+}
+
+export function scaleHistory(h: History, factor: number): History {
+  if (!Number.isFinite(factor) || factor <= 0 || factor === 1) return h;
+  return { past: h.past.map((s) => scaleStrokes(s, factor)), present: scaleStrokes(h.present, factor), future: h.future.map((s) => scaleStrokes(s, factor)) };
+}
+
+/** Pad height needed to show all the ink (with a margin), never below `minHeight`. */
+export function neededHeight(strokes: Stroke[], minHeight: number, margin = 24): number {
+  const b = boundingBox(strokes);
+  return b ? Math.max(minHeight, Math.ceil(b.maxY + margin)) : minHeight;
+}

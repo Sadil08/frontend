@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createRef } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import PenCanvas, { PenCanvasHandle, PenChange } from '../PenCanvas';
 import { deserialise, serialise } from '../strokes';
 
@@ -57,10 +57,10 @@ const penOnlyBtn = () => screen.getByRole('button', { name: 'Pen only' });
 describe('PenCanvas', () => {
   it('captures a pen stroke as data with position, pressure and time', () => {
     const { changes, last } = setup();
-    drag('pen', [[10, 20], [30, 40], [50, 60]]);
+    drag('pen', [[10, 20], [30, 60], [50, 60]]);
     expect(changes).toHaveLength(1);
     const s = last().strokes[0];
-    expect(s.points.map((p) => [p.x, p.y])).toEqual([[10, 20], [30, 40], [50, 60]]);
+    expect(s.points.map((p) => [p.x, p.y])).toEqual([[10, 20], [30, 60], [50, 60]]);
     expect(s.points[0].p).toBe(0.7);
     expect(typeof s.points[0].t).toBe('number');
     expect(ctx.stroke).toHaveBeenCalled(); // drawn live
@@ -213,5 +213,96 @@ describe('PenCanvas', () => {
     drag('pen', [[1, 1], [9, 9]]);
     expect(changes).toHaveLength(1);
     HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as never;
+  });
+});
+
+describe('M3 palm rejection and pen priority (pen-only mode)', () => {
+  const pe = (type: string, id: number, x: number, y: number, extra: Record<string, unknown> = {}) => ({ pointerType: type, pointerId: id, clientX: x, clientY: y, pressure: 0.5, button: 0, buttons: 1, ...extra });
+  const turnPenOnly = () => fireEvent.pointerMove(canvas(), pe('pen', 9, 1, 1, { buttons: 0 }));
+
+  it('a pen stroke still starts while a palm (touch) is down and moving', () => {
+    const { changes } = setup();
+    turnPenOnly();
+    const c = canvas();
+    fireEvent.pointerDown(c, pe('touch', 5, 100, 100, { width: 80, height: 80 })); // big contact = palm
+    fireEvent.pointerMove(c, pe('touch', 5, 100, 140));
+    fireEvent.pointerDown(c, pe('pen', 1, 10, 10));
+    fireEvent.pointerMove(c, pe('pen', 1, 60, 40));
+    fireEvent.pointerUp(c, pe('pen', 1, 60, 40));
+    expect(changes).toHaveLength(1);
+    expect(window.scrollBy).not.toHaveBeenCalled(); // the palm never scrolled the page
+  });
+
+  it('a touch that lands right after pen use is a resting hand: no stroke and no scroll', () => {
+    setup();
+    turnPenOnly();
+    const c = canvas();
+    fireEvent.pointerDown(c, pe('touch', 5, 100, 100));
+    fireEvent.pointerMove(c, pe('touch', 5, 100, 160));
+    expect(window.scrollBy).not.toHaveBeenCalled();
+  });
+
+  it('a pen taking over cancels a scroll that a finger had started', () => {
+    setup();
+    const c = canvas();
+    fireEvent.pointerMove(c, pe('mouse', 1, 1, 1, { buttons: 0 }));
+    // enter pen-only through the toggle, then a plain finger scrolls
+    fireEvent.click(penOnlyBtn());
+    fireEvent.pointerDown(c, pe('touch', 5, 100, 100, { timeStamp: 99999 }));
+    fireEvent.pointerMove(c, pe('touch', 5, 100, 80));
+    expect(window.scrollBy).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(c, pe('pen', 1, 10, 10));
+    fireEvent.pointerMove(c, pe('touch', 5, 100, 20));
+    expect(window.scrollBy).toHaveBeenCalledTimes(1); // no more scrolling once the pen is down
+  });
+});
+
+describe('M4/M5 resize scaling and decimation', () => {
+  let width = 600;
+  const orig = HTMLElement.prototype.getBoundingClientRect;
+  beforeEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      return { width, height: 100, top: 0, left: 0, right: width, bottom: 100, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    };
+  });
+  afterEach(() => {
+    HTMLElement.prototype.getBoundingClientRect = orig;
+    width = 600;
+  });
+
+  it('strokes are rescaled when the pad gets narrower, and that is not reported as an edit', () => {
+    const json = serialise([{ id: 'a', width: 3, points: [{ x: 300, y: 100, p: 0.5, t: 0 }, { x: 600, y: 200, p: 0.5, t: 1 }] }], 600, 300);
+    const onChange = vi.fn();
+    const ref = createRef<PenCanvasHandle>();
+    render(<PenCanvas ref={ref} initialStrokesJson={json} onChange={onChange} height={300} />);
+    expect(ref.current!.getStrokes()[0].points[1].x).toBeCloseTo(600, 3);
+    width = 300; // rotated phone
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    const pts = ref.current!.getStrokes()[0].points;
+    expect(pts[0].x).toBeCloseTo(150, 3);
+    expect(pts[1].x).toBeCloseTo(300, 3);
+    expect(pts[1].y).toBeCloseTo(100, 3);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('ink saved on a wider pad is brought into the narrower pad when opened', () => {
+    width = 340;
+    const json = serialise([{ id: 'a', width: 3, points: [{ x: 1000, y: 100, p: 0.5, t: 0 }, { x: 1000, y: 200, p: 0.5, t: 1 }] }], 1000, 360);
+    const ref = createRef<PenCanvasHandle>();
+    render(<PenCanvas ref={ref} initialStrokesJson={json} height={300} />);
+    expect(ref.current!.getStrokes()[0].points[0].x).toBeCloseTo(340, 3);
+  });
+
+  it('sub-pixel jitter is dropped while drawing and the stroke is simplified on release', () => {
+    const { last } = setup();
+    const c = canvas();
+    const e = (x: number, y: number) => ev('pen', x, y);
+    fireEvent.pointerDown(c, e(10, 10));
+    for (let i = 1; i <= 100; i++) fireEvent.pointerMove(c, e(10 + i * 0.1, 10 + (i % 2) * 0.2)); // 100 tiny moves
+    fireEvent.pointerMove(c, e(200, 10));
+    fireEvent.pointerUp(c, e(200, 10));
+    expect(last().strokes[0].points.length).toBeLessThanOrEqual(4);
   });
 });

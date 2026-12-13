@@ -16,9 +16,14 @@ import {
   eraseAt,
   newStrokeId,
   pushState,
+  neededHeight,
   redo,
+  scaleHistory,
+  scaleStrokes,
   serialise,
   setPresent,
+  shouldKeepPoint,
+  simplifyStroke,
   undo,
 } from './strokes';
 import { ui } from '@/components/mypapers/ui';
@@ -42,6 +47,10 @@ interface Props {
 }
 
 const FALLBACK_WIDTH = 640;
+/** A touch contact bigger than this (CSS px) is a palm, not a fingertip. */
+const PALM_SIZE = 30;
+/** After a pen event, touches for this long are treated as a resting hand. */
+const PEN_RECENT_MS = 1000;
 const tool = `inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-t-md border border-line-strong bg-surface-raised px-t-sm text-step--1 font-medium text-ink hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-on focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`;
 
 /** Nearest ancestor that can scroll vertically, else the window. */
@@ -63,7 +72,14 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
   const [penOnly, setPenOnly] = useState(false);
   const [activeTool, setActiveTool] = useState<'pen' | 'eraser'>('pen');
   const userToggledPenOnly = useRef(false);
-  const gesture = useRef<{ id: number; kind: 'pen' | 'eraser' | 'scroll'; stroke?: Stroke; erased?: boolean; lastY?: number; lastX?: number } | null>(null);
+  // Drawing and scrolling have separate slots, so a palm that is only scrolling never blocks the pen.
+  const gesture = useRef<{ id: number; type: string; kind: 'pen' | 'eraser'; stroke?: Stroke; erased?: boolean } | null>(null);
+  const scrollG = useRef<{ id: number; lastX: number; lastY: number; parent: HTMLElement | null } | null>(null);
+  const lastPenAt = useRef(-Infinity);
+  /** pad width the stored points are expressed in; strokes are rescaled when the pad width changes */
+  const logicalW = useRef<number | null>(deserialise(initialStrokesJson).width || null);
+  /** states produced by a resize rescale: they are not edits and must not be reported or saved */
+  const rescaled = useRef(new WeakSet<Stroke[]>());
   const firstRender = useRef(true);
 
   const apply = useCallback((fn: (h: History) => History) => {
@@ -79,11 +95,31 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
       setDpr(window.devicePixelRatio || 1);
     };
     measure();
-    if (typeof ResizeObserver === 'undefined' || !wrapRef.current) return;
+    window.addEventListener('resize', measure); // also catches a devicePixelRatio change (window moved to another display)
+    if (typeof ResizeObserver === 'undefined' || !wrapRef.current) return () => window.removeEventListener('resize', measure);
     const ro = new ResizeObserver(measure);
     ro.observe(wrapRef.current);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
   }, [height]);
+
+  // Keep ink the same shape when the pad gets narrower or wider (rotation, phone vs iPad): scale all points.
+  useEffect(() => {
+    const from = logicalW.current;
+    logicalW.current = size.w;
+    if (from === null || Math.abs(from - size.w) < 1) return;
+    const factor = size.w / from;
+    historyRef.current = scaleHistory(historyRef.current, factor);
+    rescaled.current.add(historyRef.current.present); // a resize is not an edit
+    const g = gesture.current;
+    if (g?.stroke) g.stroke.points = scaleStrokes([g.stroke], factor)[0].points;
+    setHistory(historyRef.current);
+  }, [size.w]);
+
+  // the pad grows when scaled-up ink would not fit the fixed height
+  const padH = neededHeight(history.present, size.h);
 
   const getCtx = useCallback((): Ctx | null => {
     const c = canvasRef.current?.getContext('2d') as (CanvasRenderingContext2D | null | undefined);
@@ -95,9 +131,9 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
   const redraw = useCallback(() => {
     const ctx = getCtx();
     if (!ctx) return;
-    ctx.clearRect(0, 0, size.w, size.h);
+    ctx.clearRect(0, 0, size.w, padH);
     drawAll(ctx, historyRef.current.present, tokenColor('--c-ink', 'black'));
-  }, [getCtx, size.w, size.h]);
+  }, [getCtx, size.w, padH]);
 
   // Setting canvas.width clears it, so redraw after any size/dpr/history change.
   useEffect(() => {
@@ -110,18 +146,21 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
       firstRender.current = false;
       return;
     }
-    onChange?.({ strokesJson: serialise(history.present, size.w, size.h), strokes: history.present, width: size.w, height: size.h });
+    if (rescaled.current.has(history.present)) return;
+    onChange?.({ strokesJson: serialise(history.present, size.w, padH), strokes: history.present, width: size.w, height: padH });
     // size changes alone must not look like an edit
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [history.present]);
 
   useImperativeHandle(ref, () => ({
-    exportPng: () => renderStrokesToBlob(historyRef.current.present, size.w, size.h),
+    exportPng: () => renderStrokesToBlob(historyRef.current.present, size.w, padH),
     getStrokes: () => historyRef.current.present,
-  }), [size.w, size.h]);
+  }), [size.w, padH]);
 
   const detectPen = (e: React.PointerEvent) => {
-    if (e.pointerType === 'pen' && !userToggledPenOnly.current) setPenOnly(true);
+    if (e.pointerType !== 'pen') return;
+    lastPenAt.current = e.timeStamp || Date.now();
+    if (!userToggledPenOnly.current) setPenOnly(true);
   };
 
   const pointFrom = (e: { clientX: number; clientY: number; pressure: number; timeStamp: number }): Point => {
@@ -140,12 +179,24 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     detectPen(e);
-    if (gesture.current) return; // one pointer at a time: a second finger or palm never starts a stroke
     const isPen = e.pointerType === 'pen';
+    if (isPen) {
+      // The pen always wins: drop a scroll started by a palm, and a stroke a touch/mouse started.
+      scrollG.current = null;
+      if (gesture.current && gesture.current.type !== 'pen') {
+        gesture.current = null;
+        redraw();
+      }
+    }
+    if (gesture.current) return; // one drawing pointer at a time: a second finger or palm never starts a stroke
     if (penOnly && !isPen) {
       // Finger (or mouse) in pen-only mode: do not draw. Fingers scroll the page by hand because
-      // touch-action must stay "none" or a stylus would scroll instead of write.
-      if (e.pointerType === 'touch') gesture.current = { id: e.pointerId, kind: 'scroll', lastX: e.clientX, lastY: e.clientY };
+      // touch-action must stay "none" or a stylus would scroll instead of write. A palm (big contact, or
+      // any touch right after the pen) is ignored completely.
+      const palm = e.width > PALM_SIZE || e.height > PALM_SIZE || (e.timeStamp || Date.now()) - lastPenAt.current < PEN_RECENT_MS;
+      if (e.pointerType === 'touch' && !palm && !scrollG.current) {
+        scrollG.current = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, parent: scrollParent(canvasRef.current) };
+      }
       return;
     }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -158,30 +209,30 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
     const pt = pointFrom(e);
     const penEraserButton = isPen && (e.buttons & 32) !== 0;
     if (activeTool === 'eraser' || penEraserButton) {
-      gesture.current = { id: e.pointerId, kind: 'eraser' };
+      gesture.current = { id: e.pointerId, type: e.pointerType, kind: 'eraser' };
       eraseHere(pt);
       return;
     }
     const stroke: Stroke = { id: newStrokeId(), width: DEFAULT_PEN_WIDTH, points: [pt] };
-    gesture.current = { id: e.pointerId, kind: 'pen', stroke };
+    gesture.current = { id: e.pointerId, type: e.pointerType, kind: 'pen', stroke };
     const ctx = getCtx();
     if (ctx) drawStroke(ctx, stroke, tokenColor('--c-ink', 'black'));
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     detectPen(e);
-    const g = gesture.current;
-    if (!g || g.id !== e.pointerId) return;
-    if (g.kind === 'scroll') {
-      const dy = (g.lastY ?? e.clientY) - e.clientY;
-      const dx = (g.lastX ?? e.clientX) - e.clientX;
-      g.lastY = e.clientY;
-      g.lastX = e.clientX;
-      const sp = scrollParent(canvasRef.current);
-      if (sp) sp.scrollBy?.(dx, dy);
+    const sg = scrollG.current;
+    if (sg && sg.id === e.pointerId && !gesture.current) {
+      const dy = sg.lastY - e.clientY;
+      const dx = sg.lastX - e.clientX;
+      sg.lastY = e.clientY;
+      sg.lastX = e.clientX;
+      if (sg.parent) sg.parent.scrollBy?.(dx, dy);
       else window.scrollBy?.(dx, dy);
       return;
     }
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
     const native = e.nativeEvent as PointerEvent;
     const events = typeof native?.getCoalescedEvents === 'function' && native.getCoalescedEvents().length ? native.getCoalescedEvents() : [e];
     for (const ev of events) {
@@ -190,6 +241,7 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
         eraseHere(pt);
       } else if (g.stroke) {
         const prev = g.stroke.points[g.stroke.points.length - 1];
+        if (!shouldKeepPoint(prev, pt)) continue; // decimate: sub-pixel jitter only bloats strokesJson
         g.stroke.points.push(pt);
         const ctx = getCtx();
         if (ctx) drawSegment(ctx, prev, pt, g.stroke.width, tokenColor('--c-ink', 'black'));
@@ -197,7 +249,8 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
     }
   };
 
-  const endGesture = (e: React.PointerEvent<HTMLCanvasElement>, cancelled: boolean) => {
+  const endGesture = (e: { pointerId: number }, cancelled: boolean) => {
+    if (scrollG.current?.id === e.pointerId) scrollG.current = null;
     const g = gesture.current;
     if (!g || g.id !== e.pointerId) return;
     gesture.current = null;
@@ -206,7 +259,7 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
         redraw();
         return;
       }
-      const stroke = g.stroke;
+      const stroke = simplifyStroke(g.stroke);
       apply((h) => pushState(h, [...h.present, stroke]));
     }
   };
@@ -223,8 +276,8 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
       <div role="toolbar" aria-label="Writing tools" className="mb-t-xs flex flex-wrap items-center gap-t-xs">
         <button type="button" className={tool} aria-pressed={activeTool === 'pen'} onClick={() => setActiveTool('pen')}>Pen</button>
         <button type="button" className={tool} aria-pressed={activeTool === 'eraser'} onClick={() => setActiveTool('eraser')}>Eraser</button>
-        <button type="button" className={tool} aria-label="Undo" disabled={!canUndo(history)} onClick={() => apply(undo)}>Undo</button>
-        <button type="button" className={tool} aria-label="Redo" disabled={!canRedo(history)} onClick={() => apply(redo)}>Redo</button>
+        <button type="button" className={tool} aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo(history)} onClick={() => apply(undo)}>Undo</button>
+        <button type="button" className={tool} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo(history)} onClick={() => apply(redo)}>Redo</button>
         <button type="button" className={tool} aria-label="Clear the pad (you can undo)" disabled={history.present.length === 0} onClick={() => apply(clearAll)}>Clear</button>
         <button
           type="button"
@@ -239,7 +292,7 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
           Pen only
         </button>
       </div>
-      <div ref={wrapRef} className="w-full overflow-hidden rounded-t-lg border border-dashed border-line-strong bg-surface-raised">
+      <div ref={wrapRef} style={{ contain: 'inline-size' }} className="w-full min-w-0 max-w-full overflow-hidden rounded-t-lg border border-dashed border-line-strong bg-surface-raised">
         <canvas
           ref={canvasRef}
           role="img"
@@ -247,12 +300,13 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas({ initia
           data-testid="pen-canvas"
           data-pen-only={penOnly}
           width={Math.round(size.w * dpr)}
-          height={Math.round(size.h * dpr)}
-          style={{ width: size.w, height: size.h, touchAction: 'none', display: 'block' }}
+          height={Math.round(padH * dpr)}
+          style={{ width: size.w, height: padH, touchAction: 'none', display: 'block', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } as React.CSSProperties}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={(e) => endGesture(e, false)}
           onPointerCancel={(e) => endGesture(e, true)}
+          onLostPointerCapture={(e) => endGesture(e, false)}
           onPointerEnter={detectPen}
           onContextMenu={(e) => e.preventDefault()}
         />
