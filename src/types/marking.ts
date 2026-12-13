@@ -22,7 +22,7 @@ export interface UploadedFile {
 }
 
 export type PaperBoard = 'CAMBRIDGE' | 'EDEXCEL' | 'OTHER';
-export type MyPaperStatus = 'DRAFT' | 'READING' | 'READY' | 'FAILED' | (string & {});
+export type MyPaperStatus = 'DRAFT' | 'READING' | 'READY' | 'FAILED' | 'MARKING' | 'MARKED' | (string & {});
 export type JobState = 'QUEUED' | 'RUNNING' | 'AWAITING_REVIEW' | 'DONE' | 'FAILED';
 
 export interface CreateMyPaperRequest {
@@ -155,13 +155,19 @@ export interface ReviewDoubt {
   /** plain-language question, e.g. "Is this x² or x³?" */
   prompt: string;
   options: string[];
+  /** optional character offsets of the snippet in the transcript, when the backend provides them */
+  start?: number;
+  end?: number;
 }
 
 export interface ReviewItem {
   questionId: string;
   label: string;
   imageFileId?: string | null;
+  /** first page only; prefer imageUrls */
   imageUrl?: string | null;
+  /** every page of the answer, in order */
+  imageUrls?: string[] | null;
   transcript: string;
   confidence?: number;
   doubts: ReviewDoubt[];

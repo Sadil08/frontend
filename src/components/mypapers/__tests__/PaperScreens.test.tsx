@@ -121,3 +121,24 @@ describe('CreditBalance', () => {
     expect((await screen.findByTestId('no-credit')).textContent).toMatch(/no paper credits/);
   });
 });
+
+describe('H4 reaching a marking job from the list and the detail page', () => {
+  it('lists a primary link to /jobs/{id} for marking and marked papers only', async () => {
+    m(myPaperService.list).mockResolvedValue([
+      { ...base, id: 'a', title: 'Waiting', status: 'MARKING', latestJobId: 'j1', latestJobState: 'AWAITING_REVIEW' },
+      { ...base, id: 'b', title: 'Finished', status: 'MARKED', latestJobId: 'j2', latestJobState: 'DONE' },
+      { ...base, id: 'c', title: 'Plain', status: 'READY', latestJobId: 'j3', latestJobState: 'DONE' },
+    ]);
+    render(<MyPapersList />);
+    expect((await screen.findByRole('link', { name: /Check what we read/ })).getAttribute('href')).toBe('/jobs/j1');
+    expect(screen.getByRole('link', { name: /See result/ }).getAttribute('href')).toBe('/jobs/j2');
+    expect(screen.getAllByRole('link', { name: /See result|Check what we read|Continue/ })).toHaveLength(2);
+  });
+
+  it('the detail page of a MARKED paper links to the result', async () => {
+    m(myPaperService.get).mockResolvedValue({ ...base, status: 'MARKED', latestJobId: 'j2', latestJobState: 'DONE' });
+    render(<PaperDetailView id="p1" />);
+    const link = await screen.findByRole('link', { name: 'See result' });
+    expect(link.getAttribute('href')).toBe('/jobs/j2');
+  });
+});

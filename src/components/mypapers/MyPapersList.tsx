@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { myPaperService } from '@/services/myPaperService';
 import { MyPaperSummary } from '@/types/marking';
 import StatusChip from './StatusChip';
+import { jobLinkFor } from './jobLink';
 import { useLoad } from './useLoad';
 import { ui } from './ui';
 
@@ -49,7 +50,10 @@ export default function MyPapersList() {
     <>
       {deleteError && <p className={`${ui.alertError} mb-t-sm`} role="alert">{deleteError}</p>}
       <ul className="space-y-t-sm">
-        {data.map((p) => (
+        {data.map((p) => {
+          const job = jobLinkFor(p);
+          const inMarking = p.status === 'MARKING';
+          return (
           <li key={p.id} className={ui.card}>
             <div className="flex flex-wrap items-start justify-between gap-t-xs">
               <div className="min-w-0">
@@ -64,6 +68,11 @@ export default function MyPapersList() {
             {confirming === p.id ? (
               <div role="alertdialog" aria-label={`Delete ${p.title}?`} className={`${ui.alertWarn} mt-t-sm`}>
                 <p>Delete &ldquo;{p.title}&rdquo; and its files? This cannot be undone.</p>
+                {(inMarking || p.status === 'MARKED') && (
+                  <p className="mt-t-2xs">
+                    {inMarking ? 'This paper is being marked, and deleting it throws that marking away.' : 'Its marked result will be deleted too.'}
+                  </p>
+                )}
                 <div className="mt-t-xs flex gap-t-xs">
                   <button type="button" className={ui.btnDanger} disabled={deleting === p.id} onClick={() => remove(p.id)}>
                     {deleting === p.id ? 'Deleting...' : 'Yes, delete'}
@@ -72,7 +81,10 @@ export default function MyPapersList() {
                 </div>
               </div>
             ) : (
-              <div className="mt-t-sm flex gap-t-md">
+              <div className="mt-t-sm flex flex-wrap items-center gap-t-md">
+                {job && (
+                  <Link href={job.href} className={ui.btnPrimary}>{job.label}{' '}<span className="sr-only">for {p.title}</span></Link>
+                )}
                 <Link href={`/my-papers/${p.id}`} className={ui.btnLink}>Open{' '}<span className="sr-only">{p.title}</span></Link>
                 <button type="button" className={ui.btnLink} onClick={() => setConfirming(p.id)}>
                   Delete{' '}<span className="sr-only">{p.title}</span>
@@ -80,7 +92,8 @@ export default function MyPapersList() {
               </div>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
     </>
   );

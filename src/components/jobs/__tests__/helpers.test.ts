@@ -22,7 +22,8 @@ describe('score formatting', () => {
     expect(schemeSourceLabel('AI')).toBe('AI-written scheme');
     expect(schemeSourceLabel('UPLOADED')).toBe('Official scheme');
     expect(flagLabel('NEEDS_REVIEW')).toMatch(/not sure/);
-    expect(flagLabel('SOME_FLAG')).toBe('Some flag');
+    expect(flagLabel('SOME_FLAG')).toBe('Flagged for a second look'); // raw codes never reach the student
+    expect(flagLabel('NOT_SUBMITTED')).toMatch(/Not submitted/);
   });
 });
 

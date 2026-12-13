@@ -52,9 +52,23 @@ export default function SaveToNotebook({ jobId, questionId, label }: { jobId: st
   return (
     <fieldset className="rounded-t-md border border-line p-t-sm">
       <legend className={ui.label}>What kind of mistake was it?</legend>
-      <div className="flex flex-wrap gap-t-xs" role="radiogroup" aria-label="Mistake type">
-        {TAGS.map((t) => (
-          <button key={t.value} type="button" role="radio" aria-checked={tag === t.value} title={t.hint} className={tag === t.value ? ui.btnPrimary : ui.btnSecondary} onClick={() => setTag(t.value)}>
+      <div
+        className="flex flex-wrap gap-t-xs"
+        role="radiogroup"
+        aria-label="Mistake type"
+        onKeyDown={(e) => {
+          // radio group keyboard model: arrows move the choice, only one tab stop
+          const i = TAGS.findIndex((t) => t.value === tag);
+          const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+          if (!dir) return;
+          e.preventDefault();
+          const n = TAGS[(i + dir + TAGS.length) % TAGS.length];
+          setTag(n.value);
+          (e.currentTarget.querySelector(`[data-tag="${n.value}"]`) as HTMLElement | null)?.focus();
+        }}
+      >
+        {TAGS.map((t, n) => (
+          <button key={t.value} type="button" role="radio" data-tag={t.value} tabIndex={tag === t.value || (tag === null && n === 0) ? 0 : -1} aria-checked={tag === t.value} title={t.hint} className={tag === t.value ? ui.btnPrimary : ui.btnSecondary} onClick={() => setTag(t.value)}>
             {t.label}
           </button>
         ))}

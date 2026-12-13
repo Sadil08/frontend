@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { mistakeService } from '@/services/mistakeService';
 import { Mistake, MistakeTag, MistakeTopic } from '@/types/marking';
 import MathText from '@/components/workspace/MathText';
@@ -50,6 +50,7 @@ export default function NotebookView() {
   );
   const [confirming, setConfirming] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const subjects = useMemo(() => subjectCounts(topics.data ?? []), [topics.data]);
   const topicChips = useMemo(() => (topics.data ?? []).filter((t) => !subject || t.subject === subject), [topics.data, subject]);
@@ -62,6 +63,7 @@ export default function NotebookView() {
       list.setData((list.data ?? []).filter((m) => m.id !== id));
       setConfirming(null);
       topics.reload();
+      heading.current?.focus(); // the Delete button just disappeared: keep keyboard focus on the page
     } catch (e) {
       setDeleteError((e as Error).message);
     }
@@ -73,7 +75,7 @@ export default function NotebookView() {
   return (
     <div className="space-y-t-md">
       <div>
-        <h1 className={ui.h1}>My notebook</h1>
+        <h1 ref={heading} tabIndex={-1} className={`${ui.h1} outline-none`}>My notebook</h1>
         <p className={ui.muted}>Mistakes you saved from your marked papers, so you can revisit them.</p>
       </div>
 
@@ -88,7 +90,7 @@ export default function NotebookView() {
           <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-t-xs">
             <Chip active={topic === null} onClick={() => setTopic(null)}>All topics</Chip>
             {topicChips.map((t) => (
-              <Chip key={`${t.subject}/${t.topic}`} active={topic === t.topic} onClick={() => { setSubject(t.subject); setTopic(t.topic); }}>{t.topic} ({t.count})</Chip>
+              <Chip key={`${t.subject}/${t.topic}`} active={topic === t.topic && subject === t.subject} onClick={() => { setSubject(t.subject); setTopic(t.topic); }}>{t.topic} ({t.count})</Chip>
             ))}
           </div>
           <label className="flex min-h-[2.75rem] items-center gap-t-xs text-ink">
@@ -97,7 +99,7 @@ export default function NotebookView() {
         </div>
       )}
 
-      {list.loading && !list.data && <p className={ui.muted} role="status">Loading your notebook...</p>}
+      {list.loading && <p className={ui.muted} role="status">{list.data ? 'Updating your notebook...' : 'Loading your notebook...'}</p>}
       {list.error && (
         <div role="alert" className={ui.alertError}>{list.error} <button type="button" className={ui.btnLink} onClick={list.reload}>Try again</button></div>
       )}
@@ -132,7 +134,7 @@ function Entry({ m, confirming, setConfirming, onDelete }: { m: Mistake; confirm
         <h3 className="font-semibold text-ink">Question {m.label}</h3>
         <span className="rounded-t-pill border border-line-strong bg-surface-sunken px-t-xs text-step--1 text-ink">{TAG_LABEL[m.tag] ?? m.tag}</span>
         <span className="rounded-t-pill border border-line-strong px-t-xs text-step--1 text-ink-soft">{m.topic}</span>
-        <span className="ml-auto font-mono text-step--1 text-negative" aria-label={`${m.awarded} out of ${m.max} marks`}>
+        <span className="ml-auto font-mono text-step--1 text-negative" role="img" aria-label={`${m.awarded} out of ${m.max} marks`}>
           {'−'}{Math.max(0, m.max - m.awarded)} lost ({formatMarks(m.awarded, m.max)})
         </span>
       </div>

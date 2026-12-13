@@ -71,3 +71,56 @@ describe('ReviewView', () => {
     expect((screen.getByRole('button', { name: 'Looks right, mark it' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });
+
+describe('ReviewView RV3 fixes', () => {
+  it('M1: picking a different option for the same doubt replaces the first choice in the transcript', async () => {
+    render(<ReviewView jobId="j1" onSubmitted={vi.fn()} />);
+    await screen.findAllByTestId('review-item');
+    const tr = () => (screen.getByLabelText(/What we read/, { selector: '#tr-q2' }) as HTMLTextAreaElement).value;
+    fireEvent.click(screen.getByRole('button', { name: 'x²' }));
+    expect(tr()).toBe('area = x² + 1');
+    fireEvent.click(screen.getByRole('button', { name: 'x³' }));
+    expect(tr()).toBe('area = x³ + 1');
+    expect(screen.getByText(/Resolved: x³/)).toBeTruthy();
+    expect(screen.getByTestId('doubts-left').textContent).toBe('1 doubt left');
+  });
+
+  it('M1: two doubts with the same snippet each change their own spot', async () => {
+    getReview.mockResolvedValue({ items: [{ questionId: 'q9', label: '9', imageUrl: null, transcript: '? + 3 = ?', doubts: [
+      { id: 'a', text: '?', prompt: 'First?', options: ['5'] },
+      { id: 'b', text: '?', prompt: 'Second?', options: ['7'] },
+    ] }] });
+    render(<ReviewView jobId="j1" onSubmitted={vi.fn()} />);
+    await screen.findAllByTestId('review-item');
+    fireEvent.click(screen.getByRole('button', { name: '7' }));
+    fireEvent.click(screen.getByRole('button', { name: '5' }));
+    expect((screen.getByLabelText(/What we read/) as HTMLTextAreaElement).value).toBe('5 + 3 = 7');
+  });
+
+  it('M1: a doubt whose text the student deleted is not counted as resolved', async () => {
+    render(<ReviewView jobId="j1" onSubmitted={vi.fn()} />);
+    await screen.findAllByTestId('review-item');
+    fireEvent.change(screen.getByLabelText(/What we read/, { selector: '#tr-q2' }), { target: { value: 'something else entirely' } });
+    fireEvent.click(screen.getByRole('button', { name: 'x²' }));
+    expect(screen.getByTestId('doubts-left').textContent).toBe('2 doubts left');
+    expect(screen.getAllByRole('alert')[0].textContent).toMatch(/could not find that spot/);
+  });
+
+  it('M2: every page of a multi-photo answer is shown', async () => {
+    getReview.mockResolvedValue({ items: [{ questionId: 'q1', label: '1', imageUrl: '/a', imageUrls: ['/a', '/b', '/c'], transcript: 't', doubts: [] }] });
+    render(<ReviewView jobId="j1" onSubmitted={vi.fn()} />);
+    await screen.findAllByTestId('review-item');
+    expect(screen.getByAltText('Your answer to question 1, page 1 of 3')).toBeTruthy();
+    expect(screen.getByAltText('Your answer to question 1, page 3 of 3')).toBeTruthy();
+  });
+
+  it('a 409 "not waiting for review" on submit moves on to the real job state instead of showing an error', async () => {
+    const { JobNotWaitingError } = await import('@/services/apiErrors');
+    submit.mockRejectedValue(new JobNotWaitingError());
+    const done = vi.fn();
+    render(<ReviewView jobId="j1" onSubmitted={done} />);
+    await screen.findAllByTestId('review-item');
+    fireEvent.click(screen.getByRole('button', { name: 'Looks right, mark it' }));
+    await waitFor(() => expect(done).toHaveBeenCalled());
+  });
+});

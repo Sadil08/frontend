@@ -8,6 +8,7 @@ import { MyPaperDetail, PaperQuestion } from '@/types/marking';
 import MarkPanel from './MarkPanel';
 import QuestionsEditor from './QuestionsEditor';
 import StatusChip from './StatusChip';
+import { jobLinkFor } from './jobLink';
 import { useLoad } from './useLoad';
 import { ui } from './ui';
 
@@ -21,6 +22,7 @@ export default function PaperDetailView({ id, step }: { id: string; step?: strin
   const [readError, setReadError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const resumed = useRef(false);
+  const [dirty, setDirty] = useState(false);
 
   const track = async (jobId: string) => {
     abort.current?.abort();
@@ -75,6 +77,7 @@ export default function PaperDetailView({ id, step }: { id: string; step?: strin
   const qpFiles = p.files.filter((f) => f.role === 'QUESTION_PAPER');
   const msFiles = p.files.filter((f) => f.role === 'MARK_SCHEME');
   const isReading = reading || p.status === 'READING';
+  const job = jobLinkFor(p);
 
   return (
     <div className="space-y-t-lg">
@@ -98,6 +101,20 @@ export default function PaperDetailView({ id, step }: { id: string; step?: strin
           </ul>
         )}
       </section>
+
+      {job && (
+        <section className={ui.card} aria-labelledby="marking-heading">
+          <h2 id="marking-heading" className={ui.h2}>{p.status === 'MARKED' ? 'Your marked paper' : 'Marking'}</h2>
+          <p className={ui.muted}>
+            {p.latestJobState === 'AWAITING_REVIEW'
+              ? 'We are waiting for you to check what we read. Marking carries on once you do.'
+              : p.status === 'MARKED'
+                ? 'Your paper has been marked.'
+                : 'Your paper is being marked. You can leave and come back.'}
+          </p>
+          <Link href={job.href} className={`${ui.btnPrimary} mt-t-sm`}>{job.label}</Link>
+        </section>
+      )}
 
       {(p.status === 'DRAFT' || p.status === 'FAILED') && !isReading && (
         <section className={ui.card}>
@@ -132,16 +149,19 @@ export default function PaperDetailView({ id, step }: { id: string; step?: strin
             <QuestionsEditor
               key={questions.data.map((q) => q.id).join(',')}
               initial={questions.data}
-              onSave={async (qs) => {
-                await myPaperService.saveQuestions(id, qs);
-              }}
+              onDirtyChange={setDirty}
+              onSave={(qs) => myPaperService.saveQuestions(id, qs)}
             />
           )}
           {questions.data && questions.data.length > 0 && (
             <div className={ui.card}>
               <h2 className={ui.h2}>Ready to answer?</h2>
-              <p className={ui.muted}>Save any changes first, then start.</p>
-              <Link href={`/my-papers/${id}/workspace`} className={`${ui.btnPrimary} mt-t-sm`}>Start answering</Link>
+              <p className={ui.muted}>{dirty ? 'You have question changes that are not saved. Save them first, or they will be lost.' : 'Save any changes first, then start.'}</p>
+              {dirty ? (
+                <span className={`${ui.btnPrimary} mt-t-sm opacity-50`} role="link" aria-disabled="true">Start answering</span>
+              ) : (
+                <Link href={`/my-papers/${id}/workspace`} className={`${ui.btnPrimary} mt-t-sm`}>Start answering</Link>
+              )}
             </div>
           )}
         </>

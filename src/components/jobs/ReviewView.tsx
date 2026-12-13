@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { jobService } from '@/services/jobService';
 import { JobReview, ReviewDoubt, ReviewItem } from '@/types/marking';
 import { resolveFileUrl } from '@/components/workspace/PaperViewer';
 import { useLoad } from '@/components/mypapers/useLoad';
 import { ui } from '@/components/mypapers/ui';
-import { applyDoubtChoice, doubtsLeft, doubtsLeftLabel, sortDoubtsFirst } from './helpers';
+import { JobNotWaitingError } from '@/services/apiErrors';
+import { DoubtSpans, applyChoice, doubtsLeft, doubtsLeftLabel, initialSpans, reviewImages, sortDoubtsFirst } from './helpers';
 
 interface Props {
   jobId: string;
@@ -33,6 +34,11 @@ function ReviewForm({ jobId, review, onSubmitted }: { jobId: string; review: Job
     Object.fromEntries(review.items.map((i) => [i.questionId, i.transcript]))
   );
   const [resolved, setResolved] = useState<Record<string, string>>({});
+  // where each doubt sits in its transcript; a second pick replaces the first choice, not the original snippet
+  const spans = useRef<Record<string, DoubtSpans>>(
+    Object.fromEntries(review.items.map((i) => [i.questionId, initialSpans(i.transcript, i.doubts)]))
+  );
+  const [notFound, setNotFound] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,8 +46,13 @@ function ReviewForm({ jobId, review, onSubmitted }: { jobId: string; review: Job
   const left = doubtsLeft(review.items, resolvedIds);
 
   function resolve(item: ReviewItem, d: ReviewDoubt, choice: string) {
-    setTranscripts((t) => ({ ...t, [item.questionId]: applyDoubtChoice(t[item.questionId], d.text, choice) }));
-    setResolved((r) => ({ ...r, [d.id]: choice }));
+    const cur = transcripts[item.questionId] ?? item.transcript;
+    const res = applyChoice(cur, spans.current[item.questionId] ?? {}, d.id, choice);
+    spans.current[item.questionId] = res.spans;
+    setNotFound((n) => ({ ...n, [d.id]: !res.found }));
+    if (res.found) setTranscripts((t) => ({ ...t, [item.questionId]: res.transcript }));
+    // a doubt counts as resolved only when what the student picked is really in the text that gets marked
+    setResolved((r) => (res.found ? { ...r, [d.id]: choice } : r));
   }
 
   async function submit() {
@@ -58,6 +69,10 @@ function ReviewForm({ jobId, review, onSubmitted }: { jobId: string; review: Job
       );
       onSubmitted();
     } catch (e) {
+      if (e instanceof JobNotWaitingError) {
+        onSubmitted(); // already sent (another tab or a double tap): show where the job is now
+        return;
+      }
       setError((e as Error).message || 'Something went wrong. Please try again.');
       setBusy(false);
     }
@@ -78,9 +93,13 @@ function ReviewForm({ jobId, review, onSubmitted }: { jobId: string; review: Job
             <div className="mt-t-sm grid gap-t-md md:grid-cols-2">
               <div>
                 <p className={ui.label}>Your answer</p>
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={resolveFileUrl(item.imageUrl)} alt={`Your answer to question ${item.label}`} className="w-full rounded-t-md border border-line bg-surface-sunken" />
+                {reviewImages(item).length > 0 ? (
+                  <div className="space-y-t-xs">
+                    {reviewImages(item).map((u, n, all) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={u} src={resolveFileUrl(u)} alt={`Your answer to question ${item.label}${all.length > 1 ? `, page ${n + 1} of ${all.length}` : ''}`} className="w-full rounded-t-md border border-line bg-surface-sunken" />
+                    ))}
+                  </div>
                 ) : (
                   <p className={ui.muted}>This answer was typed, so there is no image.</p>
                 )}
@@ -98,7 +117,7 @@ function ReviewForm({ jobId, review, onSubmitted }: { jobId: string; review: Job
             {item.doubts.length > 0 && (
               <ul className="mt-t-md space-y-t-sm" aria-label={`Doubts for question ${item.label}`}>
                 {item.doubts.map((d) => (
-                  <DoubtRow key={d.id} doubt={d} chosen={resolved[d.id]} onChoose={(c) => resolve(item, d, c)} />
+                  <DoubtRow key={d.id} doubt={d} chosen={resolved[d.id]} missing={!!notFound[d.id]} onChoose={(c) => resolve(item, d, c)} />
                 ))}
               </ul>
             )}
@@ -119,7 +138,7 @@ function ReviewForm({ jobId, review, onSubmitted }: { jobId: string; review: Job
   );
 }
 
-function DoubtRow({ doubt, chosen, onChoose }: { doubt: ReviewDoubt; chosen?: string; onChoose: (c: string) => void }) {
+function DoubtRow({ doubt, chosen, missing, onChoose }: { doubt: ReviewDoubt; chosen?: string; missing?: boolean; onChoose: (c: string) => void }) {
   const [free, setFree] = useState('');
   const done = chosen !== undefined;
   return (
@@ -139,6 +158,7 @@ function DoubtRow({ doubt, chosen, onChoose }: { doubt: ReviewDoubt; chosen?: st
         </div>
         <button type="button" className={ui.btnSecondary} disabled={!free.trim()} onClick={() => onChoose(free.trim())}>Use this</button>
       </div>
+      {missing && <p className="mt-t-xs text-step--1 text-negative" role="alert">We could not find that spot in the text any more. Fix it in the box above yourself.</p>}
       {done && <p className="mt-t-xs text-step--1 text-positive" role="status">{'✓'} Resolved: {chosen}</p>}
     </li>
   );

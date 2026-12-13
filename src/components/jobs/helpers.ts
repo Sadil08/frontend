@@ -1,4 +1,4 @@
-import { Job, QuestionResult, ReviewItem, SchemeSource } from '@/types/marking';
+import { Job, QuestionResult, ReviewDoubt, ReviewItem, SchemeSource } from '@/types/marking';
 
 export const STEPS = [
   { key: 'READ_ANSWERS', label: 'Reading your answers', hint: 'We read your handwriting and typed answers.' },
@@ -61,11 +61,87 @@ export function applyDoubtChoice(transcript: string, snippet: string, choice: st
   return at < 0 ? transcript : transcript.slice(0, at) + choice + transcript.slice(at + snippet.length);
 }
 
+/** Where a doubtful snippet currently sits in a transcript (positions move as other doubts are replaced). */
+export interface DoubtSpan {
+  start: number;
+  end: number;
+  /** the text currently occupying [start, end): the original snippet, then the last applied choice */
+  text: string;
+}
+export type DoubtSpans = Record<string, DoubtSpan>;
+
+/**
+ * Locate every doubt in the transcript. Backend offsets win when they match the snippet; otherwise the n-th doubt
+ * with the same snippet text is mapped to the n-th occurrence of that text, so "?" twice does not hit the first "?" twice.
+ */
+export function initialSpans(transcript: string, doubts: Pick<ReviewDoubt, 'id' | 'text' | 'start' | 'end'>[]): DoubtSpans {
+  const spans: DoubtSpans = {};
+  const used = new Set<number>();
+  for (const d of doubts) {
+    if (!d.text) continue;
+    if (typeof d.start === 'number' && typeof d.end === 'number' && transcript.slice(d.start, d.end) === d.text) {
+      spans[d.id] = { start: d.start, end: d.end, text: d.text };
+      used.add(d.start);
+    }
+  }
+  for (const d of doubts) {
+    if (!d.text || spans[d.id]) continue;
+    let at = transcript.indexOf(d.text);
+    while (at >= 0 && used.has(at)) at = transcript.indexOf(d.text, at + 1);
+    if (at >= 0) {
+      spans[d.id] = { start: at, end: at + d.text.length, text: d.text };
+      used.add(at);
+    }
+  }
+  return spans;
+}
+
+/**
+ * Put `choice` where the doubt sits (replacing the original snippet, or the previous choice on a re-pick) and
+ * shift the other doubts that come after it. If the student edited the transcript and the snippet moved, it is
+ * searched again; if it is gone the transcript is returned unchanged with `found: false`.
+ */
+export function applyChoice(
+  transcript: string,
+  spans: DoubtSpans,
+  doubtId: string,
+  choice: string
+): { transcript: string; spans: DoubtSpans; found: boolean } {
+  const span = spans[doubtId];
+  if (!span) return { transcript, spans, found: false };
+  let { start, end } = span;
+  if (transcript.slice(start, end) !== span.text) {
+    const at = span.text ? transcript.indexOf(span.text) : -1;
+    if (at < 0) return { transcript, spans, found: false };
+    start = at;
+    end = at + span.text.length;
+  }
+  const next = transcript.slice(0, start) + choice + transcript.slice(end);
+  const delta = choice.length - (end - start);
+  const out: DoubtSpans = {};
+  for (const [id, s] of Object.entries(spans)) {
+    if (id === doubtId) out[id] = { start, end: start + choice.length, text: choice };
+    else if (s.start >= end) out[id] = { ...s, start: s.start + delta, end: s.end + delta };
+    else out[id] = s;
+  }
+  return { transcript: next, spans: out, found: true };
+}
+
+/** Every page of an answer: imageUrls, else the single imageUrl, else none (typed answer). */
+export function reviewImages(item: Pick<ReviewItem, 'imageUrl' | 'imageUrls'>): string[] {
+  const many = (item.imageUrls ?? []).filter(Boolean);
+  if (many.length) return many;
+  return item.imageUrl ? [item.imageUrl] : [];
+}
+
 const trim = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
 export const formatMarks = (awarded: number, max: number) => `${trim(awarded)} / ${trim(max)}`;
 export const formatPercent = (p: number) => `${Math.round(p)}%`;
 
 export function scoreSummary(r: { totalAwarded: number; totalAvailable: number; percent: number }) {
+  if (!r.totalAvailable) {
+    return { marks: 'No marks yet', percent: '', note: 'No answered question was marked, so there is no score to show.' };
+  }
   return {
     marks: formatMarks(r.totalAwarded, r.totalAvailable),
     percent: formatPercent(r.percent),
@@ -78,8 +154,11 @@ export const schemeSourceLabel = (s: SchemeSource) => (s === 'AI' ? 'AI-written 
 const FLAG_TEXT: Record<string, string> = {
   NEEDS_REVIEW: 'Needs a second look: we were not sure about this mark',
   UNCLEAR: 'Part of your answer was unclear',
+  NOT_SUBMITTED: 'Not submitted: left out of your total',
 };
-export const flagLabel = (f: string) => FLAG_TEXT[f] ?? f.charAt(0) + f.slice(1).toLowerCase().replace(/_/g, ' ');
+/** Known flags get plain wording; an unknown one never leaks its raw code to the student. */
+export const flagLabel = (f: string) => FLAG_TEXT[f] ?? 'Flagged for a second look';
+export const isNotSubmitted = (q: Pick<QuestionResult, 'flags'>) => q.flags.includes('NOT_SUBMITTED');
 
 export const marksLost = (q: Pick<QuestionResult, 'awarded' | 'max'>) => Math.max(0, q.max - q.awarded);
 

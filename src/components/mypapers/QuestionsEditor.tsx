@@ -17,27 +17,39 @@ export function validateQuestions(qs: PaperQuestion[]): string[] {
     const n = i + 1;
     if (!q.number.trim()) problems.push(`Row ${n}: enter a question number.`);
     if (!q.text.trim()) problems.push(`Row ${n}: the question text is empty.`);
-    if (!Number.isInteger(q.maxMarks) || q.maxMarks < 0) problems.push(`Row ${n}: marks must be a whole number, 0 or more.`);
+    if (!Number.isInteger(q.maxMarks) || q.maxMarks < 1 || q.maxMarks > 100) problems.push(`Row ${n}: marks must be a whole number from 1 to 100.`);
   });
   return problems;
 }
 
 export interface QuestionsEditorProps {
   initial: PaperQuestion[];
-  onSave: (questions: PaperQuestion[]) => Promise<void>;
+  /** may resolve with the saved list (with ids) so new rows get theirs and a second save updates instead of duplicating */
+  onSave: (questions: PaperQuestion[]) => Promise<PaperQuestion[] | void>;
   disabled?: boolean;
+  /** tells the page whether there are edits that are not saved yet */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 /** Editable table of the questions we read from the paper: number, part, text, marks. */
-export default function QuestionsEditor({ initial, onSave, disabled }: QuestionsEditorProps) {
+export default function QuestionsEditor({ initial, onSave, disabled, onDirtyChange }: QuestionsEditorProps) {
   const [rows, setRows] = useState<Row[]>(() => toRows(initial));
   const [saving, setSaving] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [dirty, setDirtyState] = useState(false);
+  const setDirty = (d: boolean) => {
+    setDirtyState(d);
+    onDirtyChange?.(d);
+  };
+  // questions that existed on the server and are no longer in the list: their answers are deleted on save
+  const [known, setKnown] = useState<string[]>(() => initial.map((q) => q.id).filter((x): x is string => !!x));
+  const removedWithAnswers = known.filter((id) => !rows.some((r) => r.id === id)).length;
 
   const edit = (key: number, p: Partial<PaperQuestion>) => {
     setSaved(false);
+    setDirty(true);
     setRows((rs) => rs.map((r) => (r.rowKey === key ? { ...r, ...p } : r)));
   };
   const strip = (r: Row): PaperQuestion => {
@@ -55,8 +67,13 @@ export default function QuestionsEditor({ initial, onSave, disabled }: Questions
     if (v.length) return;
     setSaving(true);
     try {
-      await onSave(qs);
+      const result = await onSave(qs);
+      if (Array.isArray(result)) {
+        setRows(toRows(result));
+        setKnown(result.map((q) => q.id).filter((x): x is string => !!x));
+      }
       setSaved(true);
+      setDirty(false);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -91,7 +108,7 @@ export default function QuestionsEditor({ initial, onSave, disabled }: Questions
               </div>
               <div className="sm:order-4">
                 <label className={ui.label} htmlFor={`q-marks-${r.rowKey}`}>Marks</label>
-                <input id={`q-marks-${r.rowKey}`} className={cell} type="number" min={0} step={1} inputMode="numeric"
+                <input id={`q-marks-${r.rowKey}`} className={cell} type="number" min={1} max={100} step={1} inputMode="numeric"
                   value={Number.isNaN(r.maxMarks) ? '' : r.maxMarks} disabled={disabled}
                   aria-label={`Marks, row ${i + 1}`}
                   onChange={(e) => edit(r.rowKey, { maxMarks: e.target.value === '' ? NaN : Number(e.target.value) })} />
@@ -104,7 +121,7 @@ export default function QuestionsEditor({ initial, onSave, disabled }: Questions
             </div>
             <div className="mt-t-xs text-right">
               <button type="button" className={ui.btnLink} disabled={disabled}
-                onClick={() => { setSaved(false); setRows((rs) => rs.filter((x) => x.rowKey !== r.rowKey)); }}>
+                onClick={() => { setSaved(false); setDirty(true); setRows((rs) => rs.filter((x) => x.rowKey !== r.rowKey)); }}>
                 Remove{' '}<span className="sr-only">row {i + 1}</span>
               </button>
             </div>
@@ -112,9 +129,15 @@ export default function QuestionsEditor({ initial, onSave, disabled }: Questions
         ))}
       </ol>
 
+      {removedWithAnswers > 0 && (
+        <p className={ui.alertWarn} role="note">
+          {removedWithAnswers === 1 ? 'You removed a question.' : `You removed ${removedWithAnswers} questions.`} Saving also deletes any answer you already wrote for {removedWithAnswers === 1 ? 'it' : 'them'}.
+        </p>
+      )}
+      {dirty && !saving && <p className={ui.muted} role="status">You have changes that are not saved yet.</p>}
       <div className="flex flex-wrap gap-t-xs">
         <button type="button" className={ui.btnSecondary} disabled={disabled}
-          onClick={() => { setSaved(false); setRows((rs) => [...rs, { rowKey: rk++, number: '', partLabel: '', text: '', maxMarks: 1 }]); }}>
+          onClick={() => { setSaved(false); setDirty(true); setRows((rs) => [...rs, { rowKey: rk++, number: '', partLabel: '', text: '', maxMarks: 1 }]); }}>
           Add a question
         </button>
         <button type="button" className={ui.btnPrimary} disabled={disabled || saving} onClick={save}>

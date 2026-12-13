@@ -60,3 +60,31 @@ describe('QuestionsEditor', () => {
     expect(validateQuestions([])).toEqual(['Add at least one question.']);
   });
 });
+
+describe('QuestionsEditor RV3 (L7)', () => {
+  it('marks must be 1 to 100, like the server', () => {
+    const q = { number: '1', partLabel: '', text: 't' };
+    expect(validateQuestions([{ ...q, maxMarks: 0 }])[0]).toMatch(/1 to 100/);
+    expect(validateQuestions([{ ...q, maxMarks: 101 }])[0]).toMatch(/1 to 100/);
+    expect(validateQuestions([{ ...q, maxMarks: 100 }])).toEqual([]);
+  });
+  it('warns that removing a saved question deletes its answer', () => {
+    render(<QuestionsEditor initial={initial} onSave={vi.fn()} />);
+    expect(screen.queryByRole('note')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Remove row 2/ }));
+    expect(screen.getByRole('note').textContent).toMatch(/deletes any answer/);
+  });
+  it('reports unsaved edits, and takes the saved rows (with ids) back after saving', async () => {
+    const dirty = vi.fn();
+    const saved = [{ id: 'a', number: '1', partLabel: '', text: 'X', maxMarks: 3 }, { id: 'new1', number: '9', partLabel: '', text: 'Added', maxMarks: 1 }];
+    const onSave = vi.fn(async () => saved);
+    render(<QuestionsEditor initial={initial.slice(0, 1)} onSave={onSave} onDirtyChange={dirty} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add a question' }));
+    expect(dirty).toHaveBeenLastCalledWith(true);
+    fireEvent.change(screen.getByLabelText('Question number, row 2'), { target: { value: '9' } });
+    fireEvent.change(screen.getByLabelText('Question text, row 2'), { target: { value: 'Added' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save questions' }));
+    await waitFor(() => expect(dirty).toHaveBeenLastCalledWith(false));
+    expect((screen.getByLabelText('Question text, row 1') as HTMLTextAreaElement).value).toBe('X');
+  });
+});

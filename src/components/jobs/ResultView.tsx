@@ -9,7 +9,7 @@ import { useLoad } from '@/components/mypapers/useLoad';
 import { ui } from '@/components/mypapers/ui';
 import CoachDiagramView from './CoachDiagram';
 import SaveToNotebook from './SaveToNotebook';
-import { flagLabel, formatMarks, marksLost, schemeSourceLabel, scoreSummary } from './helpers';
+import { flagLabel, formatMarks, isNotSubmitted, marksLost, schemeSourceLabel, scoreSummary } from './helpers';
 
 export default function ResultView({ jobId }: { jobId: string }) {
   const { data, loading, error, reload } = useLoad<JobResult>(() => jobService.getResult(jobId), [jobId]);
@@ -33,8 +33,8 @@ function Result({ jobId, r }: { jobId: string; r: JobResult }) {
       <section className={ui.card} aria-labelledby="score-h">
         <h1 id="score-h" className={ui.h1}>Your result</h1>
         <p className="mt-t-sm flex flex-wrap items-baseline gap-t-sm">
-          <span className="text-step-4 font-semibold text-ink" data-testid="score-marks" aria-label={`${r.totalAwarded} out of ${r.totalAvailable} marks`}>{s.marks}</span>
-          <span className="text-step-3 text-ink-soft" data-testid="score-percent">{s.percent}</span>
+          <span className="text-step-4 font-semibold text-ink" data-testid="score-marks" role="img" aria-label={r.totalAvailable ? `${r.totalAwarded} out of ${r.totalAvailable} marks` : s.marks}>{s.marks}</span>
+          {s.percent && <span className="text-step-3 text-ink-soft" data-testid="score-percent">{s.percent}</span>}
         </p>
         <p className={`${ui.muted} mt-t-2xs`} data-testid="percent-note">{s.note}</p>
         <p className="mt-t-sm">
@@ -87,7 +87,8 @@ function Result({ jobId, r }: { jobId: string; r: JobResult }) {
 
 function QuestionRow({ q, jobId }: { q: QuestionResult; jobId: string }) {
   const [open, setOpen] = useState(false);
-  const lost = marksLost(q);
+  const skipped = isNotSubmitted(q);
+  const lost = skipped ? 0 : marksLost(q);
   return (
     <div className="rounded-t-lg border border-line bg-surface-raised" data-testid="question-row">
       <h3>
@@ -99,8 +100,8 @@ function QuestionRow({ q, jobId }: { q: QuestionResult; jobId: string }) {
           className="flex min-h-[2.75rem] w-full flex-wrap items-center gap-t-sm px-t-md py-t-xs text-left text-step-0 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
         >
           <span className="font-semibold">Question {q.label}</span>
-          <span className="font-mono" aria-label={`${q.awarded} out of ${q.max} marks`}>{formatMarks(q.awarded, q.max)}</span>
-          {lost > 0 ? <span className="text-step--1 text-negative">{'−'}{lost} lost</span> : <span className="text-step--1 text-positive">{'✓'} full marks</span>}
+          <span className="font-mono" role="img" aria-label={`${q.awarded} out of ${q.max} marks`}>{formatMarks(q.awarded, q.max)}</span>
+          {skipped ? null : lost > 0 ? <span className="text-step--1 text-negative">{'−'}{lost} lost</span> : <span className="text-step--1 text-positive">{'✓'} full marks</span>}
           {q.flags.map((f) => (
             <span key={f} className="rounded-t-pill border border-caution bg-caution-soft px-t-xs text-step--1 text-ink" data-testid="flag">{'⚠'} {flagLabel(f)}</span>
           ))}
@@ -127,7 +128,7 @@ function QuestionRow({ q, jobId }: { q: QuestionResult; jobId: string }) {
               <p className="text-ink"><MathText text={q.feedback} /></p>
             </div>
           )}
-          {lost > 0 && <SaveToNotebook jobId={jobId} questionId={q.questionId} label={q.label} />}
+          {lost > 0 && !skipped && <SaveToNotebook jobId={jobId} questionId={q.questionId} label={q.label} />}
         </div>
       )}
     </div>
