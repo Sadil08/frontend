@@ -1,25 +1,22 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Card, Button, Spin, message, Typography, Empty } from 'antd';
-import { ArrowLeftOutlined, ClockCircleOutlined, TrophyOutlined, EyeOutlined } from '@ant-design/icons';
-import Header from '@/components/Header';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useParams, useSearchParams } from 'next/navigation';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy, Empty, PageHead, Stat } from '@/components/v2student/legacy/kit';
+import { Button, ButtonLink, Callout, Card, Chip } from '@/ui/v2';
+import type { ChipTone } from '@/ui/v2/Chip';
 import { AttemptStatusBanner } from '@/components/AttemptStatusBanner';
 import { paperService } from '@/services/paperService';
 import { AttemptHistoryItem, PaperDto } from '@/types';
 import YouTubeEmbed from '@/components/YouTubeEmbed';
 
-const { Title, Text } = Typography;
-
 /**
  * Past Attempts Page
  * Shows all previous attempts for a specific paper with navigation to detailed views
  */
-export default function PastAttemptsPage() {
+function PastAttempts() {
     const params = useParams();
-    const router = useRouter();
     const searchParams = useSearchParams();
     const paperId = parseInt(params.id as string);
     const bundleId = searchParams.get('bundleId');
@@ -35,7 +32,6 @@ export default function PastAttemptsPage() {
     const [attemptInfo, setAttemptInfo] = useState<{ canAttempt: boolean, inProgressAttemptId?: number } | null>(null);
 
     useEffect(() => {
-        console.log('PastAttemptsPage - useEffect triggered, paperId:', paperId); // Debug logging
         if (paperId) {
             fetchPaper();
             fetchAttempts();
@@ -82,31 +78,6 @@ export default function PastAttemptsPage() {
         }
     };
 
-    const handleBackClick = () => {
-        router.push(getLink(`/papers/${paperId}`));
-    };
-
-    const handleAttemptClick = (attemptId: number) => {
-        router.push(`/papers/${paperId}/attempts/${attemptId}`);
-    };
-
-    const handleRetryClick = () => {
-        fetchAttempts();
-    };
-
-    const getStatusColor = (status: string): string => {
-        switch (status.toUpperCase()) {
-            case 'SUBMITTED':
-                return 'green';
-            case 'IN_PROGRESS':
-                return 'blue';
-            case 'ABANDONED':
-                return 'red';
-            default:
-                return 'default';
-        }
-    };
-
     const getPerformanceColor = (percentage: number): string => {
         if (percentage >= 80) return 'text-positive';
         if (percentage >= 60) return 'text-accent';
@@ -129,332 +100,147 @@ export default function PastAttemptsPage() {
         });
     };
 
-    // Loading State
-    if (loading) {
-        return (
-            <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-                <div >
-                    <Header />
-                    <div >
-                        <div className="flex items-center justify-center h-96">
-                            <div className="text-center">
-                                <Spin size="large" />
-                                <div className="mt-4 text-ink-soft">
-                                    Loading your past attempts...
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </ProtectedRoute>
-        );
-    }
+    const STATUS: Record<string, { tone: ChipTone; word: string }> = {
+        SUBMITTED: { tone: 'positive', word: 'Submitted' },
+        IN_PROGRESS: { tone: 'caution', word: 'In progress' },
+        ABANDONED: { tone: 'pen', word: 'Abandoned' },
+    };
+    const barTone = (p: number) => (p >= 80 ? 'bg-positive' : p >= 60 ? 'bg-accent' : p >= 40 ? 'bg-caution' : 'bg-pen');
+    const backHref = getLink(`/papers/${paperId}`);
+    const attemptHref = getLink(`/papers/${paperId}/attempt`);
 
-    // Error State
+    if (loading) return <Busy label="Loading your past attempts" />;
+
     if (error) {
         return (
-            <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-                <div >
-                    <Header />
-                    <div className="max-w-4xl mx-auto">
-                        <Card className="text-center">
-                            <div className="py-8">
-                                <Title level={3} className="text-ink mb-4">
-                                    Unable to Load Attempts
-                                </Title>
-                                <div className="text-pen mb-6">{error}</div>
-                                <div className="space-x-4">
-                                    <Button type="primary" onClick={handleRetryClick}>
-                                        Try Again
-                                    </Button>
-                                    <Button onClick={handleBackClick}>
-                                        Back to Paper
-                                    </Button>
-                                </div>
-                            </div>
-                        </Card>
-                    </div>
+            <Callout tone="pen" title="Unable to load attempts">
+                <p>{error}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                    <Button onClick={fetchAttempts}>Try again</Button>
+                    <ButtonLink href={backHref} variant="secondary">Back to paper</ButtonLink>
                 </div>
-            </ProtectedRoute>
+            </Callout>
         );
     }
 
-    console.log('PastAttemptsPage - rendering success state'); // Debug logging
     return (
-        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-            <div >
+        <div className="mx-auto max-w-5xl">
+            <ButtonLink href={backHref} variant="quiet" className="mb-2 -ml-4">Back to paper</ButtonLink>
+            <PageHead title="Your past attempts" lead="Review your previous attempts and see how you have improved over time." />
 
+            {paper?.videoUrl ? (
+                <Card className="mb-8">
+                    <h2 className="mb-3 font-serif text-step-2 font-bold text-ink">Paper explanation</h2>
+                    <YouTubeEmbed videoUrl={paper.videoUrl} title="Paper explanation video" />
+                </Card>
+            ) : null}
 
-                <div className="max-w-6xl mx-auto">
-                    {/* Breadcrumb Navigation */}
-                    <nav className="flex items-center gap-2 text-sm text-ink-soft mb-8">
-                        <Button
-                            type="link"
-                            icon={<ArrowLeftOutlined />}
-                            onClick={handleBackClick}
-                            className="p-0 text-ink-soft hover:text-accent"
-                        >
-                            Back to Paper
-                        </Button>
-                        <span className="text-ink-soft">/</span>
-                        <span className="text-ink font-medium">
-                            Past Attempts
-                        </span>
-                    </nav>
-
-                    {/* Page Header */}
-                    <div className="text-center mb-8">
-                        <Title level={1} className="mb-4">
-                            📚 Your Past Attempts
-                        </Title>
-                        <Text type="secondary" className="text-lg">
-                            Review your previous attempts and see how you have improved over time
-                        </Text>
-                    </div>
-
-                    {/* Paper Explanation Video */}
-                    {paper?.videoUrl && (
-                        <div className="mb-8 bg-surface-raised p-6 rounded-lg border border-line">
-                            <h2 className="text-xl font-bold text-ink mb-4 flex items-center gap-2">
-                                <span>🎬</span> Paper Explanation
-                            </h2>
-                            <YouTubeEmbed videoUrl={paper.videoUrl} title="Paper Explanation Video" />
-                        </div>
-                    )}
-
-                    {/* Attempts Summary */}
-                    {attempts.length > 0 && (
-                        <Card className="mb-8 bg-surface-sunken border-accent">
-                            <div className="text-center">
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                    <div className="stat-box">
-                                        <div className="text-3xl font-bold text-accent mb-1">
-                                            {attempts.length}
-                                        </div>
-                                        <div className="text-sm text-ink-soft">Total Attempts</div>
-                                    </div>
-
-                                    <div className="stat-box">
-                                        <div className="text-3xl font-bold text-positive mb-1">
-                                            {attempts.filter(a => {
-                                                const paperTotal = a.paperTotalMarks || 100;
-                                                const percentage = (a.totalMarks / paperTotal) * 100;
-                                                return percentage >= 75;
-                                            }).length}
-                                        </div>
-                                        <div className="text-sm text-ink-soft">High Scores (75%+)</div>
-                                    </div>
-
-                                    <div className="stat-box">
-                                        <div className="text-3xl font-bold text-review mb-1">
-                                            {attempts[0] ? Math.round(calculatePercentage(attempts[0])) : 0}%
-                                        </div>
-                                        <div className="text-sm text-ink-soft">Latest Score</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </Card>
-                    )}
-
-                    {/* Attempts List */}
-                    {attempts.length === 0 ? (
-                        <Card className="text-center py-12">
-                            <Empty
-                                description={
-                                    <div>
-                                        <Title level={4} className="text-ink-soft mb-2">
-                                            No attempts yet
-                                        </Title>
-                                        <Text type="secondary">
-                                            Start your first attempt to see your progress here
-                                        </Text>
-                                    </div>
-                                }
-                                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                            >
-                                <Button
-                                    type="primary"
-                                    size="large"
-                                    icon={<TrophyOutlined />}
-                                    onClick={() => router.push(getLink(`/papers/${paperId}/attempt`))}
-                                    className="mt-4"
-                                >
-                                    Start Your First Attempt
-                                </Button>
-                            </Empty>
-                        </Card>
-                    ) : (
-                        <div className="space-y-6">
-                            <div className="flex items-center justify-between">
-                                <Title level={3} className="mb-0">
-                                    Attempt History
-                                </Title>
-                                <Text type="secondary">
-                                    Click on any attempt to view detailed feedback
-                                </Text>
-                            </div>
-
-                            <div className="space-y-4">
-                                {attempts.map((attempt, index) => {
-                                    const percentage = calculatePercentage(attempt);
-
-                                    return (
-                                        <Card
-                                            key={attempt.id}
-                                            className="cursor-pointer group"
-                                            onClick={() => handleAttemptClick(attempt.id)}
-                                            hoverable
-                                            styles={{ body: { padding: '24px' } }}
-                                        >
-                                            <div className="flex items-start justify-between">
-                                                {/* Left: Attempt Info */}
-                                                <div className="flex items-start gap-4 flex-1">
-                                                    {/* Attempt Number Badge */}
-                                                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-surface-sunken text-accent-on font-bold text-xl">
-                                                        #{attempt.attemptNumber}
-                                                    </div>
-
-                                                    <div className="flex-1">
-                                                        {/* Header Row */}
-                                                        <div className="flex items-center gap-2 mb-2">
-                                                            <Title level={4} className="mb-0">
-                                                                Attempt {attempt.attemptNumber}
-                                                            </Title>
-                                                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${attempt.status === 'SUBMITTED'
- ? 'bg-positive-soft text-positive'
- : attempt.status === 'IN_PROGRESS'
- ? 'bg-accent-soft text-accent-strong'
- : 'bg-pen-soft text-pen'
- }`}>
-                                                                {attempt.status}
-                                                            </span>
-                                                            {index === 0 && (
-                                                                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-accent-soft text-accent-strong">
-                                                                    Latest
-                                                                </span>
-                                                            )}
-                                                        </div>
-
-                                                        {/* Metadata */}
-                                                        <div className="flex items-center gap-6 text-sm text-ink-soft mb-3">
-                                                            <div className="flex items-center gap-1">
-                                                                <ClockCircleOutlined />
-                                                                {formatDate(attempt.completedAt || attempt.startedAt)}
-                                                            </div>
-                                                            <div>
-                                                                ⏱️ {attempt.timeTakenMinutes} min
-                                                            </div>
-                                                            <div>
-                                                                📊 {attempt.totalMarks} marks
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Feedback Preview */}
-                                                        {attempt.overallFeedbackSummary && (
-                                                            <div className="bg-surface-sunken border-l-4 border-accent p-3 rounded-r-lg">
-                                                                <div className="flex items-start gap-2">
-                                                                    <span className="text-accent text-sm">💡</span>
-                                                                    <Text className="text-ink-soft text-sm line-clamp-2">
-                                                                        {attempt.overallFeedbackSummary}
-                                                                    </Text>
-                                                                </div>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </div>
-
-                                                {/* Right: Performance Score */}
-                                                <div className="text-right ml-6">
-                                                    <div className="text-center">
-                                                        <div className="text-4xl font-bold text-ink mb-1">
-                                                            {attempt.totalMarks}
-                                                            <span className="text-xl text-ink-soft">/{attempt.paperTotalMarks || 100}</span>
-                                                        </div>
-                                                        <div className={`text-lg font-bold ${getPerformanceColor(percentage)} mb-2`}>
-                                                            {percentage.toFixed(0)}%
-                                                        </div>
-                                                        <div className="w-20 h-2 bg-line rounded-full mx-auto overflow-hidden">
-                                                            <div
-                                                                className={`h-full rounded-full   ${percentage >= 80 ? 'bg-positive' :
- percentage >= 60 ? 'bg-accent' :
- percentage >= 40 ? 'bg-caution' : 'bg-pen'
- }`}
-                                                                style={{ width: `${Math.min(100, percentage)}%` }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Retry Analysis Banner - Show if analysis failed/incomplete */}
-                                            {(!attempt.analysisCompleted || attempt.analysisError) && attempt.status === 'SUBMITTED' && (
-                                                <div className="mt-4" onClick={(e) => e.stopPropagation()}>
-                                                    <AttemptStatusBanner
-                                                        attempt={{
-                                                            id: attempt.id,
-                                                            analysisCompleted: attempt.analysisCompleted,
-                                                            analysisError: attempt.analysisError || undefined,
-                                                            submissionCount: attempt.submissionCount || 1,
-                                                        }}
-                                                        onRetrySuccess={fetchAttempts}
-                                                    />
-                                                </div>
-                                            )}
-
-                                            {/* View Details Button */}
-                                            <div className="mt-4 pt-4 border-t border-line">
-                                                <Button
-                                                    type="link"
-                                                    className="p-0 text-accent hover:text-accent-strong"
-                                                    icon={<EyeOutlined />}
-                                                >
-                                                    View Full Details
-                                                </Button>
-                                            </div>
-                                        </Card>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Navigation Footer */}
-                    <div className="mt-12 text-center">
-                        <Card >
-                            <div className="space-y-4">
-                                <Title level={4} className="text-ink-soft">
-                                    {attemptInfo?.inProgressAttemptId
-                                        ? 'Continue your attempt'
-                                        : attemptInfo?.canAttempt === false
-                                            ? 'All attempts used'
-                                            : 'Ready for another attempt?'}
-                                </Title>
-                                <div className="space-x-4">
-                                    <Button
-                                        type="primary"
-                                        size="large"
-                                        icon={<TrophyOutlined />}
-                                        onClick={() => router.push(getLink(`/papers/${paperId}/attempt`))}
-                                        disabled={attemptInfo?.canAttempt === false && !attemptInfo?.inProgressAttemptId}
-                                    >
-                                        {attemptInfo?.inProgressAttemptId
-                                            ? 'Resume Attempt'
-                                            : attemptInfo?.canAttempt === false
-                                                ? 'No Attempts Left'
-                                                : 'Start New Attempt'}
-                                    </Button>
-                                    <Button
-                                        size="large"
-                                        onClick={handleBackClick}
-                                    >
-                                        Back to Paper Details
-                                    </Button>
-                                </div>
-                            </div>
-                        </Card>
-                    </div>
+            {attempts.length > 0 ? (
+                <div role="group" aria-label="Summary" className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <Stat label="Total attempts" value={attempts.length} />
+                    <Stat
+                        label="High scores (75%+)"
+                        tone="positive"
+                        value={attempts.filter((a) => ((a.totalMarks / (a.paperTotalMarks || 100)) * 100) >= 75).length}
+                    />
+                    <Stat label="Latest score" value={`${attempts[0] ? Math.round(calculatePercentage(attempts[0])) : 0}%`} />
                 </div>
-            </div>
-        </ProtectedRoute>
+            ) : null}
+
+            {attempts.length === 0 ? (
+                <Empty title="No attempts yet" href={attemptHref} action="Start your first attempt">Start your first attempt to see your progress here.</Empty>
+            ) : (
+                <section aria-labelledby="hist-h" className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-end justify-between gap-2">
+                        <h2 id="hist-h" className="font-serif text-step-2 font-bold text-ink">Attempt history</h2>
+                        <p className="text-step--1 text-ink-soft">Open an attempt to see detailed feedback.</p>
+                    </div>
+                    <ul className="flex flex-col gap-4" aria-label="Attempts">
+                        {attempts.map((attempt, index) => {
+                            const percentage = calculatePercentage(attempt);
+                            const st = STATUS[attempt.status] ?? { tone: 'neutral' as ChipTone, word: attempt.status };
+                            return (
+                                <li key={attempt.id}>
+                                    <Card className="flex flex-col gap-3 p-4" data-testid="attempt-card">
+                                        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+                                            <div className="min-w-0 flex-1 basis-64">
+                                                <div className="mb-2 flex flex-wrap items-center gap-2">
+                                                    <h3 className="font-serif text-step-1 font-bold text-ink">Attempt {attempt.attemptNumber}</h3>
+                                                    <Chip tone={st.tone}>{st.word}</Chip>
+                                                    {index === 0 ? <Chip tone="accent" icon={false}>Latest</Chip> : null}
+                                                </div>
+                                                <p className="flex flex-wrap gap-x-5 gap-y-1 text-step--1 text-ink-soft">
+                                                    <span>{formatDate(attempt.completedAt || attempt.startedAt)}</span>
+                                                    <span>{attempt.timeTakenMinutes} min</span>
+                                                    <span>{attempt.totalMarks} marks</span>
+                                                </p>
+                                                {attempt.overallFeedbackSummary ? (
+                                                    <p className="mt-3 line-clamp-2 border-l-4 border-accent bg-surface-sunken p-3 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{attempt.overallFeedbackSummary}</p>
+                                                ) : null}
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="font-serif text-step-4 font-bold tabular-nums text-ink">
+                                                    {attempt.totalMarks}
+                                                    <span className="text-step-1 text-ink-soft">/{attempt.paperTotalMarks || 100}</span>
+                                                </p>
+                                                <p className={`text-step-1 font-bold tabular-nums ${getPerformanceColor(percentage)}`}>{percentage.toFixed(0)}%</p>
+                                                <div className="ml-auto mt-1 h-2 w-24 overflow-hidden rounded-t-pill bg-line" aria-hidden="true">
+                                                    <div className={`h-full rounded-t-pill ${barTone(percentage)}`} style={{ width: `${Math.min(100, percentage)}%` }} />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Retry analysis banner: only when the analysis failed or is incomplete */}
+                                        {(!attempt.analysisCompleted || attempt.analysisError) && attempt.status === 'SUBMITTED' ? (
+                                            <AttemptStatusBanner
+                                                attempt={{
+                                                    id: attempt.id,
+                                                    analysisCompleted: attempt.analysisCompleted,
+                                                    analysisError: attempt.analysisError || undefined,
+                                                    submissionCount: attempt.submissionCount || 1,
+                                                }}
+                                                onRetrySuccess={fetchAttempts}
+                                            />
+                                        ) : null}
+
+                                        <div className="border-t border-line pt-3">
+                                            <ButtonLink href={`/papers/${paperId}/attempts/${attempt.id}`} variant="secondary">
+                                                View full details<span className="v2-sr-only">: attempt {attempt.attemptNumber}</span>
+                                            </ButtonLink>
+                                        </div>
+                                    </Card>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            )}
+
+            <Card className="mt-10 flex flex-col items-start gap-3 p-5">
+                <h2 className="font-serif text-step-2 font-bold text-ink">
+                    {attemptInfo?.inProgressAttemptId ? 'Continue your attempt' : attemptInfo?.canAttempt === false ? 'All attempts used' : 'Ready for another attempt?'}
+                </h2>
+                <div className="flex flex-wrap gap-3">
+                    <ButtonLink
+                        href={attemptHref}
+                        aria-disabled={attemptInfo?.canAttempt === false && !attemptInfo?.inProgressAttemptId ? true : undefined}
+                        onClick={(e) => {
+                            if (attemptInfo?.canAttempt === false && !attemptInfo?.inProgressAttemptId) e.preventDefault();
+                        }}
+                    >
+                        {attemptInfo?.inProgressAttemptId ? 'Resume attempt' : attemptInfo?.canAttempt === false ? 'No attempts left' : 'Start new attempt'}
+                    </ButtonLink>
+                    <ButtonLink href={backHref} variant="secondary">Back to paper details</ButtonLink>
+                </div>
+            </Card>
+        </div>
+    );
+}
+
+export default function PastAttemptsPage() {
+    return (
+        <StudentPage>
+            <PastAttempts />
+        </StudentPage>
     );
 }
