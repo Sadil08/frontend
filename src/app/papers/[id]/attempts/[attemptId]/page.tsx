@@ -22,7 +22,7 @@ export default function AttemptDetailsPage() {
 
     return (
         <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen bg-surface-sunken">
 
                 <div className="max-w-7xl mx-auto p-6">
                     <Button

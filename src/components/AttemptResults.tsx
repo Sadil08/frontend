@@ -79,18 +79,18 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
     return (
         <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
             {/* Score Summary Card */}
-            <Card className="bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 border-2 border-blue-200 shadow-xl">
+            <Card className="bg-surface-sunken border-2 border-accent shadow-xl">
                 <div className="text-center space-y-4">
                     <div className="flex justify-center">
-                        <TrophyOutlined className="text-6xl text-yellow-500" />
+                        <TrophyOutlined className="text-6xl text-caution" />
                     </div>
-                    <h2 className="text-3xl font-bold text-gray-900">Your Score</h2>
+                    <h2 className="text-3xl font-bold text-ink">Your Score</h2>
 
                     {/* Final Score Display */}
                     <div className="flex justify-center items-baseline gap-2">
-                        <span className="text-7xl font-bold text-blue-600">{finalScore}</span>
-                        <span className="text-4xl text-gray-400">/</span>
-                        <span className="text-5xl font-semibold text-gray-600">{paperTotal}</span>
+                        <span className="text-7xl font-bold text-accent">{finalScore}</span>
+                        <span className="text-4xl text-ink-soft">/</span>
+                        <span className="text-5xl font-semibold text-ink-soft">{paperTotal}</span>
                     </div>
 
                     {/* Percentage and Performance */}
@@ -123,11 +123,11 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
                 <Card
                     title={
                         <div className="flex items-center gap-2">
-                            <WarningOutlined className="text-blue-500" />
+                            <WarningOutlined className="text-accent" />
                             <span>Score Breakdown</span>
                         </div>
                     }
-                    className="border-blue-200"
+                    className="border-accent"
                 >
                     <div className="space-y-4">
                         <Alert
@@ -139,43 +139,43 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {/* Raw Score */}
-                            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                                <div className="text-sm text-gray-600 mb-1">Raw Score</div>
-                                <div className="text-2xl font-bold text-blue-600">
+                            <div className="bg-accent-soft p-4 rounded-lg border border-accent">
+                                <div className="text-sm text-ink-soft mb-1">Raw Score</div>
+                                <div className="text-2xl font-bold text-accent">
                                     {totalObtained}/{totalAllocated}
                                 </div>
-                                <div className="text-xs text-gray-500 mt-1">
+                                <div className="text-xs text-ink-soft mt-1">
                                     Marks from questions
                                 </div>
                             </div>
 
                             {/* Scaling Factor */}
-                            <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
-                                <div className="text-sm text-gray-600 mb-1">Scaling Factor</div>
-                                <div className="text-2xl font-bold text-purple-600">
+                            <div className="bg-review-soft p-4 rounded-lg border border-review">
+                                <div className="text-sm text-ink-soft mb-1">Scaling Factor</div>
+                                <div className="text-2xl font-bold text-review">
                                     ×{(paperTotal / totalAllocated).toFixed(2)}
                                 </div>
-                                <div className="text-xs text-gray-500 mt-1">
+                                <div className="text-xs text-ink-soft mt-1">
                                     {totalAllocated > paperTotal ? 'Scaled down' : 'Scaled up'}
                                 </div>
                             </div>
 
                             {/* Final Score */}
-                            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                                <div className="text-sm text-gray-600 mb-1">Final Score</div>
-                                <div className="text-2xl font-bold text-green-600">
+                            <div className="bg-positive-soft p-4 rounded-lg border border-positive">
+                                <div className="text-sm text-ink-soft mb-1">Final Score</div>
+                                <div className="text-2xl font-bold text-positive">
                                     {finalScore}/{paperTotal}
                                 </div>
-                                <div className="text-xs text-gray-500 mt-1">
+                                <div className="text-xs text-ink-soft mt-1">
                                     Weighted result
                                 </div>
                             </div>
                         </div>
 
                         {/* Formula Explanation */}
-                        <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                            <div className="text-sm font-semibold text-gray-700 mb-2">Calculation:</div>
-                            <div className="font-mono text-sm text-gray-600">
+                        <div className="bg-surface-sunken p-4 rounded-lg border border-line">
+                            <div className="text-sm font-semibold text-ink-soft mb-2">Calculation:</div>
+                            <div className="font-mono text-sm text-ink-soft">
                                 ({totalObtained} ÷ {totalAllocated}) × {paperTotal} = {finalScore}
                             </div>
                         </div>
@@ -188,14 +188,14 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
                 <Card
                     title={
                         <div className="flex items-center gap-2">
-                            <CheckCircleOutlined className="text-green-500" />
+                            <CheckCircleOutlined className="text-positive" />
                             <span>Overall Feedback</span>
                         </div>
                     }
-                    className="border-green-200"
+                    className="border-positive"
                 >
-                    <div className="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-lg border border-green-200">
-                        <p className="text-gray-800 leading-relaxed text-lg whitespace-pre-wrap">
+                    <div className="bg-surface-sunken p-6 rounded-lg border border-positive">
+                        <p className="text-ink leading-relaxed text-lg whitespace-pre-wrap">
                             {attempt.overallFeedback}
                         </p>
                     </div>
@@ -203,7 +203,7 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
             )}
 
             <Divider className="my-8">
-                <span className="text-xl font-semibold text-gray-700">Question-by-Question Review</span>
+                <span className="text-xl font-semibold text-ink-soft">Question-by-Question Review</span>
             </Divider>
 
             {/* Question Reviews */}
@@ -218,9 +218,9 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
             </div>
 
             {/* Summary Footer */}
-            <Card className="bg-gray-50 border-gray-200">
+            <Card className="bg-surface-sunken border-line">
                 <div className="text-center space-y-2">
-                    <p className="text-gray-600">
+                    <p className="text-ink-soft">
                         Attempt completed on {new Date(attempt.completedAt).toLocaleDateString('en-US', {
                             year: 'numeric',
                             month: 'long',
@@ -229,10 +229,10 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
                             minute: '2-digit'
                         })}
                     </p>
-                    <p className="text-gray-600">
+                    <p className="text-ink-soft">
                         Time taken: <span className="font-semibold">{attempt.timeTakenMinutes} minutes</span>
                     </p>
-                    <p className="text-gray-600">
+                    <p className="text-ink-soft">
                         Attempt #{attempt.attemptNumber}
                     </p>
                 </div>

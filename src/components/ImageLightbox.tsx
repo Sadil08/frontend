@@ -42,13 +42,13 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
             {/* Lightbox Overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in"
+                    className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink backdrop-blur-sm animate-fade-in"
                     onClick={closeLightbox}
                 >
                     {/* Close Button */}
                     <button
                         onClick={closeLightbox}
-                        className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/40 text-white text-2xl transition-colors"
+                        className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-surface-raised hover:bg-surface-raised text-accent-on text-2xl transition-colors"
                         aria-label="Close"
                     >
                         ✕

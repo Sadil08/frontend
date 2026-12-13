@@ -63,7 +63,7 @@ export const AttemptStatusBanner: React.FC<Props> = ({ attempt, onRetrySuccess }
                                 Retry Analysis ({remainingAttempts} attempts left)
                             </Button>
                         ) : (
-                            <div className="text-red-700 font-medium shrink-0 bg-red-100 px-3 py-1 rounded">
+                            <div className="text-pen font-medium shrink-0 bg-pen-soft px-3 py-1 rounded">
                                 Max retries reached
                             </div>
                         )}

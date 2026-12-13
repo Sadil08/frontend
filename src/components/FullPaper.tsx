@@ -245,15 +245,15 @@ export const FullPaper: React.FC<FullPaperProps> = ({
     return (
         <div className="max-w-5xl mx-auto">
             {/* Paper Header - Static (scrolls away naturally) */}
-            <div className="bg-white rounded-xl shadow-card border border-gray-200 mb-4">
+            <div className="bg-surface-raised rounded-xl shadow-card border border-line mb-4">
                 <div className="p-6">
                     <div className="flex items-start justify-between gap-4 mb-4">
                         <div className="flex-1">
-                            <h1 className="text-2xl md:text-3xl font-bold text-secondary-900 mb-2 leading-tight">
+                            <h1 className="text-2xl md:text-3xl font-bold text-ink mb-2 leading-tight">
                                 {paperData.name}
                             </h1>
                             {paperData.description && (
-                                <p className="text-secondary-600 text-base">
+                                <p className="text-ink-soft text-base">
                                     {paperData.description}
                                 </p>
                             )}
@@ -261,15 +261,15 @@ export const FullPaper: React.FC<FullPaperProps> = ({
                     </div>
 
                     {/* Paper Info */}
-                    <div className="flex items-center gap-4 text-sm text-secondary-500">
-                        <span className="flex items-center gap-1.5 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
-                            <svg className="w-4 h-4 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="flex items-center gap-4 text-sm text-ink-soft">
+                        <span className="flex items-center gap-1.5 bg-surface-sunken px-3 py-1 rounded-full border border-line">
+                            <svg className="w-4 h-4 text-ink-soft" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                             <span className="font-medium">{totalQuestions} Questions</span>
                         </span>
-                        <span className="flex items-center gap-1.5 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
-                            <svg className="w-4 h-4 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <span className="flex items-center gap-1.5 bg-surface-sunken px-3 py-1 rounded-full border border-line">
+                            <svg className="w-4 h-4 text-ink-soft" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                             <span className="font-medium">{paperData.type}</span>
@@ -280,18 +280,18 @@ export const FullPaper: React.FC<FullPaperProps> = ({
 
             {/* Sticky Progress Bar - Compact, always visible */}
             <div className="sticky top-0 z-20 mb-6">
-                <div className="bg-white/95 backdrop-blur-md rounded-lg shadow-sm border border-gray-200 px-4 py-2.5">
+                <div className="bg-surface-raised backdrop-blur-md rounded-lg shadow-sm border border-line px-4 py-2.5">
                     <div className="flex items-center justify-between text-sm mb-1.5">
-                        <span className="font-semibold text-secondary-700 text-xs sm:text-sm">
-                            Progress: <span className="text-primary-600">{answeredQuestions}</span>/{totalQuestions} answered
+                        <span className="font-semibold text-ink-soft text-xs sm:text-sm">
+                            Progress: <span className="text-accent">{answeredQuestions}</span>/{totalQuestions} answered
                         </span>
-                        <span className="text-secondary-600 font-medium bg-gray-100 px-2 py-0.5 rounded text-xs">
+                        <span className="text-ink-soft font-medium bg-surface-sunken px-2 py-0.5 rounded text-xs">
                             {progressPercentage.toFixed(0)}%
                         </span>
                     </div>
-                    <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+                    <div className="w-full bg-surface-sunken rounded-full h-2 overflow-hidden">
                         <div
-                            className="bg-primary-600 h-2 rounded-full transition-all duration-500 ease-out shadow-sm"
+                            className="bg-accent h-2 rounded-full transition-all duration-500 ease-out shadow-sm"
                             style={{ width: `${progressPercentage}%` }}
                         />
                     </div>
@@ -301,7 +301,7 @@ export const FullPaper: React.FC<FullPaperProps> = ({
             {/* Questions */}
             <div className="space-y-8">
                 {paperData.questions.map((question, index) => (
-                    <div key={question.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-8 animate-slide-up hover:shadow-md transition-shadow duration-300">
+                    <div key={question.id} className="bg-surface-raised rounded-xl shadow-sm border border-line p-6 sm:p-8 animate-slide-up hover:shadow-md transition-shadow duration-300">
                         {question.type === 'MCQ' ? (
                             <MCQQuestion
                                 question={question}
@@ -326,36 +326,36 @@ export const FullPaper: React.FC<FullPaperProps> = ({
             </div>
 
             {/* Submit Footer with Progress */}
-            <div className="sticky bottom-0 bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 sm:px-6 py-3 mt-12 -mx-4 sm:mx-0 sm:rounded-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
+            <div className="sticky bottom-0 bg-surface-raised backdrop-blur-md border-t border-line px-4 sm:px-6 py-3 mt-12 -mx-4 sm:mx-0 sm:rounded-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
                 {/* Progress Bar in Footer */}
                 <div className="mb-2.5">
                     <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="font-semibold text-secondary-700">
-                            <span className="text-primary-600">{answeredQuestions}</span>/{totalQuestions} answered
+                        <span className="font-semibold text-ink-soft">
+                            <span className="text-accent">{answeredQuestions}</span>/{totalQuestions} answered
                         </span>
-                        <span className="text-secondary-600 font-medium">
+                        <span className="text-ink-soft font-medium">
                             {progressPercentage.toFixed(0)}%
                         </span>
                     </div>
-                    <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                    <div className="w-full bg-surface-sunken rounded-full h-1.5 overflow-hidden">
                         <div
-                            className="bg-primary-600 h-1.5 rounded-full transition-all duration-500 ease-out"
+                            className="bg-accent h-1.5 rounded-full transition-all duration-500 ease-out"
                             style={{ width: `${progressPercentage}%` }}
                         />
                     </div>
                 </div>
                 {/* Status + Submit */}
                 <div className="flex items-center justify-between gap-3">
-                    <div className="text-sm text-gray-600 font-medium">
+                    <div className="text-sm text-ink-soft font-medium">
                         {answeredQuestions === totalQuestions ? (
-                            <span className="text-green-600 flex items-center gap-1.5 text-xs sm:text-sm">
+                            <span className="text-positive flex items-center gap-1.5 text-xs sm:text-sm">
                                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                 </svg>
                                 All answered!
                             </span>
                         ) : (
-                            <span className="flex items-center gap-1.5 text-amber-700 text-xs sm:text-sm">
+                            <span className="flex items-center gap-1.5 text-caution text-xs sm:text-sm">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -367,16 +367,16 @@ export const FullPaper: React.FC<FullPaperProps> = ({
                         onClick={handleSubmitClick}
                         disabled={isSubmitting}
                         className={`
-                            px-6 py-2.5 text-base font-bold rounded-xl shadow-lg transition-all duration-300 transform hover:-translate-y-0.5
-                            ${isSubmitting
-                                ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none'
-                                : 'bg-primary-600 text-white hover:bg-primary-700 hover:shadow-primary-600/30'
-                            }
-                        `}
+ px-6 py-2.5 text-base font-bold rounded-xl shadow-lg transition-all duration-300 transform hover:-translate-y-0.5
+ ${isSubmitting
+ ? 'bg-line text-ink-soft cursor-not-allowed shadow-none'
+ : 'bg-accent text-accent-on hover:bg-accent '
+ }
+ `}
                     >
                         {isSubmitting ? (
                             <span className="flex items-center gap-2">
-                                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-accent-on" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
@@ -393,7 +393,7 @@ export const FullPaper: React.FC<FullPaperProps> = ({
             {showScrollTop && (
                 <button
                     onClick={scrollToTop}
-                    className="fixed bottom-28 right-6 bg-white text-secondary-600 w-12 h-12 rounded-full shadow-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 hover:text-primary-600 hover:shadow-xl transition-all duration-300 z-30 group"
+                    className="fixed bottom-28 right-6 bg-surface-raised text-ink-soft w-12 h-12 rounded-full shadow-lg border border-line flex items-center justify-center hover:bg-surface-sunken hover:text-accent hover:shadow-xl transition-all duration-300 z-30 group"
                     aria-label="Scroll to top"
                 >
                     <svg className="w-6 h-6 group-hover:-translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -404,46 +404,46 @@ export const FullPaper: React.FC<FullPaperProps> = ({
 
             {/* Submit Confirmation Modal */}
             <Modal
-                title={<span className="text-xl font-bold text-gray-900">Confirm Submission</span>}
+                title={<span className="text-xl font-bold text-ink">Confirm Submission</span>}
                 open={showSubmitModal}
                 onOk={handleConfirmSubmit}
                 onCancel={() => setShowSubmitModal(false)}
                 okText="Yes, Submit Paper"
                 cancelText="Keep Working"
                 okButtonProps={{
-                    className: "bg-primary-600 hover:bg-primary-700 border-none h-10 px-6 rounded-lg font-semibold shadow-md",
+                    className: "bg-accent hover:bg-accent border-none h-10 px-6 rounded-lg font-semibold shadow-md",
                     danger: false
                 }}
                 cancelButtonProps={{
-                    className: "border-gray-300 text-gray-600 hover:text-gray-800 hover:border-gray-400 h-10 px-6 rounded-lg font-medium"
+                    className: "border-line-strong text-ink-soft hover:text-ink hover:border-line-strong h-10 px-6 rounded-lg font-medium"
                 }}
                 centered
                 width={500}
                 className="rounded-2xl overflow-hidden"
             >
                 <div className="py-4">
-                    <p className="text-gray-600 text-base mb-6 leading-relaxed">
+                    <p className="text-ink-soft text-base mb-6 leading-relaxed">
                         Are you sure you want to submit your paper? You won&apos;t be able to change your answers after submission.
                     </p>
-                    <div className="bg-blue-50 border border-blue-100 rounded-xl p-5">
-                        <p className="text-sm font-bold text-blue-800 mb-3 flex items-center gap-2">
+                    <div className="bg-accent-soft border border-accent rounded-xl p-5">
+                        <p className="text-sm font-bold text-accent-strong mb-3 flex items-center gap-2">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
                             Submission Summary
                         </p>
                         <div className="grid grid-cols-3 gap-4 text-center">
-                            <div className="bg-white rounded-lg p-2 shadow-sm border border-blue-100">
-                                <div className="text-xs text-gray-500 uppercase font-semibold">Total</div>
-                                <div className="text-lg font-bold text-blue-900">{totalQuestions}</div>
+                            <div className="bg-surface-raised rounded-lg p-2 shadow-sm border border-accent">
+                                <div className="text-xs text-ink-soft uppercase font-semibold">Total</div>
+                                <div className="text-lg font-bold text-accent-strong">{totalQuestions}</div>
                             </div>
-                            <div className="bg-white rounded-lg p-2 shadow-sm border border-green-100">
-                                <div className="text-xs text-gray-500 uppercase font-semibold">Answered</div>
-                                <div className="text-lg font-bold text-green-600">{answeredQuestions}</div>
+                            <div className="bg-surface-raised rounded-lg p-2 shadow-sm border border-positive">
+                                <div className="text-xs text-ink-soft uppercase font-semibold">Answered</div>
+                                <div className="text-lg font-bold text-positive">{answeredQuestions}</div>
                             </div>
-                            <div className="bg-white rounded-lg p-2 shadow-sm border border-amber-100">
-                                <div className="text-xs text-gray-500 uppercase font-semibold">Left</div>
-                                <div className="text-lg font-bold text-amber-600">{totalQuestions - answeredQuestions}</div>
+                            <div className="bg-surface-raised rounded-lg p-2 shadow-sm border border-caution">
+                                <div className="text-xs text-ink-soft uppercase font-semibold">Left</div>
+                                <div className="text-lg font-bold text-caution">{totalQuestions - answeredQuestions}</div>
                             </div>
                         </div>
                     </div>

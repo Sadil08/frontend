@@ -93,14 +93,14 @@ export default function EssayQuestion({
             <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                     <div className="flex items-center gap-3 mb-3">
-                        <span className="px-2.5 py-0.5 rounded-md bg-white border border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                        <span className="px-2.5 py-0.5 rounded-md bg-surface-raised border border-line text-xs font-semibold text-ink-soft uppercase tracking-wide">
                             Question {questionNumber}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-surface-sunken text-ink-soft text-xs font-semibold">
                             {question.marks} {question.marks === 1 ? 'mark' : 'marks'}
                         </span>
                         {recommendImage && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">
+                            <span className="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent-strong text-xs font-semibold">
                                 Diagram Recommended
                             </span>
                         )}
@@ -108,7 +108,7 @@ export default function EssayQuestion({
 
                     {/* Question Text */}
                     {!question.hideQuestionText && (
-                        <p className="text-gray-900 font-medium text-lg leading-relaxed whitespace-pre-wrap">
+                        <p className="text-ink font-medium text-lg leading-relaxed whitespace-pre-wrap">
                             {question.text}
                         </p>
                     )}
@@ -119,7 +119,7 @@ export default function EssayQuestion({
                             <ImageLightbox
                                 src={getFullImageUrl(question.imageUrl)}
                                 alt="Question Reference"
-                                className="max-w-full h-auto rounded-lg border border-gray-200 shadow-sm"
+                                className="max-w-full h-auto rounded-lg border border-line shadow-sm"
                                 style={{ maxHeight: '400px' }}
                             />
                         </div>
@@ -127,14 +127,14 @@ export default function EssayQuestion({
                 </div>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+            <div className="bg-surface-raised border border-line rounded-xl overflow-hidden shadow-sm">
                 {/* Text Input Area */}
                 <div className="p-1">
                     <textarea
                         value={localAnswer}
                         onChange={handleTextChange}
                         disabled={disabled}
-                        className="w-full px-4 py-3 border-none focus:ring-0 min-h-[150px] resize-y text-gray-800 placeholder-gray-400"
+                        className="w-full px-4 py-3 border-none focus:ring-0 min-h-[150px] resize-y text-ink placeholder:text-ink-faint"
                         placeholder={
                             recommendImage
                                 ? "You can describe your diagram or process here, or upload an image below..."
@@ -145,7 +145,7 @@ export default function EssayQuestion({
 
                 {/* Image Upload Section */}
                 {allowImageAnswer && !disabled && (
-                    <div className="bg-gray-50 border-t border-gray-200 p-4">
+                    <div className="bg-surface-sunken border-t border-line p-4">
                         {!imageUrl ? (
                             <div className="space-y-3">
                                 <ImageUploadExtractor
@@ -158,7 +158,7 @@ export default function EssayQuestion({
                                     extractionsUsed={extractionsUsed}
                                     extractionsMax={MAX_EXTRACTIONS}
                                 />
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-ink-soft">
                                     Upload a photo of your work. AI will extract and grade it.
                                 </span>
                             </div>
@@ -168,13 +168,13 @@ export default function EssayQuestion({
                                     <ImageLightbox
                                         src={getFullImageUrl(imageUrl)}
                                         alt="Uploaded Answer"
-                                        className="h-24 w-auto rounded border border-gray-300 shadow-sm"
+                                        className="h-24 w-auto rounded border border-line-strong shadow-sm"
                                     />
                                     {/* Only show remove if student can re-extract */}
                                     {extractionsRemaining > 0 && (
                                         <button
                                             onClick={() => { setImageUrl(''); setExtractedText(''); }}
-                                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow hover:bg-red-600 transition-colors"
+                                            className="absolute -top-2 -right-2 bg-pen text-accent-on rounded-full p-1 shadow hover:bg-pen transition-colors"
                                             title="Remove Image (uses 1 extraction when you re-upload)"
                                         >
                                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -184,13 +184,13 @@ export default function EssayQuestion({
                                     )}
                                 </div>
                                 <div className="flex-1">
-                                    <p className="text-sm font-medium text-green-700 flex items-center gap-1 mb-1">
+                                    <p className="text-sm font-medium text-positive flex items-center gap-1 mb-1">
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                         </svg>
                                         Image Uploaded & Processed
                                     </p>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-ink-soft">
                                         Extractions used: {extractionsUsed}/{MAX_EXTRACTIONS}
                                     </p>
                                 </div>
@@ -200,7 +200,7 @@ export default function EssayQuestion({
                 )}
 
                 {!allowImageAnswer && !disabled && (
-                    <div className="bg-gray-50 border-t border-gray-200 px-4 py-2 text-xs text-gray-400 italic">
+                    <div className="bg-surface-sunken border-t border-line px-4 py-2 text-xs text-ink-soft italic">
                         Image uploads are disabled for this question.
                     </div>
                 )}

@@ -108,10 +108,10 @@ export default function PastAttemptsPage() {
     };
 
     const getPerformanceColor = (percentage: number): string => {
-        if (percentage >= 80) return 'text-green-600';
-        if (percentage >= 60) return 'text-blue-600';
-        if (percentage >= 40) return 'text-yellow-600';
-        return 'text-red-600';
+        if (percentage >= 80) return 'text-positive';
+        if (percentage >= 60) return 'text-accent';
+        if (percentage >= 40) return 'text-caution';
+        return 'text-pen';
     };
 
     const calculatePercentage = (attempt: AttemptHistoryItem): number => {
@@ -139,7 +139,7 @@ export default function PastAttemptsPage() {
                         <div className="flex items-center justify-center h-96">
                             <div className="text-center">
                                 <Spin size="large" />
-                                <div className="mt-4 text-gray-600">
+                                <div className="mt-4 text-ink-soft">
                                     Loading your past attempts...
                                 </div>
                             </div>
@@ -159,10 +159,10 @@ export default function PastAttemptsPage() {
                     <div className="page-content max-w-4xl mx-auto">
                         <Card className="card-base text-center">
                             <div className="py-8">
-                                <Title level={3} className="text-gray-800 mb-4">
+                                <Title level={3} className="text-ink mb-4">
                                     Unable to Load Attempts
                                 </Title>
-                                <div className="text-red-600 mb-6">{error}</div>
+                                <div className="text-pen mb-6">{error}</div>
                                 <div className="space-x-4">
                                     <Button type="primary" onClick={handleRetryClick}>
                                         Try Again
@@ -187,17 +187,17 @@ export default function PastAttemptsPage() {
 
                 <div className="page-content max-w-6xl mx-auto">
                     {/* Breadcrumb Navigation */}
-                    <nav className="flex items-center gap-2 text-sm text-gray-600 mb-8 animate-slide-up">
+                    <nav className="flex items-center gap-2 text-sm text-ink-soft mb-8 animate-slide-up">
                         <Button
                             type="link"
                             icon={<ArrowLeftOutlined />}
                             onClick={handleBackClick}
-                            className="p-0 text-gray-600 hover:text-blue-600"
+                            className="p-0 text-ink-soft hover:text-accent"
                         >
                             Back to Paper
                         </Button>
-                        <span className="text-gray-400">/</span>
-                        <span className="text-gray-900 font-medium">
+                        <span className="text-ink-soft">/</span>
+                        <span className="text-ink font-medium">
                             Past Attempts
                         </span>
                     </nav>
@@ -214,8 +214,8 @@ export default function PastAttemptsPage() {
 
                     {/* Paper Explanation Video */}
                     {paper?.videoUrl && (
-                        <div className="mb-8 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-                            <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <div className="mb-8 bg-surface-raised p-6 rounded-lg shadow-sm border border-line">
+                            <h2 className="text-xl font-bold text-ink mb-4 flex items-center gap-2">
                                 <span>🎬</span> Paper Explanation
                             </h2>
                             <YouTubeEmbed videoUrl={paper.videoUrl} title="Paper Explanation Video" />
@@ -224,32 +224,32 @@ export default function PastAttemptsPage() {
 
                     {/* Attempts Summary */}
                     {attempts.length > 0 && (
-                        <Card className="card-elevated mb-8 bg-gradient-to-br from-blue-50 to-purple-50 border-blue-200">
+                        <Card className="card-elevated mb-8 bg-surface-sunken border-accent">
                             <div className="text-center">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div className="stat-box">
-                                        <div className="text-3xl font-bold text-blue-600 mb-1">
+                                        <div className="text-3xl font-bold text-accent mb-1">
                                             {attempts.length}
                                         </div>
-                                        <div className="text-sm text-gray-600">Total Attempts</div>
+                                        <div className="text-sm text-ink-soft">Total Attempts</div>
                                     </div>
 
                                     <div className="stat-box">
-                                        <div className="text-3xl font-bold text-green-600 mb-1">
+                                        <div className="text-3xl font-bold text-positive mb-1">
                                             {attempts.filter(a => {
                                                 const paperTotal = a.paperTotalMarks || 100;
                                                 const percentage = (a.totalMarks / paperTotal) * 100;
                                                 return percentage >= 75;
                                             }).length}
                                         </div>
-                                        <div className="text-sm text-gray-600">High Scores (75%+)</div>
+                                        <div className="text-sm text-ink-soft">High Scores (75%+)</div>
                                     </div>
 
                                     <div className="stat-box">
-                                        <div className="text-3xl font-bold text-purple-600 mb-1">
+                                        <div className="text-3xl font-bold text-review mb-1">
                                             {attempts[0] ? Math.round(calculatePercentage(attempts[0])) : 0}%
                                         </div>
-                                        <div className="text-sm text-gray-600">Latest Score</div>
+                                        <div className="text-sm text-ink-soft">Latest Score</div>
                                     </div>
                                 </div>
                             </div>
@@ -262,7 +262,7 @@ export default function PastAttemptsPage() {
                             <Empty
                                 description={
                                     <div>
-                                        <Title level={4} className="text-gray-600 mb-2">
+                                        <Title level={4} className="text-ink-soft mb-2">
                                             No attempts yet
                                         </Title>
                                         <Text type="secondary">
@@ -310,7 +310,7 @@ export default function PastAttemptsPage() {
                                                 {/* Left: Attempt Info */}
                                                 <div className="flex items-start gap-4 flex-1">
                                                     {/* Attempt Number Badge */}
-                                                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-xl shadow-lg group-hover:scale-110 transition-transform duration-200">
+                                                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-surface-sunken text-accent-on font-bold text-xl shadow-lg group-hover:scale-110 transition-transform duration-200">
                                                         #{attempt.attemptNumber}
                                                     </div>
 
@@ -321,22 +321,22 @@ export default function PastAttemptsPage() {
                                                                 Attempt {attempt.attemptNumber}
                                                             </Title>
                                                             <span className={`px-2 py-1 rounded-full text-xs font-semibold ${attempt.status === 'SUBMITTED'
-                                                                ? 'bg-green-100 text-green-800'
-                                                                : attempt.status === 'IN_PROGRESS'
-                                                                    ? 'bg-blue-100 text-blue-800'
-                                                                    : 'bg-red-100 text-red-800'
-                                                                }`}>
+ ? 'bg-positive-soft text-positive'
+ : attempt.status === 'IN_PROGRESS'
+ ? 'bg-accent-soft text-accent-strong'
+ : 'bg-pen-soft text-pen'
+ }`}>
                                                                 {attempt.status}
                                                             </span>
                                                             {index === 0 && (
-                                                                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                                                                <span className="px-2 py-1 rounded-full text-xs font-semibold bg-accent-soft text-accent-strong">
                                                                     Latest
                                                                 </span>
                                                             )}
                                                         </div>
 
                                                         {/* Metadata */}
-                                                        <div className="flex items-center gap-6 text-sm text-gray-600 mb-3">
+                                                        <div className="flex items-center gap-6 text-sm text-ink-soft mb-3">
                                                             <div className="flex items-center gap-1">
                                                                 <ClockCircleOutlined />
                                                                 {formatDate(attempt.completedAt || attempt.startedAt)}
@@ -351,10 +351,10 @@ export default function PastAttemptsPage() {
 
                                                         {/* Feedback Preview */}
                                                         {attempt.overallFeedbackSummary && (
-                                                            <div className="bg-gray-50 border-l-4 border-blue-400 p-3 rounded-r-lg">
+                                                            <div className="bg-surface-sunken border-l-4 border-accent p-3 rounded-r-lg">
                                                                 <div className="flex items-start gap-2">
-                                                                    <span className="text-blue-600 text-sm">💡</span>
-                                                                    <Text className="text-gray-700 text-sm line-clamp-2">
+                                                                    <span className="text-accent text-sm">💡</span>
+                                                                    <Text className="text-ink-soft text-sm line-clamp-2">
                                                                         {attempt.overallFeedbackSummary}
                                                                     </Text>
                                                                 </div>
@@ -366,19 +366,19 @@ export default function PastAttemptsPage() {
                                                 {/* Right: Performance Score */}
                                                 <div className="text-right ml-6">
                                                     <div className="text-center">
-                                                        <div className="text-4xl font-bold text-gray-900 mb-1">
+                                                        <div className="text-4xl font-bold text-ink mb-1">
                                                             {attempt.totalMarks}
-                                                            <span className="text-xl text-gray-500">/{attempt.paperTotalMarks || 100}</span>
+                                                            <span className="text-xl text-ink-soft">/{attempt.paperTotalMarks || 100}</span>
                                                         </div>
                                                         <div className={`text-lg font-bold ${getPerformanceColor(percentage)} mb-2`}>
                                                             {percentage.toFixed(0)}%
                                                         </div>
-                                                        <div className="w-20 h-2 bg-gray-200 rounded-full mx-auto overflow-hidden">
+                                                        <div className="w-20 h-2 bg-line rounded-full mx-auto overflow-hidden">
                                                             <div
-                                                                className={`h-full rounded-full transition-all duration-500 ${percentage >= 80 ? 'bg-green-500' :
-                                                                    percentage >= 60 ? 'bg-blue-500' :
-                                                                        percentage >= 40 ? 'bg-yellow-500' : 'bg-red-500'
-                                                                    }`}
+                                                                className={`h-full rounded-full transition-all duration-500 ${percentage >= 80 ? 'bg-positive' :
+ percentage >= 60 ? 'bg-accent' :
+ percentage >= 40 ? 'bg-caution' : 'bg-pen'
+ }`}
                                                                 style={{ width: `${Math.min(100, percentage)}%` }}
                                                             />
                                                         </div>
@@ -402,10 +402,10 @@ export default function PastAttemptsPage() {
                                             )}
 
                                             {/* View Details Button */}
-                                            <div className="mt-4 pt-4 border-t border-gray-100">
+                                            <div className="mt-4 pt-4 border-t border-line">
                                                 <Button
                                                     type="link"
-                                                    className="p-0 text-blue-600 hover:text-blue-800 group-hover:translate-x-1 transition-transform duration-200"
+                                                    className="p-0 text-accent hover:text-accent-strong group-hover:translate-x-1 transition-transform duration-200"
                                                     icon={<EyeOutlined />}
                                                 >
                                                     View Full Details
@@ -422,7 +422,7 @@ export default function PastAttemptsPage() {
                     <div className="mt-12 text-center">
                         <Card className="card-base">
                             <div className="space-y-4">
-                                <Title level={4} className="text-gray-700">
+                                <Title level={4} className="text-ink-soft">
                                     {attemptInfo?.inProgressAttemptId
                                         ? 'Continue your attempt'
                                         : attemptInfo?.canAttempt === false

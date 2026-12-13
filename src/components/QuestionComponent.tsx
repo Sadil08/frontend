@@ -39,14 +39,14 @@ export const QuestionComponent: React.FC<QuestionComponentProps> = ({
     };
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6 transition-all hover:shadow-md">
+        <div className="bg-surface-raised rounded-xl shadow-sm border border-line p-6 mb-6 transition-all hover:shadow-md">
             <div className="flex gap-4 mb-6">
-                <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-primary-50 text-primary-700 rounded-full font-bold text-sm border border-primary-100">
+                <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-accent-soft text-accent-strong rounded-full font-bold text-sm border border-accent">
                     {index + 1}
                 </span>
                 <div className="flex-1">
                     {!question.hideQuestionText && (
-                        <div className="text-lg font-medium text-secondary-900 pt-0.5 leading-relaxed">
+                        <div className="text-lg font-medium text-ink pt-0.5 leading-relaxed">
                             {question.text}
                         </div>
                     )}
@@ -55,7 +55,7 @@ export const QuestionComponent: React.FC<QuestionComponentProps> = ({
                             <ImageLightbox
                                 src={getFullImageUrl(question.imageUrl)}
                                 alt="Question Reference"
-                                className="max-w-full h-auto rounded-lg border border-gray-200 shadow-sm"
+                                className="max-w-full h-auto rounded-lg border border-line shadow-sm"
                                 style={{ maxHeight: '300px' }}
                             />
                         </div>
@@ -72,11 +72,11 @@ export const QuestionComponent: React.FC<QuestionComponentProps> = ({
                                     key={option.id}
                                     value={option.id}
                                     className={`w-full p-4 border rounded-xl transition-all duration-200 flex items-center ${value === option.id
-                                        ? 'border-primary-500 bg-primary-50 shadow-sm'
-                                        : 'border-gray-200 hover:bg-gray-50 hover:border-gray-300'
-                                        }`}
+ ? 'border-accent bg-accent-soft shadow-sm'
+ : 'border-line hover:bg-surface-sunken hover:border-line-strong'
+ }`}
                                 >
-                                    <span className={`text-base ${value === option.id ? 'text-primary-900 font-medium' : 'text-secondary-700'}`}>
+                                    <span className={`text-base ${value === option.id ? 'text-accent-strong font-medium' : 'text-ink-soft'}`}>
                                         {option.text}
                                     </span>
                                 </Radio>
@@ -89,7 +89,7 @@ export const QuestionComponent: React.FC<QuestionComponentProps> = ({
                         value={value}
                         onChange={(e) => onChange(e.target.value)}
                         placeholder="Type your answer here..."
-                        className="w-full p-4 text-base border-gray-300 rounded-xl focus:border-primary-500 focus:ring-1 focus:ring-primary-500 hover:border-gray-400 transition-colors resize-y min-h-[150px]"
+                        className="w-full p-4 text-base border-line-strong rounded-xl focus:border-accent focus:ring-1 focus:ring-focus hover:border-line-strong transition-colors resize-y min-h-[150px]"
                     />
                 )}
             </div>

@@ -58,12 +58,12 @@ export const Timer: React.FC<TimerProps> = ({
 
     return (
         <div className={`
-      flex items-center gap-3 px-4 py-2 rounded-lg border shadow-sm transition-colors duration-300
-      ${isWarning
-                ? 'bg-red-50 border-red-200 text-red-700 animate-pulse'
-                : 'bg-white border-gray-200 text-gray-700'
-            }
-    `}>
+ flex items-center gap-3 px-4 py-2 rounded-lg border shadow-sm transition-colors duration-300
+ ${isWarning
+ ? 'bg-pen-soft border-pen text-pen animate-pulse'
+ : 'bg-surface-raised border-line text-ink-soft'
+ }
+ `}>
             {/* Circular Progress */}
             <div className="relative w-10 h-10 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90">

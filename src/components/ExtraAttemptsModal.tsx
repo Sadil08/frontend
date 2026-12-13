@@ -37,7 +37,7 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
             <Modal
                 title={
                     <div className="flex items-center gap-2">
-                        <ThunderboltOutlined className="text-primary-600" />
+                        <ThunderboltOutlined className="text-accent" />
                         <span>Purchase Extra Attempts</span>
                     </div>
                 }
@@ -48,14 +48,14 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
             >
                 <div className="py-4">
                     {/* Info Section */}
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <div className="bg-accent-soft border border-accent rounded-lg p-4 mb-6">
                         <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                <ShoppingCartOutlined className="text-blue-600 text-lg" />
+                            <div className="w-10 h-10 bg-accent-soft rounded-full flex items-center justify-center flex-shrink-0">
+                                <ShoppingCartOutlined className="text-accent text-lg" />
                             </div>
                             <div>
-                                <h4 className="font-semibold text-gray-900 mb-1">Get More Attempts</h4>
-                                <p className="text-sm text-gray-600">
+                                <h4 className="font-semibold text-ink mb-1">Get More Attempts</h4>
+                                <p className="text-sm text-ink-soft">
                                     Purchase additional attempts to continue practicing this paper.
                                     Each attempt gives you another chance to improve your score.
                                 </p>
@@ -65,7 +65,7 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
 
                     {/* Quantity Selector */}
                     <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-ink-soft mb-2">
                             Number of Attempts
                         </label>
                         <InputNumber
@@ -76,25 +76,25 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
                             className="w-full"
                             size="large"
                         />
-                        <p className="text-xs text-gray-500 mt-1">
+                        <p className="text-xs text-ink-soft mt-1">
                             You can purchase up to 10 extra attempts at a time
                         </p>
                     </div>
 
                     {/* Price Breakdown */}
-                    <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div className="bg-surface-sunken rounded-lg p-4 mb-6">
                         <div className="flex justify-between items-center mb-2">
-                            <span className="text-gray-600">Price per attempt</span>
+                            <span className="text-ink-soft">Price per attempt</span>
                             <span className="font-medium">${pricePerAttempt.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between items-center mb-2">
-                            <span className="text-gray-600">Quantity</span>
+                            <span className="text-ink-soft">Quantity</span>
                             <span className="font-medium">×{quantity}</span>
                         </div>
-                        <div className="border-t border-gray-300 my-2"></div>
+                        <div className="border-t border-line-strong my-2"></div>
                         <div className="flex justify-between items-center">
-                            <span className="text-lg font-bold text-gray-900">Total</span>
-                            <span className="text-2xl font-bold text-primary-600">${totalPrice.toFixed(2)}</span>
+                            <span className="text-lg font-bold text-ink">Total</span>
+                            <span className="text-2xl font-bold text-accent">${totalPrice.toFixed(2)}</span>
                         </div>
                     </div>
 
@@ -114,7 +114,7 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({
                             loading={purchasing}
                             size="large"
                             icon={<CreditCardOutlined />}
-                            className="flex-1 bg-primary-600 hover:bg-primary-700"
+                            className="flex-1 bg-accent hover:bg-accent"
                         >
                             Pay with Card
                         </Button>

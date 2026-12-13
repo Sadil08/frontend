@@ -1,21 +1,17 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, Result, Spin } from 'antd';
+import { useSearchParams } from 'next/navigation';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useCart } from '@/context/CartContext';
 import { paymentService } from '@/services/paymentService';
 import { PaymentStatusV2 } from '@/components/credits/v2/CreditsV2';
-import { useV2Switch } from '@/components/v2student/useV2';
 
 const POLL_MS = 2000;
 const MAX_POLLS = 15;
 
 function ReturnContent() {
-    const router = useRouter();
     const orderId = useSearchParams().get('order');
-    const mode = useV2Switch();
     const { clearCart } = useCart();
     const [state, setState] = useState<'checking' | 'paid' | 'failed' | 'slow'>('checking');
 
@@ -58,50 +54,13 @@ function ReturnContent() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [orderId]);
 
-    if (mode === 'pending') return null;
-    if (mode === 'v2') return <PaymentStatusV2 view={state} />;
-    if (state === 'checking') {
-        return (
-            <div className="max-w-xl mx-auto px-4 py-20 text-center">
-                <Spin size="large" />
-                <p className="mt-4 text-gray-600">Confirming your payment…</p>
-            </div>
-        );
-    }
-    if (state === 'paid') {
-        return (
-            <Result
-                status="success"
-                title="Payment confirmed"
-                subTitle="Your purchase is now available."
-                extra={<Button type="primary" onClick={() => router.push('/dashboard')}>Go to dashboard</Button>}
-            />
-        );
-    }
-    if (state === 'slow') {
-        return (
-            <Result
-                status="info"
-                title="We are still confirming your payment"
-                subTitle="This can take a minute. If you were charged, your purchase will appear on your dashboard shortly."
-                extra={<Button type="primary" onClick={() => router.push('/dashboard')}>Go to dashboard</Button>}
-            />
-        );
-    }
-    return (
-        <Result
-            status="error"
-            title="Payment was not completed"
-            subTitle="You have not been charged for this order."
-            extra={<Button onClick={() => router.push('/cart')}>Back to cart</Button>}
-        />
-    );
+    return <PaymentStatusV2 view={state} />;
 }
 
 export default function PaymentReturnPage() {
     return (
         <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-            <Suspense fallback={<Spin />}>
+            <Suspense fallback={<p role="status" className="v2-app p-6 text-ink-soft">Loading&hellip;</p>}>
                 <ReturnContent />
             </Suspense>
         </ProtectedRoute>
