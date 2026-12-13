@@ -3,20 +3,11 @@
 import { useEffect, useState } from 'react';
 import { API_URL } from '@/utils/apiUrl';
 
-/** The one place the product name, tagline, support address and domain live (see product/SPEC.md). */
-export interface Brand {
-  name: string;
-  tagline: string;
-  supportEmail: string;
-  domain: string;
-}
+import { DEFAULT_BRAND, type Brand } from './brandDefaults';
 
-export const DEFAULT_BRAND: Brand = {
-  name: 'Edify',
-  tagline: 'Get your exam papers marked, and learn from every mistake.',
-  supportEmail: 'support@edifylabs.app',
-  domain: 'edifylabs.app',
-};
+/** The one place the product name, tagline, support address and domain live (see product/SPEC.md); values are in brandDefaults.ts. */
+export { DEFAULT_BRAND };
+export type { Brand };
 
 /** Merge a (possibly partial or malformed) server answer over the defaults. */
 export function mergeBrand(data: unknown): Brand {

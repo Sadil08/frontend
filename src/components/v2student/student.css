@@ -1,0 +1,147 @@
+/*
+ * Layout for the v2 student screens (result, notebook, credits). Container queries on the app shell, same breakpoints as
+ * v2.css: S under 600, M 600-999, L 1000+. Colours come only from tokens. Namespaced v2s-* so nothing else is touched.
+ */
+
+/* ---- result ---------------------------------------------------------------------------------------------------- */
+.v2s-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.v2s-res-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.v2s-why {
+  min-width: 0;
+}
+@container app (min-width: 1000px) {
+  .v2s-res-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+  }
+  .v2s-why {
+    position: sticky;
+    top: 16px;
+  }
+}
+@container app (max-width: 599px) {
+  .v2s-why-inline {
+    display: none;
+  }
+}
+.v2s-score-num {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  font-size: clamp(3rem, 14cqw, 4.5rem);
+  overflow-wrap: anywhere;
+}
+.v2s-qgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.v2s-sheet {
+  /* the marked script: ruled paper, the examiner's layer drawn on it */
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgb(var(--c-paper));
+}
+.v2s-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgb(var(--c-line));
+}
+.v2s-row:last-child {
+  border-bottom: 0;
+}
+.v2s-row[data-selected='true'] {
+  background: rgb(var(--c-accent-soft));
+}
+@container app (min-width: 600px) {
+  .v2s-row {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+}
+.v2s-work {
+  color: rgb(var(--c-student-ink));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 68ch;
+}
+.v2s-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- notebook -------------------------------------------------------------------------------------------------- */
+.v2s-nb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@container app (min-width: 600px) {
+  .v2s-nb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@container app (min-width: 1000px) {
+  .v2s-nb-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.v2s-filters {
+  display: flex;
+  gap: 8px;
+  padding: 2px;
+}
+.v2s-filters > * {
+  flex: 0 0 auto;
+}
+.v2s-meter {
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--c-line-strong));
+  background: rgb(var(--c-surface-sunken));
+  overflow: hidden;
+}
+.v2s-meter > span {
+  display: block;
+  height: 100%;
+  background-color: rgb(var(--c-positive));
+  /* stripes on top of the colour: the fill reads as a pattern too, not as colour alone */
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--c-surface-raised) / 0.35) 6px 8px);
+}
+
+/* ---- credits --------------------------------------------------------------------------------------------------- */
+.v2s-credit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@container app (min-width: 1000px) {
+  .v2s-credit-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.v2s-tabular {
+  font-variant-numeric: tabular-nums;
+}

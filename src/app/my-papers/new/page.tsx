@@ -1,10 +1,12 @@
 'use client';
 
+import FlowGate from '@/components/v2/FlowGate';
+import NewPaperV2 from '@/components/v2/flow/NewPaperV2';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import NewPaperForm from '@/components/mypapers/NewPaperForm';
 import { ui } from '@/components/mypapers/ui';
 
-export default function NewMyPaperPage() {
+function LegacyNewMyPaperPage() {
   return (
     <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
       <div className={ui.page}>
@@ -14,4 +16,8 @@ export default function NewMyPaperPage() {
       </div>
     </ProtectedRoute>
   );
+}
+
+export default function NewMyPaperPage() {
+  return <FlowGate v2={<NewPaperV2 />} legacy={<LegacyNewMyPaperPage />} />;
 }

@@ -17,6 +17,9 @@ import QuestionList, { questionLabel } from './QuestionList';
 import PhotoAttach, { PhotoItem } from './PhotoAttach';
 import TypedAnswer from './TypedAnswer';
 import FinishDialog from './FinishDialog';
+import { useUiSettings } from '@/ui/v2/settings';
+import WorkspaceLayoutV2, { WS_KEYS } from './v2/WorkspaceLayoutV2';
+import { defaultModeFor } from './v2/prefs';
 
 interface Local {
   mode: AnswerMode;
@@ -71,7 +74,23 @@ const MODES: { mode: AnswerMode; label: string }[] = [
 
 const LOCKED = new Set(['MARKING', 'MARKED']);
 
+/** The new workspace owns the whole screen; its loading, error and locked states sit on the same paper desk. */
+function Frame({ v2, children }: { v2: boolean; children: React.ReactNode }) {
+  return v2 ? <div className="ws2-plain">{children}</div> : <>{children}</>;
+}
+
+function safeGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 export default function WorkspaceView({ paperId }: { paperId: string }) {
+  const v2 = useUiSettings().v2;
+  const v2Ref = useRef(v2);
+  v2Ref.current = v2;
   const { data, loading, error, reload } = useLoad<Workspace>(() => myPaperService.getWorkspace(paperId), [paperId]);
   const [locals, setLocals] = useState<Record<string, Local> | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -122,6 +141,8 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
       if (!first && !theirs.has(id) && next[id]) continue;
       const a = data.answers.find((x) => x.questionId === id);
       next[id] = fromAnswer(a);
+      // new UI: on a phone with nothing saved yet, start in Photo or Type (the last one used), not Write
+      if (!a && v2Ref.current) next[id] = { ...next[id], mode: defaultModeFor(window.innerWidth, safeGet(WS_KEYS.mode)) };
       autosave.seedVersion(id, a?.version ?? 0);
       if (a) serverHas.current.add(id);
       if (a?.mode === 'STYLUS' && a.fileIds?.[0]) pngRef.current[id] = { fileId: a.fileIds[0], strokesJson: a.strokesJson ?? '' };
@@ -266,6 +287,16 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
     return () => window.removeEventListener('storage', onStorage);
   }, [autosave.sessionExpired, autosave]);
 
+  // New UI: when the connection comes back, save what could not be saved while offline.
+  useEffect(() => {
+    if (!v2) return;
+    const onOnline = () => {
+      if (autosave.status === 'failed' || autosave.status === 'dirty') void autosave.retry();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [v2, autosave]);
+
   useEffect(() => {
     const timers = pngTimers.current;
     const urlsMap = objectUrls.current;
@@ -347,19 +378,19 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
     }
   };
 
-  if (loading && !data) return <div className={ui.page} role="status">Loading your workspace…</div>;
+  if (loading && !data) return <Frame v2={v2}><div className={ui.page} role="status">Loading your workspace…</div></Frame>;
   if (error || !data) {
     return (
-      <div className={ui.page}>
+      <Frame v2={v2}><div className={ui.page}>
         <p className={ui.alertError} role="alert">{error ?? 'We could not open this paper.'}</p>
         <Link href="/my-papers" className={ui.btnLink}>Back to my uploads</Link>
-      </div>
+      </div></Frame>
     );
   }
   if (LOCKED.has(String(data.paper.status)) || autosave.locked) {
     const jobId = data.paper.latestJobId;
     return (
-      <div className={ui.page}>
+      <Frame v2={v2}><div className={ui.page}>
         <div role="alert" className={ui.alertWarn}>
           <p className="font-semibold">This paper has already been sent for marking</p>
           <p>Your answers can no longer be changed. You can follow the marking or see the result.</p>
@@ -368,15 +399,15 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
           {jobId && <Link href={`/jobs/${jobId}`} className={ui.btnPrimary}>Go to the marking page</Link>}
           <Link href={`/my-papers/${paperId}`} className={ui.btnSecondary}>Back to the paper</Link>
         </p>
-      </div>
+      </div></Frame>
     );
   }
   if (!locals || !activeId || questions.length === 0) {
     return (
-      <div className={ui.page}>
+      <Frame v2={v2}><div className={ui.page}>
         <p className={ui.muted}>This paper has no questions yet.</p>
         <Link href={`/my-papers/${paperId}`} className={ui.btnLink}>Back to the paper</Link>
-      </div>
+      </div></Frame>
     );
   }
 
@@ -392,6 +423,56 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
     const u = urls.urlFor(id);
     return u ? resolveFileUrl(u) : undefined;
   };
+
+  if (v2) {
+    return (
+      <>
+        <WorkspaceLayoutV2
+          paperId={paperId}
+          title={data.paper.title}
+          questions={questions}
+          question={q}
+          index={idx}
+          answered={answered}
+          onSelect={select}
+          onStep={step}
+          mode={local.mode}
+          onMode={(mode) => update(q.id!, { mode })}
+          padKey={`${q.id}:${epochs[q.id!] ?? 0}`}
+          strokesJson={local.strokesJson}
+          onStrokes={(strokesJson) => update(q.id!, { strokesJson })}
+          text={local.text}
+          onText={(text) => update(q.id!, { text })}
+          photos={local.photos}
+          photoBusy={photoBusy[q.id!] ?? 0}
+          photoError={photoError[q.id!] ?? null}
+          onAddPhotos={(files) => void addPhotos(q.id!, files)}
+          onRemovePhoto={(fileId) => removePhoto(q.id!, fileId)}
+          photoUrlFor={photoUrlFor}
+          onPhotoImageError={(id) => void urls.refresh(id)}
+          files={data.paper.files ?? []}
+          urls={urls}
+          status={st}
+          errorMessage={autosave.errorMessage}
+          onRetry={() => void autosave.retry()}
+          sessionExpired={autosave.sessionExpired}
+          conflict={
+            autosave.conflictQuestionId
+              ? { label: conflictQ ? questionLabel(conflictQ) : '', count: autosave.conflictQuestionIds.length, onKeepMine: () => void autosave.keepMine(), onTakeTheirs: autosave.takeTheirs }
+              : null
+          }
+          bigInk={bigInk}
+          finishError={finishError}
+          onFinish={() => void finish()}
+          letterKeys={letterKeys}
+          onLetterKeys={toggleLetterKeys}
+        />
+        {finishing && (
+          <FinishDialog paperId={paperId} answered={answered.size} total={questions.length} hasSchemeFiles={hasScheme} onClose={() => setFinishing(false)} />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[96rem] px-t-sm py-t-md">

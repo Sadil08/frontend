@@ -1,5 +1,7 @@
 "use client";
 
+import { useUiSettings } from '@/ui/v2';
+import { UsersScreen } from '@/ui/admin/people';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { message, Tag } from 'antd';
@@ -10,7 +12,7 @@ import { Input } from 'antd';
 
 const { Search } = Input;
 
-export default function UserListPage() {
+function UserListPage() {
     const router = useRouter();
     const [users, setUsers] = useState<AdminUserDto[]>([]);
     const [loading, setLoading] = useState(true);
@@ -147,4 +149,8 @@ export default function UserListPage() {
             </div>
         </div>
     );
+}
+
+export default function UsersRoute() {
+  return useUiSettings().v2 ? <UsersScreen /> : <UserListPage />;
 }

@@ -1,0 +1,131 @@
+'use client';
+
+import { Chip, Circle, MarginNote, MarkCode, MarkGlyph, Button } from '@/ui/v2';
+import type { QuestionResult, Workspace } from '@/types/marking';
+import MathText from '@/components/workspace/MathText';
+import { resolveFileUrl } from '@/components/workspace/PaperViewer';
+import { formatMarks } from '../helpers';
+import { firstSentence, needsReview, questionStatus, resolveLines } from './resultModel';
+
+export interface QuestionWork {
+  questionText?: string;
+  typed?: string;
+  photoUrl?: string;
+  stylus?: boolean;
+}
+
+/** What the student wrote, per questionId, from the workspace payload. Everything is optional: the result stands without it. */
+export function workByQuestion(ws: Workspace | null): Record<string, QuestionWork> {
+  const out: Record<string, QuestionWork> = {};
+  if (!ws) return out;
+  for (const q of ws.questions ?? []) if (q.id) out[String(q.id)] = { ...out[String(q.id)], questionText: q.text };
+  for (const a of ws.answers ?? []) {
+    const key = String(a.questionId);
+    const w: QuestionWork = { ...out[key] };
+    if (a.mode === 'TYPED' && a.text?.trim()) w.typed = a.text;
+    if (a.mode === 'PHOTO' && a.fileIds?.length) {
+      const u = ws.fileUrls?.[a.fileIds[0]];
+      if (u) w.photoUrl = resolveFileUrl(u);
+    }
+    if (a.mode === 'STYLUS' && a.strokesJson) w.stylus = true;
+    out[key] = w;
+  }
+  return out;
+}
+
+/**
+ * The hero: the student's paper with the examiner's pen layer on it. One row per question: the marks (circled when some
+ * were lost), the student's working when we have it, a tick or cross with its code for every scheme line, and one margin
+ * note. Every mark is a 44px button that opens the explanation.
+ */
+export default function MarkedScript({
+  questions,
+  work,
+  selected,
+  onSelect,
+  draw,
+}: {
+  questions: QuestionResult[];
+  work: Record<string, QuestionWork>;
+  selected: string | null;
+  onSelect: (id: string) => void;
+  draw: boolean;
+}) {
+  return (
+    <section aria-labelledby="v2-script-h" data-testid="marked-script">
+      <h2 id="v2-script-h" className="mb-2 font-serif text-step-2 font-semibold">
+        Your marked script
+      </h2>
+      <ol className="v2s-sheet m-0 list-none p-0">
+        {questions.map((q) => {
+          const st = questionStatus(q);
+          const skipped = st === 'not-submitted';
+          const { lines } = resolveLines(q);
+          const w = work[q.questionId];
+          const note = !skipped && (st !== 'full' || needsReview(q)) ? firstSentence(q.feedback) : '';
+          return (
+            <li key={q.questionId} className="v2s-row" data-selected={selected === q.questionId} data-testid="script-row">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:block">
+                <p className="font-serif text-step-1 font-bold">Question {q.label}</p>
+                {skipped ? null : (
+                  <p className="text-step-1 font-semibold tabular-nums sm:mt-2" role="img" aria-label={`${q.awarded} out of ${q.max} marks`}>
+                    {st === 'full' ? (
+                      formatMarks(q.awarded, q.max)
+                    ) : (
+                      <Circle label="marks lost" seed={q.questionId} draw={draw}>
+                        {formatMarks(q.awarded, q.max)}
+                      </Circle>
+                    )}
+                  </p>
+                )}
+              </div>
+              <div className="flex min-w-0 flex-col gap-2">
+                {w?.questionText ? (
+                  <p className="max-w-prose text-step--1 text-ink-soft">
+                    <MathText text={w.questionText} />
+                  </p>
+                ) : null}
+                {w?.typed ? <p className="v2s-work text-step-0">{w.typed}</p> : null}
+                {w?.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={w.photoUrl} alt={`Your handwritten answer to question ${q.label}`} className="max-h-64 w-auto max-w-full rounded-t-sm border border-line" />
+                ) : null}
+                {w?.stylus ? <p className="text-step--1 text-ink-soft">You wrote this answer with the pen.</p> : null}
+
+                <div className="flex flex-wrap items-center gap-1">
+                  {skipped ? (
+                    <Chip tone="neutral" icon="info">
+                      Not submitted: left out of your total
+                    </Chip>
+                  ) : lines.length > 0 ? (
+                    lines.map((l, i) => (
+                      <MarkCode
+                        key={`${l.code}-${i}`}
+                        code={l.code as string}
+                        state={l.state}
+                        reason={l.text}
+                        seed={`${q.questionId}-${i}`}
+                        draw={draw}
+                        pressed={selected === q.questionId}
+                        onActivate={() => onSelect(q.questionId)}
+                      />
+                    ))
+                  ) : (
+                    <>
+                      <MarkGlyph kind={st === 'full' ? 'tick' : 'cross'} seed={q.questionId} size={26} draw={draw} label={st === 'full' ? `Full marks, ${q.awarded} out of ${q.max}` : `Marks lost, ${q.awarded} out of ${q.max}`} />
+                    </>
+                  )}
+                  {needsReview(q) && !skipped ? <MarkGlyph kind="wave" seed={`${q.questionId}-r`} size={26} label="Needs a second look" /> : null}
+                  <Button variant="quiet" onClick={() => onSelect(q.questionId)} aria-pressed={selected === q.questionId} aria-label={`Why question ${q.label} got these marks`}>
+                    Why?
+                  </Button>
+                </div>
+                {note ? <MarginNote seed={q.questionId}>{note}</MarginNote> : null}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

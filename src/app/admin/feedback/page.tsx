@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiSettings } from '@/ui/v2';
+import { FeedbackScreen } from '@/ui/admin/feedback';
 import { useState, useEffect } from 'react';
 import { Card, Tabs, Table, Modal, Button, Tag, Rate, Select, Input, message, Statistic, Row, Col } from 'antd';
 import { ReviewDto } from '@/services/reviewService';
@@ -10,7 +12,7 @@ import type { ColumnsType } from 'antd/es/table';
 const { TextArea } = Input;
 const PAGE_SIZE = 10;
 
-export default function AdminFeedbackPage() {
+function AdminFeedbackPage() {
     const [loading, setLoading] = useState(false);
     const [stats, setStats] = useState<FeedbackStats | null>(null);
 
@@ -419,4 +421,8 @@ export default function AdminFeedbackPage() {
             </div>
         </div>
     );
+}
+
+export default function FeedbackRoute() {
+  return useUiSettings().v2 ? <FeedbackScreen /> : <AdminFeedbackPage />;
 }
