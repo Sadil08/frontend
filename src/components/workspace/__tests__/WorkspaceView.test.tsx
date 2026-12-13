@@ -89,8 +89,24 @@ describe('WorkspaceView', () => {
     expect((screen.getByLabelText(/Your answer/) as HTMLTextAreaElement).value).toBe('');
   });
 
-  it('j and k move between questions but not while typing', async () => {
+  it('Alt+Arrow moves between questions (WCAG 2.1.4: no single-letter keys by default), arrows only inside the list', async () => {
     await ready();
+    fireEvent.keyDown(window, { key: 'j' });
+    expect(screen.getByRole('heading', { name: 'Question 1' })).toBeTruthy(); // plain letters do nothing
+    fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
+    expect(screen.getByRole('heading', { name: 'Question 2(a)' })).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'ArrowUp', altKey: true });
+    expect(screen.getByRole('heading', { name: 'Question 1' })).toBeTruthy();
+    mode('Type');
+    fireEvent.keyDown(screen.getByLabelText(/Your answer/), { key: 'ArrowDown', altKey: true });
+    expect(screen.getByRole('heading', { name: 'Question 1' })).toBeTruthy(); // not while typing
+    fireEvent.keyDown(screen.getByRole('button', { name: /^2\(a\)/ }), { key: 'ArrowDown' });
+    expect(screen.getByRole('heading', { name: 'Question 2(a)' })).toBeTruthy(); // plain arrows count while the list has focus
+  });
+
+  it('j and k work only after the student turns the letter shortcuts on', async () => {
+    await ready();
+    fireEvent.click(screen.getByLabelText(/Also use the letters j/));
     fireEvent.keyDown(window, { key: 'j' });
     expect(screen.getByRole('heading', { name: 'Question 2(a)' })).toBeTruthy();
     fireEvent.keyDown(window, { key: 'k' });
@@ -98,8 +114,7 @@ describe('WorkspaceView', () => {
     mode('Type');
     fireEvent.keyDown(screen.getByLabelText(/Your answer/), { key: 'j' });
     expect(screen.getByRole('heading', { name: 'Question 1' })).toBeTruthy();
-    fireEvent.keyDown(screen.getByRole('button', { name: /^2\(a\)/ }), { key: 'ArrowUp' });
-    expect(screen.getByRole('heading', { name: 'Question 1' })).toBeTruthy();
+    localStorage.removeItem('ws-letter-shortcuts');
   });
 
   it('photo mode uploads each image as ANSWER_PAGE, shows thumbnails, removes them and saves fileIds', async () => {

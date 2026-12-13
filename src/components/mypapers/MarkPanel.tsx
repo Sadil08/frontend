@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { myPaperService } from '@/services/myPaperService';
-import { ConflictError, NoCreditError } from '@/services/apiErrors';
+import { ConflictError, NoCreditError, PaperLockedError } from '@/services/apiErrors';
 import { notifyCreditsChanged } from '@/components/credits/events';
 import { SchemeSource } from '@/types/marking';
 import { ui } from './ui';
@@ -36,7 +36,8 @@ export default function MarkPanel({ paperId, hasSchemeFiles, summary, secondary,
       router.push(`/jobs/${jobId}`);
     } catch (e) {
       if (e instanceof NoCreditError) setError({ kind: 'credit', message: 'You have no paper credits left, so we cannot mark this paper yet.' });
-      else if (e instanceof ConflictError) setError({ kind: 'conflict', message: 'This paper is already being marked, or has been marked.' });
+      else if (e instanceof PaperLockedError) setError({ kind: 'conflict', message: 'This paper is already being marked, or has been marked.' });
+      else if (e instanceof ConflictError) setError({ kind: 'conflict', message: e.message.startsWith('Read the questions') ? e.message : 'This paper is already being marked, or has been marked.' });
       else setError({ kind: 'other', message: (e as Error).message || 'Something went wrong. Please try again.' });
       setBusy(false);
     }

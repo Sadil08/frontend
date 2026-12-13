@@ -18,6 +18,24 @@ export class ConflictError extends ApiError {
     super(message, 409);
   }
 }
+/** 409 because the paper is no longer READY (marking started or finished): answers and questions are read-only now. */
+export class PaperLockedError extends ApiError {
+  constructor(message = 'This paper has already been sent for marking, so it can no longer be changed.') {
+    super(message, 409);
+  }
+}
+/** 409 because the marking job moved on (it is no longer waiting for the student's review). */
+export class JobNotWaitingError extends ApiError {
+  constructor(message = 'This step was already finished.') {
+    super(message, 409);
+  }
+}
+/** 401: the session ended. Distinct so screens with unsaved work can keep it and ask the student to sign in again. */
+export class SessionExpiredError extends ApiError {
+  constructor() {
+    super('Your session has ended. Sign in again to keep saving.', 401);
+  }
+}
 export class NotFoundError extends ApiError {
   constructor() {
     super('We could not find that.', 404);
@@ -34,11 +52,27 @@ export class RateLimitedError extends ApiError {
   }
 }
 
+/**
+ * Backend 409s all look alike (`{error: reason, code: 409}`), so the reason text tells the variants apart:
+ * "no longer be changed" / "already being marked" / "before marking starts" = the paper is locked,
+ * "not waiting for review" = the job moved on, anything else (stale version) = an edit conflict.
+ */
+export function classifyConflict(reason: string | undefined | null): ApiError {
+  const r = reason ?? '';
+  if (/no longer be changed|already being marked|before marking starts|has been marked/i.test(r)) return new PaperLockedError();
+  if (/not waiting for review/i.test(r)) return new JobNotWaitingError();
+  if (/read the questions/i.test(r)) return new ConflictError('Read the questions of this paper first.');
+  return new ConflictError();
+}
+
 /** Turn whatever the HTTP layer threw (axios error or fetch status) into one of the typed errors. */
 export function mapApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
-  const status = (error as { response?: { status?: number } })?.response?.status;
+  const res = (error as { response?: { status?: number; data?: { error?: unknown } } })?.response;
+  const status = res?.status;
   switch (status) {
+    case 401:
+      return new SessionExpiredError();
     case 400:
       return new ValidationError();
     case 402:
@@ -46,7 +80,7 @@ export function mapApiError(error: unknown): ApiError {
     case 404:
       return new NotFoundError();
     case 409:
-      return new ConflictError();
+      return classifyConflict(typeof res?.data?.error === 'string' ? res.data.error : undefined);
     case 429:
       return new RateLimitedError();
     default:
