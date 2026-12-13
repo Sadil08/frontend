@@ -55,7 +55,7 @@ export default function PaperList({ basePath }: { basePath: string }) {
   const columns = [
     {
       title: 'Name', dataIndex: 'name', key: 'name',
-      render: (name: string) => <span className="text-primary-600 font-medium">{name}</span>,
+      render: (name: string) => <span className="text-accent font-medium">{name}</span>,
     },
     { title: 'Type', dataIndex: 'type', key: 'type', width: 100 },
     {

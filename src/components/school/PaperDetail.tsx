@@ -165,8 +165,8 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
       title: 'Question', dataIndex: 'text', key: 'text',
       render: (text: string, q: SchoolQuestionDto) => (
         <Space>
-          {q.imageUrl && <FileImageOutlined title="Has question image" className="text-primary-600" />}
-          <span>{text || <em className="text-secondary-400">(image only)</em>}</span>
+          {q.imageUrl && <FileImageOutlined title="Has question image" className="text-accent" />}
+          <span>{text || <em className="text-ink-faint">(image only)</em>}</span>
         </Space>
       ),
     },
@@ -290,7 +290,7 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
                     <a href={a.imageUrl} target="_blank" rel="noreferrer">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={a.imageUrl} alt="Student handwritten answer"
-                        style={{ maxWidth: '100%', maxHeight: 240, display: 'block', border: '1px solid #eee', borderRadius: 6 }} />
+                        style={{ maxWidth: '100%', maxHeight: 240, display: 'block', border: '1px solid rgb(var(--c-line))', borderRadius: 6 }} />
                     </a>
                   </div>
                 )}
@@ -359,7 +359,7 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
               </Upload>
               {qImageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={qImageUrl} alt="Question" style={{ maxHeight: 160, borderRadius: 6, border: '1px solid #eee' }} />
+                <img src={qImageUrl} alt="Question" style={{ maxHeight: 160, borderRadius: 6, border: '1px solid rgb(var(--c-line))' }} />
               )}
             </Space>
           </Form.Item>
@@ -408,7 +408,7 @@ export default function PaperDetail({ paperId }: { paperId: number }) {
                   </Upload>
                   {qModelImageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={qModelImageUrl} alt="Model answer" style={{ maxHeight: 160, borderRadius: 6, border: '1px solid #eee' }} />
+                    <img src={qModelImageUrl} alt="Model answer" style={{ maxHeight: 160, borderRadius: 6, border: '1px solid rgb(var(--c-line))' }} />
                   )}
                 </Space>
               </Form.Item>
