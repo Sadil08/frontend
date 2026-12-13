@@ -29,7 +29,7 @@ describe('routes and bootstrap', () => {
   });
   it('forced bootstrap turns the flag on without storage; the normal one is unchanged', () => {
     expect(BOOTSTRAP_FORCED_SCRIPT).toContain('var on=true;');
-    expect(BOOTSTRAP_SCRIPT).toContain("get('edify.ui')==='v2'");
+    expect(BOOTSTRAP_SCRIPT).toContain("get('edify.ui')!=='off'");
     expect(BOOTSTRAP_FORCED_SCRIPT.replace(/var on=[^;]*;/, '')).toBe(BOOTSTRAP_SCRIPT.replace(/var on=[^;]*;/, ''));
   });
   it('students go to Start, other roles keep their home', () => {

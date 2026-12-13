@@ -24,15 +24,21 @@ beforeEach(reset);
 afterEach(reset);
 
 const cases: Array<{ name: string; url: string; store: Record<string, string>; dark: boolean | 'missing' }> = [
-  { name: 'flag off', url: '/', store: {}, dark: true },
-  { name: 'flag from URL, OS dark, auto', url: '/?ui=v2', store: {}, dark: true },
-  { name: 'flag from URL, OS light, auto', url: '/?ui=v2', store: {}, dark: false },
-  { name: 'flag stored, night chosen over OS light', url: '/', store: { 'edify.ui': 'v2', 'edify.theme': 'night' }, dark: false },
-  { name: 'flag stored, day chosen over OS dark', url: '/', store: { 'edify.ui': 'v2', 'edify.theme': 'day' }, dark: true },
-  { name: 'reduced motion stored', url: '/', store: { 'edify.ui': 'v2', 'edify.motion': 'reduce' }, dark: false },
-  { name: 'URL off beats stored on', url: '/?ui=off', store: { 'edify.ui': 'v2' }, dark: true },
-  { name: 'no matchMedia', url: '/?ui=v2', store: {}, dark: 'missing' },
-  { name: 'garbage theme', url: '/?ui=v2', store: { 'edify.theme': 'purple' }, dark: true },
+  { name: 'first visit, OS dark: Day, v2 on', url: '/', store: {}, dark: true },
+  { name: 'first visit, OS light', url: '/', store: {}, dark: false },
+  { name: 'stored off (escape hatch)', url: '/', store: { 'edify.ui': 'off' }, dark: true },
+  { name: 'legacy stored v2 still on', url: '/', store: { 'edify.ui': 'v2' }, dark: true },
+  { name: 'flag from URL, OS dark', url: '/?ui=v2', store: {}, dark: true },
+  { name: 'explicit auto, OS dark', url: '/', store: { 'edify.theme': 'auto' }, dark: true },
+  { name: 'explicit auto, OS light', url: '/', store: { 'edify.theme': 'auto' }, dark: false },
+  { name: 'night chosen over OS light', url: '/', store: { 'edify.theme': 'night' }, dark: false },
+  { name: 'day chosen over OS dark', url: '/', store: { 'edify.theme': 'day' }, dark: true },
+  { name: 'reduced motion stored', url: '/', store: { 'edify.motion': 'reduce' }, dark: false },
+  { name: 'URL off beats default', url: '/?ui=off', store: {}, dark: true },
+  { name: 'URL v2 beats stored off', url: '/?ui=v2', store: { 'edify.ui': 'off' }, dark: true },
+  { name: 'no matchMedia', url: '/', store: {}, dark: 'missing' },
+  { name: 'no matchMedia, auto', url: '/', store: { 'edify.theme': 'auto' }, dark: 'missing' },
+  { name: 'garbage theme', url: '/', store: { 'edify.theme': 'purple' }, dark: true },
 ];
 
 describe('theme bootstrap script (no flash)', () => {
@@ -54,14 +60,31 @@ describe('theme bootstrap script (no flash)', () => {
     });
   }
 
-  it('sets Night before any bundle runs and persists the flag', () => {
+  it('first visit with an OS in dark mode is Day', () => {
+    setMedia(true);
+    run();
+    expect(snap()).toMatchObject({ ui: 'v2', theme: 'day', pref: 'day', scheme: 'light' });
+  });
+
+  it('?ui=off persists and ?ui=v2 clears it', () => {
+    window.history.replaceState({}, '', '/?ui=off');
+    setMedia(false);
+    run();
+    expect(localStorage.getItem('edify.ui')).toBe('off');
+    expect(document.documentElement.getAttribute('data-ui')).toBeNull();
     window.history.replaceState({}, '', '/?ui=v2');
+    run();
+    expect(localStorage.getItem('edify.ui')).toBeNull();
+    expect(document.documentElement.getAttribute('data-ui')).toBe('v2');
+  });
+
+  it('sets Night before any bundle runs', () => {
+    window.history.replaceState({}, '', '/');
     localStorage.setItem('edify.theme', 'night');
     setMedia(false);
     run();
     expect(document.documentElement.getAttribute('data-theme')).toBe('night');
     expect(document.documentElement.style.colorScheme).toBe('dark');
-    expect(localStorage.getItem('edify.ui')).toBe('v2');
   });
 
   it('never throws when storage is blocked', () => {
@@ -71,7 +94,7 @@ describe('theme bootstrap script (no flash)', () => {
       window.history.replaceState({}, '', '/?ui=v2');
       setMedia(true);
       expect(run).not.toThrow();
-      expect(document.documentElement.getAttribute('data-theme')).toBe('night');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('day');
     } finally {
       Object.defineProperty(window, 'localStorage', orig);
     }

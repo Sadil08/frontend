@@ -1,5 +1,5 @@
 /**
- * UI v2 settings: the `ui=v2` flag, the theme preference (Auto / Day / Night) and the in-app reduced-motion setting.
+ * UI v2 settings: the `ui` flag (on by default, `?ui=off` opts out), the theme preference (Auto / Day / Night) and the in-app reduced-motion setting.
  * Pure functions first (tested without a browser), then a tiny external store for React.
  * The inline script in bootstrap.ts mirrors applyToDocument() so the first paint is already correct (no flash);
  * bootstrap.test.ts runs both against the same inputs and compares the results.
@@ -16,7 +16,8 @@ export interface UiSettings {
   theme: ThemePref;
   motion: MotionPref;
 }
-export const DEFAULT_SETTINGS: UiSettings = { v2: false, theme: 'auto', motion: 'system' };
+/** The new UI is on by default and the theme is Day; Auto (follow the OS) is an explicit choice. */
+export const DEFAULT_SETTINGS: UiSettings = { v2: true, theme: 'day', motion: 'system' };
 
 /** Minimal Storage shape so tests can pass a fake and private-mode browsers (which throw) are tolerated. */
 export interface StorageLike {
@@ -25,7 +26,7 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
-/** `?ui=v2` turns the flag on, `?ui=off` (or `v1`) turns it off, anything else leaves the stored value alone. */
+/** `?ui=v2` turns the flag on, `?ui=off` (or `v1`) turns it off (escape hatch), anything else leaves the stored value alone. */
 export function parseUiParam(search: string): 'on' | 'off' | null {
   const v = new URLSearchParams(search).get('ui');
   if (v === 'v2') return 'on';
@@ -34,7 +35,7 @@ export function parseUiParam(search: string): 'on' | 'off' | null {
 }
 
 export function normaliseTheme(v: unknown): ThemePref {
-  return v === 'day' || v === 'night' ? v : 'auto';
+  return v === 'day' || v === 'night' || v === 'auto' ? v : 'day';
 }
 
 export function resolveTheme(pref: ThemePref, prefersDark: boolean): Theme {
@@ -62,7 +63,7 @@ function safeSet(storage: StorageLike | undefined, key: string, value: string | 
 
 export function readSettings(storage: StorageLike | undefined, search = ''): UiSettings {
   const param = parseUiParam(search);
-  const stored = safeGet(storage, STORAGE_KEYS.ui) === 'v2';
+  const stored = safeGet(storage, STORAGE_KEYS.ui) !== 'off'; // only an explicit 'off' switches the new look off
   return {
     v2: param === 'on' ? true : param === 'off' ? false : stored,
     theme: normaliseTheme(safeGet(storage, STORAGE_KEYS.theme)),
@@ -70,11 +71,11 @@ export function readSettings(storage: StorageLike | undefined, search = ''): UiS
   };
 }
 
-/** Persists what the URL asked for (the flag sticks after `?ui=v2` once). */
+/** Persists what the URL asked for: `?ui=off` sticks (key 'off'), `?ui=v2` clears it, back to the default (on). */
 export function persistUiParam(storage: StorageLike | undefined, search: string): void {
   const param = parseUiParam(search);
-  if (param === 'on') safeSet(storage, STORAGE_KEYS.ui, 'v2');
-  if (param === 'off') safeSet(storage, STORAGE_KEYS.ui, null);
+  if (param === 'on') safeSet(storage, STORAGE_KEYS.ui, null);
+  if (param === 'off') safeSet(storage, STORAGE_KEYS.ui, 'off');
 }
 
 export interface DocLike {
@@ -139,11 +140,11 @@ function emit(): void {
 export const uiSettings = {
   get: snapshot,
   setV2(on: boolean): void {
-    safeSet(browserStorage(), STORAGE_KEYS.ui, on ? 'v2' : null);
+    safeSet(browserStorage(), STORAGE_KEYS.ui, on ? null : 'off');
     emit();
   },
   setTheme(pref: ThemePref): void {
-    safeSet(browserStorage(), STORAGE_KEYS.theme, pref === 'auto' ? null : pref);
+    safeSet(browserStorage(), STORAGE_KEYS.theme, pref === 'day' ? null : pref); // Day is the default, so it stores nothing
     emit();
   },
   setMotion(pref: MotionPref): void {

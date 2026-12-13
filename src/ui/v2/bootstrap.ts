@@ -11,10 +11,10 @@ try{ls=window.localStorage}catch(e){}
 function get(k){try{return ls?ls.getItem(k):null}catch(e){return null}}
 function set(k,v){try{if(ls){if(v===null)ls.removeItem(k);else ls.setItem(k,v)}}catch(e){}}
 var q=null;try{q=new URLSearchParams(window.location.search).get('ui')}catch(e){}
-if(q==='v2')set('edify.ui','v2');else if(q==='off'||q==='v1')set('edify.ui',null);
-var on=${force ? 'true' : "q==='v2'?true:(q==='off'||q==='v1')?false:get('edify.ui')==='v2'"};
+if(q==='v2')set('edify.ui',null);else if(q==='off'||q==='v1')set('edify.ui','off');
+var on=${force ? 'true' : "q==='v2'?true:(q==='off'||q==='v1')?false:get('edify.ui')!=='off'"};
 if(!on){d.removeAttribute('data-ui');d.removeAttribute('data-motion');return}
-var p=get('edify.theme');if(p!=='day'&&p!=='night')p='auto';
+var p=get('edify.theme');if(p!=='night'&&p!=='auto')p='day';
 var dark=false;try{dark=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}
 var t=p==='auto'?(dark?'night':'day'):p;
 d.setAttribute('data-ui','v2');d.setAttribute('data-theme',t);d.setAttribute('data-theme-pref',p);
