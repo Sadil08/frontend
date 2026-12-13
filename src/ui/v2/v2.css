@@ -270,3 +270,8 @@
   left: 8px;
   z-index: 100;
 }
+
+/* old chrome on screens that own the whole viewport in v2 (the answer workspace) */
+html[data-ui='v2'] .v2-hide-when-on {
+  display: none;
+}
