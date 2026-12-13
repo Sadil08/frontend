@@ -1,68 +1,55 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Card, Form, Input, Button, message, Typography, Result } from 'antd';
-import { TeamOutlined } from '@ant-design/icons';
-import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { enrolmentService } from '@/services/enrolmentService';
 import { EnrolmentStatus } from '@/types/school';
-import ProtectedRoute from '@/components/ProtectedRoute';
-
-const { Title, Paragraph } = Typography;
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Button, ButtonLink, Callout, Card } from '@/ui/v2';
+import { Input } from '@/ui/v2/Input';
 
 function StudentJoinInner() {
   const { refresh } = useAuth();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<EnrolmentStatus | null>(null);
-  const [form] = Form.useForm<{ classCode: string }>();
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
-  const onFinish = async (values: { classCode: string }) => {
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim()) return setError('Enter the class code.');
+    setError(null);
     setLoading(true);
     try {
-      const enr = await enrolmentService.join(values.classCode.trim().toUpperCase());
+      const enr = await enrolmentService.join(code.trim().toUpperCase());
       setStatus(enr.status);
-      // Joining a school may have upgraded the role — refresh the server-validated profile.
+      // Joining a school may have upgraded the role: refresh the server-validated profile.
       await refresh();
     } catch {
-      message.error('Invalid class code. Please check and try again.');
+      setError('Invalid class code. Please check and try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  if (status === 'PENDING') {
+  if (status === 'PENDING' || status === 'ACTIVE') {
     return (
-      <div className="max-w-lg mx-auto p-6">
-        <Result status="info" title="Request sent"
-          subTitle="Your request to join the class is awaiting a teacher's approval. You'll get access once it's accepted."
-          extra={<Link href="/student"><Button type="primary">Go to my dashboard</Button></Link>} />
-      </div>
-    );
-  }
-  if (status === 'ACTIVE') {
-    return (
-      <div className="max-w-lg mx-auto p-6">
-        <Result status="success" title="You're in!"
-          subTitle="You've been enrolled in the class."
-          extra={<Link href="/student"><Button type="primary">Go to my dashboard</Button></Link>} />
-      </div>
+      <Callout tone={status === 'ACTIVE' ? 'positive' : 'info'} title={status === 'ACTIVE' ? 'You are in' : 'Request sent'}>
+        <p>{status === 'ACTIVE' ? 'You have been enrolled in the class.' : 'Your request to join the class is awaiting a teacher’s approval. You will get access once it is accepted.'}</p>
+        <ButtonLink href="/student" className="mt-3">Go to my classes</ButtonLink>
+      </Callout>
     );
   }
 
   return (
-    <div className="max-w-lg mx-auto p-6">
-      <Title level={3}><TeamOutlined className="mr-2" />Join a class</Title>
-      <Paragraph type="secondary">Enter the class code your teacher gave you.</Paragraph>
-      <Card className="shadow rounded-2xl">
-        <Form form={form} layout="vertical" onFinish={onFinish} size="large">
-          <Form.Item name="classCode" rules={[{ required: true, message: 'Enter the class code' }]}>
-            <Input placeholder="e.g. AB12CD" style={{ textTransform: 'uppercase' }} />
-          </Form.Item>
-          <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading} block>Request to join</Button>
-          </Form.Item>
-        </Form>
+    <div className="py-4">
+      <h1 className="font-serif text-step-3 font-bold text-ink">Join a class</h1>
+      <p className="mb-6 mt-1 text-step-0 text-ink-soft">Enter the class code your teacher gave you.</p>
+      <Card className="flex flex-col gap-4 p-5">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <Input label="Class code" placeholder="e.g. AB12CD" autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} error={error ?? undefined} className="uppercase" />
+          <Button type="submit" size="lg" loading={loading} loadingLabel="Sending">Request to join</Button>
+        </form>
       </Card>
     </div>
   );
@@ -71,8 +58,8 @@ function StudentJoinInner() {
 export default function StudentJoinPage() {
   // A consumer STUDENT joins here and becomes a SCHOOL_STUDENT; both may view this page.
   return (
-    <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
+    <StudentPage width="narrow">
       <StudentJoinInner />
-    </ProtectedRoute>
+    </StudentPage>
   );
 }

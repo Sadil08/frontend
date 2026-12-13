@@ -45,22 +45,24 @@ function Loading() {
  *  - access "student": signed-out visitors go to /login, other roles to /unauthorized (same rule as ProtectedRoute).
  *  - access "any": public pages that also work signed in (bundles, account recovery). Students get the signed-in shell,
  *    everyone else the public shell.
- * `width="narrow"` centres a single card (forms, status pages).
+ * `roles` narrows the guard further. `width="narrow"` centres a single card (forms, status pages).
  */
-export default function StudentPage({ access = 'student', width = 'wide', children }: { access?: 'student' | 'any'; width?: 'wide' | 'narrow'; children: ReactNode }) {
+export default function StudentPage({ access = 'student', width = 'wide', roles, children }: { access?: 'student' | 'any'; width?: 'wide' | 'narrow'; roles?: string[]; children: ReactNode }) {
   const brand = useBrand();
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const student = isStudentRole(user?.role);
+  /** a page can narrow the guard further (class papers are for SCHOOL_STUDENT only) */
+  const allowed = student && (!roles || roles.includes(user?.role ?? ''));
 
   useEffect(() => {
     if (loading || access !== 'student') return;
     if (!user) router.replace('/login');
-    else if (!student) router.replace('/unauthorized');
-  }, [loading, access, user, student, router]);
+    else if (!allowed) router.replace('/unauthorized');
+  }, [loading, access, user, allowed, router]);
 
-  if (loading || (access === 'student' && !student)) return <Loading />;
+  if (loading || (access === 'student' && !allowed)) return <Loading />;
 
   const body = <div className={cx('mx-auto w-full min-w-0', width === 'narrow' && 'max-w-[480px]')}>{children}</div>;
 

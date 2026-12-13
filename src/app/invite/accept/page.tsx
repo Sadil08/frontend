@@ -2,69 +2,76 @@
 
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Card, Form, Input, Button, message, Typography, Result } from 'antd';
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import Link from 'next/link';
 import { acceptInvite } from '@/services/authService';
-
-const { Title, Paragraph } = Typography;
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy } from '@/components/v2student/legacy/kit';
+import { Button, ButtonLink, Callout, Card, useToast } from '@/ui/v2';
+import { Input } from '@/ui/v2/Input';
 
 function AcceptInviteInner() {
   const router = useRouter();
   const params = useSearchParams();
+  const toast = useToast();
   const token = params.get('token') || '';
   const [loading, setLoading] = useState(false);
-  const [form] = Form.useForm<{ name: string; password: string }>();
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [errs, setErrs] = useState<{ name?: string; password?: string }>({});
 
   if (!token) {
     return (
-      <Result status="warning" title="Invalid invite link" subTitle="This link is missing its token."
-        extra={<Link href="/login"><Button type="primary">Go to login</Button></Link>} />
+      <div className="py-4">
+        <Callout tone="caution" title="Invalid invite link">
+          <p>This link is missing its token.</p>
+          <ButtonLink href="/login" className="mt-3">Go to sign in</ButtonLink>
+        </Callout>
+      </div>
     );
   }
 
-  const onFinish = async (values: { name: string; password: string }) => {
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: typeof errs = {};
+    if (!name.trim()) next.name = 'Please enter your name.';
+    if (password.length < 8) next.password = 'At least 8 characters.';
+    setErrs(next);
+    if (next.name || next.password) return;
+    setError(null);
     setLoading(true);
     try {
-      await acceptInvite(token, values.name, values.password);
-      message.success('Account ready! Please sign in.');
+      await acceptInvite(token, name.trim(), password);
+      toast.push({ tone: 'positive', title: 'Account ready', body: 'Please sign in.' });
       router.push('/login');
     } catch {
-      message.error('This invite is invalid or has expired.');
+      setError('This invite is invalid or has expired.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-gray-50 py-12 px-4">
-      <div className="max-w-md w-full">
-        <Title level={3} className="text-center">Accept your invitation</Title>
-        <Paragraph type="secondary" className="text-center">
-          Set your name and password to join your school as a teacher.
-        </Paragraph>
-        <Card className="shadow-lg rounded-2xl">
-          <Form form={form} layout="vertical" onFinish={onFinish} size="large">
-            <Form.Item name="name" rules={[{ required: true, message: 'Please enter your name' }]}>
-              <Input prefix={<UserOutlined />} placeholder="Full name" />
-            </Form.Item>
-            <Form.Item name="password" rules={[{ required: true, min: 8, message: 'At least 8 characters' }]}>
-              <Input.Password prefix={<LockOutlined />} placeholder="Choose a password" />
-            </Form.Item>
-            <Form.Item>
-              <Button type="primary" htmlType="submit" loading={loading} block>Activate account</Button>
-            </Form.Item>
-          </Form>
-        </Card>
-      </div>
+    <div className="py-4">
+      <h1 className="font-serif text-step-3 font-bold text-ink">Accept your invitation</h1>
+      <p className="mb-6 mt-1 text-step-0 text-ink-soft">Set your name and password to join your school as a teacher.</p>
+      <Card className="flex flex-col gap-4 p-5">
+        {error ? <Callout tone="pen" title="Invite problem">{error}</Callout> : null}
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <Input label="Full name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errs.name} />
+          <Input label="Choose a password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} hint="At least 8 characters." />
+          <Button type="submit" size="lg" loading={loading} loadingLabel="Activating">Activate account</Button>
+        </form>
+      </Card>
     </div>
   );
 }
 
 export default function AcceptInvitePage() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center">Loading…</div>}>
-      <AcceptInviteInner />
-    </Suspense>
+    <StudentPage access="any" width="narrow">
+      <Suspense fallback={<Busy />}>
+        <AcceptInviteInner />
+      </Suspense>
+    </StudentPage>
   );
 }
