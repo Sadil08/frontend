@@ -1,5 +1,7 @@
 "use client";
 
+import { useUiSettings } from '@/ui/v2';
+import { DashboardScreen } from '@/ui/admin/dashboard';
 import { useEffect, useState } from 'react';
 import { Card, Row, Col, Statistic, Spin, Alert } from 'antd';
 import {
@@ -16,7 +18,7 @@ import { SystemStatsDto } from '@/types/admin';
 
 import Link from 'next/link';
 
-export default function AdminDashboard() {
+function AdminDashboard() {
     const [stats, setStats] = useState<SystemStatsDto | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -224,4 +226,8 @@ export default function AdminDashboard() {
             </div>
         </div>
     );
+}
+
+export default function AdminDashboardRoute() {
+  return useUiSettings().v2 ? <DashboardScreen /> : <AdminDashboard />;
 }
