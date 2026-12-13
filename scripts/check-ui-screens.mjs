@@ -212,7 +212,7 @@ const SCENARIOS = [
     pageAssert: [`(() => { const n = document.querySelectorAll('[data-scroll-x]').length; return n === 1 ? null : 'expected exactly one [data-scroll-x] filter row, found ' + n; })()`, expectJs('[data-testid="recovered-meter"]', 'marks recovered meter')],
     states: () => [
       { tag: 'retry', do: [clickJs('button[aria-label^="Retry question"]')], expect: [expectJs('[data-testid="retry-sheet"]', 'retry sheet')] },
-      { tag: 'fixed', do: [clickJs('[data-testid="retry-sheet"] button:not([disabled])')], expect: [`(() => new Promise((res) => setTimeout(() => res(document.querySelector('[data-testid="mistake"][data-fixed="true"]') ? null : 'expected a fixed card'), 400)))()`] },
+      { tag: 'fixed', do: [clickJs('[data-testid="retry-sheet"] button:not([disabled])')], expect: [`(() => new Promise((res) => setTimeout(() => res(document.querySelector('[data-testid="recovered-meter"]')?.getAttribute('aria-valuenow') === '3' ? null : 'expected 3 marks recovered after fixing 2(a)'), 400)))()`] },
     ],
   },
   { name: 'notebook-empty', path: '/notebook', token: 'mock-nonotes', ready: '[data-testid="notebook-empty"]' },
