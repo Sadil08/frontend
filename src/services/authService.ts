@@ -30,3 +30,20 @@ export const forgotPassword = async (email: string): Promise<void> => {
 export const resetPassword = async (email: string, otp: string, newPassword: string): Promise<void> => {
   await apiClient.post('/api/auth/reset-password', { email, otp, newPassword });
 };
+
+export interface GoogleConfig {
+  enabled: boolean;
+  clientId: string;
+}
+
+/** Public: whether Google sign-in is switched on, and the (public) client id the button needs. */
+export const getGoogleConfig = async (): Promise<GoogleConfig> => {
+  const response = await apiClient.get<GoogleConfig>('/api/auth/google/config');
+  return response.data;
+};
+
+/** Exchange a Google ID token for our own session token. The server verifies the Google token. */
+export const googleLogin = async (idToken: string): Promise<JwtResponse> => {
+  const response = await apiClient.post<JwtResponse>('/api/auth/google', { idToken });
+  return response.data;
+};

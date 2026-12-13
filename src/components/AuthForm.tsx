@@ -1,5 +1,6 @@
 "use client";
 
+import { useBrand } from '@/config/brand';
 import React from 'react';
 import { Form, Input, Button, Card, message, Typography } from 'antd';
 import { useRouter } from 'next/navigation';
@@ -8,6 +9,7 @@ import { login, register } from '@/services/authService';
 import { roleHome } from '@/utils/roles';
 import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
 import Link from 'next/link';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 
 const { Title, Text } = Typography;
 
@@ -16,6 +18,7 @@ interface AuthFormProps {
 }
 
 const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
+  const brand = useBrand();
   const { login: setAuth } = useAuth();
   const router = useRouter();
   const [form] = Form.useForm();
@@ -31,7 +34,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
       // FE-A1.1: identity/role come from the server-validated /api/auth/me (via context), not
       // from a client-decoded JWT.
       const authUser = await setAuth(jwtResponse.token);
-      message.success(isRegister ? 'Registration successful! Welcome to EduApp.' : 'Welcome back!');
+      message.success(isRegister ? `Registration successful! Welcome to ${brand.name}.` : 'Welcome back!');
       router.push(roleHome(authUser?.role));
     } catch (error: any) {
       const status = error?.response?.status;
@@ -71,6 +74,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
             size="large"
             className="p-4"
           >
+            <GoogleSignInButton />
             {isRegister && (
               <Form.Item
                 name="name"

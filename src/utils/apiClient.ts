@@ -1,6 +1,14 @@
 import axios from 'axios';
 import { message } from 'antd';
 import { API_URL } from '@/utils/apiUrl';
+import { isSessionHeld } from '@/utils/sessionHold';
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** the caller shows its own inline status, so skip the global error toast */
+    silent?: boolean;
+  }
+}
 
 const apiClient = axios.create({
   baseURL: API_URL,
@@ -66,8 +74,9 @@ apiClient.interceptors.response.use(
     }
 
     if (status === 401) {
-      // Expired/invalid token → drop it and bounce to login (but don't loop on the /me probe).
-      if (isBrowser()) {
+      // Expired/invalid token → drop it and bounce to login (but don't loop on the /me probe),
+      // unless a screen holds unsaved work: it keeps the page and asks the student to sign in again.
+      if (isBrowser() && !isSessionHeld()) {
         localStorage.removeItem('token');
         const onAuthProbe = url?.includes('/api/auth/me');
         const onLogin = window.location.pathname.startsWith('/login');
@@ -75,7 +84,7 @@ apiClient.interceptors.response.use(
           window.location.href = '/login';
         }
       }
-    } else if (isBrowser() && !url?.startsWith('/api/auth/')) {
+    } else if (isBrowser() && !cfg?.silent && !url?.startsWith('/api/auth/')) {
       // Auth screens handle their own messaging; elsewhere show a friendly toast.
       message.error(friendlyMessage(status));
     }

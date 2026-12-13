@@ -1,5 +1,6 @@
 "use client";
 
+import { useBrand } from '@/config/brand';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -15,6 +16,7 @@ import {
 import ReviewsCarousel from '@/components/ReviewsCarousel';
 
 export default function LandingPage() {
+  const brand = useBrand();
   const { user } = useAuth();
 
   return (
@@ -73,7 +75,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16 animate-slide-up">
             <h2 className="text-4xl md:text-5xl font-bold text-secondary-900 mb-4">
-              Why Choose EduApp?
+              Why Choose {brand.name}?
             </h2>
             <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
               We&apos;re revolutionizing exam preparation with cutting-edge AI technology and affordable pricing
@@ -199,7 +201,7 @@ export default function LandingPage() {
               Perfect For Everyone
             </h2>
             <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-              Whether you&apos;re a student, teacher, or parent, EduApp has something for you
+              Whether you&apos;re a student, teacher, or parent, {brand.name} has something for you
             </p>
           </div>
 
@@ -295,7 +297,7 @@ export default function LandingPage() {
               What Our Students Say
             </h2>
             <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-              Join thousands of students who have improved their grades with EduApp
+              Join thousands of students who have improved their grades with {brand.name}
             </p>
           </div>
 
@@ -337,7 +339,7 @@ export default function LandingPage() {
               Ready to Ace Your Exams?
             </h2>
             <p className="text-xl text-secondary-600 mb-10">
-              Join thousands of students who are already improving their grades with EduApp
+              Join thousands of students who are already improving their grades with {brand.name}
             </p>
             {!user ? (
               <div className="flex flex-col sm:flex-row justify-center gap-4">

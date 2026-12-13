@@ -1,5 +1,6 @@
 "use client";
 
+import { useBrand } from '@/config/brand';
 import Link from 'next/link';
 import { 
   RocketOutlined, 
@@ -13,13 +14,14 @@ import {
 } from '@ant-design/icons';
 
 export default function AboutPage() {
+  const brand = useBrand();
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900 text-white py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-5xl md:text-6xl font-extrabold mb-6 animate-fade-in">
-            About EduApp
+            About {brand.name}
           </h1>
           <p className="text-xl md:text-2xl text-primary-100 max-w-3xl mx-auto animate-slide-up">
             Revolutionizing exam preparation with AI-powered feedback and affordable pricing
@@ -34,7 +36,7 @@ export default function AboutPage() {
             <div className="animate-slide-up">
               <h2 className="text-4xl font-bold text-secondary-900 mb-6">Our Mission</h2>
               <p className="text-lg text-secondary-600 leading-relaxed mb-4">
-                At EduApp, we believe that quality education should be accessible to everyone, 
+                At {brand.name}, we believe that quality education should be accessible to everyone, 
                 regardless of their financial background. Our mission is to democratize exam 
                 preparation by providing cutting-edge AI-powered tools at prices that won&apos;t 
                 break the bank.
@@ -86,11 +88,11 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12 animate-slide-up">
             <h2 className="text-4xl font-bold text-secondary-900 mb-4">Our Story</h2>
-            <p className="text-xl text-secondary-600">How EduApp came to be</p>
+            <p className="text-xl text-secondary-600">How {brand.name} came to be</p>
           </div>
           <div className="bg-white p-8 md:p-12 rounded-2xl shadow-lg animate-slide-up" style={{ animationDelay: '0.1s' }}>
             <p className="text-lg text-secondary-600 leading-relaxed mb-6">
-              EduApp was founded in 2024 by a team of educators and technologists who were 
+              {brand.name} was founded in 2024 by a team of educators and technologists who were 
               frustrated with the high costs and limited effectiveness of traditional exam 
               preparation resources. We saw students struggling to afford expensive tutoring 
               and practice materials, while those who could afford them often received generic 
@@ -98,7 +100,7 @@ export default function AboutPage() {
             </p>
             <p className="text-lg text-secondary-600 leading-relaxed mb-6">
               We knew there had to be a better way. By combining our expertise in education, 
-              artificial intelligence, and software development, we created EduApp—a platform 
+              artificial intelligence, and software development, we created {brand.name}—a platform 
               that provides personalized, AI-powered feedback at a fraction of the cost of 
               traditional alternatives.
             </p>
@@ -173,7 +175,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16 animate-slide-up">
             <h2 className="text-4xl font-bold text-secondary-900 mb-4">What Makes Us Different</h2>
-            <p className="text-xl text-secondary-600">Why students choose EduApp over other platforms</p>
+            <p className="text-xl text-secondary-600">Why students choose {brand.name} over other platforms</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

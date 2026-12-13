@@ -1,5 +1,6 @@
 'use client';
 
+import { useBrand } from '@/config/brand';
 import { useState, useEffect } from 'react';
 import { Card, Tabs, Rate, Input, Button, message, List, Tag, Empty } from 'antd';
 import { StarOutlined, BulbOutlined } from '@ant-design/icons';
@@ -11,6 +12,7 @@ const { TextArea } = Input;
 const { TabPane } = Tabs;
 
 export default function FeedbackPage() {
+  const brand = useBrand();
     const { user } = useAuth();
     const [loading, setLoading] = useState(false);
 
@@ -114,7 +116,7 @@ export default function FeedbackPage() {
             <div className="max-w-4xl mx-auto">
                 <div className="mb-8">
                     <h1 className="text-4xl font-bold text-secondary-900 mb-2">Feedback & Improvements</h1>
-                    <p className="text-secondary-600">Help us improve EduApp by sharing your experience and suggestions</p>
+                    <p className="text-secondary-600">Help us improve {brand.name} by sharing your experience and suggestions</p>
                 </div>
 
                 <Card>
@@ -153,7 +155,7 @@ export default function FeedbackPage() {
                                         <TextArea
                                             value={reviewText}
                                             onChange={(e) => setReviewText(e.target.value)}
-                                            placeholder="Share your experience with EduApp... What do you like? What helped you improve?"
+                                            placeholder={`Share your experience with ${brand.name}... What do you like? What helped you improve?`}
                                             rows={5}
                                             maxLength={500}
                                             showCount
@@ -221,7 +223,7 @@ export default function FeedbackPage() {
                                         <TextArea
                                             value={improvementText}
                                             onChange={(e) => setImprovementText(e.target.value)}
-                                            placeholder="How can we improve EduApp? What features would you like to see?"
+                                            placeholder={`How can we improve ${brand.name}? What features would you like to see?`}
                                             rows={6}
                                             maxLength={1000}
                                             showCount
