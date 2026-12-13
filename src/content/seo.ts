@@ -1,0 +1,67 @@
+/**
+ * SEO helpers for the public pages (product/design/search-plan.md, technical checklist): canonical URLs, metadata and
+ * JSON-LD. Structured data is only emitted for things that are visible on the page, and there is deliberately no
+ * aggregateRating, review or offer: we have no real reviews and no live prices.
+ */
+import type { Metadata } from 'next';
+import type { Brand } from '@/config/brandDefaults';
+import type { Faq } from './marketing';
+
+export const siteUrl = (brand: Brand): string => `https://${brand.domain}`;
+
+export function pageMetadata(brand: Brand, o: { path: string; title: string; description: string; index?: boolean }): Metadata {
+  const url = `${siteUrl(brand)}${o.path === '/' ? '' : o.path}`;
+  return {
+    title: o.title,
+    description: o.description,
+    alternates: { canonical: o.path },
+    robots: o.index === false ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: { title: o.title, description: o.description, url, siteName: brand.name, type: 'website', locale: 'en' },
+    twitter: { card: 'summary', title: o.title, description: o.description },
+  };
+}
+
+type Json = Record<string, unknown>;
+
+export const organizationLd = (brand: Brand): Json => ({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: brand.name,
+  url: siteUrl(brand),
+  email: brand.supportEmail,
+});
+
+export const websiteLd = (brand: Brand): Json => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: brand.name,
+  url: siteUrl(brand),
+  inLanguage: 'en',
+});
+
+/** The tool itself. No aggregateRating and no offers: there are no real reviews and no live prices yet. */
+export const applicationLd = (brand: Brand): Json => ({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: brand.name,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Web',
+  url: siteUrl(brand),
+  description: 'Upload your own Cambridge or Edexcel maths past paper and see every mark explained against the mark scheme.',
+  inLanguage: 'en',
+});
+
+export const faqLd = (faqs: Faq[]): Json => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+
+export const breadcrumbLd = (brand: Brand, trail: Array<{ name: string; path: string }>): Json => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: `${siteUrl(brand)}${t.path === '/' ? '' : t.path}` })),
+});
+
+/** Serialises JSON-LD so a "</script>" inside a string can never close the tag. */
+export const ldString = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');

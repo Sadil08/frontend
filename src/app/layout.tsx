@@ -11,6 +11,7 @@ import ThemeSync from "@/ui/v2/ThemeSync";
 import LegacyChrome from "@/ui/v2/LegacyChrome";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(`https://${DEFAULT_BRAND.domain}`),
   title: DEFAULT_BRAND.name,
   description: DEFAULT_BRAND.tagline,
 };

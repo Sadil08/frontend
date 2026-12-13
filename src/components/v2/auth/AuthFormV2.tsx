@@ -1,0 +1,122 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { FormEvent, useState } from 'react';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
+import { useAuth } from '@/context/AuthContext';
+import { login, register } from '@/services/authService';
+import { Button } from '@/ui/v2/Button';
+import { Callout } from '@/ui/v2/Callout';
+import { Input } from '@/ui/v2/Input';
+import { homeFor } from '../home';
+
+/** Words for a failed sign-in. Fixed texts, never raw backend bodies. */
+export function authErrorMessage(err: unknown): string {
+  const status = (err as { response?: { status?: number } })?.response?.status;
+  const hasResponse = !!(err as { response?: unknown })?.response;
+  if (status === 401 || status === 403) return 'That email and password do not match. Please check them and try again.';
+  if (status === 404) return 'We could not find an account with that email. You can create one instead.';
+  if (status === 409) return 'An account with that email already exists. Try signing in instead.';
+  if (status === 429) return 'Too many tries. Please wait a moment and try again.';
+  if (!hasResponse) return 'We could not reach the server. Check your connection and try again.';
+  return 'That did not work. Please try again.';
+}
+
+interface Fields {
+  name: string;
+  email: string;
+  password: string;
+}
+type FieldErrors = Partial<Record<keyof Fields, string>>;
+
+export function validate(v: Fields, isRegister: boolean): FieldErrors {
+  const e: FieldErrors = {};
+  if (isRegister && !v.name.trim()) e.name = 'Please enter your name.';
+  if (!v.email.trim()) e.email = 'Please enter your email address.';
+  else if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = 'That does not look like an email address.';
+  if (!v.password) e.password = 'Please enter your password.';
+  return e;
+}
+
+/** Sign in / create account card. Google first (when the server has it on), then email and password. */
+export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
+  const { login: setAuth } = useAuth();
+  const router = useRouter();
+  const [v, setV] = useState<Fields>({ name: '', email: '', password: '' });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const set = (k: keyof Fields) => (e: { target: { value: string } }) => setV((p) => ({ ...p, [k]: e.target.value }));
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const fe = validate(v, isRegister);
+    setErrors(fe);
+    setFormError(null);
+    if (Object.keys(fe).length) return;
+    setBusy(true);
+    try {
+      if (isRegister) await register(v.email.trim(), v.password, v.name.trim());
+      const jwt = await login(v.email.trim(), v.password);
+      const user = await setAuth(jwt.token);
+      router.push(homeFor(user?.role));
+    } catch (err) {
+      setFormError(authErrorMessage(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="w-full max-w-[420px] rounded-t-lg border border-line bg-surface-raised p-5 shadow-t-1">
+      <h1 className="font-serif text-step-3 font-bold text-ink">{isRegister ? 'Create your account' : 'Sign in'}</h1>
+      <p className="mt-1 text-step-0 text-ink-soft">
+        {isRegister ? 'Your first paper is free. No card needed.' : 'Welcome back. Pick up where you left off.'}
+      </p>
+
+      <div className="mt-4">
+        <GoogleSignInButton variant="v2" redirectFor={homeFor} onError={setFormError} />
+      </div>
+
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4" aria-describedby={formError ? 'auth-error' : undefined}>
+        {isRegister ? <Input label="Your name" name="name" autoComplete="name" value={v.name} onChange={set('name')} error={errors.name} /> : null}
+        <Input label="Email address" name="email" type="email" inputMode="email" autoComplete="email" value={v.email} onChange={set('email')} error={errors.email} />
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete={isRegister ? 'new-password' : 'current-password'}
+          value={v.password}
+          onChange={set('password')}
+          error={errors.password}
+        />
+        {formError ? (
+          <div id="auth-error">
+            <Callout tone="pen" title={isRegister ? 'We could not create your account' : 'We could not sign you in'}>{formError}</Callout>
+          </div>
+        ) : null}
+        <Button type="submit" size="lg" loading={busy} loadingLabel={isRegister ? 'Creating your account' : 'Signing in'} className="w-full">
+          {isRegister ? 'Create account' : 'Sign in'}
+        </Button>
+      </form>
+
+      {isRegister ? null : (
+        <p className="mt-3 flex flex-wrap gap-x-4">
+          <Link href="/forgot-password" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2">Forgot password?</Link>
+          <Link href="/set-password" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2">First time? Activate with a code</Link>
+        </p>
+      )}
+      <p className="mt-2 text-step--1 text-ink-soft">
+        Your papers stay private, there are no ads, and photos are deleted after 90 days.{' '}
+        <Link data-inline-link href="/privacy" className="v2-focus rounded-t-sm text-accent underline">Privacy promise</Link>
+      </p>
+      <p className="mt-2 text-step-0 text-ink">
+        {isRegister ? 'Already have an account? ' : 'New here? '}
+        <Link href={isRegister ? '/login' : '/register'} className="v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2">
+          {isRegister ? 'Sign in' : 'Create an account'}
+        </Link>
+      </p>
+    </div>
+  );
+}
