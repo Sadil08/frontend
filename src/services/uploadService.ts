@@ -8,7 +8,11 @@ import {
   UploadSlot,
   UploadedFile,
 } from '@/types/marking';
-import { ApiError, ValidationError, mapStatus, request } from './apiErrors';
+import { withRetry } from '@/utils/queue';
+import { ApiError, RateLimitedError, ValidationError, mapStatus, request } from './apiErrors';
+
+/** a PUT that makes no progress for this long is given up on */
+export const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
 
 export type UploadStage = 'preparing' | 'uploading' | 'finishing' | 'done';
 export interface UploadProgress {
@@ -22,6 +26,10 @@ export interface UploadOptions {
   /** injectable for tests */
   fetchImpl?: typeof fetch;
   shrink?: (file: File) => Promise<File>;
+  /** abort the upload (the Remove button) */
+  signal?: AbortSignal;
+  /** injectable for tests: waits before retrying a 429 */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 /** Local storage mode hands back a relative uploadUrl that is served by our own API. */
@@ -59,11 +67,18 @@ async function putBytes(slot: UploadSlot, file: File, o: UploadOptions, report: 
       xhr.onload = () =>
         xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(mapStatus(xhr.status));
       xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection and try again.'));
+      xhr.ontimeout = () => reject(new ApiError('The upload stalled. Check your connection and try again.'));
+      xhr.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'));
+      xhr.timeout = UPLOAD_TIMEOUT_MS;
+      if (o.signal) {
+        if (o.signal.aborted) return reject(new DOMException('Upload cancelled', 'AbortError'));
+        o.signal.addEventListener('abort', () => xhr.abort(), { once: true });
+      }
       xhr.send(file);
     });
     return;
   }
-  const res = await (o.fetchImpl ?? fetch)(url, { method: slot.method, headers, body: file });
+  const res = await (o.fetchImpl ?? fetch)(url, { method: slot.method, headers, body: file, signal: o.signal });
   if (!res.ok) throw mapStatus(res.status);
   report(1);
 }
@@ -71,19 +86,23 @@ async function putBytes(slot: UploadSlot, file: File, o: UploadOptions, report: 
 export const uploadService = {
   requestSlot: (kind: UploadKind, file: Pick<File, 'name' | 'type' | 'size'>) =>
     request<UploadSlot>(() =>
-      apiClient.post<UploadSlot>('/api/uploads', {
-        kind,
-        filename: file.name,
-        contentType: file.type,
-        bytes: file.size,
-      })
+      apiClient.post<UploadSlot>(
+        '/api/uploads',
+        {
+          kind,
+          filename: file.name,
+          contentType: file.type,
+          bytes: file.size,
+        },
+        { silent: true }
+      )
     ),
 
   complete: (fileId: string) =>
     request<UploadedFile>(() => apiClient.post<UploadedFile>(`/api/uploads/${fileId}/complete`)),
 
   getUrl: (fileId: string) =>
-    request<{ url: string; expiresInSeconds: number }>(() => apiClient.get(`/api/uploads/${fileId}/url`)),
+    request<{ url: string; expiresInSeconds: number }>(() => apiClient.get(`/api/uploads/${fileId}/url`, { silent: true })),
 
   /** Full flow: shrink -> request slot -> PUT bytes -> complete. Resolves with the READY file. */
   async upload(original: File, kind: UploadKind, o: UploadOptions = {}): Promise<UploadedFile> {
@@ -93,12 +112,17 @@ export const uploadService = {
     const file = await (o.shrink ?? defaultShrink)(original);
     // The shrunk file may differ in size/type, so validate again and ask for a slot for what we really send.
     validateFile(file);
-    const slot = await uploadService.requestSlot(kind, file);
+    // POST /uploads is rate limited (30/min): wait and retry a 429 instead of failing the file
+    const slot = await withRetry(() => uploadService.requestSlot(kind, file), {
+      shouldRetry: (e) => e instanceof RateLimitedError,
+      sleep: o.sleep,
+      signal: o.signal,
+    });
     report('uploading', 5);
     try {
       await putBytes(slot, file, o, (f) => report('uploading', 5 + Math.round(f * 85)));
     } catch (e) {
-      if (e instanceof ApiError) throw e;
+      if (e instanceof ApiError || (e as Error)?.name === 'AbortError') throw e;
       throw new ApiError('Upload failed. Check your connection and try again.');
     }
     report('finishing', 92);

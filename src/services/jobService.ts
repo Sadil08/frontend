@@ -3,6 +3,7 @@ import { Job, JobResult, JobReview, JobState, ReviewSubmitItem } from '@/types/m
 import { request } from './apiErrors';
 
 /** States after which polling can stop (AWAITING_REVIEW needs the student, so it also stops). */
+const MAX_POLL_FAILURES = 4;
 const SETTLED: JobState[] = ['DONE', 'FAILED', 'AWAITING_REVIEW'];
 
 export interface PollOptions {
@@ -20,7 +21,7 @@ export interface PollOptions {
 
 /** Resolves once the tab is visible again (immediately when visible or when there is no document). */
 function whenVisible(signal?: AbortSignal): Promise<void> {
-  if (typeof document === 'undefined' || !document.hidden) return Promise.resolve();
+  if (typeof document === 'undefined' || !document.hidden || signal?.aborted) return Promise.resolve();
   return new Promise((resolve) => {
     const done = () => {
       document.removeEventListener('visibilitychange', onChange);
@@ -47,10 +48,21 @@ export const jobService = {
   async poll(id: string, opts: PollOptions = {}): Promise<Job> {
     const { intervalMs = 1500, backoff = 1, maxIntervalMs = 10000, maxAttempts = 200, signal, onUpdate } = opts;
     let wait = intervalMs;
+    let failures = 0;
     const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
     for (let i = 0; i < maxAttempts; i++) {
       if (signal?.aborted) throw new DOMException('Polling cancelled', 'AbortError');
-      const job = await jobService.get(id);
+      let job: Job;
+      try {
+        job = await jobService.get(id);
+        failures = 0;
+      } catch (e) {
+        // a dropped connection must not end the poll: wait and ask again a few times before giving up
+        const st = (e as { status?: number })?.status;
+        if (++failures > MAX_POLL_FAILURES || (st !== undefined && st < 500 && st !== 429)) throw e;
+        await sleep(wait);
+        continue;
+      }
       onUpdate?.(job);
       if (SETTLED.includes(job.state)) return job;
       await sleep(wait);

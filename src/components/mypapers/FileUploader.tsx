@@ -1,6 +1,7 @@
 'use client';
 
-import { DragEvent, useId, useRef, useState } from 'react';
+import { DragEvent, useEffect, useId, useRef, useState } from 'react';
+import { createLimiter } from '@/utils/queue';
 import { uploadService, UploadProgress } from '@/services/uploadService';
 import { MAX_FILES_PER_PAPER, UploadKind, UploadedFile } from '@/types/marking';
 import { ui } from './ui';
@@ -8,7 +9,7 @@ import { ui } from './ui';
 interface Item {
   key: number;
   file: File;
-  status: 'uploading' | 'done' | 'error';
+  status: 'queued' | 'uploading' | 'done' | 'error';
   percent: number;
   uploaded?: UploadedFile;
   error?: string;
@@ -22,10 +23,12 @@ export interface FileUploaderProps {
   /** Called with the ready file ids (in the order added) whenever the list changes. */
   onChange: (state: { fileIds: string[]; uploading: boolean }) => void;
   /** injectable for tests */
-  upload?: (file: File, kind: UploadKind, o: { onProgress: (p: UploadProgress) => void }) => Promise<UploadedFile>;
+  upload?: (file: File, kind: UploadKind, o: { onProgress: (p: UploadProgress) => void; signal?: AbortSignal }) => Promise<UploadedFile>;
 }
 
 let nextKey = 1;
+/** Only this many files are decoded and sent at once: 40 parallel 12 MP photos crash iOS Safari and trip the 30/min limit. */
+export const MAX_PARALLEL_UPLOADS = 3;
 
 /** Drag-and-drop (or tap to choose) uploader with per-file progress, retry and remove. */
 export default function FileUploader({ kind, label, hint, required, onChange, upload }: FileUploaderProps) {
@@ -34,6 +37,12 @@ export default function FileUploader({ kind, label, hint, required, onChange, up
   const [items, setItems] = useState<Item[]>([]);
   const [dragging, setDragging] = useState(false);
   const itemsRef = useRef<Item[]>([]);
+  const limiter = useRef(createLimiter(MAX_PARALLEL_UPLOADS));
+  const aborts = useRef(new Map<number, AbortController>());
+  useEffect(() => {
+    const map = aborts.current;
+    return () => map.forEach((a) => a.abort());
+  }, []);
   const doUpload = upload ?? ((f, k, o) => uploadService.upload(f, k, o));
 
   const commit = (next: Item[]) => {
@@ -41,28 +50,38 @@ export default function FileUploader({ kind, label, hint, required, onChange, up
     setItems(next);
     onChange({
       fileIds: next.filter((i) => i.status === 'done' && i.uploaded).map((i) => i.uploaded!.fileId),
-      uploading: next.some((i) => i.status === 'uploading'),
+      uploading: next.some((i) => i.status === 'uploading' || i.status === 'queued'),
     });
   };
   const patch = (key: number, p: Partial<Item>) =>
     commit(itemsRef.current.map((i) => (i.key === key ? { ...i, ...p } : i)));
 
-  const run = async (key: number, file: File) => {
-    try {
-      const uploaded = await doUpload(file, kind, {
-        onProgress: (p) => patch(key, { percent: p.percent }),
-      });
-      patch(key, { status: 'done', percent: 100, uploaded, error: undefined });
-    } catch (e) {
-      patch(key, { status: 'error', error: (e as Error).message || 'Upload failed.' });
-    }
+  const run = (key: number, file: File) => {
+    const ac = new AbortController();
+    aborts.current.set(key, ac);
+    return limiter.current(async () => {
+      if (ac.signal.aborted || !itemsRef.current.some((i) => i.key === key)) return; // removed while waiting
+      patch(key, { status: 'uploading', percent: 0 });
+      try {
+        const uploaded = await doUpload(file, kind, {
+          onProgress: (p) => patch(key, { percent: p.percent }),
+          signal: ac.signal,
+        });
+        patch(key, { status: 'done', percent: 100, uploaded, error: undefined });
+      } catch (e) {
+        if ((e as Error)?.name === 'AbortError') return; // removed by the student
+        patch(key, { status: 'error', error: (e as Error).message || 'Upload failed.' });
+      } finally {
+        aborts.current.delete(key);
+      }
+    });
   };
 
   const add = (list: FileList | File[]) => {
     const files = Array.from(list);
     const room = MAX_FILES_PER_PAPER - itemsRef.current.length;
     const take = files.slice(0, Math.max(room, 0));
-    const fresh: Item[] = take.map((file) => ({ key: nextKey++, file, status: 'uploading', percent: 0 }));
+    const fresh: Item[] = take.map((file) => ({ key: nextKey++, file, status: 'queued', percent: 0 }));
     commit([...itemsRef.current, ...fresh]);
     fresh.forEach((i) => void run(i.key, i.file));
     if (files.length > take.length) {
@@ -87,7 +106,7 @@ export default function FileUploader({ kind, label, hint, required, onChange, up
   };
 
   const retry = (i: Item) => {
-    patch(i.key, { status: 'uploading', percent: 0, error: undefined });
+    patch(i.key, { status: 'queued', percent: 0, error: undefined });
     void run(i.key, i.file);
   };
 
@@ -143,12 +162,16 @@ export default function FileUploader({ kind, label, hint, required, onChange, up
                   <button
                     type="button"
                     className={ui.btnLink}
-                    onClick={() => commit(itemsRef.current.filter((x) => x.key !== i.key))}
+                    onClick={() => {
+                      aborts.current.get(i.key)?.abort();
+                      commit(itemsRef.current.filter((x) => x.key !== i.key));
+                    }}
                   >
                     Remove{' '}<span className="sr-only">{i.file.name}</span>
                   </button>
                 </span>
               </div>
+              {i.status === 'queued' && <p className="mt-t-2xs text-step--1 text-ink-soft">Waiting…</p>}
               {i.status === 'uploading' && (
                 <div
                   role="progressbar"
@@ -158,7 +181,7 @@ export default function FileUploader({ kind, label, hint, required, onChange, up
                   aria-valuenow={i.percent}
                   className="mt-t-2xs h-2 overflow-hidden rounded-t-pill bg-surface-sunken"
                 >
-                  <div className="h-full bg-accent transition-all" style={{ width: `${i.percent}%` }} />
+                  <div className="h-full bg-accent transition-all motion-reduce:transition-none" style={{ width: `${i.percent}%` }} />
                 </div>
               )}
               {i.status === 'done' && <p className="mt-t-2xs text-step--1 text-positive">Uploaded</p>}

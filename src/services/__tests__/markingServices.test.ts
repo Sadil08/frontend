@@ -88,6 +88,22 @@ describe('jobService', () => {
     ac.abort();
     await expect(jobService.poll('j1', { signal: ac.signal })).rejects.toThrow();
   });
+  it('keeps polling through a dropped connection, but not through a 403', async () => {
+    api.get
+      .mockImplementationOnce(() => Promise.reject(new Error('Network Error')))
+      .mockResolvedValueOnce({ data: job('DONE') });
+    const sleep = vi.fn(async () => {});
+    expect((await jobService.poll('j1', { sleep })).state).toBe('DONE');
+    expect(sleep).toHaveBeenCalledTimes(1);
+    api.get.mockReset();
+    api.get.mockImplementation(() => fail(403));
+    await expect(jobService.poll('j1', { sleep })).rejects.toBeInstanceOf(ApiError);
+  });
+  it('gives up after repeated network failures', async () => {
+    api.get.mockImplementation(() => Promise.reject(new Error('Network Error')));
+    await expect(jobService.poll('j1', { sleep: async () => {} })).rejects.toBeInstanceOf(ApiError);
+    expect(api.get.mock.calls.length).toBeGreaterThan(2);
+  });
   it('maps 404 for another user\'s job', async () => {
     api.get.mockImplementation(() => fail(404));
     await expect(jobService.get('x')).rejects.toBeInstanceOf(NotFoundError);
@@ -127,7 +143,7 @@ describe('uploadService', () => {
     expect(out.status).toBe('READY');
     expect(api.post).toHaveBeenNthCalledWith(1, '/api/uploads', {
       kind: 'QUESTION_PAPER', filename: 'q.png', contentType: 'image/png', bytes: 100,
-    });
+    }, { silent: true });
     const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://bucket.example/obj?sig=1');
     expect(init.method).toBe('PUT');
@@ -151,7 +167,7 @@ describe('uploadService', () => {
     api.post.mockResolvedValueOnce(slot('/api/uploads/f1/content')).mockResolvedValueOnce(ready);
     const fetchImpl = vi.fn(async () => ({ ok: true, status: 200 })) as unknown as typeof fetch;
     await uploadService.upload(png(5000), 'QUESTION_PAPER', { fetchImpl, shrink: async () => png(900) });
-    expect(api.post).toHaveBeenNthCalledWith(1, '/api/uploads', expect.objectContaining({ bytes: 900 }));
+    expect(api.post).toHaveBeenNthCalledWith(1, '/api/uploads', expect.objectContaining({ bytes: 900 }), { silent: true });
   });
 
   it('rejects bad type and oversize before any request', async () => {

@@ -51,3 +51,46 @@ describe('FileUploader', () => {
     expect(screen.queryByText('paper.pdf')).toBeNull();
   });
 });
+
+describe('FileUploader concurrency (M12)', () => {
+  it('runs at most 3 uploads at once and starts the next as each finishes', async () => {
+    const gates: ((f: UploadedFile) => void)[] = [];
+    let active = 0;
+    let peak = 0;
+    const upload = vi.fn(() => {
+      active++;
+      peak = Math.max(peak, active);
+      return new Promise<UploadedFile>((r) =>
+        gates.push((f) => {
+          active--;
+          r(f);
+        })
+      );
+    });
+    render(<FileUploader kind="QUESTION_PAPER" label="Question paper" onChange={vi.fn()} upload={upload as never} />);
+    fireEvent.drop(screen.getByTestId('dropzone'), { dataTransfer: { files: Array.from({ length: 7 }, (_, i) => pdf(`f${i}.pdf`)) } });
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(3));
+    expect(screen.getAllByText('Waiting…')).toHaveLength(4);
+    gates.shift()!(ready('a'));
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(4));
+    while (gates.length) {
+      gates.shift()!(ready('x'));
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    await waitFor(() => expect(screen.getAllByText('Uploaded')).toHaveLength(7));
+    expect(peak).toBe(3);
+  });
+
+  it('removing a file that is uploading aborts it', async () => {
+    let signal: AbortSignal | undefined;
+    const upload = vi.fn((_f: File, _k: string, o: { signal?: AbortSignal }) => {
+      signal = o.signal;
+      return new Promise<UploadedFile>(() => undefined);
+    });
+    render(<FileUploader kind="QUESTION_PAPER" label="Question paper" onChange={vi.fn()} upload={upload as never} />);
+    fireEvent.drop(screen.getByTestId('dropzone'), { dataTransfer: { files: [pdf()] } });
+    await waitFor(() => expect(upload).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Remove/ }));
+    expect(signal?.aborted).toBe(true);
+  });
+});
