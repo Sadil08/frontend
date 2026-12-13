@@ -192,8 +192,8 @@ const UserAnalyticsTab: React.FC<UserAnalyticsTabProps> = ({ dateRange }) => {
                         data={activityChartData}
                         xKey="date"
                         lines={[
-                            { dataKey: 'registrations', name: 'New Registrations', color: '#1890ff' },
-                            { dataKey: 'activeUsers', name: 'Active Users', color: '#52c41a' }
+                            { dataKey: 'registrations', name: 'New Registrations', color: 'rgb(var(--c-accent))' },
+                            { dataKey: 'activeUsers', name: 'Active Users', color: 'rgb(var(--c-positive))' }
                         ]}
                         height={300}
                     />
@@ -207,7 +207,7 @@ const UserAnalyticsTab: React.FC<UserAnalyticsTabProps> = ({ dateRange }) => {
                         title="User Segmentation by Spending"
                         data={spendingSegments}
                         height={300}
-                        colors={['#8c8c8c', '#1890ff', '#52c41a', '#faad14']}
+                        colors={['rgb(var(--c-ink-soft))', 'rgb(var(--c-accent))', 'rgb(var(--c-positive))', 'rgb(var(--c-caution))']}
                     />
                 </Col>
                 <Col xs={24} lg={12}>

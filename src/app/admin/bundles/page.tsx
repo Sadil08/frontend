@@ -130,14 +130,14 @@ export default function BundleManagementPage() {
             dataIndex: 'name',
             key: 'name',
             width: 200,
-            render: (text: string) => <span className="font-medium text-gray-900">{text}</span>
+            render: (text: string) => <span className="font-medium text-ink">{text}</span>
         },
         {
             title: 'Price',
             dataIndex: 'price',
             key: 'price',
             width: 100,
-            render: (val: number) => <span className="font-semibold text-green-600">${val.toFixed(2)}</span>
+            render: (val: number) => <span className="font-semibold text-positive">${val.toFixed(2)}</span>
         },
         {
             title: 'Type',
@@ -162,7 +162,7 @@ export default function BundleManagementPage() {
             key: 'papers',
             width: 80,
             render: (_: any, record: AdminBundleDto) => (
-                <div className="flex items-center gap-1 text-gray-600">
+                <div className="flex items-center gap-1 text-ink-soft">
                     <span className="font-medium">{record.stats.totalPapers}</span>
                 </div>
             )
@@ -172,7 +172,7 @@ export default function BundleManagementPage() {
             key: 'questions',
             width: 100,
             render: (_: any, record: AdminBundleDto) => (
-                <div className="flex items-center gap-1 text-gray-600">
+                <div className="flex items-center gap-1 text-ink-soft">
                     <span className="font-medium">{record.stats.totalQuestions}</span>
                 </div>
             )
@@ -182,7 +182,7 @@ export default function BundleManagementPage() {
             key: 'students',
             width: 100,
             render: (_: any, record: AdminBundleDto) => (
-                <div className="flex items-center gap-1 text-gray-600">
+                <div className="flex items-center gap-1 text-ink-soft">
                     <span className="font-medium">{record.stats.totalStudentsWithAccess}</span>
                 </div>
             )
@@ -192,7 +192,7 @@ export default function BundleManagementPage() {
             key: 'attempts',
             width: 100,
             render: (_: any, record: AdminBundleDto) => (
-                <div className="flex items-center gap-1 text-gray-600">
+                <div className="flex items-center gap-1 text-ink-soft">
                     <span className="font-medium">{record.stats.totalAttempts}</span>
                 </div>
             )
@@ -216,7 +216,7 @@ export default function BundleManagementPage() {
                         icon={<EyeOutlined />}
                         onClick={() => handleViewStats(record)}
                         size="small"
-                        className="text-blue-600 hover:text-blue-800"
+                        className="text-accent hover:text-accent-strong"
                     >
                         Stats
                     </Button>
@@ -226,26 +226,26 @@ export default function BundleManagementPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="bg-surface flex flex-col">
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 animate-slide-up">
                     <div>
-                        <h1 className="text-3xl font-bold text-secondary-900">Bundle Management</h1>
-                        <p className="text-secondary-600 mt-1 text-lg">Manage paper bundles and view statistics</p>
+                        <h1 className="text-3xl font-bold text-ink">Bundle Management</h1>
+                        <p className="text-ink-soft mt-1 text-lg">Manage paper bundles and view statistics</p>
                     </div>
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
                         onClick={handleAdd}
                         size="large"
-                        className="bg-primary-600 hover:bg-primary-700 border-none shadow-md"
+                        className="bg-accent hover:bg-accent-strong border-none shadow-md"
                     >
                         Add Bundle
                     </Button>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-slide-up" style={{ animationDelay: '0.1s' }}>
+                <div className="bg-surface-raised rounded-xl shadow-sm border border-line overflow-hidden animate-slide-up" style={{ animationDelay: '0.1s' }}>
                     <ListTable
                         data={bundles}
                         columns={columns}
@@ -256,13 +256,13 @@ export default function BundleManagementPage() {
                 </div>
 
                 <Modal
-                    title={<span className="text-xl font-bold text-gray-900">{editingId ? 'Edit Bundle' : 'Add Bundle'}</span>}
+                    title={<span className="text-xl font-bold text-ink">{editingId ? 'Edit Bundle' : 'Add Bundle'}</span>}
                     open={isModalOpen}
                     onCancel={() => setIsModalOpen(false)}
                     onOk={() => form.submit()}
                     width={800}
                     okText={editingId ? 'Update' : 'Create'}
-                    okButtonProps={{ className: "bg-primary-600 hover:bg-primary-700" }}
+                    okButtonProps={{ className: "bg-accent hover:bg-accent-strong" }}
                     centered
                     className="rounded-xl overflow-hidden"
                 >

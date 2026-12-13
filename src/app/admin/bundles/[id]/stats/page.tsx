@@ -40,7 +40,7 @@ export default function BundleStatsPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="bg-surface">
 
                 <div className="max-w-7xl mx-auto p-6 flex justify-center items-center" style={{ minHeight: '60vh' }}>
                     <Spin size="large" />
@@ -51,7 +51,7 @@ export default function BundleStatsPage() {
 
     if (error || !stats) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="bg-surface">
 
                 <div className="max-w-7xl mx-auto p-6">
                     <Alert
@@ -73,34 +73,34 @@ export default function BundleStatsPage() {
             title: 'Total Papers',
             value: stats.totalPapers,
             icon: <FileTextOutlined />,
-            color: '#1890ff',
-            bgColor: 'bg-blue-50'
+            color: 'rgb(var(--c-accent))',
+            bgColor: 'bg-accent-soft'
         },
         {
             title: 'Total Questions',
             value: stats.totalQuestions,
             icon: <QuestionCircleOutlined />,
-            color: '#52c41a',
-            bgColor: 'bg-green-50'
+            color: 'rgb(var(--c-positive))',
+            bgColor: 'bg-positive-soft'
         },
         {
             title: 'Students with Access',
             value: stats.totalStudentsWithAccess,
             icon: <UserOutlined />,
-            color: '#722ed1',
-            bgColor: 'bg-purple-50'
+            color: 'rgb(var(--c-review))',
+            bgColor: 'bg-accent-soft'
         },
         {
             title: 'Total Attempts',
             value: stats.totalAttempts,
             icon: <RocketOutlined />,
-            color: '#fa8c16',
-            bgColor: 'bg-orange-50'
+            color: 'rgb(var(--c-caution))',
+            bgColor: 'bg-caution-soft'
         }
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="bg-surface">
 
             <div className="max-w-7xl mx-auto p-6">
                 <div className="mb-6">
@@ -111,8 +111,8 @@ export default function BundleStatsPage() {
                     >
                         Back to Bundles
                     </Button>
-                    <h1 className="text-3xl font-bold text-gray-900">{stats.bundleName}</h1>
-                    <p className="text-gray-600 mt-2">Bundle Statistics</p>
+                    <h1 className="text-3xl font-bold text-ink">{stats.bundleName}</h1>
+                    <p className="text-ink-soft mt-2">Bundle Statistics</p>
                 </div>
 
                 <Row gutter={[16, 16]}>
@@ -123,7 +123,7 @@ export default function BundleStatsPage() {
                                 bodyStyle={{ padding: '24px' }}
                             >
                                 <Statistic
-                                    title={<span className="text-gray-600 font-medium">{card.title}</span>}
+                                    title={<span className="text-ink-soft font-medium">{card.title}</span>}
                                     value={card.value}
                                     prefix={card.icon}
                                     valueStyle={{ color: card.color, fontWeight: 'bold', fontSize: '28px' }}
@@ -137,11 +137,11 @@ export default function BundleStatsPage() {
                 <Card className="mt-6" title="Summary">
                     <div className="space-y-3">
                         <div className="flex justify-between items-center border-b pb-2">
-                            <span className="text-gray-600">Bundle ID:</span>
+                            <span className="text-ink-soft">Bundle ID:</span>
                             <span className="font-semibold">{stats.bundleId}</span>
                         </div>
                         <div className="flex justify-between items-center border-b pb-2">
-                            <span className="text-gray-600">Average Questions per Paper:</span>
+                            <span className="text-ink-soft">Average Questions per Paper:</span>
                             <span className="font-semibold">
                                 {stats.totalPapers > 0
                                     ? (stats.totalQuestions / stats.totalPapers).toFixed(1)
@@ -149,7 +149,7 @@ export default function BundleStatsPage() {
                             </span>
                         </div>
                         <div className="flex justify-between items-center border-b pb-2">
-                            <span className="text-gray-600">Average Attempts per Student:</span>
+                            <span className="text-ink-soft">Average Attempts per Student:</span>
                             <span className="font-semibold">
                                 {stats.totalStudentsWithAccess > 0
                                     ? (stats.totalAttempts / stats.totalStudentsWithAccess).toFixed(1)

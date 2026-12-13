@@ -83,7 +83,7 @@ export default function AdminCustomBundlesPage() {
                 <div>
                     <div className="font-semibold">{name}</div>
                     {record.description && (
-                        <div className="text-sm text-gray-500">{record.description}</div>
+                        <div className="text-sm text-ink-faint">{record.description}</div>
                     )}
                 </div>
             )
@@ -151,7 +151,7 @@ export default function AdminCustomBundlesPage() {
     if (loading) {
         return (
             <ProtectedRoute allowedRoles="ADMIN">
-                <div className="min-h-screen flex items-center justify-center">
+                <div className="flex items-center justify-center">
                     <Spin size="large" />
                 </div>
             </ProtectedRoute>
@@ -160,23 +160,23 @@ export default function AdminCustomBundlesPage() {
 
     return (
         <ProtectedRoute allowedRoles="ADMIN">
-            <div className="min-h-screen bg-gray-50 p-6">
+            <div className="bg-surface p-6">
                 <div className="max-w-7xl mx-auto">
                     {/* Header */}
                     <div className="mb-6">
-                        <h1 className="text-2xl font-bold text-gray-900">Custom Bundles Management</h1>
-                        <p className="text-gray-600">Approve user-created bundles for public visibility</p>
+                        <h1 className="text-2xl font-bold text-ink">Custom Bundles Management</h1>
+                        <p className="text-ink-soft">Approve user-created bundles for public visibility</p>
                     </div>
 
                     {/* Price Configuration */}
                     <Card className="mb-6">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h3 className="font-semibold text-gray-900 mb-1">
+                                <h3 className="font-semibold text-ink mb-1">
                                     <DollarOutlined className="mr-2" />
                                     Price Per Paper
                                 </h3>
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm text-ink-faint">
                                     Current: ${pricePerPaper.toFixed(2)} per paper
                                 </p>
                             </div>

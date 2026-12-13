@@ -42,7 +42,7 @@ const LineChartCard: React.FC<LineChartCardProps> = ({
                         <YAxis tickFormatter={formatYAxis} />
                         <Tooltip
                             formatter={formatTooltip}
-                            contentStyle={{ backgroundColor: '#fff', border: '1px solid #d9d9d9' }}
+                            contentStyle={{ backgroundColor: 'rgb(var(--c-surface-raised))', border: '1px solid rgb(var(--c-line-strong))' }}
                         />
                         <Legend />
                         {lines.map((line) => (
@@ -60,7 +60,7 @@ const LineChartCard: React.FC<LineChartCardProps> = ({
                     </LineChart>
                 </ResponsiveContainer>
             ) : (
-                <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8c8c8c' }}>
+                <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgb(var(--c-ink-soft))' }}>
                     No data available
                 </div>
             )}

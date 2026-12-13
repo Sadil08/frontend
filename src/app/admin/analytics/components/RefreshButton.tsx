@@ -23,7 +23,7 @@ const RefreshButton: React.FC<RefreshButtonProps> = ({ onRefresh, loading = fals
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {lastUpdated && (
-                <span style={{ color: '#8c8c8c', fontSize: '12px' }}>
+                <span style={{ color: 'rgb(var(--c-ink-soft))', fontSize: '12px' }}>
                     Updated: {lastUpdated}
                 </span>
             )}

@@ -38,15 +38,15 @@ export const RevenueCard: React.FC = () => {
     return (
         <Card bordered={false} className="shadow-sm hover:shadow-md transition-shadow">
             <Statistic
-                title={<span className="text-gray-500 font-medium">Total Revenue</span>}
+                title={<span className="text-ink-faint font-medium">Total Revenue</span>}
                 value={revenue}
                 precision={2}
-                valueStyle={{ color: '#3f8600', fontWeight: 'bold' }}
+                valueStyle={{ color: 'rgb(var(--c-positive))', fontWeight: 'bold' }}
                 prefix={<DollarCircleOutlined />}
                 suffix=""
                 loading={loading}
             />
-            <div className="mt-2 text-xs text-gray-400">
+            <div className="mt-2 text-xs text-ink-faint">
                 Lifetime earnings from bundle sales
             </div>
         </Card>

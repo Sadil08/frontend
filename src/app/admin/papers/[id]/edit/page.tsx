@@ -365,7 +365,7 @@ export default function PaperEditPage() {
 
     if (loading || !paper) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="bg-surface">
 
                 <div className="max-w-7xl mx-auto p-6">Loading...</div>
             </div>
@@ -373,7 +373,7 @@ export default function PaperEditPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="bg-surface">
 
             <div className="max-w-7xl mx-auto p-6">
                 <Button
@@ -385,8 +385,8 @@ export default function PaperEditPage() {
                 </Button>
 
                 <div className="mb-6">
-                    <h1 className="text-3xl font-bold text-gray-900">{paper.name}</h1>
-                    <p className="text-gray-600 mt-1">{paper.description}</p>
+                    <h1 className="text-3xl font-bold text-ink">{paper.name}</h1>
+                    <p className="text-ink-soft mt-1">{paper.description}</p>
                     <div className="flex gap-2 mt-3">
                         <Tag color={paper.type === 'MCQ' ? 'blue' : paper.type === 'ESSAY' ? 'green' : 'purple'}>{paper.type}</Tag>
                         <Tag>{paper.questions.length} Questions</Tag>
@@ -418,13 +418,14 @@ export default function PaperEditPage() {
                         <Space>
                             {paper?.questions?.length > 0 && (
                                 <Space>
-                                    <span className="text-sm text-gray-600">Hide All Question Text:</span>
+                                    <span className="text-sm text-ink-soft">Hide All Question Text:</span>
                                     <Switch
                                         checked={paper.questions.every(q => q.hideQuestionText)}
                                         onChange={handleGlobalHideQuestionText}
                                         loading={isHidingAllQuestionText}
                                         checkedChildren="Yes"
                                         unCheckedChildren="No"
+                                        aria-label="Hide all question text"
                                     />
                                 </Space>
                             )}
@@ -441,7 +442,7 @@ export default function PaperEditPage() {
                             <Button
                                 icon={<FilePdfOutlined />}
                                 onClick={() => setIsPdfImportOpen(true)}
-                                className="border-red-300 text-red-600 hover:border-red-500"
+                                className="border-negative text-negative hover:border-negative"
                             >
                                 Import from PDF
                             </Button>
@@ -471,7 +472,7 @@ export default function PaperEditPage() {
                         renderItem={(question: any, index) => (
                             <List.Item
                                 key={question.id}
-                                className={question.isPending ? 'bg-orange-50 border-orange-200' : ''}
+                                className={question.isPending ? 'bg-caution-soft border-caution' : ''}
                                 actions={question.isPending ? [
                                     <Tag key="queued" color="orange" icon={<LoadingOutlined />}>Queued for Batch</Tag>
                                 ] : [
@@ -510,7 +511,7 @@ export default function PaperEditPage() {
                                             <div className="ml-6 mt-2">
                                                 {(question.options || []).map((opt: any, i: number) => (
                                                     <div key={i} className="flex items-center gap-2 mb-1">
-                                                        <span className={opt.isCorrect ? 'text-green-600 font-semibold' : ''}>
+                                                        <span className={opt.isCorrect ? 'text-positive font-semibold' : ''}>
                                                             {String.fromCharCode(65 + i)}. {opt.text}
                                                             {opt.isCorrect && ' ✓'}
                                                         </span>
@@ -518,7 +519,7 @@ export default function PaperEditPage() {
                                                 ))}
                                             </div>
                                         ) : (
-                                            <div className="ml-6 mt-2 text-gray-600">
+                                            <div className="ml-6 mt-2 text-ink-soft">
                                                 Correct Answer: {question.correctAnswerText}
                                             </div>
                                         )
@@ -546,7 +547,7 @@ export default function PaperEditPage() {
                             Cancel
                         </Button>,
                         (!editingQuestion && tempQueuedFiles.size > 0) && (
-                            <Button key="queue" type="dashed" onClick={handleQueueForBatch} icon={<DatabaseOutlined />} className="border-orange-500 text-orange-600">
+                            <Button key="queue" type="dashed" onClick={handleQueueForBatch} icon={<DatabaseOutlined />} className="border-caution text-caution">
                                 Queue for Batch
                             </Button>
                         ),
@@ -625,7 +626,7 @@ export default function PaperEditPage() {
                             rules={[{ required: true }]}
                             initialValue={1}
                         >
-                            <InputNumber min={1} className="w-full" />
+                            <InputNumber min={1} className="w-full" aria-label="Number of options" />
                         </Form.Item>
 
                         <div className="grid grid-cols-2 gap-4 mb-4">

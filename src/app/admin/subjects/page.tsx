@@ -186,13 +186,13 @@ export default function SubjectManagementPage() {
             dataIndex: 'name',
             key: 'name',
             width: 200,
-            render: (text: string) => <span className="font-medium text-gray-900">{text}</span>
+            render: (text: string) => <span className="font-medium text-ink">{text}</span>
         },
         {
             title: 'Description',
             dataIndex: 'description',
             key: 'description',
-            render: (text: string) => <span className="text-gray-600">{text}</span>
+            render: (text: string) => <span className="text-ink-soft">{text}</span>
         },
         {
             title: 'Actions',
@@ -259,26 +259,26 @@ export default function SubjectManagementPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="bg-surface flex flex-col">
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 animate-slide-up">
                     <div>
-                        <h1 className="text-3xl font-bold text-secondary-900">Subject Management</h1>
-                        <p className="text-secondary-600 mt-1 text-lg">Manage subjects and their lessons</p>
+                        <h1 className="text-3xl font-bold text-ink">Subject Management</h1>
+                        <p className="text-ink-soft mt-1 text-lg">Manage subjects and their lessons</p>
                     </div>
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
                         onClick={handleAddSubject}
                         size="large"
-                        className="bg-primary-600 hover:bg-primary-700 border-none shadow-md"
+                        className="bg-accent hover:bg-accent-strong border-none shadow-md"
                     >
                         Add Subject
                     </Button>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-slide-up" style={{ animationDelay: '0.1s' }}>
+                <div className="bg-surface-raised rounded-xl shadow-sm border border-line overflow-hidden animate-slide-up" style={{ animationDelay: '0.1s' }}>
                     <Table
                         dataSource={subjects}
                         columns={subjectColumns}
@@ -290,12 +290,12 @@ export default function SubjectManagementPage() {
 
                 {/* Subject Modal */}
                 <Modal
-                    title={<span className="text-xl font-bold text-gray-900">{editingSubjectId ? 'Edit Subject' : 'Add Subject'}</span>}
+                    title={<span className="text-xl font-bold text-ink">{editingSubjectId ? 'Edit Subject' : 'Add Subject'}</span>}
                     open={isSubjectModalOpen}
                     onCancel={() => setIsSubjectModalOpen(false)}
                     onOk={() => subjectForm.submit()}
                     okText={editingSubjectId ? 'Update' : 'Create'}
-                    okButtonProps={{ className: "bg-primary-600 hover:bg-primary-700" }}
+                    okButtonProps={{ className: "bg-accent hover:bg-accent-strong" }}
                     centered
                     className="rounded-xl overflow-hidden"
                 >
@@ -313,7 +313,7 @@ export default function SubjectManagementPage() {
                 <Modal
                     title={
                         <div className="flex justify-between items-center pr-8">
-                            <span className="text-xl font-bold text-gray-900">
+                            <span className="text-xl font-bold text-ink">
                                 Lessons for {currentSubject?.name}
                             </span>
                         </div>
@@ -327,8 +327,8 @@ export default function SubjectManagementPage() {
                 >
                     <div className="mt-4">
                         {/* Add/Edit Lesson Form */}
-                        <div className="bg-gray-50 p-4 rounded-lg mb-6 border border-gray-200">
-                            <h4 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wide">
+                        <div className="bg-surface p-4 rounded-lg mb-6 border border-line">
+                            <h4 className="text-sm font-bold text-ink-soft mb-3 uppercase tracking-wide">
                                 {editingLessonId ? 'Edit Lesson' : 'Add New Lesson'}
                             </h4>
                             <Form
