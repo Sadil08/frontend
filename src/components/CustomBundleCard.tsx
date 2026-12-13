@@ -1,68 +1,39 @@
+"use client";
+
 import React from 'react';
-import { useRouter } from 'next/navigation';
-import { Tag } from 'antd';
 import { CustomBundleDto } from '@/services/customBundleService';
+import { ButtonLink, Card, Chip } from '@/ui/v2';
+import { money } from '@/components/v2student/legacy/kit';
 
 interface CustomBundleCardProps {
     bundle: CustomBundleDto;
 }
 
+const STATUS_WORD: Record<string, string> = { CREATED: 'Draft', PURCHASED: 'Purchased', APPROVED: 'Approved' };
+
+/** A bundle the student built. A draft goes back to the builder; the rest open their papers. */
 export const CustomBundleCard: React.FC<CustomBundleCardProps> = ({ bundle }) => {
-    const router = useRouter();
-
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'CREATED': return 'default';
-            case 'PURCHASED': return 'orange';
-            case 'APPROVED': return 'green';
-            default: return 'default';
-        }
-    };
-
+    const draft = bundle.status === 'CREATED';
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
-            <div className={`h-2 bg-gradient-to-r from-purple-500 to-indigo-600`}></div>
-
-            <div className="p-6 flex-1 flex flex-col">
-                <div className="flex justify-between items-start mb-2">
-                    <Tag color="purple">Custom Bundle</Tag>
-                    <Tag color={getStatusColor(bundle.status)}>{bundle.status}</Tag>
+        <Card className="flex h-full flex-col p-0" data-testid="custom-bundle-card">
+            <div className="flex flex-1 flex-col gap-2 p-4">
+                <div className="flex flex-wrap gap-1.5">
+                    <Chip tone="review" icon={false}>Custom bundle</Chip>
+                    <Chip tone={bundle.status === 'APPROVED' ? 'positive' : bundle.status === 'PURCHASED' ? 'caution' : 'neutral'} icon={bundle.status === 'APPROVED' ? 'tick' : false}>
+                        {STATUS_WORD[bundle.status] ?? bundle.status}
+                    </Chip>
                 </div>
-
-                <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
-                    {bundle.name}
-                </h3>
-
-                {bundle.description && (
-                    <p className="text-gray-500 text-sm mb-4 line-clamp-2 flex-1">
-                        {bundle.description}
-                    </p>
-                )}
-
-                <div className="mt-auto pt-4 border-t border-gray-100">
-                    <div className="flex justify-between items-center mb-4">
-                        <span className="text-gray-600 text-sm">
-                            {bundle.paperIds.length} Papers
-                        </span>
-                        <span className="font-semibold text-gray-900">
-                            ${bundle.totalPrice?.toFixed(2)}
-                        </span>
-                    </div>
-
-                    <button
-                        onClick={() => {
-                            if (bundle.status === 'CREATED') {
-                                router.push(`/bundles/create-custom`);
-                            } else {
-                                router.push(`/custom-bundles/${bundle.id}`);
-                            }
-                        }}
-                        className="w-full py-2.5 px-4 bg-gray-50 text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition-colors border border-gray-200"
-                    >
-                        {bundle.status === 'CREATED' ? 'Edit Draft' : 'View Papers'}
-                    </button>
-                </div>
+                <h3 className="font-serif text-step-1 font-bold leading-snug text-ink [overflow-wrap:anywhere]">{bundle.name}</h3>
+                {bundle.description ? <p className="line-clamp-3 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{bundle.description}</p> : null}
             </div>
-        </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
+                <p className="text-step--1 text-ink-soft">
+                    {bundle.paperIds.length} {bundle.paperIds.length === 1 ? 'paper' : 'papers'}, <span className="font-semibold tabular-nums text-ink">{money(bundle.totalPrice)}</span>
+                </p>
+                <ButtonLink href={draft ? '/bundles/create-custom' : `/custom-bundles/${bundle.id}`} variant={draft ? 'secondary' : 'primary'}>
+                    {draft ? 'Edit draft' : 'View papers'}<span className="v2-sr-only">: {bundle.name}</span>
+                </ButtonLink>
+            </div>
+        </Card>
     );
 };

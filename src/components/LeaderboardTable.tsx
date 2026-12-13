@@ -1,6 +1,9 @@
-import { Table } from 'antd';
-import { TrophyOutlined, CrownOutlined } from '@ant-design/icons';
+"use client";
+
+import { useMemo, useState } from 'react';
 import { LeaderboardEntry } from '@/types/leaderboardTypes';
+import { Busy } from '@/components/v2student/legacy/kit';
+import { Chip } from '@/ui/v2';
 
 interface LeaderboardTableProps {
   entries: LeaderboardEntry[];
@@ -8,135 +11,80 @@ interface LeaderboardTableProps {
   loading?: boolean;
 }
 
+type SortKey = 'rank' | 'marks' | 'timeTaken';
+
 /**
- * Leaderboard Table Component
- * Displays per-paper leaderboard with rank, student name, marks, and time taken
- * Highlights the current user's entry if they're on the leaderboard
+ * Per-paper leaderboard: a real table with rank, student, score and time. Score and time can be sorted. The signed-in
+ * student's row is marked with the word "You" as well as a tint. Wide tables scroll inside their own labelled region.
  */
-export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
-  entries,
-  currentUserId,
-  loading = false
-}) => {
-  const columns = [
-    {
-      title: 'Rank',
-      dataIndex: 'rank',
-      key: 'rank',
-      width: 80,
-      render: (rank: number) => (
-        <div className="flex items-center justify-center">
-          {getRankDisplay(rank)}
-        </div>
-      )
-    },
-    {
-      title: 'Student',
-      dataIndex: 'studentName',
-      key: 'studentName',
-      render: (name: string, record: LeaderboardEntry) => (
-        <div className="flex items-center gap-2">
-          <span className={`font-medium ${record.isCurrentUser ? 'text-blue-600 font-bold' : 'text-gray-900'}`}>
-            {name}
-          </span>
-          {record.isCurrentUser && (
-            <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">
-              You
-            </span>
-          )}
-        </div>
-      )
-    },
-    {
-      title: 'Score',
-      dataIndex: 'marks',
-      key: 'marks',
-      width: 150,
-      render: (marks: number, record: LeaderboardEntry) => (
-        <div className="flex flex-col">
-          <span className="font-bold text-lg text-gray-900">
-            {marks}/{record.paperTotalMarks || 100}
-          </span>
-          {record.percentage !== undefined && record.percentage !== null && (
-            <span className="text-sm text-gray-500">
-              {record.percentage.toFixed(1)}%
-            </span>
-          )}
-        </div>
-      ),
-      sorter: (a: LeaderboardEntry, b: LeaderboardEntry) => b.marks - a.marks
-    },
-    {
-      title: 'Time',
-      dataIndex: 'timeTaken',
-      key: 'timeTaken',
-      width: 100,
-      render: (time: number) => (
-        <span className="text-gray-600">
-          {time} min
-        </span>
-      ),
-      sorter: (a: LeaderboardEntry, b: LeaderboardEntry) => a.timeTaken - b.timeTaken
-    },
-  ];
+export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({ entries, loading = false }) => {
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'rank', dir: 1 });
+  const rows = useMemo(() => {
+    const copy = [...entries];
+    // marks sort high to low first, time sorts low to high first; pressing again reverses
+    copy.sort((a, b) => {
+      if (sort.key === 'marks') return (b.marks - a.marks) * sort.dir;
+      if (sort.key === 'timeTaken') return (a.timeTaken - b.timeTaken) * sort.dir;
+      return (a.rank - b.rank) * sort.dir;
+    });
+    return copy;
+  }, [entries, sort]);
+  const me = entries.find((e) => e.isCurrentUser);
 
-  const getRankDisplay = (rank: number) => {
-    switch (rank) {
-      case 1: return <TrophyOutlined className="text-yellow-500 text-xl" />;
-      case 2: return <CrownOutlined className="text-gray-400 text-xl" />;
-      case 3: return <span className="text-amber-600 text-xl">🥉</span>;
-      default: return <span className="font-bold text-gray-600">#{rank}</span>;
-    }
-  };
+  const toggle = (key: SortKey) => setSort((s) => (s.key === key ? { key, dir: (s.dir * -1) as 1 | -1 } : { key, dir: 1 }));
+  const ariaSort = (key: SortKey) => (sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none');
+  const SortBtn = ({ k, children }: { k: SortKey; children: string }) => (
+    <button type="button" onClick={() => toggle(k)} className="v2-focus v2-state min-h-[44px] rounded-t-sm px-2 font-semibold text-ink hover:bg-surface-sunken">
+      {children}
+      <span className="v2-sr-only">, sort</span>
+    </button>
+  );
 
-  const getRowClassName = (record: LeaderboardEntry) => {
-    if (record.isCurrentUser) {
-      return 'leaderboard-user-highlight font-medium';
-    }
-    return 'hover:bg-gray-50 transition-colors';
-  };
+  if (loading) return <Busy label="Loading leaderboard" />;
 
   return (
-    <div
-      role="region"
-      aria-label={`Leaderboard rankings for paper`}
-      aria-live="polite"
-      className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
-    >
-      <Table
-        columns={columns}
-        dataSource={entries}
-        rowKey={(record) => `${record.userId}-${record.rank}`}
-        loading={loading}
-        pagination={false}
-        className="leaderboard-table"
-        rowClassName={getRowClassName}
-        scroll={{ x: 600 }}
-        locale={{
-          emptyText: (
-            <div className="py-12 flex flex-col items-center justify-center text-gray-500">
-              <TrophyOutlined className="text-4xl mb-4 text-gray-300" />
-              <p>No entries yet. Be the first to opt-in!</p>
-            </div>
-          )
-        }}
-        summary={() => {
-          const userEntry = entries.find(entry => entry.isCurrentUser);
-          if (userEntry) {
-            return (
-              <Table.Summary.Row className="bg-blue-50">
-                <Table.Summary.Cell index={0} colSpan={4}>
-                  <div className="flex items-center justify-between px-4 py-2 text-blue-800 font-medium">
-                    <span>Your Rank: #{userEntry.rank}</span>
-                    <span>Score: {userEntry.marks}/{userEntry.paperTotalMarks || 100} ({userEntry.percentage?.toFixed(1)}%)</span>
-                  </div>
-                </Table.Summary.Cell>
-              </Table.Summary.Row>
-            );
-          }
-          return null;
-        }}
-      />
+    <div role="region" aria-label="Leaderboard rankings" className="rounded-t-lg border border-line bg-surface-raised">
+      {rows.length === 0 ? (
+        <p className="p-6 text-step-0 text-ink-soft">No entries yet. Be the first to opt in.</p>
+      ) : (
+        <div className="v2-scroll-x" data-scroll-x tabIndex={0} role="group" aria-label="Leaderboard table, scrolls sideways on small screens">
+          <table className="w-full min-w-[34rem] border-collapse text-left text-step-0">
+            <caption className="v2-sr-only">Ranked by marks</caption>
+            <thead>
+              <tr className="border-b border-line bg-surface-sunken">
+                <th scope="col" aria-sort={ariaSort('rank')} className="px-3 py-1"><SortBtn k="rank">Rank</SortBtn></th>
+                <th scope="col" className="px-3 py-1 font-semibold text-ink">Student</th>
+                <th scope="col" aria-sort={ariaSort('marks')} className="px-3 py-1"><SortBtn k="marks">Score</SortBtn></th>
+                <th scope="col" aria-sort={ariaSort('timeTaken')} className="px-3 py-1"><SortBtn k="timeTaken">Time</SortBtn></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={`${r.userId}-${r.rank}`} className={`border-b border-line last:border-0 ${r.isCurrentUser ? 'bg-accent-soft' : ''}`}>
+                  <td className="px-3 py-3 font-serif font-bold tabular-nums text-ink">#{r.rank}</td>
+                  <td className="px-3 py-3 text-ink">
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <span className={r.isCurrentUser ? 'font-bold' : 'font-medium'}>{r.studentName}</span>
+                      {r.isCurrentUser ? <Chip tone="accent" icon={false}>You</Chip> : null}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 tabular-nums text-ink">
+                    <span className="font-bold">{r.marks}/{r.paperTotalMarks || 100}</span>
+                    {r.percentage !== undefined && r.percentage !== null ? <span className="ml-2 text-step--1 text-ink-soft">{r.percentage.toFixed(1)}%</span> : null}
+                  </td>
+                  <td className="px-3 py-3 tabular-nums text-ink-soft">{r.timeTaken} min</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {me ? (
+        <p className="flex flex-wrap justify-between gap-2 border-t border-line bg-accent-soft px-4 py-3 text-step-0 font-semibold text-accent-strong">
+          <span>Your rank: #{me.rank}</span>
+          <span>Score: {me.marks}/{me.paperTotalMarks || 100}{me.percentage !== undefined && me.percentage !== null ? ` (${me.percentage.toFixed(1)}%)` : ''}</span>
+        </p>
+      ) : null}
     </div>
   );
 };

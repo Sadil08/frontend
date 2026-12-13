@@ -8,10 +8,26 @@
 
 const FIRST_EXACT = ['/', '/login', '/register', '/about', '/privacy', '/terms', '/students', '/parents', '/teachers'];
 
+/**
+ * The remaining student-facing screens that used the old template (bundles, old paper bundles, cart, dashboard, account
+ * recovery, classes, payment return). They were restyled to the new look with no old version kept, so they are v2-first too.
+ * Leaderboard, progress, cart and custom bundles stay reachable by URL but are not in the new navigation (decision 5).
+ */
+const LEGACY_STUDENT_PREFIXES = [
+  '/bundles', '/papers', '/cart', '/custom-bundles', '/dashboard', '/leaderboard', '/progress', '/feedback',
+  '/forgot-password', '/set-password', '/invite', '/unauthorized', '/student', '/payment',
+];
+
+export function isV2LegacyStudentRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return LEGACY_STUDENT_PREFIXES.some((r) => p === r || p.startsWith(`${r}/`));
+}
+
 export function isV2FirstRoute(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  return FIRST_EXACT.includes(p);
+  return FIRST_EXACT.includes(p) || isV2LegacyStudentRoute(p);
 }
 
 const FLOW_PREFIXES = ['/start', '/my-papers', '/jobs'];

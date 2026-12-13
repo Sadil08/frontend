@@ -1,0 +1,107 @@
+/*
+ * Restyle layer for the last antd pieces on student screens (toasts from the cart context, the attempt screens' inputs and
+ * tables). Applies only on the new look (html[data-ui='v2']) and reads tokens only. Everything new uses the v2 primitives
+ * and never reaches these rules.
+ */
+html[data-ui='v2'] .ant-message .ant-message-notice-content {
+  background: rgb(var(--c-surface-raised));
+  color: rgb(var(--c-ink));
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  font-family: var(--font-sans);
+  min-height: 44px;
+}
+html[data-ui='v2'] .ant-message .ant-message-custom-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+html[data-ui='v2'] .ant-message-success .anticon { color: rgb(var(--c-positive)); }
+html[data-ui='v2'] .ant-message-error .anticon { color: rgb(var(--c-pen)); }
+html[data-ui='v2'] .ant-message-warning .anticon { color: rgb(var(--c-caution)); }
+html[data-ui='v2'] .ant-message-info .anticon,
+html[data-ui='v2'] .ant-message-loading .anticon { color: rgb(var(--c-accent)); }
+
+/* buttons, inputs, selects, tags, tables, progress on the attempt screens */
+html[data-ui='v2'] .v2-app .ant-btn {
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  box-shadow: none;
+}
+html[data-ui='v2'] .v2-app .ant-btn-primary:not(:disabled) {
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-on-accent));
+  border-color: transparent;
+}
+html[data-ui='v2'] .v2-app .ant-btn-primary:not(:disabled):hover { background: rgb(var(--c-accent-strong)); }
+html[data-ui='v2'] .v2-app .ant-btn-default,
+html[data-ui='v2'] .v2-app .ant-btn-text {
+  background: rgb(var(--c-surface-raised));
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-line-strong));
+}
+html[data-ui='v2'] .v2-app .ant-btn-dangerous { color: rgb(var(--c-pen)); border-color: rgb(var(--c-pen)); }
+html[data-ui='v2'] .v2-app .ant-btn:disabled { opacity: 0.5; }
+html[data-ui='v2'] .v2-app .ant-input,
+html[data-ui='v2'] .v2-app .ant-input-affix-wrapper,
+html[data-ui='v2'] .v2-app .ant-input-number,
+html[data-ui='v2'] .v2-app .ant-select-selector {
+  min-height: 44px;
+  background: rgb(var(--c-surface-sunken)) !important;
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-line-strong)) !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 16px;
+}
+html[data-ui='v2'] .v2-app .ant-tag {
+  background: rgb(var(--c-surface-sunken));
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-line-strong));
+}
+html[data-ui='v2'] .v2-app .ant-progress-text { color: rgb(var(--c-ink)) !important; }
+html[data-ui='v2'] .v2-app .ant-progress-bg { background: rgb(var(--c-accent)) !important; }
+html[data-ui='v2'] .v2-app .ant-progress-inner { background: rgb(var(--c-surface-sunken)) !important; }
+html[data-ui='v2'] .v2-app .ant-table,
+html[data-ui='v2'] .v2-app .ant-table-thead > tr > th,
+html[data-ui='v2'] .v2-app .ant-table-tbody > tr > td {
+  background: rgb(var(--c-surface-raised));
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-line)) !important;
+}
+html[data-ui='v2'] .v2-app .ant-table-thead > tr > th { background: rgb(var(--c-surface-sunken)); font-weight: 700; }
+html[data-ui='v2'] .v2-app .ant-radio-wrapper,
+html[data-ui='v2'] .v2-app .ant-checkbox-wrapper { color: rgb(var(--c-ink)); min-height: 44px; align-items: center; }
+html[data-ui='v2'] .v2-app .ant-spin-dot-item { background: rgb(var(--c-accent)); }
+html[data-ui='v2'] .v2-app .ant-spin-text { color: rgb(var(--c-ink-soft)); }
+html[data-ui='v2'] .v2-app .ant-alert { background: rgb(var(--c-surface-sunken)); color: rgb(var(--c-ink)); border-color: rgb(var(--c-line-strong)); }
+html[data-ui='v2'] .v2-app .ant-alert-message,
+html[data-ui='v2'] .v2-app .ant-alert-description { color: rgb(var(--c-ink)); }
+
+/* shared layout helpers for the restyled screens */
+.v2s-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.v2s-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@container app (min-width: 1000px) {
+  .v2s-two-col { grid-template-columns: minmax(0, 1fr) 340px; }
+  .v2s-two-col-aside { position: sticky; top: 16px; }
+  .v2s-filters-col { grid-template-columns: 260px minmax(0, 1fr); }
+}
+.v2s-filters-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}

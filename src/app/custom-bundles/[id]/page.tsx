@@ -1,22 +1,23 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { PaperCard } from '@/components/PaperCard';
-import { PaperCardSkeleton } from '@/components/LoadingSkeleton';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy, Empty, PageHead, money } from '@/components/v2student/legacy/kit';
+import { ButtonLink, Callout, Chip, useToast } from '@/ui/v2';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
 import { paperService } from '@/services/paperService';
 import { PaperDto, AttemptInfo } from '@/types';
-import { message } from 'antd';
 
 /**
  * Custom Bundle Detail Page
  * Displays papers within a custom bundle
  */
-export default function CustomBundleDetailPage() {
+function CustomBundleDetail() {
+    const toast = useToast();
     const params = useParams();
-    const router = useRouter();
     // Safely parse ID
     const parseId = (id: string | string[]): number => {
         if (Array.isArray(id)) return parseInt(id[0]);
@@ -58,35 +59,10 @@ export default function CustomBundleDetailPage() {
                 setPapers([]);
             }
 
-            // Check attempting status (custom bundle scoped)
-            // We need to check if user has attempted these papers *within this custom bundle context*
-            // However, getAttemptHistory currently supports bundleId but not customBundleId?
-            // Wait, we updated backend paperService.getAttemptInfoForPapers to support customBundleId.
-            // But frontend paperService.getAttemptInfo needs update too?
-            // Actually, we can just use getAttemptHistory per paper.
-
-            // Or better, use getAttemptInfoForPapers.
-            // Let's implement fetch for attempts if needed.
-            // For now, simpler approach: rely on PaperCard's internal logic or fetch attempt info?
-            // PaperCard relies on props.
-
-            // Let's use paperService.getAttemptInfo if possible, but frontend service doesn't have customBundleId param yet for getAttemptInfo?
-            // I updated attemptPaper/submitPaper, but not getAttemptInfo in paperService.ts (I did via 'if present' replacements).
-            // Wait, I updated attemptPaper and submitPaper. Did I update getAttemptInfo?
-            // I should have. Let's assume I missed it or verify.
-            // Actually, I can just fetch attemptHistory for each paper with customBundle param?
-            // But paperService.getAttemptHistory signature?
-            // getAttemptHistory(paperId, bundleId) -> doesn't have customBundleId param yet.
-
-            // I'll skip "attempted" status for now or assume not attempted initially, 
-            // relying on PaperCard click to go to attempt page where it will show status.
-            // OR I can add customBundleId to getAttemptHistory in paperService.ts.
-            // I'll update paperService.ts later if needed.
-
         } catch (err: any) {
             console.error('Error fetching custom bundle:', err);
             setError(err.response?.data?.message || 'Failed to load bundle');
-            message.error('Failed to load bundle details');
+            toast.push({ tone: 'pen', title: 'Failed to load bundle details' });
         } finally {
             setLoading(false);
         }
@@ -98,106 +74,75 @@ export default function CustomBundleDetailPage() {
         }
     }, [bundleId, fetchBundleData]);
 
+    const statusWord = bundle?.status === 'APPROVED' ? 'Approved' : bundle?.status === 'PURCHASED' ? 'Purchased' : 'Created';
     return (
-        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-            <div className="page-wrapper">
-                <div className="page-content">
-                    <nav className="flex items-center gap-2 text-sm text-gray-600 mb-6 animate-slide-up">
-                        <button onClick={() => router.push('/dashboard')} className="hover:text-blue-600 transition-colors">
-                            Dashboard
-                        </button>
-                        <span>/</span>
-                        <span className="text-gray-900 font-medium">{bundle?.name || 'Custom Bundle'}</span>
-                    </nav>
+        <>
+            <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1 text-step--1 text-ink-soft">
+                <Link href="/dashboard" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-sm px-1 text-accent underline" data-inline-link>My bundles</Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page" className="font-semibold text-ink">{bundle?.name || 'Custom bundle'}</span>
+            </nav>
 
-                    {loading && (
-                        <div className="space-y-8">
-                            <div className="skeleton h-48 w-full rounded-lg" />
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <PaperCardSkeleton />
-                                <PaperCardSkeleton />
-                                <PaperCardSkeleton />
-                            </div>
-                        </div>
-                    )}
+            {loading ? <Busy label="Loading bundle" /> : null}
 
-                    {error && !loading && (
-                        <div className="card-base p-8 text-center bg-red-50 border-red-200">
-                            <h3 className="text-xl font-semibold text-gray-900 mb-2">Failed to Load Bundle</h3>
-                            <p className="text-gray-600 mb-4">{error}</p>
-                            <button onClick={() => router.push('/dashboard')} className="btn-primary">Back to Dashboard</button>
-                        </div>
-                    )}
+            {error && !loading ? (
+                <Callout tone="pen" title="Failed to load bundle">
+                    <p>{error}</p>
+                    <ButtonLink href="/dashboard" variant="secondary" className="mt-3">Back to my bundles</ButtonLink>
+                </Callout>
+            ) : null}
 
-                    {!loading && !error && bundle && (
-                        <>
-                            {/* Hero Section */}
-                            <div className="bg-white rounded-2xl shadow-xl overflow-hidden mb-12 animate-slide-up">
-                                <div className="bg-gradient-to-r from-purple-600 to-indigo-800 p-8 text-white">
-                                    <div className="flex flex-wrap items-start justify-between gap-4">
-                                        <div>
-                                            <div className="flex items-center gap-3 mb-2">
-                                                <h1 className="text-4xl font-bold">{bundle.name}</h1>
-                                                <span className={`px-3 py-1 rounded-full text-sm backdrop-blur-sm border ${bundle.status === 'APPROVED' ? 'bg-green-400/20 border-green-400/30' :
-                                                    bundle.status === 'PURCHASED' ? 'bg-blue-400/20 border-blue-400/30' :
-                                                        'bg-white/20 border-white/30'
-                                                    }`}>
-                                                    {bundle.status}
-                                                </span>
-                                            </div>
-                                            <p className="text-purple-100 text-lg max-w-2xl">{bundle.description || "No description provided."}</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <div className="text-xl font-medium opacity-80 mb-1">Total Value</div>
-                                            <div className="text-3xl font-bold">${bundle.totalPrice?.toFixed(2) || '0.00'}</div>
-                                            <div className="mt-2 text-sm opacity-75">
-                                                Created by {bundle.creatorName}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+            {!loading && !error && bundle ? (
+                <>
+                    <PageHead
+                        title={bundle.name}
+                        lead={bundle.description || 'No description provided.'}
+                        actions={
+                            <>
+                                <Chip tone={bundle.status === 'APPROVED' ? 'positive' : 'neutral'} icon={bundle.status === 'APPROVED' ? 'tick' : false}>{statusWord}</Chip>
+                                <p className="font-serif text-step-3 font-bold tabular-nums text-ink"><span className="v2-sr-only">Total value </span>{money(bundle.totalPrice)}</p>
+                            </>
+                        }
+                    />
+                    <p className="-mt-3 mb-6 text-step--1 text-ink-soft">Created by {bundle.creatorName}</p>
 
-                            {/* Papers Section */}
-                            <div className="animate-slide-up">
-                                <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-                                    Included Papers
-                                    <span className="bg-purple-100 text-purple-800 text-sm px-3 py-1 rounded-full">
-                                        {papers.length}
-                                    </span>
-                                </h2>
-                                {papers.length > 0 ? (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                        {papers.map((paper) => {
-                                            const info = attemptInfos[paper.id];
-                                            const attemptsRemaining = info ? info.remainingAttempts : 2;
-                                            const hasAttempted = info ? info.attemptsMade > 0 : false;
-                                            const disabled = info ? !info.canAttempt : false;
+                    <section aria-labelledby="papers-h">
+                        <h2 id="papers-h" className="mb-4 font-serif text-step-2 font-bold text-ink">
+                            Included papers <span className="text-ink-soft">({papers.length})</span>
+                        </h2>
+                        {papers.length > 0 ? (
+                            <ul className="v2s-grid-cards">
+                                {papers.map((paper) => {
+                                    const info = attemptInfos[paper.id];
+                                    return (
+                                        <li key={paper.id}>
+                                            <PaperCard
+                                                paper={paper}
+                                                attemptsRemaining={info ? info.remainingAttempts : 2}
+                                                maxAttempts={info ? info.maxAttempts : 2}
+                                                hasAttempted={info ? info.attemptsMade > 0 : false}
+                                                disabled={info ? !info.canAttempt : false}
+                                                inProgressAttemptId={info?.inProgressAttemptId}
+                                                customBundleId={bundleId}
+                                            />
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : (
+                            <Empty title="No papers here">No papers found in this bundle.</Empty>
+                        )}
+                    </section>
+                </>
+            ) : null}
+        </>
+    );
+}
 
-                                            return (
-                                                <PaperCard
-                                                    key={paper.id}
-                                                    paper={paper}
-                                                    attemptsRemaining={attemptsRemaining}
-                                                    maxAttempts={info ? info.maxAttempts : 2}
-                                                    hasAttempted={hasAttempted}
-                                                    disabled={disabled}
-                                                    inProgressAttemptId={info?.inProgressAttemptId}
-                                                    customBundleId={bundleId}
-                                                />
-                                            );
-                                        })}
-                                    </div>
-                                ) : (
-                                    <div className="card-base p-12 text-center bg-gray-50">
-                                        <p className="text-gray-600">No papers found in this bundle.</p>
-                                    </div>
-                                )}
-                            </div>
-                        </>
-                    )}
-                </div>
-            </div>
-        </ProtectedRoute>
+export default function CustomBundleDetailPage() {
+    return (
+        <StudentPage>
+            <CustomBundleDetail />
+        </StudentPage>
     );
 }
