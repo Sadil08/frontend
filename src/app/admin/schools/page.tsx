@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiSettings } from '@/ui/v2';
+import { SchoolsScreen } from '@/ui/admin/people';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Table, Button, Modal, Form, Input, message, Card, Tag, Typography, Popconfirm } from 'antd';
 import { PlusOutlined, BankOutlined, MailOutlined } from '@ant-design/icons';
@@ -162,4 +164,6 @@ const SchoolsPage: React.FC = () => {
   );
 };
 
-export default SchoolsPage;
+export default function SchoolsRoute() {
+  return useUiSettings().v2 ? <SchoolsScreen /> : <SchoolsPage />;
+}
