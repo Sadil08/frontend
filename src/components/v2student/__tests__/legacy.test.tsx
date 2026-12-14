@@ -75,10 +75,10 @@ describe('navigation by role', () => {
   });
   it('offers Bundles to all, and classes, dashboard and feedback to students only', () => {
     for (const role of ['STUDENT', 'SCHOOL_STUDENT']) {
-      expect(menuLinks(role).map((l) => l.href)).toEqual(['/bundles', '/dashboard', '/student', '/student/join', '/feedback']);
+      expect(menuLinks(role).map((l) => l.href)).toEqual(['/bundles', '/dashboard', '/bundles/create-custom', '/cart', '/student', '/student/join', '/feedback']);
     }
     for (const role of ['ADMIN', 'TEACHER', 'SCHOOL_ADMIN', undefined]) expect(menuLinks(role).map((l) => l.href)).toEqual(['/bundles']);
-    for (const role of ['STUDENT', 'ADMIN']) expect(menuLinks(role).map((l) => l.href).join()).not.toMatch(/leaderboard|progress|cart|custom/);
+    for (const role of ['STUDENT', 'ADMIN']) expect(menuLinks(role).map((l) => l.href).join()).not.toMatch(/leaderboard|progress/);
   });
   it('old header links stay the same per role', () => {
     expect(navLinks(null).map((l) => l.href)).toEqual(['/', '/bundles']);

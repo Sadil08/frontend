@@ -31,6 +31,8 @@ export function menuLinks(role: Role | string | undefined | null): MenuLink[] {
   if (isStudentRole(role)) {
     links.push(
       { href: '/dashboard', label: 'My bundles' },
+      { href: '/bundles/create-custom', label: 'Build a bundle' },
+      { href: '/cart', label: 'Cart' },
       { href: '/student', label: 'My classes' },
       { href: '/student/join', label: 'Join a class' },
       { href: '/feedback', label: 'Feedback' },

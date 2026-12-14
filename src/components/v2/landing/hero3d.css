@@ -1,0 +1,56 @@
+/* Depth for the landing hero. Colours come from tokens only. */
+.hero3d {
+  perspective: 1200px;
+  overflow-x: clip;
+  /* room for the stacked sheets and the lean, so nothing spills sideways on a phone */
+  padding: 0.75rem 1rem 1.25rem;
+}
+.hero3d-body {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 2deg)) rotateY(var(--tilt-y, -5deg));
+  transition: transform 220ms ease-out;
+}
+.hero3d-sheet {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: var(--radius-lg, 0.75rem);
+  background: rgb(var(--c-surface-raised));
+  box-shadow: 0 18px 36px -18px rgb(var(--c-ink) / 0.35);
+  pointer-events: none;
+}
+.hero3d-sheet-back { transform: translate3d(14px, 16px, -60px) rotate(2.5deg); }
+.hero3d-sheet-mid { transform: translate3d(7px, 8px, -30px) rotate(1.2deg); }
+.hero3d-face { position: relative; }
+/* The paper itself sits proud of the stack, and the score floats a little above the paper. */
+.hero3d-face > div {
+  transform-style: preserve-3d;
+  box-shadow: 0 30px 50px -28px rgb(var(--c-ink) / 0.45), 0 2px 6px rgb(var(--c-ink) / 0.08);
+}
+
+@media (min-width: 768px) {
+  .hero3d { padding: 1rem 1.75rem 1.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero3d-body { transform: none; transition: none; }
+}
+:root[data-motion='reduce'] .hero3d-body { transform: none; transition: none; }
+
+/* The cards further down the page: a solid lower edge gives them thickness, and they lift towards a mouse. */
+.lift3d {
+  box-shadow: 0 6px 0 -1px rgb(var(--c-line)), 0 18px 30px -20px rgb(var(--c-ink) / 0.4);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+@media (hover: hover) {
+  .lift3d:hover {
+    transform: perspective(900px) translateY(-6px) rotateX(4deg);
+    box-shadow: 0 10px 0 -1px rgb(var(--c-line-strong) / 0.45), 0 28px 40px -22px rgb(var(--c-ink) / 0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift3d { transition: none; }
+  .lift3d:hover { transform: none; }
+}
+:root[data-motion='reduce'] .lift3d { transition: none; }
+:root[data-motion='reduce'] .lift3d:hover { transform: none; }

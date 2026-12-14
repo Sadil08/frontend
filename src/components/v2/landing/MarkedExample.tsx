@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import HeroStage from './HeroStage';
 import { MARKED_EXAMPLE, exampleTotals, type ExampleMark } from '@/content/markedExample';
 import { Chip } from '@/ui/v2/Chip';
 import { Circle } from '@/ui/v2/pen/Circle';
@@ -9,6 +10,11 @@ import { MarkCode } from '@/ui/v2/pen/MarkCode';
 import { MarkGlyph } from '@/ui/v2/pen/MarkGlyph';
 import { Sheet } from '@/ui/v2/Sheet';
 import { codeMeaning } from '@/ui/v2/pen/glyphs';
+
+/** The hero copy of the card gets the 3D stage; the full version lower down stays flat. */
+function Stage({ lifted, children }: { lifted: boolean; children: ReactNode }) {
+  return lifted ? <HeroStage>{children}</HeroStage> : <>{children}</>;
+}
 
 /**
  * The marked example: the product's own pen layer on a static, labelled example (content/markedExample.ts).
@@ -22,53 +28,55 @@ export default function MarkedExample({ compact = false }: { compact?: boolean }
 
   return (
     <figure className="m-0 flex flex-col gap-3" aria-label={`${ex.label}: a marked answer`} data-testid={compact ? 'example-compact' : 'example-full'}>
-      <div className="rounded-t-lg border border-line-strong bg-paper p-4 shadow-t-1 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Chip tone="neutral" icon={false}>{ex.label}</Chip>
-          <span className="text-step--1 text-ink-soft">Tap a mark to see why</span>
+      <Stage lifted={compact}>
+        <div className="rounded-t-lg border border-line-strong bg-paper p-4 shadow-t-1 sm:p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Chip tone="neutral" icon={false}>{ex.label}</Chip>
+            <span className="text-step--1 text-ink-soft">Tap a mark to see why</span>
+          </div>
+          <p className="mt-3 font-serif text-step-0 text-ink">{ex.question}</p>
+
+          <ol className="mt-3 list-none space-y-1 p-0" aria-label="Student working with marks">
+            {ex.lines.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-0 border-t border-line py-1">
+                <span className="min-w-0 break-words font-serif text-step-1 text-student">
+                  {l.circle ? (
+                    <>
+                      {l.circle.before}
+                      <Circle label="working that causes the lost mark" seed={l.id}>{l.circle.circled}</Circle>
+                      {l.circle.after}
+                    </>
+                  ) : (
+                    l.text
+                  )}
+                </span>
+                <span className="flex flex-wrap items-center">
+                  {l.marks.map((m, i) => (
+                    <MarkCode
+                      key={`${l.id}-${i}`}
+                      code={m.code}
+                      state={m.state}
+                      reason={m.schemeLine}
+                      seed={`${l.id}-${i}`}
+                      draw
+                      onActivate={() => setOpen({ mark: m, id: `${l.id}-${i}` })}
+                    />
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <MarginNote className="mt-3" seed="example">{ex.marginNote}</MarginNote>
+
+          <p className="mt-4 flex items-baseline gap-2 border-t border-line pt-3">
+            <span className="font-serif text-step-4 font-bold text-ink" data-testid="example-score">
+              {totals.awarded}<span aria-hidden="true"> / </span><span className="v2-sr-only"> out of </span>{totals.available}
+            </span>
+            <span className="text-step-0 text-ink-soft">marks in this example</span>
+          </p>
         </div>
-        <p className="mt-3 font-serif text-step-0 text-ink">{ex.question}</p>
-
-        <ol className="mt-3 list-none space-y-1 p-0" aria-label="Student working with marks">
-          {ex.lines.map((l) => (
-            <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-0 border-t border-line py-1">
-              <span className="min-w-0 break-words font-serif text-step-1 text-student">
-                {l.circle ? (
-                  <>
-                    {l.circle.before}
-                    <Circle label="working that causes the lost mark" seed={l.id}>{l.circle.circled}</Circle>
-                    {l.circle.after}
-                  </>
-                ) : (
-                  l.text
-                )}
-              </span>
-              <span className="flex flex-wrap items-center">
-                {l.marks.map((m, i) => (
-                  <MarkCode
-                    key={`${l.id}-${i}`}
-                    code={m.code}
-                    state={m.state}
-                    reason={m.schemeLine}
-                    seed={`${l.id}-${i}`}
-                    draw
-                    onActivate={() => setOpen({ mark: m, id: `${l.id}-${i}` })}
-                  />
-                ))}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <MarginNote className="mt-3" seed="example">{ex.marginNote}</MarginNote>
-
-        <p className="mt-4 flex items-baseline gap-2 border-t border-line pt-3">
-          <span className="font-serif text-step-4 font-bold text-ink" data-testid="example-score">
-            {totals.awarded}<span aria-hidden="true"> / </span><span className="v2-sr-only"> out of </span>{totals.available}
-          </span>
-          <span className="text-step-0 text-ink-soft">marks in this example</span>
-        </p>
-      </div>
+      </Stage>
 
       {compact ? null : (
         <div className="grid gap-3 md:grid-cols-2">

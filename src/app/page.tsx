@@ -5,6 +5,7 @@ import { AUDIENCES, CAN_DO, CANNOT_DO, HERO_A, HOW_IT_WORKS, LIMITS_COPY, TRUST_
 import { applicationLd, faqLd, organizationLd, pageMetadata, websiteLd } from '@/content/seo';
 import { ButtonLink } from '@/ui/v2/Button';
 import { Icon } from '@/ui/v2/icons';
+import '@/components/v2/landing/hero3d.css';
 import FaqList from '@/components/v2/FaqList';
 import JsonLd from '@/components/v2/JsonLd';
 import PublicShell from '@/components/v2/PublicShell';
@@ -42,7 +43,7 @@ export default function LandingPage() {
           </div>
           <p className="text-step--1 text-ink-soft">{HERO_A.small}</p>
         </div>
-        <div id="example" className="scroll-mt-4">
+        <div id="example" className="min-w-0 scroll-mt-4">
           <MarkedExample compact />
         </div>
       </section>
@@ -63,7 +64,7 @@ export default function LandingPage() {
         <h2 id="how-h" className={H2}>How it works</h2>
         <ol className="mt-6 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
           {HOW_IT_WORKS.map((s, i) => (
-            <li key={s.title} className="rounded-t-lg border border-line bg-surface-raised p-4">
+            <li key={s.title} className="lift3d rounded-t-lg border border-line bg-surface-raised p-4">
               <span className="font-serif text-step-3 font-bold text-pen" aria-hidden="true">{i + 1}</span>
               <h3 className="mt-1 font-serif text-step-1 font-semibold text-ink"><span className="v2-sr-only">Step {i + 1}: </span>{s.title}</h3>
               <p className="mt-1 text-step-0 text-ink-soft">{s.body}</p>
@@ -77,7 +78,7 @@ export default function LandingPage() {
         <h2 id="why-h" className={H2}>Why it is different</h2>
         <ul className="mt-6 grid list-none gap-3 p-0 md:grid-cols-3">
           {WHY_DIFFERENT.map((w) => (
-            <li key={w.title} className="rounded-t-lg border border-line bg-surface-raised p-4">
+            <li key={w.title} className="lift3d rounded-t-lg border border-line bg-surface-raised p-4">
               <h3 className="font-serif text-step-1 font-semibold text-ink">{w.title}</h3>
               <p className="mt-1 text-step-0 text-ink-soft">{w.body}</p>
             </li>
@@ -90,7 +91,7 @@ export default function LandingPage() {
         <h2 id="aud-h" className={H2}>Who it is for</h2>
         <ul className="mt-6 grid list-none gap-3 p-0 md:grid-cols-3">
           {AUDIENCES.map((a) => (
-            <li key={a.slug} className="flex flex-col items-start gap-2 rounded-t-lg border border-line bg-surface-raised p-4">
+            <li key={a.slug} className="lift3d flex flex-col items-start gap-2 rounded-t-lg border border-line bg-surface-raised p-4">
               <h3 className="font-serif text-step-1 font-semibold text-ink">{a.title}</h3>
               <p className="text-step-0 text-ink-soft">{a.body}</p>
               <Link href={`/${a.slug}`} className="v2-focus mt-auto inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2">
