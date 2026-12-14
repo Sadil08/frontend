@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ThemeToggle from '@/components/v2/ThemeToggle';
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from './icons';
 
@@ -55,6 +56,9 @@ export function AppShell({ brandName, items, account, children }: { brandName: s
               <Wordmark name={brandName} />
             </Link>
             <span className="flex-1" />
+            <span className="mr-2 inline-flex">
+              <ThemeToggle />
+            </span>
             {account}
           </header>
           <main id="v2-main" className="v2-main" tabIndex={-1}>
