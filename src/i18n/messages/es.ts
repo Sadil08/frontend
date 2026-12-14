@@ -80,4 +80,7 @@ export const es: Messages = {
   'video.previous': 'Anterior',
   'video.next': 'Siguiente',
   'video.voice': 'Voz',
+  'video.cost': 'Unos {n} créditos de IA. Tienes {balance}.',
+  'video.notEnough': 'Necesitas {hold} créditos de IA libres para empezar y tienes {balance}. Todavía no se pueden comprar más.',
+  'video.used': 'Se usaron {n} créditos de IA.',
 };

@@ -16,7 +16,7 @@ export type JobState = (typeof JOB_STATES)[number];
 export const JOB_KINDS = ['PAPER_READ', 'MARKING'] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 export type StepStatus = 'DONE' | 'CURRENT' | 'FAILED' | 'PENDING';
-export type LedgerKind = 'PAPER' | 'VIDEO';
+export type LedgerKind = 'PAPER' | 'VIDEO' | 'AI';
 
 /** Wrapper used by the two list endpoints. */
 export interface OpsPage<T> {

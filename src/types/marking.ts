@@ -116,6 +116,7 @@ export interface MistakeTopic {
 export interface Credits {
   paperCredits: number;
   videoCredits: number;
+  aiCredits?: number;
 }
 
 export type AnswerMode = 'TYPED' | 'STYLUS' | 'PHOTO';

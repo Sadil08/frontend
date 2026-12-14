@@ -13,6 +13,7 @@ const KIND_OPTIONS = [
   { value: '', label: 'Any kind' },
   { value: 'PAPER', label: 'Paper credits' },
   { value: 'VIDEO', label: 'Video credits' },
+  { value: 'AI', label: 'AI credits' },
 ];
 
 const MISMATCH_LABEL: Record<string, string> = {
@@ -20,10 +21,15 @@ const MISMATCH_LABEL: Record<string, string> = {
   HOLD_MISSING: 'Credit hold missing',
   FAILED_JOB_NOT_REFUNDED: 'Failed job not refunded',
 };
+const KIND_NAME: Record<string, string> = { PAPER: 'Paper', VIDEO: 'Video', AI: 'AI' };
+
+/** The ledger counts AI credits in hundredths. */
+export const credited = (kind: string | null, amount: number): number => (kind === 'AI' ? amount / 100 : amount);
+
 export const mismatchLabel = (t: string): string => MISMATCH_LABEL[t] ?? humanise(t);
 
 export function ledgerCsv(rows: LedgerLine[]): string {
-  return toCsv(['id', 'time', 'user id', 'user email', 'kind', 'change', 'reason', 'job'], rows.map((r) => [r.id, r.createdAt, r.userId, r.userEmail, r.kind, r.delta, r.reason, r.jobId]));
+  return toCsv(['id', 'time', 'user id', 'user email', 'kind', 'change', 'reason', 'job'], rows.map((r) => [r.id, r.createdAt, r.userId, r.userEmail, r.kind, credited(r.kind, r.delta), r.reason, r.jobId]));
 }
 
 function download(name: string, text: string) {
@@ -40,14 +46,14 @@ function download(name: string, text: string) {
 const ledgerColumns: Column<LedgerLine>[] = [
   { key: 'time', header: 'Time', primary: true, cell: (l) => formatDateTime(l.createdAt) },
   { key: 'user', header: 'User', cell: (l) => l.userEmail, wide: true },
-  { key: 'kind', header: 'Kind', cell: (l) => (l.kind === 'PAPER' ? 'Paper' : 'Video') },
+  { key: 'kind', header: 'Kind', cell: (l) => KIND_NAME[l.kind] ?? l.kind },
   {
     key: 'delta',
     header: 'Change',
     numeric: true,
     cell: (l) => (
       <strong className="tabular-nums">
-        {formatDelta(l.delta)}
+        {formatDelta(credited(l.kind, l.delta))}
         <span className="v2-sr-only">{l.delta > 0 ? ' credit added' : l.delta < 0 ? ' credit spent' : ''}</span>
       </strong>
     ),
@@ -79,8 +85,8 @@ const mismatchColumns: Column<Mismatch>[] = [
     ),
   },
   { key: 'user', header: 'User', cell: (m) => m.userEmail, wide: true },
-  { key: 'kind', header: 'Kind', cell: (m) => (m.kind ? (m.kind === 'PAPER' ? 'Paper' : 'Video') : '–') },
-  { key: 'sum', header: 'Ledger sum', numeric: true, cell: (m) => (m.ledgerSum === null ? '–' : formatDelta(m.ledgerSum)) },
+  { key: 'kind', header: 'Kind', cell: (m) => (m.kind ? (KIND_NAME[m.kind] ?? m.kind) : '–') },
+  { key: 'sum', header: 'Ledger sum', numeric: true, cell: (m) => (m.ledgerSum === null ? '–' : formatDelta(credited(m.kind, m.ledgerSum))) },
   {
     key: 'job',
     header: 'Job',

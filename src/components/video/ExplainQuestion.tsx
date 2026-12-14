@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
-import { explanationService, type Explanation } from '@/services/explanationService';
+import { explanationService, type Estimate, type Explanation } from '@/services/explanationService';
 import { Button } from '@/ui/v2/Button';
 import ExplanationPlayer from './ExplanationPlayer';
 
@@ -14,11 +14,25 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
   const [error, setError] = useState('');
   const [made, setMade] = useState<Explanation | null>(null);
 
+  const [price, setPrice] = useState<Estimate | null>(null);
+  const body = useCallback(
+    () => ({ paperId, questionId, notes: include ? notes.slice(0, 4000) : undefined }),
+    [paperId, questionId, include, notes],
+  );
+  // The price is asked again when what would be sent changes; a student typing does not ask on every key.
+  const size = include ? Math.ceil(Math.min(notes.length, 4000) / 500) : 0;
+  const ask = useCallback(() => explanationService.estimate(body()).then(setPrice, () => setPrice(null)), [body]);
+  useEffect(() => {
+    void ask();
+  }, [paperId, questionId, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  const short = price !== null && price.balance < price.holdCredits;
+
   const make = async () => {
     setBusy(true);
     setError('');
     try {
-      setMade(await explanationService.create({ paperId, questionId, notes: include ? notes.slice(0, 4000) : undefined }));
+      setMade(await explanationService.create(body()));
+      void ask();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
     } finally {
@@ -29,7 +43,7 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" onClick={make} disabled={busy}>{busy ? t('video.making') : t('video.explain')}</Button>
+        <Button variant="secondary" onClick={make} disabled={busy || short}>{busy ? t('video.making') : t('video.explain')}</Button>
         {notes.trim() ? (
           <label className="inline-flex min-h-[44px] items-center gap-2 text-step-0 text-ink">
             <input type="checkbox" checked={include} onChange={(e) => setInclude(e.target.checked)} />
@@ -37,6 +51,14 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
           </label>
         ) : null}
       </div>
+      {price ? (
+        <p className="m-0 text-step--1 text-ink-soft">
+          {short
+            ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance })
+            : t('video.cost', { n: price.credits, balance: price.balance })}
+        </p>
+      ) : null}
+      {made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}
       {error ? <p role="alert" className="m-0 text-step-0 text-negative">{t('video.failed', { reason: error })}</p> : null}
       {made ? <ExplanationPlayer key={made.id} explanation={made} /> : null}
     </div>
