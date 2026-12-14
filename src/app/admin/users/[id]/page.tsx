@@ -115,7 +115,7 @@ export default function UserDetailPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="bg-surface">
                 <div className="max-w-7xl mx-auto p-6 flex justify-center items-center" style={{ minHeight: '60vh' }}>
                     <Spin size="large" />
                 </div>
@@ -125,7 +125,7 @@ export default function UserDetailPage() {
 
     if (error || !user) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="bg-surface">
                 <div className="max-w-7xl mx-auto p-6">
                     <Alert
                         message="Error"
@@ -226,7 +226,7 @@ export default function UserDetailPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="bg-surface">
             <div className="max-w-7xl mx-auto p-6">
                 <Button
                     icon={<ArrowLeftOutlined />}
@@ -236,7 +236,7 @@ export default function UserDetailPage() {
                     Back to Users
                 </Button>
 
-                <h1 className="text-3xl font-bold text-gray-900 mb-6">User Details</h1>
+                <h1 className="text-3xl font-bold text-ink mb-6">User Details</h1>
 
                 {/* User Info */}
                 <Card title="User Information" className="mb-6">

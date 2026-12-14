@@ -227,25 +227,25 @@ function AdminFeedbackPage() {
     const totalImprovements = stats?.totalImprovements ?? 0;
 
     return (
-        <div className="min-h-screen bg-gray-50 p-8">
+        <div className="bg-surface p-8">
             <div className="max-w-7xl mx-auto">
-                <h1 className="text-4xl font-bold text-secondary-900 mb-8">Reviews & Improvements Management</h1>
+                <h1 className="text-4xl font-bold text-ink mb-8">Reviews & Improvements Management</h1>
 
                 {/* Stats */}
                 <Row gutter={16} className="mb-8">
                     <Col span={6}>
                         <Card>
-                            <Statistic title="Pending Reviews" value={pendingReviews} valueStyle={{ color: '#faad14' }} />
+                            <Statistic title="Pending Reviews" value={pendingReviews} valueStyle={{ color: 'rgb(var(--c-caution))' }} />
                         </Card>
                     </Col>
                     <Col span={6}>
                         <Card>
-                            <Statistic title="Approved Reviews" value={approvedReviews} valueStyle={{ color: '#52c41a' }} />
+                            <Statistic title="Approved Reviews" value={approvedReviews} valueStyle={{ color: 'rgb(var(--c-positive))' }} />
                         </Card>
                     </Col>
                     <Col span={6}>
                         <Card>
-                            <Statistic title="Pending Improvements" value={pendingImprovements} valueStyle={{ color: '#faad14' }} />
+                            <Statistic title="Pending Improvements" value={pendingImprovements} valueStyle={{ color: 'rgb(var(--c-caution))' }} />
                         </Card>
                     </Col>
                     <Col span={6}>
@@ -338,23 +338,23 @@ function AdminFeedbackPage() {
                     {selectedReview && (
                         <div className="space-y-4">
                             <div>
-                                <p className="text-sm text-gray-500">User</p>
+                                <p className="text-sm text-ink-faint">User</p>
                                 <p className="font-medium">{selectedReview.userName} ({selectedReview.userEmail})</p>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">Rating</p>
+                                <p className="text-sm text-ink-faint">Rating</p>
                                 <Rate disabled value={selectedReview.rating} />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">Review</p>
+                                <p className="text-sm text-ink-faint">Review</p>
                                 <p className="mt-1">{selectedReview.reviewText}</p>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">Status</p>
+                                <p className="text-sm text-ink-faint">Status</p>
                                 <Tag color={getStatusColor(selectedReview.status)}>{selectedReview.status}</Tag>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">Submitted</p>
+                                <p className="text-sm text-ink-faint">Submitted</p>
                                 <p>{new Date(selectedReview.createdAt).toLocaleString()}</p>
                             </div>
                         </div>
@@ -379,21 +379,21 @@ function AdminFeedbackPage() {
                     {selectedImprovement && (
                         <div className="space-y-4">
                             <div>
-                                <p className="text-sm text-gray-500">User</p>
+                                <p className="text-sm text-ink-faint">User</p>
                                 <p className="font-medium">{selectedImprovement.userName} ({selectedImprovement.userEmail})</p>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">Improvement Suggestion</p>
+                                <p className="text-sm text-ink-faint">Improvement Suggestion</p>
                                 <p className="mt-1">{selectedImprovement.improvementText}</p>
                             </div>
                             {selectedImprovement.issueDescription && (
                                 <div>
-                                    <p className="text-sm text-gray-500">Issues Described</p>
+                                    <p className="text-sm text-ink-faint">Issues Described</p>
                                     <p className="mt-1">{selectedImprovement.issueDescription}</p>
                                 </div>
                             )}
                             <div>
-                                <p className="text-sm text-gray-500 mb-2">Status</p>
+                                <p className="text-sm text-ink-faint mb-2">Status</p>
                                 <Select
                                     value={improvementStatus}
                                     onChange={setImprovementStatus}
@@ -406,7 +406,7 @@ function AdminFeedbackPage() {
                                 </Select>
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500 mb-2">Admin Notes</p>
+                                <p className="text-sm text-ink-faint mb-2">Admin Notes</p>
                                 <TextArea
                                     value={adminNotes}
                                     onChange={(e) => setAdminNotes(e.target.value)}

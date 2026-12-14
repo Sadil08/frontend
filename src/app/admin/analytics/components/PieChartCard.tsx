@@ -12,7 +12,7 @@ interface PieChartCardProps {
     formatTooltip?: (value: any) => string;
 }
 
-const DEFAULT_COLORS = ['#1890ff', '#52c41a', '#faad14', '#f5222d', '#722ed1', '#13c2c2', '#eb2f96', '#fa8c16', '#a0d911', '#2f54eb'];
+const DEFAULT_COLORS = ['rgb(var(--c-accent))', 'rgb(var(--c-positive))', 'rgb(var(--c-caution))', 'rgb(var(--c-negative))', 'rgb(var(--c-review))', 'rgb(var(--c-accent-strong))', 'rgb(var(--c-pen))', 'rgb(var(--c-caution))', 'rgb(var(--c-ink-soft))', 'rgb(var(--c-line-strong))'];
 
 const PieChartCard: React.FC<PieChartCardProps> = ({
     title,
@@ -42,7 +42,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                             labelLine={false}
                             label={renderLabel}
                             outerRadius={80}
-                            fill="#8884d8"
+                            fill="rgb(var(--c-accent))"
                             dataKey="value"
                         >
                             {data.map((entry, index) => (
@@ -51,7 +51,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                         </Pie>
                         <Tooltip
                             formatter={formatTooltip}
-                            contentStyle={{ backgroundColor: '#fff', border: '1px solid #d9d9d9' }}
+                            contentStyle={{ backgroundColor: 'rgb(var(--c-surface-raised))', border: '1px solid rgb(var(--c-line-strong))' }}
                         />
                         <Legend
                             verticalAlign="bottom"
@@ -61,7 +61,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                     </PieChart>
                 </ResponsiveContainer>
             ) : (
-                <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8c8c8c' }}>
+                <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgb(var(--c-ink-soft))' }}>
                     No data available
                 </div>
             )}

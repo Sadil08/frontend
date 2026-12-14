@@ -92,13 +92,13 @@ export default function LessonManagementPage() {
             dataIndex: 'name',
             key: 'name',
             width: 200,
-            render: (text: string) => <span className="font-medium text-gray-900">{text}</span>
+            render: (text: string) => <span className="font-medium text-ink">{text}</span>
         },
         {
             title: 'Description',
             dataIndex: 'description',
             key: 'description',
-            render: (text: string) => <span className="text-gray-600">{text}</span>
+            render: (text: string) => <span className="text-ink-soft">{text}</span>
         },
         {
             title: 'Subject',
@@ -107,32 +107,32 @@ export default function LessonManagementPage() {
             width: 150,
             render: (id: number) => {
                 const subject = subjects.find(s => s.id === id);
-                return subject ? <span className="text-primary-600 font-medium">{subject.name}</span> : id;
+                return subject ? <span className="text-accent font-medium">{subject.name}</span> : id;
             }
         },
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="bg-surface flex flex-col">
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 animate-slide-up">
                     <div>
-                        <h1 className="text-3xl font-bold text-secondary-900">Lesson Management</h1>
-                        <p className="text-secondary-600 mt-1 text-lg">Manage lessons and their content</p>
+                        <h1 className="text-3xl font-bold text-ink">Lesson Management</h1>
+                        <p className="text-ink-soft mt-1 text-lg">Manage lessons and their content</p>
                     </div>
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
                         onClick={handleAdd}
                         size="large"
-                        className="bg-primary-600 hover:bg-primary-700 border-none shadow-md"
+                        className="bg-accent hover:bg-accent-strong border-none shadow-md"
                     >
                         Add Lesson
                     </Button>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-slide-up" style={{ animationDelay: '0.1s' }}>
+                <div className="bg-surface-raised rounded-xl shadow-sm border border-line overflow-hidden animate-slide-up" style={{ animationDelay: '0.1s' }}>
                     <ListTable
                         data={lessons}
                         columns={columns}
@@ -143,12 +143,12 @@ export default function LessonManagementPage() {
                 </div>
 
                 <Modal
-                    title={<span className="text-xl font-bold text-gray-900">{editingId ? 'Edit Lesson' : 'Add Lesson'}</span>}
+                    title={<span className="text-xl font-bold text-ink">{editingId ? 'Edit Lesson' : 'Add Lesson'}</span>}
                     open={isModalOpen}
                     onCancel={() => setIsModalOpen(false)}
                     onOk={() => form.submit()}
                     okText={editingId ? 'Update' : 'Create'}
-                    okButtonProps={{ className: "bg-primary-600 hover:bg-primary-700" }}
+                    okButtonProps={{ className: "bg-accent hover:bg-accent-strong" }}
                     centered
                     className="rounded-xl overflow-hidden"
                 >

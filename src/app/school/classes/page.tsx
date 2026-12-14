@@ -22,8 +22,8 @@ function ClassChip({ cls }: { cls: SchoolClassDto }) {
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <TeamOutlined className="text-primary-600" />
-              <Text strong className="truncate">{cls.name}</Text>
+              <TeamOutlined className="text-accent" />
+              <Text strong className="break-words">{cls.name}</Text>
             </div>
             <div className="mt-2 flex items-center gap-2 flex-wrap">
               {cls.subject && <Text type="secondary" className="text-xs">{cls.subject}</Text>}
@@ -32,7 +32,7 @@ function ClassChip({ cls }: { cls: SchoolClassDto }) {
               <Text type="secondary" className="text-xs">{teacherCount} teacher{teacherCount === 1 ? '' : 's'}</Text>
             </div>
           </div>
-          <RightOutlined className="text-secondary-400" />
+          <RightOutlined className="text-ink-faint" />
         </div>
       </Card>
     </Link>
