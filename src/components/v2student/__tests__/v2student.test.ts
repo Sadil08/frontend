@@ -20,8 +20,8 @@ describe('flag routes', () => {
 describe('studentNav', () => {
   it('has the three destinations, marks the current one, and hides leaderboard / progress / cart', () => {
     const items = studentNav('notebook');
-    expect(items.map((i) => i.label)).toEqual(['Start', 'My uploads', 'Notebook']);
-    expect(items.filter((i) => i.current).map((i) => i.label)).toEqual(['Notebook']);
+    expect(items.map((i) => i.label)).toEqual(['Start', 'My uploads', 'Notes']);
+    expect(items.filter((i) => i.current).map((i) => i.label)).toEqual(['Notes']);
     expect(items.map((i) => i.href).join(' ')).not.toMatch(/leaderboard|progress|cart/);
   });
 });

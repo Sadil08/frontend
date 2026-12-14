@@ -5,19 +5,22 @@ import { useEffect, type ReactNode } from 'react';
 import CreditChip from '@/components/credits/CreditChip';
 import { useBrand } from '@/config/brand';
 import { useAuth } from '@/context/AuthContext';
+import { translate, useI18n, type MessageKey } from '@/i18n';
 import { StudentAccountMenu, StudentFooter } from '@/components/v2student/StudentChrome';
 import { AppShell, type NavItem } from '@/ui/v2/AppShell';
 import { ToastProvider } from '@/ui/v2/Toast';
 
+const english = (k: MessageKey) => translate('en', k);
+
 const STUDENT_ROLES = ['STUDENT', 'SCHOOL_STUDENT'];
 
 /** The student destinations (UI-PLAN 4.1). Credits live on Start until the wallet screens are restyled. */
-export function studentNav(pathname: string | null): NavItem[] {
+export function studentNav(pathname: string | null, t: (k: MessageKey) => string = english): NavItem[] {
   const at = (p: string) => !!pathname && (pathname === p || pathname.startsWith(`${p}/`));
   return [
-    { href: '/start', label: 'Start', icon: 'home', current: at('/start') },
-    { href: '/my-papers', label: 'My uploads', icon: 'doc', current: at('/my-papers') || at('/jobs') },
-    { href: '/notebook', label: 'Notebook', icon: 'book', current: at('/notebook') },
+    { href: '/start', label: t('nav.start'), icon: 'home', current: at('/start') },
+    { href: '/my-papers', label: t('nav.uploads'), icon: 'doc', current: at('/my-papers') || at('/jobs') },
+    { href: '/notes', label: t('nav.notes'), icon: 'book', current: at('/notes') || at('/notebook') },
   ];
 }
 
@@ -30,6 +33,7 @@ export default function StudentShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, logout } = useAuth();
+  const { t } = useI18n();
   const allowed = !!user && STUDENT_ROLES.includes(user.role);
 
   useEffect(() => {
@@ -52,7 +56,7 @@ export default function StudentShell({ children }: { children: ReactNode }) {
     <ToastProvider>
     <AppShell
       brandName={brand.name}
-      items={studentNav(pathname)}
+      items={studentNav(pathname, t)}
       account={
         <div className="flex items-center gap-2">
           <CreditChip />

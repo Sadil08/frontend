@@ -11,6 +11,7 @@ const STUDENT_LINKS = (dashboard: string): HeaderLink[] => [
   link('/bundles', 'Bundles'),
   link('/start', 'Mark my paper'),
   link('/my-papers', 'My uploads'),
+  link('/notes', 'Notes'),
   link('/notebook', 'Notebook'),
   link('/dashboard', dashboard),
   link('/student', 'My Classes'),

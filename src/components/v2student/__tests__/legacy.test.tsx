@@ -68,9 +68,9 @@ describe('legacy student routes', () => {
 });
 
 describe('navigation by role', () => {
-  it('keeps the main navigation to Start, My uploads and Notebook', () => {
+  it('keeps the main navigation to Start, My uploads and Notes', () => {
     const items = mainNav('/my-papers/4');
-    expect(items.map((i) => i.label)).toEqual(['Start', 'My uploads', 'Notebook']);
+    expect(items.map((i) => i.label)).toEqual(['Start', 'My uploads', 'Notes']);
     expect(items.filter((i) => i.current).map((i) => i.label)).toEqual(['My uploads']);
   });
   it('offers Bundles to all, and classes, dashboard and feedback to students only', () => {

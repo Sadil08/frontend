@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const replace = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
+vi.mock('@/services/noteService', () => ({ noteService: { get: vi.fn(), save: vi.fn(), remove: vi.fn(), list: vi.fn(), create: vi.fn() } }));
+vi.mock('@/components/workspace/PenCanvas', () => ({ default: () => <div data-testid="pad" /> }));
+
+import { ConflictError } from '@/services/apiErrors';
+import { noteService, type Note } from '@/services/noteService';
+import NoteEditor, { sameInk } from '../NoteEditor';
+import { serialise } from '@/components/workspace/strokes';
+import { SAVE_DELAY_MS } from '../useAutosave';
+
+const NOTE: Note = { id: 'n1', title: 'Trig', version: 3, updatedAt: '2026-12-14T10:00:00', blocks: [{ id: 'a', type: 'TEXT', text: 'first' }] };
+const get = vi.mocked(noteService.get);
+const save = vi.mocked(noteService.save);
+const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+async function open() {
+  render(<NoteEditor id="n1" />);
+  await wait(0);
+}
+const type = (text: string) => fireEvent.change(screen.getByLabelText('Typed note'), { target: { value: text } });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  get.mockReset().mockResolvedValue(NOTE);
+  save.mockReset().mockImplementation(async (_id, body) => ({ ...NOTE, ...body, version: body.version + 1 }));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('note editor autosave', () => {
+  it('saves once after typing stops, against the last version, then against the new one', async () => {
+    await open();
+    type('se');
+    type('second');
+    expect(screen.getByText('Not saved yet')).toBeTruthy();
+    await wait(SAVE_DELAY_MS);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][1]).toMatchObject({ version: 3, blocks: [{ id: 'a', type: 'TEXT', text: 'second' }] });
+    expect(screen.getByText('Saved')).toBeTruthy();
+    type('third');
+    await wait(SAVE_DELAY_MS);
+    expect(save.mock.calls[1][1].version).toBe(4);
+  });
+
+  it('stops saving after a conflict and offers the newer version', async () => {
+    save.mockRejectedValue(new ConflictError());
+    await open();
+    type('mine');
+    await wait(SAVE_DELAY_MS);
+    expect(screen.getByRole('alert').textContent).toContain('changed somewhere else');
+    type('mine again');
+    await wait(SAVE_DELAY_MS * 3);
+    expect(save).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Load the newer version' }));
+    await wait(0);
+    expect((screen.getByLabelText('Typed note') as HTMLTextAreaElement).value).toBe('first');
+  });
+
+  it('asks before removing a block or deleting the note', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.getByLabelText('Typed note')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete note' }));
+    expect(noteService.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('handwriting changes', () => {
+  const stroke = { id: 's1', width: 3, points: [{ x: 1, y: 2, p: 0.5, t: 0 }] };
+  it('a redraw is not an edit; a new or erased stroke is', () => {
+    const saved = serialise([stroke], 640, 300);
+    expect(sameInk(saved, [stroke])).toBe(true);
+    expect(sameInk(saved, [])).toBe(false);
+    expect(sameInk(saved, [stroke, { ...stroke, id: 's2' }])).toBe(false);
+    expect(sameInk('', [])).toBe(true);
+  });
+});
