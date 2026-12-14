@@ -7,9 +7,9 @@ import { SegmentedControl } from './SegmentedControl';
 import { uiSettings, useUiSettings, type ThemePref } from './settings';
 
 const THEME_OPTIONS = [
-  { value: 'auto' as const, label: 'Auto', icon: <Icon name="auto" size={16} /> },
   { value: 'day' as const, label: 'Day', icon: <Icon name="sun" size={16} /> },
   { value: 'night' as const, label: 'Night', icon: <Icon name="moon" size={16} /> },
+  { value: 'auto' as const, label: 'Auto', icon: <Icon name="auto" size={16} /> },
 ];
 
 /** Theme choice on its own, so the workspace toolbar and landing header can reuse it (UI-PLAN decision 9). */
@@ -18,7 +18,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
   return <SegmentedControl<ThemePref> label="Theme" options={THEME_OPTIONS} value={s.theme} onChange={uiSettings.setTheme} className={className} />;
 }
 
-/** Account button + popover: theme (Auto / Day / Night), reduced-motion setting, and caller-supplied items. */
+/** Account button + popover: theme (Day / Night / Auto, Day by default), reduced-motion setting, and caller-supplied items. */
 export function AccountMenu({ children, name = 'Account' }: { children?: ReactNode; name?: string }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);

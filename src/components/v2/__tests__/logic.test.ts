@@ -18,9 +18,9 @@ import { isLowRes, formatBytes } from '../flow/uploadQueue';
 const paper = (o: Partial<MyPaperSummary>): MyPaperSummary => ({ id: 'p', title: 'T', subject: 'MATHS', board: 'EDEXCEL', status: 'READY', createdAt: '2026-01-01T00:00:00Z', questionCount: 3, ...o });
 
 describe('routes and bootstrap', () => {
-  it('v2-first routes are exactly the public pages; flow routes exclude the workspace', () => {
+  it('v2-first routes are the public pages and the restyled student screens; flow routes exclude the workspace', () => {
     for (const p of ['/', '/login', '/register', '/about', '/privacy', '/terms', '/students', '/parents', '/teachers', '/about/']) expect(isV2FirstRoute(p)).toBe(true);
-    for (const p of ['/start', '/my-papers', '/dashboard', '/bundles', '/aboutus']) expect(isV2FirstRoute(p)).toBe(false);
+    for (const p of ['/start', '/my-papers', '/admin', '/bundlesx', '/aboutus']) expect(isV2FirstRoute(p)).toBe(false);
     expect(isV2FlowRoute('/start')).toBe(true);
     expect(isV2FlowRoute('/my-papers/p1')).toBe(true);
     expect(isV2FlowRoute('/jobs/j1')).toBe(true);
@@ -29,7 +29,7 @@ describe('routes and bootstrap', () => {
   });
   it('forced bootstrap turns the flag on without storage; the normal one is unchanged', () => {
     expect(BOOTSTRAP_FORCED_SCRIPT).toContain('var on=true;');
-    expect(BOOTSTRAP_SCRIPT).toContain("get('edify.ui')==='v2'");
+    expect(BOOTSTRAP_SCRIPT).toContain("get('edify.ui')!=='off'");
     expect(BOOTSTRAP_FORCED_SCRIPT.replace(/var on=[^;]*;/, '')).toBe(BOOTSTRAP_SCRIPT.replace(/var on=[^;]*;/, ''));
   });
   it('students go to Start, other roles keep their home', () => {

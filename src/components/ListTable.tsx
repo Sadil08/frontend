@@ -64,7 +64,7 @@ export function ListTable<T extends { id: number | string }>({
         : columns;
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-surface-raised rounded-xl shadow-sm border border-line overflow-hidden">
             <Table
                 dataSource={data}
                 columns={tableColumns}
@@ -77,7 +77,7 @@ export function ListTable<T extends { id: number | string }>({
                     className: "px-6 py-4"
                 }}
                 className="w-full"
-                rowClassName="hover:bg-gray-50 transition-colors"
+                rowClassName="hover:bg-surface transition-colors"
                 scroll={{ x: true }}
             />
         </div>

@@ -158,7 +158,7 @@ const mockState = () => fetch(mock + '/__state').then((r) => r.json());
 try {
   await send('Page.enable');
   await send('Runtime.enable');
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { localStorage.getItem('token') || localStorage.setItem('token', 'dev'); if (!sessionStorage.getItem('__ws_init')) { sessionStorage.setItem('__ws_init', '1'); localStorage.removeItem('edify.theme'); } }` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { localStorage.getItem('token') || localStorage.setItem('token', 'dev'); if (!sessionStorage.getItem('__ws_init')) { sessionStorage.setItem('__ws_init', '1'); localStorage.setItem('edify.theme', 'auto'); } }` });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: HELPERS });
 
   /* ---------------------------------------------- layout gate ---------------------------------------------- */
@@ -171,6 +171,9 @@ try {
           if (!reduced && w !== 820 && w !== 360 && w !== 1180) continue; // full set once with reduced motion on, spot checks without
           await setup(w, h, theme, { reduced });
           await open();
+          // phones default to Photo for an empty answer: the pad checks below are about Write
+          await evalJs(`(() => { const b = [...document.querySelectorAll('[role=radio]')].find((x) => x.textContent.trim() === 'Write'); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); })()`);
+          await sleep(500);
           const label = `${theme} ${w}x${h}${reduced ? ' rm' : '   '}`;
           const t = await evalJs(`document.documentElement.getAttribute('data-theme')`);
           report(t === theme, `${label} theme applied (${t})`);
@@ -211,7 +214,7 @@ try {
       // ----- pointer rules on a phone-sized stacked page (page is taller than the window, so touch can scroll it)
       await setup(390, 640, theme);
       await send('Page.navigate', { url: 'about:blank' });
-      await openWithPref(null);
+      await openWithPref('auto');
       const P = `${theme} 390`;
       await evalJs(`window.scrollTo(0, 0)`);
       // switch to Write if the phone default put us in Photo
@@ -271,7 +274,7 @@ try {
       // ----- finger draws toggle (tablet width so the toolbar toggle shows)
       await setup(820, 1180, theme);
       await send('Page.navigate', { url: 'about:blank' });
-      await openWithPref(null);
+      await openWithPref('auto');
       const Q = `${theme} 820`;
       await evalJs(`(() => { const b = [...document.querySelectorAll('nav[aria-label=Questions] button')][2]; b.click(); })()`); // q3: empty
       await sleep(600);

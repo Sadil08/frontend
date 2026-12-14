@@ -30,6 +30,7 @@ const workspace = (over: Record<string, unknown> = {}) => ({
 });
 
 beforeEach(() => {
+  localStorage.setItem('edify.ui', 'off'); // these tests cover the legacy workspace (the ?ui=off escape hatch)
   HTMLCanvasElement.prototype.getContext = (() => null) as never; // jsdom has no canvas; PenCanvas copes
   vi.resetAllMocks();
   push.mockReset();

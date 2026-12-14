@@ -1,0 +1,994 @@
+/*
+ * Staff consoles (admin, school admin, teacher): the examiner's-pen look for pages whose content is still built from
+ * antd parts and plain tables. Everything is scoped to :root[data-staff] (set by StaffRoot, which also covers antd's
+ * portals: modals, dropdowns, popovers) and uses tokens only, so Day and Night both work. Behaviour and markup are
+ * untouched; only the surface changes. The responsive rules read the `stf` container (the page area), not the viewport.
+ */
+.stf-root {
+  container-type: inline-size;
+  container-name: stf;
+  min-width: 0;
+  color: rgb(var(--c-ink));
+}
+.stf-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- text ------------------------------------------------------------------------------------------------------ */
+:root[data-staff] .stf-root h1,
+:root[data-staff] .stf-root h2,
+:root[data-staff] .stf-root h3,
+:root[data-staff] .stf-root h4,
+:root[data-staff] .stf-root h5,
+:root[data-staff] .ant-typography h1,
+:root[data-staff] .ant-typography h2,
+:root[data-staff] .ant-typography h3,
+:root[data-staff] .ant-typography h4,
+:root[data-staff] h1.ant-typography,
+:root[data-staff] h2.ant-typography,
+:root[data-staff] h3.ant-typography,
+:root[data-staff] h4.ant-typography,
+:root[data-staff] h5.ant-typography {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: rgb(var(--c-ink));
+  overflow-wrap: anywhere;
+}
+:root[data-staff] .ant-typography,
+:root[data-staff] .ant-typography-caption {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-typography.ant-typography-secondary,
+:root[data-staff] .ant-typography-secondary {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-typography.ant-typography-success {
+  color: rgb(var(--c-positive));
+}
+:root[data-staff] .ant-typography.ant-typography-warning {
+  color: rgb(var(--c-caution));
+}
+:root[data-staff] .ant-typography.ant-typography-danger {
+  color: rgb(var(--c-negative));
+}
+:root[data-staff] .stf-root a:not(.ant-btn):not([class*='v2-']):not(.block):not([rel='nofollow']):not(:has(.ant-card)) {
+  color: rgb(var(--c-accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+:root[data-staff] .stf-root a.block,
+:root[data-staff] .stf-root a:has(.ant-card) {
+  color: inherit;
+  text-decoration: none;
+}
+:root[data-staff] .stf-root a:focus-visible,
+:root[data-staff] .ant-btn:focus-visible,
+:root[data-staff] .ant-select-focused .ant-select-selector,
+:root[data-staff] .ant-pagination-item:focus-visible,
+:root[data-staff] [tabindex]:focus-visible {
+  outline: 3px solid rgb(var(--c-focus));
+  outline-offset: 2px;
+}
+:root[data-staff] .anticon {
+  color: inherit;
+}
+
+/* ---- buttons: 44px targets, ink-blue primary, pen red only for danger ----------------------------------------- */
+:root[data-staff] .ant-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 16px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-raised));
+  border-color: rgb(var(--c-line-strong));
+}
+:root[data-staff] .ant-btn:not(:disabled):hover {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-sunken));
+  border-color: rgb(var(--c-line-strong));
+}
+:root[data-staff] .ant-btn-primary {
+  color: rgb(var(--c-on-accent));
+  background: rgb(var(--c-accent));
+  border-color: transparent;
+}
+:root[data-staff] .ant-btn-primary:not(:disabled):hover {
+  color: rgb(var(--c-on-accent));
+  background: rgb(var(--c-accent-strong));
+  border-color: transparent;
+}
+:root[data-staff] .ant-btn-dangerous,
+:root[data-staff] .ant-btn-dangerous.ant-btn-default {
+  color: rgb(var(--c-pen));
+  border-color: rgb(var(--c-pen));
+  background: rgb(var(--c-surface-raised));
+}
+:root[data-staff] .ant-btn-dangerous:not(:disabled):hover {
+  color: rgb(var(--c-pen));
+  background: rgb(var(--c-pen-soft));
+  border-color: rgb(var(--c-pen));
+}
+:root[data-staff] .ant-btn-dangerous.ant-btn-primary {
+  color: rgb(var(--c-on-accent));
+  background: rgb(var(--c-pen));
+}
+:root[data-staff] .ant-btn-text,
+:root[data-staff] .ant-btn-link {
+  background: transparent;
+  border-color: transparent;
+  color: rgb(var(--c-accent));
+}
+:root[data-staff] .ant-btn-text:not(:disabled):hover,
+:root[data-staff] .ant-btn-link:not(:disabled):hover {
+  color: rgb(var(--c-accent-strong));
+  background: rgb(var(--c-accent-soft));
+}
+:root[data-staff] .ant-btn-dangerous.ant-btn-text,
+:root[data-staff] .ant-btn-dangerous.ant-btn-link {
+  color: rgb(var(--c-pen));
+  border-color: transparent;
+  background: transparent;
+}
+:root[data-staff] .ant-btn:disabled,
+:root[data-staff] .ant-btn-disabled {
+  opacity: 0.55;
+  color: rgb(var(--c-ink-soft));
+  background: rgb(var(--c-surface-sunken));
+  border-color: rgb(var(--c-line));
+}
+:root[data-staff] .ant-btn-icon-only {
+  padding-inline: 0;
+}
+
+/* ---- fields ------------------------------------------------------------------------------------------------------ */
+:root[data-staff] .ant-input,
+:root[data-staff] .ant-input-affix-wrapper,
+:root[data-staff] .ant-input-number,
+:root[data-staff] .ant-select .ant-select-selector,
+:root[data-staff] .ant-picker {
+  min-height: 44px;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-sunken));
+  border-color: rgb(var(--c-line-strong));
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  font-size: 16px;
+}
+:root[data-staff] .ant-input-affix-wrapper > input.ant-input {
+  min-height: 0;
+  background: transparent;
+}
+:root[data-staff] .ant-input-number-input {
+  min-height: 40px;
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-select-single .ant-select-selector {
+  align-items: center;
+}
+:root[data-staff] .ant-select-multiple .ant-select-selector {
+  padding-block: 2px;
+}
+:root[data-staff] .ant-select {
+  min-height: 44px;
+}
+:root[data-staff] .ant-input::placeholder,
+:root[data-staff] .ant-select-selection-placeholder,
+:root[data-staff] .ant-picker-input > input::placeholder {
+  color: rgb(var(--c-ink-soft));
+  opacity: 1;
+}
+:root[data-staff] .ant-input:hover,
+:root[data-staff] .ant-input-affix-wrapper:hover,
+:root[data-staff] .ant-select:hover .ant-select-selector,
+:root[data-staff] .ant-picker:hover {
+  border-color: rgb(var(--c-accent));
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-input:focus,
+:root[data-staff] .ant-input-focused,
+:root[data-staff] .ant-input-affix-wrapper-focused,
+:root[data-staff] .ant-picker-focused {
+  border-color: rgb(var(--c-accent));
+  box-shadow: 0 0 0 2px rgb(var(--c-focus) / 0.45);
+}
+:root[data-staff] .ant-input[disabled],
+:root[data-staff] .ant-select-disabled .ant-select-selector {
+  color: rgb(var(--c-ink-soft));
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-select-selection-item,
+:root[data-staff] .ant-picker-input > input {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-form-item-label > label {
+  min-height: 44px;
+  color: rgb(var(--c-ink));
+  font-weight: 600;
+}
+:root[data-staff] .ant-form-item-explain-error,
+:root[data-staff] .ant-form-item-extra {
+  color: rgb(var(--c-negative));
+}
+:root[data-staff] .ant-form-item-extra {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-checkbox-wrapper,
+:root[data-staff] .ant-radio-wrapper {
+  min-height: 44px;
+  align-items: center;
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-checkbox-inner,
+:root[data-staff] .ant-radio-inner {
+  background: rgb(var(--c-surface-raised));
+  border-color: rgb(var(--c-line-strong));
+}
+:root[data-staff] .ant-checkbox-checked .ant-checkbox-inner,
+:root[data-staff] .ant-radio-checked .ant-radio-inner {
+  background: rgb(var(--c-accent));
+  border-color: rgb(var(--c-accent));
+}
+:root[data-staff] .ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: rgb(var(--c-on-accent));
+}
+:root[data-staff] .ant-radio-checked .ant-radio-inner::after {
+  background: rgb(var(--c-on-accent));
+}
+:root[data-staff] .ant-switch {
+  min-height: 28px;
+  background: rgb(var(--c-ink-faint));
+}
+:root[data-staff] .ant-switch.ant-switch-checked {
+  background: rgb(var(--c-accent));
+}
+:root[data-staff] .ant-switch .ant-switch-handle::before {
+  background: rgb(var(--c-surface-raised));
+}
+:root[data-staff] .ant-select-dropdown,
+:root[data-staff] .ant-dropdown .ant-dropdown-menu,
+:root[data-staff] .ant-picker-dropdown .ant-picker-panel-container,
+:root[data-staff] .ant-popover .ant-popover-inner,
+:root[data-staff] .ant-picker-panel-container {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-raised));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2, none);
+}
+:root[data-staff] .ant-select-item,
+:root[data-staff] .ant-dropdown-menu-item {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-select-item-option-active,
+:root[data-staff] .ant-dropdown-menu-item:hover {
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-select-item-option-selected {
+  background: rgb(var(--c-accent-soft));
+  font-weight: 600;
+}
+:root[data-staff] .ant-picker-cell-in-view,
+:root[data-staff] .ant-picker-header,
+:root[data-staff] .ant-picker-header button,
+:root[data-staff] .ant-picker-content th {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-picker-cell {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-picker-cell-selected .ant-picker-cell-inner {
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-on-accent));
+}
+
+/* ---- cards, statistics, descriptions ------------------------------------------------------------------------------ */
+:root[data-staff] .ant-card {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-raised));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+:root[data-staff] .ant-card-hoverable:hover {
+  border-color: rgb(var(--c-accent));
+  box-shadow: none;
+}
+:root[data-staff] .ant-card-head {
+  min-height: 48px;
+  color: rgb(var(--c-ink));
+  border-bottom: 1px solid rgb(var(--c-line));
+}
+:root[data-staff] .ant-card-head-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root[data-staff] .ant-card-head-wrapper {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root[data-staff] .ant-card-body {
+  padding: 16px;
+}
+:root[data-staff] .ant-statistic-title {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-statistic-content {
+  color: rgb(var(--c-ink));
+  font-family: var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-staff] .ant-statistic-content-value,
+:root[data-staff] .ant-statistic-content-prefix,
+:root[data-staff] .ant-statistic-content-suffix {
+  overflow-wrap: anywhere;
+}
+:root[data-staff] .ant-descriptions-item-label {
+  color: rgb(var(--c-ink-soft));
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-descriptions-item-content {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-descriptions-view,
+:root[data-staff] .ant-descriptions-bordered .ant-descriptions-view,
+:root[data-staff] .ant-descriptions-bordered .ant-descriptions-item-label,
+:root[data-staff] .ant-descriptions-bordered .ant-descriptions-item-content {
+  border-color: rgb(var(--c-line));
+}
+:root[data-staff] .ant-divider {
+  border-color: rgb(var(--c-line));
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-empty-description,
+:root[data-staff] .ant-empty-normal {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-spin-dot-item {
+  background: rgb(var(--c-accent));
+}
+:root[data-staff] .ant-spin-text {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-list-item {
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-line));
+}
+:root[data-staff] .ant-collapse {
+  background: rgb(var(--c-surface-raised));
+  border-color: rgb(var(--c-line));
+}
+:root[data-staff] .ant-collapse-item,
+:root[data-staff] .ant-collapse-content {
+  border-color: rgb(var(--c-line));
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-collapse-header {
+  min-height: 44px;
+  align-items: center !important;
+  color: rgb(var(--c-ink)) !important;
+}
+:root[data-staff] .ant-progress-text {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-progress-bg {
+  background: rgb(var(--c-accent));
+}
+:root[data-staff] .ant-progress-inner {
+  background: rgb(var(--c-surface-sunken));
+}
+
+/* ---- tags: one hue per job, word always present ------------------------------------------------------------------ */
+:root[data-staff] .ant-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  margin-inline-end: 6px;
+  padding-inline: 10px;
+  border-radius: var(--radius-pill, 999px);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  white-space: normal;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-sunken));
+  border: 1px solid rgb(var(--c-line-strong));
+}
+:root[data-staff] .ant-tag-blue,
+:root[data-staff] .ant-tag-geekblue,
+:root[data-staff] .ant-tag-cyan,
+:root[data-staff] .ant-tag-processing {
+  color: rgb(var(--c-accent-strong));
+  background: rgb(var(--c-accent-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-tag-purple,
+:root[data-staff] .ant-tag-magenta,
+:root[data-staff] .ant-tag-volcano {
+  color: rgb(var(--c-review));
+  background: rgb(var(--c-review-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-tag-green,
+:root[data-staff] .ant-tag-lime,
+:root[data-staff] .ant-tag-success {
+  color: rgb(var(--c-positive));
+  background: rgb(var(--c-positive-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-tag-orange,
+:root[data-staff] .ant-tag-gold,
+:root[data-staff] .ant-tag-yellow,
+:root[data-staff] .ant-tag-warning {
+  color: rgb(var(--c-caution));
+  background: rgb(var(--c-caution-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-tag-red,
+:root[data-staff] .ant-tag-error {
+  color: rgb(var(--c-pen));
+  background: rgb(var(--c-pen-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-badge-count {
+  color: rgb(var(--c-on-accent));
+  background: rgb(var(--c-pen));
+  box-shadow: 0 0 0 1px rgb(var(--c-surface-raised));
+}
+
+/* ---- alerts and messages ------------------------------------------------------------------------------------------ */
+:root[data-staff] .ant-alert {
+  color: rgb(var(--c-ink));
+  border-radius: var(--radius-md);
+  border: 1px solid rgb(var(--c-line-strong));
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-alert-message,
+:root[data-staff] .ant-alert-description {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-alert-info {
+  background: rgb(var(--c-accent-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-alert-success {
+  background: rgb(var(--c-positive-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-alert-warning {
+  background: rgb(var(--c-caution-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-alert-error {
+  background: rgb(var(--c-pen-soft));
+  border-color: transparent;
+}
+:root[data-staff] .ant-message-notice-content,
+:root[data-staff] .ant-notification-notice {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-raised));
+  border: 1px solid rgb(var(--c-line));
+}
+
+/* ---- modals and drawers: full-width sheets on phones ------------------------------------------------------------- */
+:root[data-staff] .ant-modal .ant-modal-content,
+:root[data-staff] .ant-drawer .ant-drawer-content {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-raised));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+:root[data-staff] .ant-modal .ant-modal-header,
+:root[data-staff] .ant-modal .ant-modal-title,
+:root[data-staff] .ant-drawer-title {
+  color: rgb(var(--c-ink));
+  background: transparent;
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+:root[data-staff] .ant-modal-close,
+:root[data-staff] .ant-drawer-close {
+  width: 44px;
+  height: 44px;
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-modal-mask,
+:root[data-staff] .ant-drawer-mask {
+  background: rgb(var(--c-ink) / 0.55);
+}
+:root[data-staff] .ant-modal-confirm-title,
+:root[data-staff] .ant-modal-confirm-content {
+  color: rgb(var(--c-ink));
+}
+@media (max-width: 599px) {
+  :root[data-staff] .ant-modal {
+    max-width: calc(100vw - 16px);
+    margin-inline: 8px;
+    top: 12px;
+  }
+  :root[data-staff] .ant-modal .ant-modal-content {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+/* ---- tabs, menus, pagination, segmented -------------------------------------------------------------------------- */
+:root[data-staff] .ant-tabs-nav::before {
+  border-color: rgb(var(--c-line));
+}
+:root[data-staff] .ant-tabs-tab {
+  min-height: 44px;
+  padding-inline: 12px;
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-tabs-tab:hover {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: rgb(var(--c-accent-strong));
+  font-weight: 600;
+}
+:root[data-staff] .ant-tabs-ink-bar {
+  background: rgb(var(--c-accent));
+  height: 3px;
+}
+:root[data-staff] .ant-tabs-nav-operations .ant-tabs-nav-more {
+  min-width: 44px;
+  min-height: 44px;
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-segmented {
+  background: rgb(var(--c-surface-sunken));
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-segmented-item {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+:root[data-staff] .ant-segmented-item-selected,
+:root[data-staff] .ant-segmented-thumb {
+  background: rgb(var(--c-surface-raised));
+  color: rgb(var(--c-accent-strong));
+}
+:root[data-staff] .ant-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+:root[data-staff] .ant-pagination .ant-pagination-item,
+:root[data-staff] .ant-pagination .ant-pagination-prev,
+:root[data-staff] .ant-pagination .ant-pagination-next,
+:root[data-staff] .ant-pagination .ant-pagination-jump-prev,
+:root[data-staff] .ant-pagination .ant-pagination-jump-next {
+  min-width: 44px;
+  height: 44px;
+  line-height: 42px;
+  margin: 0;
+  border-radius: var(--radius-sm);
+  background: rgb(var(--c-surface-raised));
+  border: 1px solid rgb(var(--c-line-strong));
+}
+:root[data-staff] .ant-pagination .ant-pagination-item a,
+:root[data-staff] .ant-pagination .ant-pagination-item-link {
+  color: rgb(var(--c-ink));
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:root[data-staff] .ant-pagination .ant-pagination-item-active {
+  background: rgb(var(--c-accent));
+  border-color: transparent;
+}
+:root[data-staff] .ant-pagination .ant-pagination-item-active a {
+  color: rgb(var(--c-on-accent));
+}
+:root[data-staff] .ant-pagination .ant-pagination-options {
+  display: inline-flex;
+  align-items: center;
+}
+:root[data-staff] .ant-pagination-total-text {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-steps-item-title,
+:root[data-staff] .ant-steps-item-description {
+  color: rgb(var(--c-ink)) !important;
+}
+:root[data-staff] .ant-upload-drag {
+  background: rgb(var(--c-surface-sunken));
+  border: 1px dashed rgb(var(--c-line-strong));
+  border-radius: var(--radius-lg);
+}
+:root[data-staff] .ant-upload-drag .ant-upload-text,
+:root[data-staff] .ant-upload-drag .ant-upload-hint {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-tooltip .ant-tooltip-inner {
+  color: rgb(var(--c-surface));
+  background: rgb(var(--c-ink));
+}
+
+/* ---- tables: a real table from 600px of page width, one card per row below -------------------------------------- */
+:root[data-staff] .ant-table-wrapper .ant-table {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-raised));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-container {
+  border-radius: var(--radius-lg);
+}
+:root[data-staff] .ant-table-wrapper .ant-table-thead > tr > th,
+:root[data-staff] .ant-table-wrapper .ant-table-thead > tr > td {
+  color: rgb(var(--c-ink-soft));
+  background: rgb(var(--c-surface-sunken));
+  border-bottom: 1px solid rgb(var(--c-line));
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-tbody > tr > td {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  overflow-wrap: anywhere;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-tbody > tr:hover > td,
+:root[data-staff] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td {
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-placeholder .ant-table-cell,
+:root[data-staff] .ant-table-wrapper .ant-table-placeholder:hover > td {
+  color: rgb(var(--c-ink-soft));
+  background: rgb(var(--c-surface-raised));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-column-sorter {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-column-has-sorters {
+  min-height: 44px;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-filter-trigger {
+  min-width: 32px;
+  min-height: 32px;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-row-selected > td {
+  background: rgb(var(--c-accent-soft));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-expanded-row > td {
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-table-wrapper .ant-spin-container::after {
+  background: rgb(var(--c-surface-raised));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-pagination {
+  margin: 12px 0 0;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-measure-row {
+  display: none;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-content,
+:root[data-staff] .ant-table-wrapper .ant-table-body {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* plain tables (hand-written or analytics) get the same quiet surface */
+:root[data-staff] .stf-root table:not(.ant-picker-content):not(.adm-table) {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+:root[data-staff] .stf-root table:not(.ant-picker-content):not(.adm-table) th {
+  color: rgb(var(--c-ink-soft));
+  background: rgb(var(--c-surface-sunken));
+}
+
+@container stf (max-width: 599px) {
+  :root[data-staff] .ant-table-wrapper .ant-table {
+    border: 0;
+    background: transparent;
+  }
+  :root[data-staff] .ant-table-wrapper .ant-table-content,
+  :root[data-staff] .ant-table-wrapper .ant-table-body {
+    overflow: visible;
+  }
+  :root[data-staff] table.stf-cards,
+  :root[data-staff] table.stf-cards tbody {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  :root[data-staff] table.stf-cards colgroup,
+  :root[data-staff] table.stf-cards .ant-table-measure-row {
+    display: none;
+  }
+  :root[data-staff] table.stf-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  :root[data-staff] table.stf-cards tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid rgb(var(--c-line));
+    border-radius: var(--radius-lg);
+    background: rgb(var(--c-surface-raised));
+  }
+  :root[data-staff] table.stf-cards tbody > tr > td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: left !important;
+  }
+  :root[data-staff] table.stf-cards tbody > tr > td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(var(--c-ink-soft));
+  }
+  :root[data-staff] table.stf-cards tbody > tr > td[data-primary='true'],
+  :root[data-staff] table.stf-cards tbody > tr > td[colspan] {
+    grid-column: 1 / -1;
+  }
+  :root[data-staff] table.stf-cards tbody > tr > td[data-primary='true']::before {
+    display: none;
+  }
+  :root[data-staff] table.stf-cards tbody > tr.ant-table-placeholder {
+    display: block;
+    border: 0;
+  }
+}
+
+/* ---- page-level helpers for the rebuilt staff screens ------------------------------------------------------------ */
+.stf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@container stf (min-width: 600px) {
+  .stf-grid {
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+}
+.stf-tile {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgb(var(--c-ink));
+  text-decoration: none;
+}
+.stf-tile:hover {
+  border-color: rgb(var(--c-accent));
+}
+
+/* ---- 44px hit areas for the antd parts that render small inner controls ----------------------------------------- */
+:root[data-staff] .ant-select-single .ant-select-selection-search-input,
+:root[data-staff] .ant-select-single .ant-select-selector {
+  height: 100%;
+}
+:root[data-staff] .ant-select-single .ant-select-selector {
+  min-height: 44px;
+}
+:root[data-staff] .ant-select-single .ant-select-selection-item,
+:root[data-staff] .ant-select-single .ant-select-selection-placeholder {
+  line-height: 42px;
+}
+:root[data-staff] .ant-select-multiple .ant-select-selection-search-input {
+  min-height: 36px;
+}
+:root[data-staff] .ant-picker-input > input {
+  min-height: 42px;
+}
+:root[data-staff] .ant-input-number-handler-wrap {
+  display: none;
+}
+:root[data-staff] .ant-pagination .ant-pagination-prev,
+:root[data-staff] .ant-pagination .ant-pagination-next {
+  border: 0;
+  background: transparent;
+}
+:root[data-staff] .ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+:root[data-staff] .ant-pagination .ant-pagination-next .ant-pagination-item-link {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: var(--radius-sm);
+  background: rgb(var(--c-surface-raised));
+}
+:root[data-staff] .ant-pagination .ant-pagination-jump-prev,
+:root[data-staff] .ant-pagination .ant-pagination-jump-next {
+  border: 0;
+  background: transparent;
+}
+:root[data-staff] .ant-tabs-tab-btn {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+}
+:root[data-staff] .ant-tabs-tab {
+  padding-block: 0;
+}
+:root[data-staff] .ant-space {
+  flex-wrap: wrap;
+}
+:root[data-staff] .ant-card-extra {
+  margin-inline-start: 0;
+  max-width: 100%;
+}
+:root[data-staff] .ant-btn > span {
+  min-width: 0;
+}
+:root[data-staff] .ant-switch {
+  height: 44px;
+  min-width: 76px;
+  border-radius: 22px;
+  line-height: 44px;
+}
+:root[data-staff] .ant-switch .ant-switch-handle {
+  top: 4px;
+  width: 36px;
+  height: 36px;
+  inset-inline-start: 4px;
+}
+:root[data-staff] .ant-switch .ant-switch-handle::before {
+  border-radius: 18px;
+}
+:root[data-staff] .ant-switch.ant-switch-checked .ant-switch-handle {
+  inset-inline-start: calc(100% - 40px);
+}
+:root[data-staff] .ant-switch .ant-switch-inner {
+  padding-inline: 48px 12px;
+  min-height: 44px;
+  color: rgb(var(--c-on-accent));
+  font-weight: 600;
+}
+:root[data-staff] .ant-switch.ant-switch-checked .ant-switch-inner {
+  padding-inline: 12px 48px;
+}
+:root[data-staff] .ant-switch .ant-switch-inner-checked,
+:root[data-staff] .ant-switch .ant-switch-inner-unchecked {
+  line-height: 44px;
+  margin-top: -44px;
+}
+:root[data-staff] .ant-switch .ant-switch-inner-unchecked {
+  margin-top: 0;
+}
+
+/* ---- refinements from the gate ------------------------------------------------------------------------------------ */
+:root[data-staff] .ant-table-wrapper .ant-table-tbody > tr > td {
+  overflow-wrap: break-word;
+}
+:root[data-staff] .ant-table-wrapper .ant-table-tbody > tr > td .ant-tag {
+  white-space: nowrap;
+}
+:root[data-staff] .ant-select-single .ant-select-selection-search {
+  inset-block: -1px;
+}
+:root[data-staff] .ant-picker-input > input {
+  height: 44px;
+  margin-block: -1px;
+}
+:root[data-staff] .ant-input-search .ant-input,
+:root[data-staff] .ant-input-group .ant-input,
+:root[data-staff] .ant-input-number-input {
+  min-height: 44px;
+}
+:root[data-staff] .ant-input-number-input {
+  height: 42px;
+}
+:root[data-staff] .ant-input-group-addon .ant-btn {
+  height: 44px;
+}
+@container stf (max-width: 599px) {
+  :root[data-staff] table.stf-cards .ant-tag {
+    white-space: normal;
+  }
+}
+:root[data-staff] .stf-root button:not(.ant-btn):not(.ant-switch):not(.ant-pagination-item-link):not([class*='ant-']) {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:root[data-staff] .stf-root input:not([type='checkbox']):not([type='radio']):not([type='file']):not([class*='ant-']) {
+  min-height: 44px;
+  font-size: 16px;
+}
+:root[data-staff] .ant-input-affix-wrapper {
+  padding-block: 0;
+}
+:root[data-staff] .ant-input-affix-wrapper > input.ant-input {
+  min-height: 44px;
+}
+:root[data-staff] .ant-picker-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  inset-inline-end: 0;
+  margin-top: -22px;
+  background: transparent;
+  color: rgb(var(--c-ink-soft));
+}
+
+/* antd paints these light by default; keep them on the tokens so Night stays readable */
+:root[data-staff] .ant-list,
+:root[data-staff] .ant-form,
+:root[data-staff] .ant-table-wrapper,
+:root[data-staff] .ant-pagination {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-cell-fix-left,
+:root[data-staff] .ant-table-wrapper .ant-table-cell-fix-right {
+  background: rgb(var(--c-surface-raised));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-thead .ant-table-cell-fix-left,
+:root[data-staff] .ant-table-wrapper .ant-table-thead .ant-table-cell-fix-right {
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-switch .ant-switch-inner .ant-switch-inner-checked,
+:root[data-staff] .ant-switch .ant-switch-inner .ant-switch-inner-unchecked {
+  color: rgb(var(--c-on-accent));
+}
+:root[data-staff] .ant-list .ant-list-item .ant-list-item-meta-title {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-list .ant-list-item .ant-list-item-meta-description {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] body {
+  background: rgb(var(--c-surface));
+}
+:root[data-staff] .ant-list-item-meta-title > div {
+  flex-wrap: wrap;
+}
+@container stf (max-width: 599px) {
+  :root[data-staff] .ant-list .ant-list-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  :root[data-staff] .ant-list .ant-list-item .ant-list-item-action {
+    margin-inline-start: 0;
+  }
+}
+
+/* old page wrappers use mx-auto, which in a flex column shrinks to max-content and pushes the page wider than the screen */
+.stf-root > * {
+  width: 100%;
+  min-width: 0;
+}
+:root[data-staff] .ant-input-search .ant-btn.ant-input-search-button:not(.ant-btn-primary):not(:disabled) {
+  color: rgb(var(--c-ink));
+}

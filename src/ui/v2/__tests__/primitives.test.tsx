@@ -239,20 +239,22 @@ describe('Input', () => {
 });
 
 describe('Account menu and theme switch', () => {
-  it('opens a dialog with Auto/Day/Night, persists the choice and closes on Escape returning focus', async () => {
+  it('opens a dialog with Day/Night/Auto, Day selected by default, persists the choice and closes on Escape returning focus', async () => {
     render(<AccountMenu />);
     const btn = screen.getByRole('button', { name: 'Account' });
     expect(btn.getAttribute('aria-expanded')).toBe('false');
     await userEvent.click(btn);
     expect(btn.getAttribute('aria-expanded')).toBe('true');
     const radios = within(screen.getByRole('radiogroup', { name: 'Theme' })).getAllByRole('radio');
-    expect(radios.map((r) => r.textContent)).toEqual(['Auto', 'Day', 'Night']);
+    expect(radios.map((r) => r.textContent)).toEqual(['Day', 'Night', 'Auto']);
     expect(radios[0].getAttribute('aria-checked')).toBe('true');
-    await userEvent.click(radios[2]);
+    await userEvent.click(radios[1]);
     expect(localStorage.getItem(STORAGE_KEYS.theme)).toBe('night');
-    expect(screen.getAllByRole('radio')[2].getAttribute('aria-checked')).toBe('true');
+    expect(screen.getAllByRole('radio')[1].getAttribute('aria-checked')).toBe('true');
+    await userEvent.click(screen.getAllByRole('radio')[2]);
+    expect(localStorage.getItem(STORAGE_KEYS.theme)).toBe('auto'); // Auto is an explicit choice
     await userEvent.click(screen.getAllByRole('radio')[0]);
-    expect(localStorage.getItem(STORAGE_KEYS.theme)).toBeNull(); // Auto stores nothing
+    expect(localStorage.getItem(STORAGE_KEYS.theme)).toBeNull(); // Day is the default, stores nothing
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(btn);

@@ -54,7 +54,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
                         )}
                         <Tooltip
                             formatter={formatTooltip}
-                            contentStyle={{ backgroundColor: '#fff', border: '1px solid #d9d9d9' }}
+                            contentStyle={{ backgroundColor: 'rgb(var(--c-surface-raised))', border: '1px solid rgb(var(--c-line-strong))' }}
                         />
                         <Legend />
                         {bars.map((bar) => (
@@ -69,7 +69,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
                     </BarChart>
                 </ResponsiveContainer>
             ) : (
-                <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8c8c8c' }}>
+                <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgb(var(--c-ink-soft))' }}>
                     No data available
                 </div>
             )}

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { Card, Tag, Spin, Alert, Progress, Divider } from 'antd';
-import { TrophyOutlined, CheckCircleOutlined, WarningOutlined } from '@ant-design/icons';
+import { Busy } from '@/components/v2student/legacy/kit';
+import { Callout, Card, Chip } from '@/ui/v2';
+import type { ChipTone } from '@/ui/v2/Chip';
 import { AttemptDetails } from '@/types';
 import { paperService } from '@/services/paperService';
 import { QuestionReview } from './QuestionReview';
@@ -36,23 +37,12 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
         fetchAttempt();
     }, [attemptId]);
 
-    if (loading) {
-        return (
-            <div className="flex justify-center items-center min-h-screen">
-                <Spin size="large" tip="Loading your results..." />
-            </div>
-        );
-    }
+    if (loading) return <Busy label="Loading your results" />;
 
     if (error || !attempt) {
         return (
-            <div className="max-w-4xl mx-auto p-6">
-                <Alert
-                    message="Error Loading Results"
-                    description={error || 'Could not load attempt details'}
-                    type="error"
-                    showIcon
-                />
+            <div className="mx-auto max-w-4xl">
+                <Callout tone="pen" title="Error loading results">{error || 'Could not load attempt details'}</Callout>
             </div>
         );
     }
@@ -65,177 +55,77 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
     const percentage = paperTotal > 0 ? (finalScore / paperTotal) * 100 : 0;
     const isScaled = totalAllocated !== paperTotal;
 
-    // Performance level
-    const getPerformanceLevel = () => {
-        if (percentage >= 90) return { label: 'Excellent', color: 'green', emoji: '🌟' };
-        if (percentage >= 75) return { label: 'Very Good', color: 'blue', emoji: '🎯' };
-        if (percentage >= 60) return { label: 'Good', color: 'cyan', emoji: '👍' };
-        if (percentage >= 50) return { label: 'Fair', color: 'orange', emoji: '📚' };
-        return { label: 'Needs Improvement', color: 'red', emoji: '💪' };
-    };
-
-    const performance = getPerformanceLevel();
+    // Performance level (a word and a tone, never colour alone)
+    const performance: { label: string; tone: ChipTone; text: string } =
+        percentage >= 90 ? { label: 'Excellent', tone: 'positive', text: 'text-positive' }
+        : percentage >= 75 ? { label: 'Very good', tone: 'positive', text: 'text-positive' }
+        : percentage >= 60 ? { label: 'Good', tone: 'accent', text: 'text-accent' }
+        : percentage >= 50 ? { label: 'Fair', tone: 'caution', text: 'text-caution' }
+        : { label: 'Needs improvement', tone: 'pen', text: 'text-pen' };
 
     return (
-        <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
-            {/* Score Summary Card */}
-            <Card className="bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 border-2 border-blue-200 shadow-xl">
-                <div className="text-center space-y-4">
-                    <div className="flex justify-center">
-                        <TrophyOutlined className="text-6xl text-yellow-500" />
-                    </div>
-                    <h2 className="text-3xl font-bold text-gray-900">Your Score</h2>
-
-                    {/* Final Score Display */}
-                    <div className="flex justify-center items-baseline gap-2">
-                        <span className="text-7xl font-bold text-blue-600">{finalScore}</span>
-                        <span className="text-4xl text-gray-400">/</span>
-                        <span className="text-5xl font-semibold text-gray-600">{paperTotal}</span>
-                    </div>
-
-                    {/* Percentage and Performance */}
-                    <div className="space-y-2">
-                        <div className={`text-4xl font-bold text-${performance.color}-600`}>
-                            {percentage.toFixed(1)}% {performance.emoji}
-                        </div>
-                        <Tag color={performance.color} className="text-lg px-4 py-1">
-                            {performance.label}
-                        </Tag>
-                    </div>
-
-                    {/* Progress Bar */}
-                    <div className="max-w-md mx-auto">
-                        <Progress
-                            percent={Math.round(percentage)}
-                            strokeColor={{
-                                '0%': '#1890ff',
-                                '100%': '#52c41a',
-                            }}
-                            strokeWidth={12}
-                            showInfo={false}
-                        />
-                    </div>
+        <div className="mx-auto flex max-w-6xl flex-col gap-6">
+            <Card className="flex flex-col items-center gap-4 p-6 text-center" data-testid="score-summary">
+                <h1 className="font-serif text-step-3 font-bold text-ink">Your score</h1>
+                <p className="flex items-baseline justify-center gap-2 font-serif font-bold tabular-nums">
+                    <span className="text-[clamp(3rem,14cqw,4.5rem)] leading-none text-ink">{finalScore}</span>
+                    <span className="text-step-3 text-ink-soft">/</span>
+                    <span className="text-step-4 text-ink-soft">{paperTotal}</span>
+                </p>
+                <p className={`font-serif text-step-3 font-bold tabular-nums ${performance.text}`}>{percentage.toFixed(1)}%</p>
+                <Chip tone={performance.tone}>{performance.label}</Chip>
+                <div className="h-3 w-full max-w-md overflow-hidden rounded-t-pill bg-line" role="progressbar" aria-label="Score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percentage)}>
+                    <div className="h-full rounded-t-pill bg-accent" style={{ width: `${Math.min(100, Math.round(percentage))}%` }} />
                 </div>
             </Card>
 
-            {/* Score Breakdown (only show if scaled) */}
-            {isScaled && (
-                <Card
-                    title={
-                        <div className="flex items-center gap-2">
-                            <WarningOutlined className="text-blue-500" />
-                            <span>Score Breakdown</span>
+            {isScaled ? (
+                <Card className="flex flex-col gap-4 p-5">
+                    <h2 className="font-serif text-step-2 font-bold text-ink">Score breakdown</h2>
+                    <Callout tone="info" title="Your score has been scaled">
+                        The questions totalled {totalAllocated} marks, but this paper is set to {paperTotal} marks. Your final score was adjusted to match.
+                    </Callout>
+                    <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                        <div className="rounded-t-md border border-line bg-surface-sunken p-4">
+                            <dt className="text-step--1 font-semibold text-ink-soft">Raw score</dt>
+                            <dd className="font-serif text-step-3 font-bold tabular-nums text-ink">{totalObtained}/{totalAllocated}</dd>
+                            <dd className="text-step--1 text-ink-soft">Marks from questions</dd>
                         </div>
-                    }
-                    className="border-blue-200"
-                >
-                    <div className="space-y-4">
-                        <Alert
-                            message="Your score has been scaled"
-                            description={`The questions totaled ${totalAllocated} marks, but this paper is configured for ${paperTotal} marks. Your final score has been automatically adjusted.`}
-                            type="info"
-                            showIcon
-                        />
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            {/* Raw Score */}
-                            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                                <div className="text-sm text-gray-600 mb-1">Raw Score</div>
-                                <div className="text-2xl font-bold text-blue-600">
-                                    {totalObtained}/{totalAllocated}
-                                </div>
-                                <div className="text-xs text-gray-500 mt-1">
-                                    Marks from questions
-                                </div>
-                            </div>
-
-                            {/* Scaling Factor */}
-                            <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
-                                <div className="text-sm text-gray-600 mb-1">Scaling Factor</div>
-                                <div className="text-2xl font-bold text-purple-600">
-                                    ×{(paperTotal / totalAllocated).toFixed(2)}
-                                </div>
-                                <div className="text-xs text-gray-500 mt-1">
-                                    {totalAllocated > paperTotal ? 'Scaled down' : 'Scaled up'}
-                                </div>
-                            </div>
-
-                            {/* Final Score */}
-                            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                                <div className="text-sm text-gray-600 mb-1">Final Score</div>
-                                <div className="text-2xl font-bold text-green-600">
-                                    {finalScore}/{paperTotal}
-                                </div>
-                                <div className="text-xs text-gray-500 mt-1">
-                                    Weighted result
-                                </div>
-                            </div>
+                        <div className="rounded-t-md border border-line bg-surface-sunken p-4">
+                            <dt className="text-step--1 font-semibold text-ink-soft">Scaling factor</dt>
+                            <dd className="font-serif text-step-3 font-bold tabular-nums text-ink">×{(paperTotal / totalAllocated).toFixed(2)}</dd>
+                            <dd className="text-step--1 text-ink-soft">{totalAllocated > paperTotal ? 'Scaled down' : 'Scaled up'}</dd>
                         </div>
-
-                        {/* Formula Explanation */}
-                        <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                            <div className="text-sm font-semibold text-gray-700 mb-2">Calculation:</div>
-                            <div className="font-mono text-sm text-gray-600">
-                                ({totalObtained} ÷ {totalAllocated}) × {paperTotal} = {finalScore}
-                            </div>
+                        <div className="rounded-t-md border border-line bg-surface-sunken p-4">
+                            <dt className="text-step--1 font-semibold text-ink-soft">Final score</dt>
+                            <dd className="font-serif text-step-3 font-bold tabular-nums text-ink">{finalScore}/{paperTotal}</dd>
+                            <dd className="text-step--1 text-ink-soft">Weighted result</dd>
                         </div>
-                    </div>
+                    </dl>
+                    <p className="font-mono text-step-0 text-ink-soft">({totalObtained} ÷ {totalAllocated}) × {paperTotal} = {finalScore}</p>
                 </Card>
-            )}
+            ) : null}
 
-            {/* Overall Feedback */}
-            {attempt.overallFeedback && (
-                <Card
-                    title={
-                        <div className="flex items-center gap-2">
-                            <CheckCircleOutlined className="text-green-500" />
-                            <span>Overall Feedback</span>
-                        </div>
-                    }
-                    className="border-green-200"
-                >
-                    <div className="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-lg border border-green-200">
-                        <p className="text-gray-800 leading-relaxed text-lg whitespace-pre-wrap">
-                            {attempt.overallFeedback}
-                        </p>
-                    </div>
+            {attempt.overallFeedback ? (
+                <Card className="p-5">
+                    <h2 className="mb-3 font-serif text-step-2 font-bold text-ink">Overall feedback</h2>
+                    <p className="whitespace-pre-wrap text-step-0 leading-relaxed text-ink-soft [overflow-wrap:anywhere]">{attempt.overallFeedback}</p>
                 </Card>
-            )}
+            ) : null}
 
-            <Divider className="my-8">
-                <span className="text-xl font-semibold text-gray-700">Question-by-Question Review</span>
-            </Divider>
-
-            {/* Question Reviews */}
-            <div className="space-y-6">
+            <h2 className="border-t border-line pt-6 font-serif text-step-3 font-bold text-ink">Question-by-question review</h2>
+            <ul className="flex flex-col gap-6">
                 {attempt.answers.map((answer, index) => (
-                    <QuestionReview
-                        key={answer.id}
-                        answer={answer}
-                        questionNumber={index + 1}
-                    />
+                    <li key={answer.id}><QuestionReview answer={answer} questionNumber={index + 1} /></li>
                 ))}
-            </div>
+            </ul>
 
-            {/* Summary Footer */}
-            <Card className="bg-gray-50 border-gray-200">
-                <div className="text-center space-y-2">
-                    <p className="text-gray-600">
-                        Attempt completed on {new Date(attempt.completedAt).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                        })}
-                    </p>
-                    <p className="text-gray-600">
-                        Time taken: <span className="font-semibold">{attempt.timeTakenMinutes} minutes</span>
-                    </p>
-                    <p className="text-gray-600">
-                        Attempt #{attempt.attemptNumber}
-                    </p>
-                </div>
+            <Card className="text-center">
+                <p className="text-step-0 text-ink-soft">
+                    Attempt completed on {new Date(attempt.completedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                </p>
+                <p className="text-step-0 text-ink-soft">Time taken: <span className="font-semibold text-ink">{attempt.timeTakenMinutes} minutes</span></p>
+                <p className="text-step-0 text-ink-soft">Attempt #{attempt.attemptNumber}</p>
             </Card>
         </div>
     );

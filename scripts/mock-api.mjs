@@ -76,6 +76,18 @@ export const RESULTS = {
   },
 };
 
+// 'big': a long paper (40 questions, most with lost marks, so many pen circles) for the performance gate
+RESULTS.big = {
+  schemeSource: 'UPLOADED',
+  totalAwarded: 60,
+  totalAvailable: 160,
+  percent: 37.5,
+  perQuestion: Array.from({ length: 40 }, (_, i) =>
+    q(`q${i + 1}`, String(i + 1), i % 5 === 0 ? 4 : 1, 4, ['M1 sets up', 'M1 differentiates', 'A1 gradient', 'A1 solves'], ['M1 earned: set up well', 'M1 lost: wrong power', 'A1 lost: follows the slip', 'A1 lost: no answer'], `Check the working on line ${i + 1}. The sign changes in the second step.`, i % 7 === 0 ? ['LOW_CONFIDENCE'] : []),
+  ),
+  coach: COACH,
+};
+
 const QUESTIONS = [
   { id: 'q1', number: '1', partLabel: '', label: '1', text: 'Expand and simplify $(x+2)(x-3)$.', maxMarks: 3 },
   { id: 'q2', number: '2', partLabel: 'a', label: '2(a)', text: 'Find the stationary point of $y = x^3 - 9x$.', maxMarks: 5 },

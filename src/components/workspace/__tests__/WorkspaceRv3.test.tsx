@@ -36,6 +36,7 @@ const ws = (over: Record<string, unknown> = {}, paper: Record<string, unknown> =
 
 const ctx = new Proxy({}, { get: () => () => undefined, set: () => true });
 beforeEach(() => {
+  localStorage.setItem('edify.ui', 'off'); // these tests cover the legacy workspace (the ?ui=off escape hatch)
   HTMLCanvasElement.prototype.getContext = (() => ctx) as never;
   HTMLCanvasElement.prototype.toBlob = function (cb: BlobCallback) {
     cb(new Blob(['png'], { type: 'image/png' }));

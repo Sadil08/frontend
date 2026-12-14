@@ -217,7 +217,7 @@ const SCREENS = [
   { name: 'paper-ready', path: '/my-papers/p-ready?ui=v2', auth: true, ready: '#questions-heading' },
   { name: 'paper-mark', path: '/my-papers/p-ready?ui=v2&step=mark', auth: true, ready: '[data-testid=mark-cost]' },
   { name: 'job-progress', path: '/jobs/j-run?ui=v2', auth: true, ready: '[data-testid=progress-v2]' },
-  { name: 'job-failed', path: '/jobs/j-fail?ui=v2', auth: true, ready: '[data-testid=progress-v2]' },
+  { name: 'job-failed', path: '/jobs/j-fail?ui=v2', auth: true, ready: '[data-testid=job-failed]' },
   { name: 'review', path: '/jobs/j-review?ui=v2', auth: true, ready: '[data-testid=review-item]' },
   {
     name: 'review-resolved',
@@ -312,7 +312,7 @@ try {
         events.length = 0;
         await send('Page.navigate', { url: base + '/robots.txt' });
         await sleep(150);
-        await evalJs('localStorage.clear()').catch(() => {});
+        await evalJs("localStorage.clear(); localStorage.setItem('edify.theme','auto')").catch(() => {}); // Auto = follow the emulated OS scheme
         if (s.auth) await evalJs(`localStorage.setItem('token','mock')`).catch(() => {});
         await send('Page.navigate', { url: base + s.path });
         const label = `${theme.padEnd(5)} ${String(w).padStart(4)}px ${s.name}`;

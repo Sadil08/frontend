@@ -100,7 +100,7 @@ const RevenueTab: React.FC<RevenueTabProps> = ({ dateRange }) => {
                         prefix="$"
                         precision={2}
                         icon={<DollarOutlined />}
-                        valueStyle={{ color: '#3f8600' }}
+                        valueStyle={{ color: 'rgb(var(--c-positive))' }}
                     />
                 </Col>
                 <Col xs={24} sm={12} lg={6}>
@@ -134,7 +134,7 @@ const RevenueTab: React.FC<RevenueTabProps> = ({ dateRange }) => {
                         data={revenueChartData}
                         xKey="date"
                         lines={[
-                            { dataKey: 'revenue', name: 'Revenue ($)', color: '#3f8600' }
+                            { dataKey: 'revenue', name: 'Revenue ($)', color: 'rgb(var(--c-positive))' }
                         ]}
                         height={300}
                         formatYAxis={(value) => `$${value}`}
@@ -151,7 +151,7 @@ const RevenueTab: React.FC<RevenueTabProps> = ({ dateRange }) => {
                         data={topBundles}
                         xKey="name"
                         bars={[
-                            { dataKey: 'revenue', name: 'Revenue ($)', color: '#3f8600' }
+                            { dataKey: 'revenue', name: 'Revenue ($)', color: 'rgb(var(--c-positive))' }
                         ]}
                         height={400}
                         layout="vertical"
@@ -177,7 +177,7 @@ const RevenueTab: React.FC<RevenueTabProps> = ({ dateRange }) => {
                         data={revenueChartData}
                         xKey="date"
                         lines={[
-                            { dataKey: 'transactions', name: 'Transactions', color: '#1890ff' }
+                            { dataKey: 'transactions', name: 'Transactions', color: 'rgb(var(--c-accent))' }
                         ]}
                         height={250}
                     />

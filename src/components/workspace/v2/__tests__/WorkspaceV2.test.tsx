@@ -35,8 +35,7 @@ beforeEach(() => {
   HTMLCanvasElement.prototype.getContext = (() => null) as never;
   vi.resetAllMocks();
   localStorage.clear();
-  localStorage.setItem('edify.ui', 'v2');
-  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1180 });
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1180 });
   getWs.mockResolvedValue(workspace());
   saveAnswer.mockResolvedValue({ questionId: 'q1', mode: 'TYPED', version: 1 });
 });
@@ -53,7 +52,7 @@ async function ready() {
 const radio = (name: string) => screen.getByRole('radio', { name });
 
 describe('v2 workspace', () => {
-  it('shows the new layout only with the flag on: list, paper, pad, toolbar above the pad, save text', async () => {
+  it('shows the new layout by default: list, paper, pad, toolbar above the pad, save text', async () => {
     await ready();
     expect(screen.getByRole('navigation', { name: 'Questions' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Paper' })).toBeTruthy();
@@ -65,8 +64,8 @@ describe('v2 workspace', () => {
     expect(screen.getByRole('link', { name: 'Back to the paper' }).getAttribute('href')).toBe('/my-papers/p1');
   });
 
-  it('keeps the old workspace when the flag is off', async () => {
-    localStorage.clear();
+  it('keeps the old workspace when the escape hatch (?ui=off) is stored', async () => {
+    localStorage.setItem('edify.ui', 'off');
     render(<WorkspaceView paperId="p1" />);
     await screen.findByRole('navigation', { name: 'Questions' });
     expect(screen.queryByTestId('workspace-v2')).toBeNull();

@@ -2,41 +2,29 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Card, Typography, Tag, Empty, Badge, Spin } from 'antd';
-import { RightOutlined, TeamOutlined } from '@ant-design/icons';
+import { Callout, Chip, Icon } from '@/ui/v2';
 import { useAuth } from '@/context/AuthContext';
 import { schoolClassService, enrolmentReviewService } from '@/services/schoolService';
 import { SchoolClassDto } from '@/types/school';
 
-const { Title, Paragraph, Text } = Typography;
-
-/** A clickable class chip that lifts on hover and surfaces the number of pending join requests. */
+/** A clickable class card that surfaces the number of pending join requests (word + icon, not colour alone). */
 function ClassChip({ cls, pending }: { cls: SchoolClassDto; pending: number }) {
   return (
-    <Link href={`/teacher/classes/${cls.id}`} className="block">
-      <Badge count={pending} offset={[-8, 8]} title={`${pending} pending join request(s)`}>
-        <Card
-          hoverable
-          className="transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
-          styles={{ body: { padding: 16 } }}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <TeamOutlined className="text-primary-600" />
-                <Text strong className="truncate">{cls.name}</Text>
-              </div>
-              <div className="mt-2 flex items-center gap-2 flex-wrap">
-                {cls.subject && <Text type="secondary" className="text-xs">{cls.subject}</Text>}
-                {cls.yearGroup && <Tag>{cls.yearGroup}</Tag>}
-                <Tag color="blue">{cls.classCode}</Tag>
-                {pending > 0 && <Tag color="orange">{pending} to review</Tag>}
-              </div>
-            </div>
-            <RightOutlined className="text-secondary-400" />
+    <Link href={`/teacher/classes/${cls.id}`} className="v2-focus v2-state block rounded-t-lg border border-line bg-surface-raised p-4 no-underline hover:border-accent" style={{ textDecoration: 'none' }}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 font-serif text-step-1 font-semibold text-ink">
+            <Icon name="people" size={20} className="shrink-0 text-accent" />
+            <span className="min-w-0 break-words">{cls.name}</span>
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {cls.subject && <span className="text-step--1 text-ink-soft">{cls.subject}</span>}
+            {cls.yearGroup && <Chip tone="neutral" icon={false}>{cls.yearGroup}</Chip>}
+            <Chip tone="accent" icon={false}>{cls.classCode}</Chip>
+            {pending > 0 && <Chip tone="review">{pending} to review</Chip>}
           </div>
-        </Card>
-      </Badge>
+        </div>
+      </div>
     </Link>
   );
 }
@@ -76,20 +64,23 @@ export default function TeacherDashboard() {
   }, [fetchClasses]);
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
-      <Title level={3}>My classes</Title>
-      <Paragraph type="secondary">Review join requests, enrol students and manage your classes. Click a class to open it.</Paragraph>
+    <>
+      <div>
+        <p className="text-step--1 font-semibold uppercase tracking-wide text-ink-soft">Teaching</p>
+        <h1 className="font-serif text-step-3 font-semibold">My classes</h1>
+        <p className="mt-1 text-ink-soft">Review join requests, enrol students and manage your classes. Open a class to start.</p>
+      </div>
       {loading ? (
-        <div className="flex justify-center py-12"><Spin /></div>
+        <p role="status" className="py-6 text-ink-soft">Loading your classes…</p>
       ) : classes.length === 0 ? (
-        <Card>
-          <Empty description="You don't teach any classes yet. Ask your school admin to assign you." />
-        </Card>
+        <Callout tone="info" title="No classes yet">
+          <p>You don&apos;t teach any classes yet. Ask your school admin to assign you.</p>
+        </Callout>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="stf-grid">
           {classes.map((c) => <ClassChip key={c.id} cls={c} pending={pendingByClass[c.id] || 0} />)}
         </div>
       )}
-    </div>
+    </>
   );
 }

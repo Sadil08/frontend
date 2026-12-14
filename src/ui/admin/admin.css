@@ -254,3 +254,18 @@ textarea.adm-select {
   padding: 8px 12px;
   min-height: 96px;
 }
+
+/* One navigation only in admin: the grouped sidebar (wide) or the pill tabs (narrow) reach every section, so the
+   app shell's rail and bottom tabs are switched off and the wordmark stays in the top bar. */
+.adm-frame .v2-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adm-frame .v2-rail,
+.adm-frame .v2-tabbar {
+  display: none;
+}
+.adm-frame .v2-topbar .v2-logo-top {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+}

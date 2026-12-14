@@ -10,6 +10,7 @@ import { Button } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Input } from '@/ui/v2/Input';
 import { homeFor } from '../home';
+import RedirectIfSignedIn from '../landing/RedirectIfSignedIn';
 
 /** Words for a failed sign-in. Fixed texts, never raw backend bodies. */
 export function authErrorMessage(err: unknown): string {
@@ -70,6 +71,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
 
   return (
     <div className="w-full max-w-[420px] rounded-t-lg border border-line bg-surface-raised p-5 shadow-t-1">
+      <RedirectIfSignedIn />
       <h1 className="font-serif text-step-3 font-bold text-ink">{isRegister ? 'Create your account' : 'Sign in'}</h1>
       <p className="mt-1 text-step-0 text-ink-soft">
         {isRegister ? 'Your first paper is free. No card needed.' : 'Welcome back. Pick up where you left off.'}

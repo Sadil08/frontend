@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { isV2FirstRoute } from './routes';
+import { isStaffRoute, isV2FirstRoute } from './routes';
 import { applyToDocument, persistUiParam, useUiSettings } from './settings';
 
 /**
@@ -13,7 +13,8 @@ import { applyToDocument, persistUiParam, useUiSettings } from './settings';
  */
 export default function ThemeSync() {
   const stored = useUiSettings();
-  const forced = isV2FirstRoute(usePathname());
+  const pathname = usePathname();
+  const forced = isV2FirstRoute(pathname) || isStaffRoute(pathname);
   const v2 = stored.v2 || forced;
   const { theme, motion } = stored;
   useEffect(() => {

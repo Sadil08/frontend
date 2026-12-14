@@ -17,7 +17,7 @@ function fakeDoc() {
   return { attrs, style, documentElement: { style, setAttribute: (n: string, v: string) => void (attrs[n] = v), removeAttribute: (n: string) => void delete attrs[n] } };
 }
 
-describe('ui=v2 flag', () => {
+describe('ui flag (on by default)', () => {
   it('parses the query param', () => {
     expect(parseUiParam('?ui=v2')).toBe('on');
     expect(parseUiParam('?a=1&ui=v2')).toBe('on');
@@ -27,25 +27,29 @@ describe('ui=v2 flag', () => {
     expect(parseUiParam('')).toBeNull();
   });
 
-  it('is off by default so existing screens are unchanged', () => {
-    expect(readSettings(fakeStorage(), '')).toEqual({ v2: false, theme: 'auto', motion: 'system' });
+  it('is on by default with the Day theme, whatever the OS prefers', () => {
+    expect(readSettings(fakeStorage(), '')).toEqual({ v2: true, theme: 'day', motion: 'system' });
+    expect(resolveTheme(readSettings(fakeStorage(), '').theme, true)).toBe('day');
   });
 
-  it('persists ?ui=v2 to localStorage and ?ui=off clears it', () => {
+  it('persists ?ui=off to localStorage (escape hatch) and ?ui=v2 clears it', () => {
     const st = fakeStorage();
-    persistUiParam(st, '?ui=v2');
-    expect(st.data[STORAGE_KEYS.ui]).toBe('v2');
-    expect(readSettings(st, '').v2).toBe(true); // later visit without the param
-    persistUiParam(st, '?other=1');
-    expect(st.data[STORAGE_KEYS.ui]).toBe('v2'); // unrelated params leave it alone
     persistUiParam(st, '?ui=off');
+    expect(st.data[STORAGE_KEYS.ui]).toBe('off');
+    expect(readSettings(st, '').v2).toBe(false); // later visit without the param
+    persistUiParam(st, '?other=1');
+    expect(st.data[STORAGE_KEYS.ui]).toBe('off'); // unrelated params leave it alone
+    persistUiParam(st, '?ui=v2');
     expect(STORAGE_KEYS.ui in st.data).toBe(false);
-    expect(readSettings(st, '').v2).toBe(false);
+    expect(readSettings(st, '').v2).toBe(true);
+  });
+  it('a value stored by the old opt-in flag still means on', () => {
+    expect(readSettings(fakeStorage({ [STORAGE_KEYS.ui]: 'v2' }), '').v2).toBe(true);
   });
 
   it('lets the URL win over the stored value', () => {
-    expect(readSettings(fakeStorage({ [STORAGE_KEYS.ui]: 'v2' }), '?ui=off').v2).toBe(false);
-    expect(readSettings(fakeStorage(), '?ui=v2').v2).toBe(true);
+    expect(readSettings(fakeStorage(), '?ui=off').v2).toBe(false);
+    expect(readSettings(fakeStorage({ [STORAGE_KEYS.ui]: 'off' }), '?ui=v2').v2).toBe(true);
   });
 
   it('survives storage that throws (private mode)', () => {
@@ -62,7 +66,7 @@ describe('ui=v2 flag', () => {
     };
     expect(readSettings(bad, '?ui=v2').v2).toBe(true);
     expect(() => persistUiParam(bad, '?ui=v2')).not.toThrow();
-    expect(readSettings(undefined, '')).toEqual({ v2: false, theme: 'auto', motion: 'system' });
+    expect(readSettings(undefined, '')).toEqual({ v2: true, theme: 'day', motion: 'system' });
   });
 });
 
@@ -73,16 +77,18 @@ describe('theme preference', () => {
     expect(resolveTheme('day', true)).toBe('day');
     expect(resolveTheme('night', false)).toBe('night');
   });
-  it('treats unknown stored values as Auto', () => {
-    expect(normaliseTheme('dark')).toBe('auto');
-    expect(normaliseTheme(null)).toBe('auto');
+  it('treats unknown or missing stored values as Day and keeps an explicit Auto', () => {
+    expect(normaliseTheme('dark')).toBe('day');
+    expect(normaliseTheme(null)).toBe('day');
     expect(normaliseTheme('night')).toBe('night');
-    expect(readSettings(fakeStorage({ [STORAGE_KEYS.theme]: 'purple' })).theme).toBe('auto');
+    expect(normaliseTheme('auto')).toBe('auto');
+    expect(readSettings(fakeStorage({ [STORAGE_KEYS.theme]: 'purple' })).theme).toBe('day');
+    expect(readSettings(fakeStorage({ [STORAGE_KEYS.theme]: 'auto' })).theme).toBe('auto');
   });
 });
 
 describe('applyToDocument', () => {
-  it('does not touch the old screens when the flag is off', () => {
+  it('does not touch the old screens when the flag is off (?ui=off)', () => {
     const d = fakeDoc();
     d.attrs['data-ui'] = 'v2';
     d.attrs['data-theme'] = 'dark'; // the old opt-in dark attribute must survive

@@ -35,16 +35,16 @@ const MetricCard: React.FC<MetricCardProps> = ({
     const getTrendIcon = () => {
         if (trend === undefined || trend === null) return null;
         return trend >= 0 ? (
-            <RiseOutlined style={{ color: '#3f8600' }} />
+            <RiseOutlined style={{ color: 'rgb(var(--c-positive))' }} />
         ) : (
-            <FallOutlined style={{ color: '#cf1322' }} />
+            <FallOutlined style={{ color: 'rgb(var(--c-negative))' }} />
         );
     };
 
     const getTrendText = () => {
         if (trend === undefined || trend === null) return null;
         return (
-            <span style={{ fontSize: '14px', color: trend >= 0 ? '#3f8600' : '#cf1322' }}>
+            <span style={{ fontSize: '14px', color: trend >= 0 ? 'rgb(var(--c-positive))' : 'rgb(var(--c-negative))' }}>
                 {trend >= 0 ? '+' : ''}{trend.toFixed(1)}%
             </span>
         );
@@ -72,7 +72,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
                 {icon && (
                     <div style={{
                         fontSize: '32px',
-                        color: '#1890ff',
+                        color: 'rgb(var(--c-accent))',
                         opacity: 0.8
                     }}>
                         {icon}

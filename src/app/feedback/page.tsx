@@ -2,18 +2,41 @@
 
 import { useBrand } from '@/config/brand';
 import { useState, useEffect } from 'react';
-import { Card, Tabs, Rate, Input, Button, message, List, Tag, Empty } from 'antd';
-import { StarOutlined, BulbOutlined } from '@ant-design/icons';
 import { useAuth } from '@/context/AuthContext';
 import { reviewService, ReviewDto, ReviewSubmission } from '@/services/reviewService';
 import { improvementService, ImprovementDto, ImprovementSubmission } from '@/services/improvementService';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { PageHead, TextAreaField } from '@/components/v2student/legacy/kit';
+import { Button, Callout, Card, Chip, SegmentedControl, useToast } from '@/ui/v2';
+import type { ChipTone } from '@/ui/v2/Chip';
 
-const { TextArea } = Input;
-const { TabPane } = Tabs;
+const STATUS_TONE: Record<string, ChipTone> = { APPROVED: 'positive', IMPLEMENTED: 'positive', PENDING: 'caution', UNDER_REVIEW: 'review', REJECTED: 'pen' };
+const statusWord = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace('_', ' ');
 
-export default function FeedbackPage() {
-  const brand = useBrand();
+/** One to five, as a labelled radio group so a keyboard and a screen reader can use it. 44px targets. */
+function RatingField({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+    return (
+        <fieldset>
+            <legend className="mb-1 text-step-0 font-semibold text-ink">Rating</legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Rating out of 5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                    <label key={n} className={`v2-state flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-t-md border px-3 font-serif text-step-1 font-bold focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-focus ${value === n ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line-strong bg-surface-raised text-ink'}`}>
+                        <input type="radio" name="rating" value={n} checked={value === n} onChange={() => onChange(n)} className="v2-sr-only" />
+                        {n}
+                        <span className="v2-sr-only"> {n === 1 ? 'star' : 'stars'}</span>
+                    </label>
+                ))}
+            </div>
+            <p className="mt-1 text-step--1 text-ink-soft">1 is poor, 5 is excellent.</p>
+        </fieldset>
+    );
+}
+
+function FeedbackContent() {
+    const brand = useBrand();
     const { user } = useAuth();
+    const toast = useToast();
+    const [tab, setTab] = useState<'review' | 'improvement'>('review');
     const [loading, setLoading] = useState(false);
 
     // Review state
@@ -35,8 +58,7 @@ export default function FeedbackPage() {
 
     const loadReviews = async () => {
         try {
-            const reviews = await reviewService.getMyReviews();
-            setMyReviews(reviews);
+            setMyReviews(await reviewService.getMyReviews());
         } catch (error) {
             console.error('Error loading reviews:', error);
         }
@@ -44,8 +66,7 @@ export default function FeedbackPage() {
 
     const loadImprovements = async () => {
         try {
-            const improvements = await improvementService.getMyImprovements();
-            setMyImprovements(improvements);
+            setMyImprovements(await improvementService.getMyImprovements());
         } catch (error) {
             console.error('Error loading improvements:', error);
         }
@@ -53,11 +74,11 @@ export default function FeedbackPage() {
 
     const handleSubmitReview = async () => {
         if (rating === 0) {
-            message.error('Please select a rating');
+            toast.push({ tone: 'pen', title: 'Please select a rating' });
             return;
         }
         if (reviewText.length < 10 || reviewText.length > 500) {
-            message.error('Review must be between 10 and 500 characters');
+            toast.push({ tone: 'pen', title: 'Review must be between 10 and 500 characters' });
             return;
         }
 
@@ -65,12 +86,12 @@ export default function FeedbackPage() {
         try {
             const data: ReviewSubmission = { rating, reviewText };
             await reviewService.submitReview(data);
-            message.success('Review submitted successfully! It will be reviewed by our team.');
+            toast.push({ tone: 'positive', title: 'Review submitted', body: 'It will be reviewed by our team.' });
             setRating(0);
             setReviewText('');
             loadReviews();
         } catch (error: any) {
-            message.error(error.message || 'Failed to submit review');
+            toast.push({ tone: 'pen', title: error.message || 'Failed to submit review' });
         } finally {
             setLoading(false);
         }
@@ -78,224 +99,112 @@ export default function FeedbackPage() {
 
     const handleSubmitImprovement = async () => {
         if (improvementText.length < 20 || improvementText.length > 1000) {
-            message.error('Improvement suggestion must be between 20 and 1000 characters');
+            toast.push({ tone: 'pen', title: 'Suggestion must be between 20 and 1000 characters' });
             return;
         }
 
         setLoading(true);
         try {
-            const data: ImprovementSubmission = {
-                improvementText,
-                issueDescription: issueDescription || undefined,
-            };
+            const data: ImprovementSubmission = { improvementText, issueDescription: issueDescription || undefined };
             await improvementService.submitImprovement(data);
-            message.success('Improvement suggestion submitted successfully!');
+            toast.push({ tone: 'positive', title: 'Suggestion submitted' });
             setImprovementText('');
             setIssueDescription('');
             loadImprovements();
         } catch (error) {
-            message.error('Failed to submit improvement suggestion');
+            toast.push({ tone: 'pen', title: 'Failed to submit suggestion' });
         } finally {
             setLoading(false);
         }
     };
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'APPROVED': return 'green';
-            case 'IMPLEMENTED': return 'green';
-            case 'PENDING': return 'gold';
-            case 'UNDER_REVIEW': return 'blue';
-            case 'REJECTED': return 'red';
-            default: return 'default';
-        }
-    };
-
     return (
-        <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-                <div className="mb-8">
-                    <h1 className="text-4xl font-bold text-secondary-900 mb-2">Feedback & Improvements</h1>
-                    <p className="text-secondary-600">Help us improve {brand.name} by sharing your experience and suggestions</p>
+        <div className="mx-auto max-w-[56rem]">
+            <PageHead title="Feedback and ideas" lead={`Help us improve ${brand.name} by sharing your experience and suggestions.`} />
+
+            <SegmentedControl<'review' | 'improvement'>
+                label="Feedback type"
+                value={tab}
+                onChange={setTab}
+                options={[{ value: 'review', label: 'Review' }, { value: 'improvement', label: 'Suggestion' }]}
+                className="mb-6"
+            />
+
+            {tab === 'review' ? (
+                <div className="flex flex-col gap-8">
+                    <Card className="flex flex-col gap-4 p-5">
+                        <h2 className="font-serif text-step-2 font-bold text-ink">Rate your experience</h2>
+                        <RatingField value={rating} onChange={setRating} />
+                        <TextAreaField label={`Your review (${reviewText.length}/500)`} value={reviewText} onChange={(e) => setReviewText(e.target.value)} maxLength={500} rows={5} placeholder={`Share your experience with ${brand.name}. What helped you improve?`} />
+                        <div><Button size="lg" loading={loading} loadingLabel="Submitting" onClick={handleSubmitReview}>Submit review</Button></div>
+                    </Card>
+
+                    <section aria-labelledby="mine-h">
+                        <h2 id="mine-h" className="mb-3 font-serif text-step-2 font-bold text-ink">My reviews</h2>
+                        {myReviews.length === 0 ? (
+                            <p className="text-step-0 text-ink-soft">No reviews yet.</p>
+                        ) : (
+                            <ul className="flex flex-col gap-3">
+                                {myReviews.map((review) => (
+                                    <li key={review.id}>
+                                        <Card className="flex flex-col gap-2">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <p className="font-serif text-step-1 font-bold tabular-nums text-ink">{review.rating}/5<span className="v2-sr-only"> stars</span></p>
+                                                <Chip tone={STATUS_TONE[review.status] ?? 'neutral'}>{statusWord(review.status)}</Chip>
+                                            </div>
+                                            <p className="text-step-0 text-ink [overflow-wrap:anywhere]">{review.reviewText}</p>
+                                            <p className="text-step--1 text-ink-soft">Submitted {new Date(review.createdAt).toLocaleDateString()}</p>
+                                        </Card>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
                 </div>
+            ) : (
+                <div className="flex flex-col gap-8">
+                    <Card className="flex flex-col gap-4 p-5">
+                        <h2 className="font-serif text-step-2 font-bold text-ink">Share your ideas</h2>
+                        <TextAreaField label={`Improvement suggestion (${improvementText.length}/1000)`} value={improvementText} onChange={(e) => setImprovementText(e.target.value)} maxLength={1000} rows={6} placeholder={`How can we improve ${brand.name}? What would you like to see?`} />
+                        <TextAreaField label={`Issues faced, optional (${issueDescription.length}/1000)`} value={issueDescription} onChange={(e) => setIssueDescription(e.target.value)} maxLength={1000} rows={4} placeholder="Describe any specific issues or bugs you have run into." />
+                        <div><Button size="lg" loading={loading} loadingLabel="Submitting" onClick={handleSubmitImprovement}>Submit suggestion</Button></div>
+                    </Card>
 
-                <Card>
-                    <Tabs defaultActiveKey="review" size="large">
-                        {/* Review Tab */}
-                        <TabPane
-                            tab={
-                                <span>
-                                    <StarOutlined />
-                                    Submit Review
-                                </span>
-                            }
-                            key="review"
-                        >
-                            <div className="space-y-6">
-                                {/* Review Form */}
-                                <div className="bg-gradient-to-br from-primary-50 to-blue-50 p-6 rounded-lg border border-primary-100">
-                                    <h3 className="text-xl font-semibold text-secondary-900 mb-4">Rate Your Experience</h3>
-
-                                    <div className="mb-4">
-                                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                                            Rating
-                                        </label>
-                                        <Rate
-                                            value={rating}
-                                            onChange={setRating}
-                                            style={{ fontSize: 32 }}
-                                            className="text-primary-600"
-                                        />
-                                    </div>
-
-                                    <div className="mb-4">
-                                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                                            Your Review ({reviewText.length}/500)
-                                        </label>
-                                        <TextArea
-                                            value={reviewText}
-                                            onChange={(e) => setReviewText(e.target.value)}
-                                            placeholder={`Share your experience with ${brand.name}... What do you like? What helped you improve?`}
-                                            rows={5}
-                                            maxLength={500}
-                                            showCount
-                                        />
-                                    </div>
-
-                                    <Button
-                                        type="primary"
-                                        size="large"
-                                        onClick={handleSubmitReview}
-                                        loading={loading}
-                                        className="bg-primary-600 hover:bg-primary-700"
-                                    >
-                                        Submit Review
-                                    </Button>
-                                </div>
-
-                                {/* My Reviews */}
-                                <div>
-                                    <h3 className="text-lg font-semibold text-secondary-900 mb-4">My Reviews</h3>
-                                    {myReviews.length === 0 ? (
-                                        <Empty description="No reviews yet" />
-                                    ) : (
-                                        <List
-                                            dataSource={myReviews}
-                                            renderItem={(review) => (
-                                                <List.Item>
-                                                    <Card className="w-full">
-                                                        <div className="flex justify-between items-start mb-2">
-                                                            <Rate disabled value={review.rating} className="text-sm" />
-                                                            <Tag color={getStatusColor(review.status)}>{review.status}</Tag>
-                                                        </div>
-                                                        <p className="text-secondary-600">{review.reviewText}</p>
-                                                        <p className="text-xs text-secondary-400 mt-2">
-                                                            Submitted {new Date(review.createdAt).toLocaleDateString()}
-                                                        </p>
-                                                    </Card>
-                                                </List.Item>
-                                            )}
-                                        />
-                                    )}
-                                </div>
-                            </div>
-                        </TabPane>
-
-                        {/* Improvement Tab */}
-                        <TabPane
-                            tab={
-                                <span>
-                                    <BulbOutlined />
-                                    Suggest Improvements
-                                </span>
-                            }
-                            key="improvement"
-                        >
-                            <div className="space-y-6">
-                                {/* Improvement Form */}
-                                <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-6 rounded-lg border border-green-100">
-                                    <h3 className="text-xl font-semibold text-secondary-900 mb-4">Share Your Ideas</h3>
-
-                                    <div className="mb-4">
-                                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                                            Improvement Suggestion ({improvementText.length}/1000)
-                                        </label>
-                                        <TextArea
-                                            value={improvementText}
-                                            onChange={(e) => setImprovementText(e.target.value)}
-                                            placeholder={`How can we improve ${brand.name}? What features would you like to see?`}
-                                            rows={6}
-                                            maxLength={1000}
-                                            showCount
-                                        />
-                                    </div>
-
-                                    <div className="mb-4">
-                                        <label className="block text-sm font-medium text-secondary-700 mb-2">
-                                            Issues Faced (Optional) ({issueDescription.length}/1000)
-                                        </label>
-                                        <TextArea
-                                            value={issueDescription}
-                                            onChange={(e) => setIssueDescription(e.target.value)}
-                                            placeholder="Describe any specific issues or bugs you've encountered..."
-                                            rows={4}
-                                            maxLength={1000}
-                                            showCount
-                                        />
-                                    </div>
-
-                                    <Button
-                                        type="primary"
-                                        size="large"
-                                        onClick={handleSubmitImprovement}
-                                        loading={loading}
-                                        className="bg-green-600 hover:bg-green-700"
-                                    >
-                                        Submit Suggestion
-                                    </Button>
-                                </div>
-
-                                {/* My Improvements */}
-                                <div>
-                                    <h3 className="text-lg font-semibold text-secondary-900 mb-4">My Suggestions</h3>
-                                    {myImprovements.length === 0 ? (
-                                        <Empty description="No suggestions yet" />
-                                    ) : (
-                                        <List
-                                            dataSource={myImprovements}
-                                            renderItem={(improvement) => (
-                                                <List.Item>
-                                                    <Card className="w-full">
-                                                        <div className="flex justify-between items-start mb-2">
-                                                            <Tag color={getStatusColor(improvement.status)}>{improvement.status}</Tag>
-                                                        </div>
-                                                        <p className="text-secondary-600 mb-2">{improvement.improvementText}</p>
-                                                        {improvement.issueDescription && (
-                                                            <div className="bg-gray-50 p-3 rounded mt-2">
-                                                                <p className="text-xs font-medium text-secondary-700 mb-1">Issues:</p>
-                                                                <p className="text-sm text-secondary-600">{improvement.issueDescription}</p>
-                                                            </div>
-                                                        )}
-                                                        {improvement.adminNotes && (
-                                                            <div className="bg-blue-50 p-3 rounded mt-2">
-                                                                <p className="text-xs font-medium text-blue-700 mb-1">Admin Response:</p>
-                                                                <p className="text-sm text-blue-600">{improvement.adminNotes}</p>
-                                                            </div>
-                                                        )}
-                                                        <p className="text-xs text-secondary-400 mt-2">
-                                                            Submitted {new Date(improvement.createdAt).toLocaleDateString()}
-                                                        </p>
-                                                    </Card>
-                                                </List.Item>
-                                            )}
-                                        />
-                                    )}
-                                </div>
-                            </div>
-                        </TabPane>
-                    </Tabs>
-                </Card>
-            </div>
+                    <section aria-labelledby="mine-h">
+                        <h2 id="mine-h" className="mb-3 font-serif text-step-2 font-bold text-ink">My suggestions</h2>
+                        {myImprovements.length === 0 ? (
+                            <p className="text-step-0 text-ink-soft">No suggestions yet.</p>
+                        ) : (
+                            <ul className="flex flex-col gap-3">
+                                {myImprovements.map((improvement) => (
+                                    <li key={improvement.id}>
+                                        <Card className="flex flex-col gap-2">
+                                            <div><Chip tone={STATUS_TONE[improvement.status] ?? 'neutral'}>{statusWord(improvement.status)}</Chip></div>
+                                            <p className="text-step-0 text-ink [overflow-wrap:anywhere]">{improvement.improvementText}</p>
+                                            {improvement.issueDescription ? (
+                                                <div className="rounded-t-md bg-surface-sunken p-3">
+                                                    <p className="text-step--1 font-semibold text-ink">Issues</p>
+                                                    <p className="text-step-0 text-ink-soft [overflow-wrap:anywhere]">{improvement.issueDescription}</p>
+                                                </div>
+                                            ) : null}
+                                            {improvement.adminNotes ? <Callout tone="info" title="Response from the team">{improvement.adminNotes}</Callout> : null}
+                                            <p className="text-step--1 text-ink-soft">Submitted {new Date(improvement.createdAt).toLocaleDateString()}</p>
+                                        </Card>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                </div>
+            )}
         </div>
+    );
+}
+
+export default function FeedbackPage() {
+    return (
+        <StudentPage>
+            <FeedbackContent />
+        </StudentPage>
     );
 }

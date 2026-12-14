@@ -152,8 +152,8 @@ const GeographyTab: React.FC = () => {
                         data={topCountriesByUsers}
                         xKey="country"
                         bars={[
-                            { dataKey: 'users', name: 'Total Users', color: '#1890ff' },
-                            { dataKey: 'activeUsers', name: 'Active Users', color: '#52c41a' }
+                            { dataKey: 'users', name: 'Total Users', color: 'rgb(var(--c-accent))' },
+                            { dataKey: 'activeUsers', name: 'Active Users', color: 'rgb(var(--c-positive))' }
                         ]}
                         height={400}
                         layout="vertical"

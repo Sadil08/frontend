@@ -40,7 +40,7 @@ const ExtractionsTab: React.FC = () => {
 
     if (!extractionStats) {
         return (
-            <div style={{ textAlign: 'center', padding: '50px', color: '#8c8c8c' }}>
+            <div style={{ textAlign: 'center', padding: '50px', color: 'rgb(var(--c-ink-soft))' }}>
                 No extraction data available
             </div>
         );
@@ -100,7 +100,7 @@ const ExtractionsTab: React.FC = () => {
                     <MetricCard
                         title="Users Hit Limit"
                         value={extractionStats.usersHitLimit}
-                        valueStyle={{ color: '#f5222d' }}
+                        valueStyle={{ color: 'rgb(var(--c-negative))' }}
                     />
                 </Col>
             </Row>
@@ -140,7 +140,7 @@ const ExtractionsTab: React.FC = () => {
                         data={topUsersByExtractions}
                         xKey="user"
                         bars={[
-                            { dataKey: 'extractions', name: 'Extractions', color: '#1890ff' }
+                            { dataKey: 'extractions', name: 'Extractions', color: 'rgb(var(--c-accent))' }
                         ]}
                         height={400}
                         layout="vertical"
@@ -151,7 +151,7 @@ const ExtractionsTab: React.FC = () => {
                         title="Limit Utilization"
                         data={limitUtilization}
                         height={400}
-                        colors={['#52c41a', '#f5222d']}
+                        colors={['rgb(var(--c-positive))', 'rgb(var(--c-negative))']}
                     />
                 </Col>
             </Row>
@@ -161,9 +161,9 @@ const ExtractionsTab: React.FC = () => {
                 <Col xs={24}>
                     <div style={{
                         padding: '16px',
-                        background: '#f0f2f5',
+                        background: 'rgb(var(--c-surface-sunken))',
                         borderRadius: '4px',
-                        color: '#8c8c8c'
+                        color: 'rgb(var(--c-ink-soft))'
                     }}>
                         <p style={{ margin: 0 }}>
                             <strong>Note:</strong> Cost estimation is based on ${costPerExtraction} per extraction.

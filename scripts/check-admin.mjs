@@ -178,7 +178,7 @@ const click = (text, scope = 'document') => evalJs(`(() => { const b = [...${sco
 try {
   await send('Page.enable');
   await send('Runtime.enable');
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('token', 'admin'); } catch (e) {}` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('token', 'admin'); localStorage.setItem('edify.theme', 'auto'); } catch (e) {}` });
   await api('/__mock/reset', 'POST');
   const all = (await api('/api/admin/ops/jobs?size=100')).content;
   const failedJob = all.find((j) => j.state === 'FAILED' && j.kind === 'MARKING');
@@ -273,7 +273,7 @@ try {
   const r403 = await fetch(`${mock}/api/admin/ops/queue-health`, { headers: { Authorization: 'Bearer student' } });
   const r401 = await fetch(`${mock}/api/admin/ops/queue-health`);
   report(r403.status === 403 && r401.status === 401, `mock contract: 403 for non-admin, 401 without login (${r403.status}/${r401.status})`);
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('token', 'student'); } catch (e) {}` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('token', 'student'); localStorage.setItem('edify.theme', 'auto'); } catch (e) {}` });
   await send('Page.navigate', { url: base + '/admin/jobs?ui=v2' });
   await sleep(5000);
   const loc = await evalJs('location.pathname');

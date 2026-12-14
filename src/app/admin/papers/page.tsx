@@ -147,7 +147,7 @@ export default function PaperManagementPage() {
                 {bundleIds.map(id => {
                     const bundle = bundles.find(b => b.id === id);
                     return (
-                        <Tag key={id} className="rounded-full bg-blue-50 text-blue-700 border-blue-200">
+                        <Tag key={id} className="rounded-full bg-accent-soft text-accent-strong border-line-strong">
                             {bundle ? bundle.name : `Bundle #${id}`}
                         </Tag>
                     );
@@ -168,7 +168,7 @@ export default function PaperManagementPage() {
             dataIndex: 'name',
             key: 'name',
             width: 200,
-            render: (text: string) => <span className="font-medium text-gray-900">{text}</span>
+            render: (text: string) => <span className="font-medium text-ink">{text}</span>
         },
         {
             title: 'Type',
@@ -193,7 +193,7 @@ export default function PaperManagementPage() {
             key: 'questions',
             width: 100,
             render: (_: any, record: AdminPaperDto) => (
-                <div className="flex items-center gap-1 text-gray-600">
+                <div className="flex items-center gap-1 text-ink-soft">
                     <span className="font-medium">{record.questions.length}</span>
                 </div>
             )
@@ -240,7 +240,7 @@ export default function PaperManagementPage() {
                     icon={<EditOutlined />}
                     onClick={() => handleEditQuestions(record)}
                     size="small"
-                    className="text-primary-600 hover:text-primary-800"
+                    className="text-accent hover:text-accent-strong"
                 >
                     Questions
                 </Button>
@@ -249,20 +249,20 @@ export default function PaperManagementPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="bg-surface flex flex-col">
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 animate-slide-up">
                     <div>
-                        <h1 className="text-3xl font-bold text-secondary-900">Paper Management</h1>
-                        <p className="text-secondary-600 mt-1 text-lg">Manage papers and view statistics</p>
+                        <h1 className="text-3xl font-bold text-ink">Paper Management</h1>
+                        <p className="text-ink-soft mt-1 text-lg">Manage papers and view statistics</p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                         <Button
                             icon={<CloudUploadOutlined />}
                             onClick={() => router.push('/admin/batch-import')}
                             size="large"
-                            className="border-indigo-300 text-indigo-600 hover:border-indigo-500 hover:text-indigo-700"
+                            className="border-accent text-accent hover:border-accent hover:text-accent-strong"
                         >
                             Batch Import (AI)
                         </Button>
@@ -271,7 +271,7 @@ export default function PaperManagementPage() {
                             icon={<PlusOutlined />}
                             onClick={handleAdd}
                             size="large"
-                            className="bg-primary-600 hover:bg-primary-700 border-none shadow-md"
+                            className="bg-accent hover:bg-accent-strong border-none shadow-md"
                         >
                             Add Paper
                         </Button>
@@ -280,38 +280,38 @@ export default function PaperManagementPage() {
 
                 {/* Summary Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div className="bg-surface-raised p-6 rounded-xl shadow-sm border border-line hover:shadow-md transition-shadow">
                         <Statistic
-                            title={<span className="text-gray-500 font-medium">Total Papers</span>}
+                            title={<span className="text-ink-faint font-medium">Total Papers</span>}
                             value={stats?.totalPapers ?? totalPapers}
-                            valueStyle={{ color: '#2563eb', fontWeight: 'bold', fontSize: '2rem' }}
+                            valueStyle={{ color: 'rgb(var(--c-accent))', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div className="bg-surface-raised p-6 rounded-xl shadow-sm border border-line hover:shadow-md transition-shadow">
                         <Statistic
-                            title={<span className="text-gray-500 font-medium">Total Questions</span>}
+                            title={<span className="text-ink-faint font-medium">Total Questions</span>}
                             value={stats?.totalQuestions ?? 0}
-                            valueStyle={{ color: '#16a34a', fontWeight: 'bold', fontSize: '2rem' }}
+                            valueStyle={{ color: 'rgb(var(--c-positive))', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div className="bg-surface-raised p-6 rounded-xl shadow-sm border border-line hover:shadow-md transition-shadow">
                         <Statistic
-                            title={<span className="text-gray-500 font-medium">Total Attempts</span>}
+                            title={<span className="text-ink-faint font-medium">Total Attempts</span>}
                             value={stats?.totalAttempts ?? 0}
-                            valueStyle={{ color: '#9333ea', fontWeight: 'bold', fontSize: '2rem' }}
+                            valueStyle={{ color: 'rgb(var(--c-ink))', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
-                    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div className="bg-surface-raised p-6 rounded-xl shadow-sm border border-line hover:shadow-md transition-shadow">
                         <Statistic
-                            title={<span className="text-gray-500 font-medium">Total Users</span>}
+                            title={<span className="text-ink-faint font-medium">Total Users</span>}
                             value={stats?.totalUsers ?? 0}
-                            valueStyle={{ color: '#ea580c', fontWeight: 'bold', fontSize: '2rem' }}
+                            valueStyle={{ color: 'rgb(var(--c-caution))', fontWeight: 'bold', fontSize: '2rem' }}
                         />
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                    <div className="p-4 border-b border-gray-100">
+                <div className="bg-surface-raised rounded-xl shadow-sm border border-line overflow-hidden animate-slide-up" style={{ animationDelay: '0.2s' }}>
+                    <div className="p-4 border-b border-line">
                         <Input.Search
                             placeholder="Search papers by name..."
                             allowClear
@@ -331,7 +331,7 @@ export default function PaperManagementPage() {
                         pagination={false}
                     />
                     {totalPapers > pageSize && (
-                        <div className="flex justify-end px-6 py-4 border-t border-gray-100">
+                        <div className="flex justify-end px-6 py-4 border-t border-line">
                             <Pagination
                                 current={currentPage}
                                 total={totalPapers}
@@ -345,13 +345,13 @@ export default function PaperManagementPage() {
                 </div>
 
                 <Modal
-                    title={<span className="text-xl font-bold text-gray-900">{editingId ? 'Edit Paper' : 'Add Paper'}</span>}
+                    title={<span className="text-xl font-bold text-ink">{editingId ? 'Edit Paper' : 'Add Paper'}</span>}
                     open={isModalOpen}
                     onCancel={() => setIsModalOpen(false)}
                     onOk={() => form.submit()}
                     width={600}
                     okText={editingId ? 'Update' : 'Create'}
-                    okButtonProps={{ className: "bg-primary-600 hover:bg-primary-700" }}
+                    okButtonProps={{ className: "bg-accent hover:bg-accent-strong" }}
                     centered
                     className="rounded-xl overflow-hidden"
                 >

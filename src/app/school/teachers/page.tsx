@@ -73,7 +73,7 @@ export default function SchoolTeachersPage() {
   return (
     <div className="max-w-6xl mx-auto p-6">
       <div className="flex items-center justify-between mb-4">
-        <Title level={3} className="!mb-0">Teachers</Title>
+        <Title level={1} className="!mb-0 !text-2xl">Teachers</Title>
         <Button type="primary" icon={<MailOutlined />} onClick={() => setOpen(true)}>Invite teacher</Button>
       </div>
       <Paragraph type="secondary">

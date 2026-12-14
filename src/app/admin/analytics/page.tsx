@@ -21,7 +21,7 @@ export default function AnalyticsDashboard() {
     const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState('overview');
+    const [activeTab, setActiveTab] = useState('users');
 
     // Default date range: Last 30 days
     const [dateRange, setDateRange] = useState({
@@ -78,7 +78,7 @@ export default function AnalyticsDashboard() {
     };
 
     return (
-        <div style={{ padding: '24px', background: '#f0f2f5', minHeight: 'calc(100vh - 64px)' }}>
+        <div>
             {/* Page Header */}
             <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
@@ -86,7 +86,7 @@ export default function AnalyticsDashboard() {
                         <BarChartOutlined style={{ marginRight: '8px' }} />
                         Analytics Dashboard
                     </h1>
-                    <p style={{ color: '#8c8c8c', marginTop: '8px', marginBottom: 0 }}>
+                    <p style={{ color: 'rgb(var(--c-ink-soft))', marginTop: '8px', marginBottom: 0 }}>
                         Comprehensive insights into your platform performance
                     </p>
                 </div>
@@ -115,7 +115,7 @@ export default function AnalyticsDashboard() {
                         precision={2}
                         icon={MetricIcons.Revenue}
                         loading={loading}
-                        valueStyle={{ color: '#3f8600' }}
+                        valueStyle={{ color: 'rgb(var(--c-positive))' }}
                     />
                 </Col>
                 <Col xs={24} sm={12} lg={6}>

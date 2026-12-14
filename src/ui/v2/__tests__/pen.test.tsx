@@ -120,6 +120,19 @@ describe('accessible labels', () => {
   });
 });
 
+describe('Circle clearance (landing example)', () => {
+  it('encloses only the (x + 2) factor: the fixture splits the text around it and the ring keeps a side margin', async () => {
+    const { MARKED_EXAMPLE } = await import('@/content/markedExample');
+    const l3 = MARKED_EXAMPLE.lines.find((l) => l.circle)!;
+    expect(l3.circle!.circled).toBe('(x + 2)');
+    expect(l3.circle!.before.endsWith(')')).toBe(true); // the closing bracket the ring used to hit
+    const { container } = render(<Circle label="x">(x + 2)</Circle>);
+    const box = container.firstElementChild as HTMLElement;
+    expect(box.className).toMatch(/\bmx-2\b/);
+    expect(container.querySelector('svg')!.getAttribute('class')).toContain('-inset-1 ');
+  });
+});
+
 describe('draw-on animation', () => {
   it('only marks asked to draw get the draw class', () => {
     const { container, rerender } = render(<MarkGlyph kind="tick" />);

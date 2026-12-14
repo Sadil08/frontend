@@ -36,8 +36,8 @@
   --c-paper: 255 254 249;
 
   /* type scale (fluid-ish, mobile first) */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Source Serif 4', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --step--1: 0.8125rem;
   --step-0: 1rem;
@@ -73,7 +73,7 @@
 }
 
 /*
- * UI v2 (examiner's pen). Applies only when the ui=v2 flag has set data-ui="v2" on <html>; the theme bootstrap
+ * UI v2 (examiner's pen). Applies when the (default-on) ui flag has set data-ui="v2" on <html>; the theme bootstrap
  * (src/ui/v2/bootstrap.ts) sets data-theme to "day" (paper) or "night" (blackboard). The values below are the
  * semantic layer from product/design/UI-PLAN.md section 6 and are checked pair by pair by
  * src/ui/v2/__tests__/contrast.test.ts, which parses THIS file. Do not hand-tune one mode: change the plan,

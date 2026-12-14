@@ -1,77 +1,79 @@
 "use client";
 
 import React, { Suspense, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Card, Form, Input, Button, message, Typography } from 'antd';
-import { LockOutlined, MailOutlined, NumberOutlined } from '@ant-design/icons';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { resetPassword, login as apiLogin } from '@/services/authService';
 import { useAuth } from '@/context/AuthContext';
 import { roleHome } from '@/utils/roles';
-
-const { Title, Paragraph } = Typography;
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy } from '@/components/v2student/legacy/kit';
+import { Button, Callout, Card, useToast } from '@/ui/v2';
+import { Input } from '@/ui/v2/Input';
 
 function SetPasswordInner() {
   const router = useRouter();
   const params = useSearchParams();
+  const toast = useToast();
   const { login: setAuth } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [form] = Form.useForm<{ email: string; otp: string; password: string }>();
+  const [email, setEmail] = useState(params.get('email') || '');
+  const [otp, setOtp] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [errs, setErrs] = useState<{ email?: string; otp?: string; password?: string }>({});
 
-  const onFinish = async (values: { email: string; otp: string; password: string }) => {
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: typeof errs = {};
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = 'Enter your email.';
+    if (!otp.trim()) next.otp = 'Enter the code from your email.';
+    if (password.length < 8) next.password = 'At least 8 characters.';
+    setErrs(next);
+    if (next.email || next.otp || next.password) return;
+    setError(null);
     setLoading(true);
     try {
       // Use the emailed OTP to set the password...
-      await resetPassword(values.email, values.otp, values.password);
+      await resetPassword(email.trim(), otp.trim(), password);
       // ...then sign in straight away for a seamless activation.
-      const jwt = await apiLogin(values.email, values.password);
+      const jwt = await apiLogin(email.trim(), password);
       const authUser = await setAuth(jwt.token);
-      message.success('Account activated — welcome!');
+      toast.push({ tone: 'positive', title: 'Account activated, welcome' });
       router.push(roleHome(authUser?.role));
     } catch {
-      message.error('Could not activate. Check your email and OTP (it may have expired).');
+      setError('Could not activate. Check your email and code (it may have expired).');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-gray-50 py-12 px-4">
-      <div className="max-w-md w-full">
-        <Title level={3} className="text-center">Activate your account</Title>
-        <Paragraph type="secondary" className="text-center">
-          Enter the one-time code from your email and choose a password. This is for first-time
-          sign-in (school admins &amp; teachers) or after a password reset.
-        </Paragraph>
-        <Card className="shadow-lg rounded-2xl">
-          <Form form={form} layout="vertical" size="large" onFinish={onFinish}
-            initialValues={{ email: params.get('email') || '' }}>
-            <Form.Item name="email" rules={[{ required: true, type: 'email', message: 'Enter your email' }]}>
-              <Input prefix={<MailOutlined />} placeholder="Email address" />
-            </Form.Item>
-            <Form.Item name="otp" rules={[{ required: true, message: 'Enter the code from your email' }]}>
-              <Input prefix={<NumberOutlined />} placeholder="One-time code (OTP)" />
-            </Form.Item>
-            <Form.Item name="password" rules={[{ required: true, min: 8, message: 'At least 8 characters' }]}>
-              <Input.Password prefix={<LockOutlined />} placeholder="Choose a password" />
-            </Form.Item>
-            <Form.Item>
-              <Button type="primary" htmlType="submit" loading={loading} block>Activate &amp; sign in</Button>
-            </Form.Item>
-          </Form>
-          <div className="text-center">
-            <Link href="/forgot-password" className="text-sm text-primary-600">Need a new code?</Link>
-          </div>
-        </Card>
-      </div>
+    <div className="py-4">
+      <h1 className="font-serif text-step-3 font-bold text-ink">Activate your account</h1>
+      <p className="mb-6 mt-1 text-step-0 text-ink-soft">
+        Enter the one-time code from your email and choose a password. This is for first-time sign-in (school admins and teachers) or after a password reset.
+      </p>
+      <Card className="flex flex-col gap-4 p-5">
+        {error ? <Callout tone="pen" title="Could not activate">{error}</Callout> : null}
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <Input label="Email address" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errs.email} />
+          <Input label="One-time code" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} error={errs.otp} />
+          <Input label="Choose a password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} hint="At least 8 characters." />
+          <Button type="submit" size="lg" loading={loading} loadingLabel="Activating">Activate and sign in</Button>
+        </form>
+        <Link href="/forgot-password" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-sm text-step-0 font-semibold text-accent underline" data-inline-link>Need a new code?</Link>
+      </Card>
     </div>
   );
 }
 
 export default function SetPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center">Loading…</div>}>
-      <SetPasswordInner />
-    </Suspense>
+    <StudentPage access="any" width="narrow">
+      <Suspense fallback={<Busy />}>
+        <SetPasswordInner />
+      </Suspense>
+    </StudentPage>
   );
 }

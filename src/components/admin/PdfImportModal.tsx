@@ -199,9 +199,9 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
             width: 50,
             render: (num: number, record: ParsedQuestion) => (
                 <div className="text-center">
-                    <span className="font-semibold text-gray-500">Q{num}</span>
+                    <span className="font-semibold text-ink-faint">Q{num}</span>
                     {record.startPage && (
-                        <div className="text-[10px] text-gray-400">p.{record.startPage}</div>
+                        <div className="text-[10px] text-ink-faint">p.{record.startPage}</div>
                     )}
                 </div>
             )
@@ -230,10 +230,10 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                     />
                 ) : (
                     <div
-                        className="cursor-pointer hover:bg-blue-50 rounded p-1 -m-1 transition-colors"
+                        className="cursor-pointer hover:bg-accent-soft rounded p-1 -m-1 transition-colors"
                         onClick={() => { setEditingKey(index); setEditingField('text'); }}
                     >
-                        <span className="text-sm whitespace-pre-wrap">{text || <span className="text-gray-400 italic">Click to edit...</span>}</span>
+                        <span className="text-sm whitespace-pre-wrap">{text || <span className="text-ink-faint italic">Click to edit...</span>}</span>
                     </div>
                 )
             )
@@ -279,13 +279,13 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                         <div className="space-y-1">
                             {record.options.map((opt, oi) => (
                                 <div key={oi} className="flex items-center gap-1 text-xs">
-                                    <span className={`font-medium ${opt.isCorrect ? 'text-green-600' : 'text-gray-500'}`}>
+                                    <span className={`font-medium ${opt.isCorrect ? 'text-positive' : 'text-ink-faint'}`}>
                                         {String.fromCharCode(65 + oi)}.
                                     </span>
-                                    <span className={opt.isCorrect ? 'text-green-600 font-medium' : ''}>
+                                    <span className={opt.isCorrect ? 'text-positive font-medium' : ''}>
                                         {opt.text}
                                     </span>
-                                    {opt.isCorrect && <CheckCircleOutlined className="text-green-500 text-xs" />}
+                                    {opt.isCorrect && <CheckCircleOutlined className="text-positive text-xs" />}
                                 </div>
                             ))}
                         </div>
@@ -305,11 +305,11 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                         />
                     ) : (
                         <div
-                            className="cursor-pointer hover:bg-blue-50 rounded p-1 -m-1 transition-colors"
+                            className="cursor-pointer hover:bg-accent-soft rounded p-1 -m-1 transition-colors"
                             onClick={() => { setEditingKey(index); setEditingField('modelAnswer'); }}
                         >
-                            <span className="text-xs text-gray-600 whitespace-pre-wrap line-clamp-3">
-                                {record.modelAnswer || <span className="text-gray-400 italic">Click to add answer...</span>}
+                            <span className="text-xs text-ink-soft whitespace-pre-wrap line-clamp-3">
+                                {record.modelAnswer || <span className="text-ink-faint italic">Click to add answer...</span>}
                             </span>
                         </div>
                     )
@@ -337,7 +337,7 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
         <Modal
             title={
                 <div className="flex items-center gap-2">
-                    <FilePdfOutlined className="text-red-500" />
+                    <FilePdfOutlined className="text-negative" />
                     <span>Import Questions from PDF</span>
                 </div>
             }
@@ -363,8 +363,8 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                 <div className="space-y-4">
                     {/* Question Paper Upload */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Question Paper PDF <span className="text-red-500">*</span>
+                        <label className="block text-sm font-medium text-ink-soft mb-1">
+                            Question Paper PDF <span className="text-negative">*</span>
                         </label>
                         <Upload
                             accept=".pdf"
@@ -389,8 +389,8 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
 
                     {/* Answer Paper Upload */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Answer / Mark Scheme PDF <span className="text-gray-400">(optional)</span>
+                        <label className="block text-sm font-medium text-ink-soft mb-1">
+                            Answer / Mark Scheme PDF <span className="text-ink-faint">(optional)</span>
                         </label>
                         <Upload
                             accept=".pdf"
@@ -416,7 +416,7 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                     {/* Context Options */}
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                            <label className="block text-sm font-medium text-ink-soft mb-1">Subject</label>
                             <Select
                                 placeholder="Select subject"
                                 allowClear
@@ -432,7 +432,7 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                             </Select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Paper Type</label>
+                            <label className="block text-sm font-medium text-ink-soft mb-1">Paper Type</label>
                             <Select
                                 value={selectedPaperType}
                                 onChange={setSelectedPaperType}
@@ -447,7 +447,7 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Lesson (Optional)</label>
+                            <label className="block text-sm font-medium text-ink-soft mb-1">Lesson (Optional)</label>
                             <Select
                                 placeholder="Select lesson"
                                 allowClear
@@ -463,7 +463,7 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                             </Select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Default Marks</label>
+                            <label className="block text-sm font-medium text-ink-soft mb-1">Default Marks</label>
                             <InputNumber
                                 min={1}
                                 value={defaultMarks}
@@ -492,8 +492,8 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                 <div className="flex flex-col items-center justify-center py-12 space-y-4">
                     <Spin size="large" />
                     <div className="text-center">
-                        <p className="text-lg font-medium text-gray-700">Processing PDFs with AI...</p>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-lg font-medium text-ink-soft">Processing PDFs with AI...</p>
+                        <p className="text-sm text-ink-faint mt-1">
                             Gemini is reading your paper and extracting questions.
                             <br />This may take 15-30 seconds depending on the paper length.
                         </p>
@@ -514,10 +514,10 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
 
                     <div className="flex items-center justify-between">
                         <div>
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-ink-soft">
                                 {parsedQuestions.length} questions extracted
                             </span>
-                            <span className="text-xs text-gray-400 ml-2">
+                            <span className="text-xs text-ink-faint ml-2">
                                 (Click any cell to edit • Click type tag to toggle MCQ/Essay)
                             </span>
                         </div>
@@ -539,11 +539,11 @@ export const PdfImportModal: React.FC<PdfImportModalProps> = ({
                     />
 
                     <div className="flex justify-between pt-4 border-t">
-                        <span className="text-sm text-gray-500 self-center">
+                        <span className="text-sm text-ink-faint self-center">
                             Total: {parsedQuestions.length} questions •
                             {parsedQuestions.reduce((sum, q) => sum + (q.marks || defaultMarks), 0)} marks
                             {questionImageUrls.length > 0 && (
-                                <span className="text-green-600 ml-1">• {questionImageUrls.length} question images</span>
+                                <span className="text-positive ml-1">• {questionImageUrls.length} question images</span>
                             )}
                         </span>
                         <Space>

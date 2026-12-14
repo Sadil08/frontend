@@ -33,7 +33,7 @@ export default function CreditChip() {
   if (!isStudent || credits === null) return null;
   return (
     <Link
-      href="/start"
+      href="/wallet"
       data-testid="credit-chip"
       className={`inline-flex min-h-[2.75rem] items-center rounded-t-pill border px-t-xs text-step--1 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
         credits > 0 ? 'border-line-strong bg-surface-sunken text-ink' : 'border-caution bg-caution-soft text-ink'
