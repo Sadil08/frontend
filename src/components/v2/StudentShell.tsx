@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { AccountMenu } from '@/ui/v2/AccountMenu';
 import { AppShell, type NavItem } from '@/ui/v2/AppShell';
 import { Button } from '@/ui/v2/Button';
+import { ToastProvider } from '@/ui/v2/Toast';
 
 const STUDENT_ROLES = ['STUDENT', 'SCHOOL_STUDENT'];
 
@@ -46,7 +47,10 @@ export default function StudentShell({ children }: { children: ReactNode }) {
     );
   }
 
+  // ToastProvider: the result screen's "added to your notebook" toast (and any other v2 screen that toasts) needs it;
+  // without it the page crashed with "useToast must be used inside <ToastProvider>" as soon as the why-panel rendered.
   return (
+    <ToastProvider>
     <AppShell
       brandName={brand.name}
       items={studentNav(pathname)}
@@ -71,5 +75,6 @@ export default function StudentShell({ children }: { children: ReactNode }) {
     >
       {children}
     </AppShell>
+    </ToastProvider>
   );
 }
