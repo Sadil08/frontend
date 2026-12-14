@@ -9,7 +9,7 @@ const MAX_TILT = 5; // degrees: enough to read as depth, small enough to keep th
  * The hero's marked paper as a sheet lying on a small stack. It leans towards the mouse; on touch screens, and with
  * reduced motion (OS or account setting), it keeps one still pose. CSS 3D only: no library, no canvas.
  */
-export default function HeroStage({ children }: { children: ReactNode }) {
+export default function HeroStage({ children, chips }: { children: ReactNode; chips?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
 
   const lean = (x: number, y: number) => {
@@ -35,6 +35,12 @@ export default function HeroStage({ children }: { children: ReactNode }) {
         <span className="hero3d-sheet hero3d-sheet-back" aria-hidden="true" />
         <span className="hero3d-sheet hero3d-sheet-mid" aria-hidden="true" />
         <div className="hero3d-face">{children}</div>
+        {chips ? (
+          <>
+            <span className="hero3d-chip hero3d-chip-a text-positive" aria-hidden="true">+1 method</span>
+            <span className="hero3d-chip hero3d-chip-b text-pen" aria-hidden="true">Check your signs</span>
+          </>
+        ) : null}
       </div>
     </div>
   );

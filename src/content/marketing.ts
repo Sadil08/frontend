@@ -161,3 +161,23 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
       };
   }
 }
+
+/** The two ways in, shown right under the hero. Only things the product does today. */
+export const WAYS_IN = [
+  { title: 'Get your own paper marked', body: 'Add a past paper as photos or a PDF, answer it, and see every mark explained. Your first paper is free.', href: '/register', cta: 'Upload my paper' },
+  { title: 'Practise past paper bundles', body: 'Browse bundles of papers by exam type and subject, attempt them online and get them marked.', href: '/bundles', cta: 'Browse bundles' },
+];
+
+/** The example report. Invented numbers for an illustration, and labelled as such on the page. */
+export const EXAMPLE_REPORT = {
+  title: 'Your report, paper by paper',
+  lead: 'After marking you see where the marks went, which questions cost you most and what to practise next.',
+  score: 56,
+  outOf: 75,
+  bars: [
+    { label: 'Method marks', got: 34, of: 40 },
+    { label: 'Accuracy marks', got: 17, of: 27 },
+    { label: 'Independent marks', got: 5, of: 8 },
+  ],
+  next: ['Trigonometric equations: check every angle in the range.', 'Factorising: expand your brackets once to catch sign slips.'],
+};
