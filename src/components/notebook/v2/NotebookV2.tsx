@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Button, ButtonLink, Callout, Card, Circle, Icon, SegmentedControl, Sheet, useToast, MarginNote } from '@/ui/v2';
+import { Button, ButtonLink, Callout, Card, Icon, SegmentedControl, Sheet, useToast, MarginNote } from '@/ui/v2';
 import { mistakeService } from '@/services/mistakeService';
 import type { Mistake, MistakeTag } from '@/types/marking';
 import MathText from '@/components/workspace/MathText';
@@ -257,11 +257,6 @@ function EmptyState({ kind, onShowAll, onShowFixed }: { kind: 'none-saved' | 'al
         <h2 className="font-serif text-step-2 font-semibold">Your notebook is empty</h2>
         <p className="max-w-prose text-ink-soft">
           When a marked paper shows a question where you lost marks, choose <strong>Add to notebook</strong> and it will wait here for you to try again.
-        </p>
-        <p className="font-serif text-step-1 italic text-pen">
-          <Circle label="an example of a mistake worth saving" seed="empty">
-            x² differentiates to 2x
-          </Circle>
         </p>
         <ButtonLink href="/start">Mark a paper</ButtonLink>
       </Card>

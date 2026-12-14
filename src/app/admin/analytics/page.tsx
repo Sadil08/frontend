@@ -21,7 +21,7 @@ export default function AnalyticsDashboard() {
     const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState('overview');
+    const [activeTab, setActiveTab] = useState('users');
 
     // Default date range: Last 30 days
     const [dateRange, setDateRange] = useState({

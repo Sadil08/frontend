@@ -85,7 +85,7 @@ export default function SchoolClassesPage() {
   return (
     <div className="max-w-6xl mx-auto p-6">
       <div className="flex items-center justify-between mb-4">
-        <Title level={3} className="!mb-0">Classes</Title>
+        <Title level={1} className="!mb-0 !text-2xl">Classes</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New class</Button>
       </div>
 

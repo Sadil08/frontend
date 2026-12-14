@@ -53,6 +53,7 @@ export function AdminV2Frame({ children }: { children: ReactNode }) {
   const items: NavItem[] = NAV.map((n) => ({ ...n, current: pathname === n.href }));
   return (
     <ToastProvider>
+      <div className="adm-frame">
       <AppShell
         brandName={`${DEFAULT_BRAND.name} Admin`}
         items={items}
@@ -68,6 +69,7 @@ export function AdminV2Frame({ children }: { children: ReactNode }) {
           <StaffRoot className="adm-page">{children}</StaffRoot>
         </AdminShell>
       </AppShell>
+      </div>
     </ToastProvider>
   );
 }

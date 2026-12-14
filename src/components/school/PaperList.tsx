@@ -71,7 +71,7 @@ export default function PaperList({ basePath }: { basePath: string }) {
   return (
     <div className="max-w-6xl mx-auto p-6">
       <div className="flex items-center justify-between mb-4">
-        <Title level={3} className="!mb-0">Papers</Title>
+        <Title level={1} className="!mb-0 !text-2xl">Papers</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New paper</Button>
       </div>
       <Card>
