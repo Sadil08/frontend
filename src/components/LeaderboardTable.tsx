@@ -33,9 +33,10 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({ entries, loa
 
   const toggle = (key: SortKey) => setSort((s) => (s.key === key ? { key, dir: (s.dir * -1) as 1 | -1 } : { key, dir: 1 }));
   const ariaSort = (key: SortKey) => (sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none');
-  const SortBtn = ({ k, children }: { k: SortKey; children: string }) => (
+  // a render function, not a nested component: a component would remount on every sort and drop keyboard focus
+  const sortButton = (k: SortKey, label: string) => (
     <button type="button" onClick={() => toggle(k)} className="v2-focus v2-state min-h-[44px] rounded-t-sm px-2 font-semibold text-ink hover:bg-surface-sunken">
-      {children}
+      {label}
       <span className="v2-sr-only">, sort</span>
     </button>
   );
@@ -52,10 +53,10 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({ entries, loa
             <caption className="v2-sr-only">Ranked by marks</caption>
             <thead>
               <tr className="border-b border-line bg-surface-sunken">
-                <th scope="col" aria-sort={ariaSort('rank')} className="px-3 py-1"><SortBtn k="rank">Rank</SortBtn></th>
+                <th scope="col" aria-sort={ariaSort('rank')} className="px-3 py-1">{sortButton('rank', 'Rank')}</th>
                 <th scope="col" className="px-3 py-1 font-semibold text-ink">Student</th>
-                <th scope="col" aria-sort={ariaSort('marks')} className="px-3 py-1"><SortBtn k="marks">Score</SortBtn></th>
-                <th scope="col" aria-sort={ariaSort('timeTaken')} className="px-3 py-1"><SortBtn k="timeTaken">Time</SortBtn></th>
+                <th scope="col" aria-sort={ariaSort('marks')} className="px-3 py-1">{sortButton('marks', 'Score')}</th>
+                <th scope="col" aria-sort={ariaSort('timeTaken')} className="px-3 py-1">{sortButton('timeTaken', 'Time')}</th>
               </tr>
             </thead>
             <tbody>
