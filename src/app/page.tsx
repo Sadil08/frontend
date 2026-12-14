@@ -9,7 +9,6 @@ import FaqList from '@/components/v2/FaqList';
 import JsonLd from '@/components/v2/JsonLd';
 import PublicShell from '@/components/v2/PublicShell';
 import MarkedExample from '@/components/v2/landing/MarkedExample';
-import RedirectIfSignedIn from '@/components/v2/landing/RedirectIfSignedIn';
 import StickyCta from '@/components/v2/landing/StickyCta';
 
 const brand = DEFAULT_BRAND;
@@ -27,7 +26,6 @@ export default function LandingPage() {
   const faqs = landingFaq(brand);
   return (
     <PublicShell>
-      <RedirectIfSignedIn />
       <JsonLd data={organizationLd(brand)} />
       <JsonLd data={websiteLd(brand)} />
       <JsonLd data={applicationLd(brand)} />

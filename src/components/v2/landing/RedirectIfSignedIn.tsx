@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { homeFor } from '../home';
 
-/** Signed-in visitors go straight to their home. Client-side only, so the landing page itself stays static and indexable. */
+/** On the sign-in and register pages only: someone already signed in goes to their home. The public pages stay open to everyone. */
 export default function RedirectIfSignedIn() {
   const { user, loading } = useAuth();
   const router = useRouter();

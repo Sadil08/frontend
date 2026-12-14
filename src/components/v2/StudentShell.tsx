@@ -5,9 +5,8 @@ import { useEffect, type ReactNode } from 'react';
 import CreditChip from '@/components/credits/CreditChip';
 import { useBrand } from '@/config/brand';
 import { useAuth } from '@/context/AuthContext';
-import { AccountMenu } from '@/ui/v2/AccountMenu';
+import { StudentAccountMenu, StudentFooter } from '@/components/v2student/StudentChrome';
 import { AppShell, type NavItem } from '@/ui/v2/AppShell';
-import { Button } from '@/ui/v2/Button';
 import { ToastProvider } from '@/ui/v2/Toast';
 
 const STUDENT_ROLES = ['STUDENT', 'SCHOOL_STUDENT'];
@@ -57,23 +56,12 @@ export default function StudentShell({ children }: { children: ReactNode }) {
       account={
         <div className="flex items-center gap-2">
           <CreditChip />
-          <AccountMenu name="Account">
-            <p className="break-words text-step--1 text-ink-soft">{user?.email}</p>
-            <Button
-              variant="quiet"
-              className="w-full justify-start"
-              onClick={() => {
-                logout();
-                router.push('/');
-              }}
-            >
-              Sign out
-            </Button>
-          </AccountMenu>
+          <StudentAccountMenu email={user?.email} role={user?.role} onSignOut={() => { logout(); router.push('/'); }} />
         </div>
       }
     >
       {children}
+      <StudentFooter role={user?.role} />
     </AppShell>
     </ToastProvider>
   );
