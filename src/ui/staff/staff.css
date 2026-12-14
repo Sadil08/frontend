@@ -53,7 +53,7 @@
 :root[data-staff] .ant-typography.ant-typography-danger {
   color: rgb(var(--c-negative));
 }
-:root[data-staff] .stf-root a:not(.ant-btn):not([class*='v2-']):not(.block):not(:has(.ant-card)) {
+:root[data-staff] .stf-root a:not(.ant-btn):not([class*='v2-']):not(.block):not([rel='nofollow']):not(:has(.ant-card)) {
   color: rgb(var(--c-accent));
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -940,4 +940,55 @@
   margin-top: -22px;
   background: transparent;
   color: rgb(var(--c-ink-soft));
+}
+
+/* antd paints these light by default; keep them on the tokens so Night stays readable */
+:root[data-staff] .ant-list,
+:root[data-staff] .ant-form,
+:root[data-staff] .ant-table-wrapper,
+:root[data-staff] .ant-pagination {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-cell-fix-left,
+:root[data-staff] .ant-table-wrapper .ant-table-cell-fix-right {
+  background: rgb(var(--c-surface-raised));
+}
+:root[data-staff] .ant-table-wrapper .ant-table-thead .ant-table-cell-fix-left,
+:root[data-staff] .ant-table-wrapper .ant-table-thead .ant-table-cell-fix-right {
+  background: rgb(var(--c-surface-sunken));
+}
+:root[data-staff] .ant-switch .ant-switch-inner .ant-switch-inner-checked,
+:root[data-staff] .ant-switch .ant-switch-inner .ant-switch-inner-unchecked {
+  color: rgb(var(--c-on-accent));
+}
+:root[data-staff] .ant-list .ant-list-item .ant-list-item-meta-title {
+  color: rgb(var(--c-ink));
+}
+:root[data-staff] .ant-list .ant-list-item .ant-list-item-meta-description {
+  color: rgb(var(--c-ink-soft));
+}
+:root[data-staff] body {
+  background: rgb(var(--c-surface));
+}
+:root[data-staff] .ant-list-item-meta-title > div {
+  flex-wrap: wrap;
+}
+@container stf (max-width: 599px) {
+  :root[data-staff] .ant-list .ant-list-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  :root[data-staff] .ant-list .ant-list-item .ant-list-item-action {
+    margin-inline-start: 0;
+  }
+}
+
+/* old page wrappers use mx-auto, which in a flex column shrinks to max-content and pushes the page wider than the screen */
+.stf-root > * {
+  width: 100%;
+  min-width: 0;
+}
+:root[data-staff] .ant-input-search .ant-btn.ant-input-search-button:not(.ant-btn-primary):not(:disabled) {
+  color: rgb(var(--c-ink));
 }

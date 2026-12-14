@@ -387,7 +387,7 @@ export default function PaperEditPage() {
                 <div className="mb-6">
                     <h1 className="text-3xl font-bold text-ink">{paper.name}</h1>
                     <p className="text-ink-soft mt-1">{paper.description}</p>
-                    <div className="flex gap-2 mt-3">
+                    <div className="flex flex-wrap gap-2 mt-3">
                         <Tag color={paper.type === 'MCQ' ? 'blue' : paper.type === 'ESSAY' ? 'green' : 'purple'}>{paper.type}</Tag>
                         <Tag>{paper.questions.length} Questions</Tag>
                         <Tag color="green">{paper.totalAttempts} Attempts</Tag>

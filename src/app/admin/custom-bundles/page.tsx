@@ -180,8 +180,8 @@ export default function AdminCustomBundlesPage() {
                                     Current: ${pricePerPaper.toFixed(2)} per paper
                                 </p>
                             </div>
-                            <div className="flex items-center gap-3">
-                                <InputNumber
+                            <div className="flex flex-wrap items-center gap-3">
+                                <InputNumber aria-label="New price per paper"
                                     value={newPrice}
                                     onChange={(value) => setNewPrice(value || 0)}
                                     min={0}
