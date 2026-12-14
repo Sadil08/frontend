@@ -1,38 +1,36 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { message, Input, Button, Spin, Modal } from 'antd';
-import {
-    PlusOutlined,
-    DeleteOutlined,
-    CreditCardOutlined,
-    BookOutlined,
-    CheckCircleFilled,
-    SearchOutlined,
-    ClockCircleOutlined,
-} from '@ant-design/icons';
 
-import ProtectedRoute from '@/components/ProtectedRoute';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy, CheckField, Empty, money, PageHead, Pager, TextAreaField, TypeChip } from '@/components/v2student/legacy/kit';
+import PayHereCheckout from '@/components/PayHereCheckout';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
 import { paperService } from '@/services/paperService';
 import { PaperDto } from '@/types';
-import PayHereCheckout from '@/components/PayHereCheckout';
+import { Button, Card, Chip, Input, Sheet, useToast } from '@/ui/v2';
+import { cx } from '@/ui/v2/cx';
 
-const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-    MCQ:   { bg: 'bg-accent-soft',    text: 'text-accent-strong'    },
-    ESSAY: { bg: 'bg-positive-soft', text: 'text-positive' },
-    MIXED: { bg: 'bg-review-soft',  text: 'text-review'  },
-};
+const TYPE_FILTERS = [
+    { value: 'ALL', label: 'All types' },
+    { value: 'MCQ', label: 'Multiple choice' },
+    { value: 'ESSAY', label: 'Essay' },
+    { value: 'MIXED', label: 'Mixed' },
+] as const;
 
-const TYPE_STRIP: Record<string, string> = {
-    MCQ:   'bg-accent',
-    ESSAY: 'bg-positive',
-    MIXED: 'bg-review',
-};
+const MAX_PAPERS = 5;
+const PAGE_SIZE = 12;
 
 export default function CreateCustomBundlePage() {
-    const router = useRouter();
+    return (
+        <StudentPage>
+            <Builder />
+        </StudentPage>
+    );
+}
+
+function Builder() {
+    const { push } = useToast();
 
     const [loading, setLoading] = useState(true);
     const [bundle, setBundle] = useState<CustomBundleDto | null>(null);
@@ -50,18 +48,20 @@ export default function CreateCustomBundlePage() {
     const [totalPapers, setTotalPapers] = useState(0);
     // Details of selected papers, which may not be on the current search page.
     const [selectedDetails, setSelectedDetails] = useState<Record<number, PaperDto>>({});
-    const pageSize = 12;
 
     // Bundle creation
-    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [showCreate, setShowCreate] = useState(false);
     const [bundleName, setBundleName] = useState('');
     const [bundleDescription, setBundleDescription] = useState('');
+    const [nameError, setNameError] = useState('');
     const [creating, setCreating] = useState(false);
+
+    const [confirmDelete, setConfirmDelete] = useState(false);
 
     // Payment
     const [showPayment, setShowPayment] = useState(false);
 
-    const MAX_PAPERS = 5;
+    const problem = (title: string) => push({ tone: 'pen', title });
 
     // Price and existing draft, with the details of the papers already in it.
     useEffect(() => {
@@ -83,19 +83,19 @@ export default function CreateCustomBundlePage() {
                 }
             } catch (error) {
                 console.error('Error loading data:', error);
-                message.error('Failed to load data');
+                push({ tone: 'pen', title: 'Failed to load data' });
             } finally {
                 setLoading(false);
             }
         };
         init();
-    }, []);
+    }, [push]);
 
     // SCALE-3: search, filters and paging happen on the server (debounced). Never loads every paper.
     useEffect(() => {
         const handle = setTimeout(async () => {
             try {
-                const result = await paperService.searchPapers(searchQuery, currentPage - 1, pageSize, {
+                const result = await paperService.searchPapers(searchQuery, currentPage - 1, PAGE_SIZE, {
                     type: typeFilter === 'ALL' ? undefined : typeFilter,
                     pastPaper: pastPaperOnly || undefined,
                 });
@@ -103,31 +103,30 @@ export default function CreateCustomBundlePage() {
                 setTotalPapers(result.totalElements);
             } catch (error) {
                 console.error('Error loading papers:', error);
-                message.error('Failed to load papers');
+                push({ tone: 'pen', title: 'Failed to load papers' });
             }
         }, 300);
         return () => clearTimeout(handle);
-    }, [searchQuery, typeFilter, pastPaperOnly, currentPage]);
+    }, [searchQuery, typeFilter, pastPaperOnly, currentPage, push]);
 
-    const totalPages = Math.ceil(totalPapers / pageSize);
     const totalPrice = selectedPapers.size * pricePerPaper;
     const selectedCount = selectedPapers.size;
-    const progressPct = (selectedCount / MAX_PAPERS) * 100;
 
     // ── Handlers ──────────────────────────────────────────────────────────────
 
-    const handleCreateBundle = async () => {
-        if (!bundleName.trim()) { message.error('Please enter a bundle name'); return; }
+    const handleCreateBundle = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!bundleName.trim()) { setNameError('Please enter a bundle name'); return; }
         try {
             setCreating(true);
             const newBundle = await customBundleService.createBundle({ name: bundleName, description: bundleDescription });
             setBundle(newBundle);
-            setShowCreateModal(false);
+            setShowCreate(false);
             setBundleName('');
             setBundleDescription('');
-            message.success('Bundle created! Now pick your papers.');
+            push({ tone: 'positive', title: 'Bundle created', body: 'Now pick your papers.' });
         } catch (error: any) {
-            message.error(error.response?.data?.message || 'Failed to create bundle');
+            problem(error.response?.data?.message || 'Failed to create bundle');
         } finally {
             setCreating(false);
         }
@@ -136,7 +135,7 @@ export default function CreateCustomBundlePage() {
     const handleAddPaper = async (paperId: number) => {
         if (!bundle) return;
         if (selectedPapers.size >= MAX_PAPERS) {
-            message.warning(`You can only add up to ${MAX_PAPERS} papers`);
+            push({ title: `You can only add up to ${MAX_PAPERS} papers` });
             return;
         }
         try {
@@ -146,7 +145,7 @@ export default function CreateCustomBundlePage() {
             const paper = papers.find(p => p.id === paperId);
             if (paper) setSelectedDetails(prev => ({ ...prev, [paperId]: paper }));
         } catch (error: any) {
-            message.error(error.response?.data?.message || 'Failed to add paper');
+            problem(error.response?.data?.message || 'Failed to add paper');
         }
     };
 
@@ -157,480 +156,236 @@ export default function CreateCustomBundlePage() {
             setBundle(updated);
             setSelectedPapers(new Set(updated.paperIds));
         } catch (error: any) {
-            message.error(error.response?.data?.message || 'Failed to remove paper');
+            problem(error.response?.data?.message || 'Failed to remove paper');
         }
     };
 
     const handleDeleteBundle = async () => {
         if (!bundle) return;
-        Modal.confirm({
-            title: 'Delete this bundle draft?',
-            content: 'This will permanently remove your draft and all selected papers.',
-            okText: 'Yes, delete it',
-            okType: 'danger',
-            onOk: async () => {
-                try {
-                    await customBundleService.deleteBundle(bundle.id);
-                    setBundle(null);
-                    setSelectedPapers(new Set());
-                    message.success('Bundle deleted');
-                } catch {
-                    message.error('Failed to delete bundle');
-                }
-            },
-        });
+        setConfirmDelete(false);
+        try {
+            await customBundleService.deleteBundle(bundle.id);
+            setBundle(null);
+            setSelectedPapers(new Set());
+            push({ tone: 'positive', title: 'Bundle deleted' });
+        } catch {
+            problem('Failed to delete bundle');
+        }
     };
 
     const handlePurchaseClick = () => {
         if (!bundle || selectedCount === 0) {
-            message.warning('Add at least one paper before purchasing');
+            push({ title: 'Add at least one paper before purchasing' });
             return;
         }
         setShowPayment(true);
     };
 
-    // ── Loading ────────────────────────────────────────────────────────────────
+    const clearFilters = () => { setSearchQuery(''); setTypeFilter('ALL'); setPastPaperOnly(false); setCurrentPage(1); };
+
+    const head = (
+        <PageHead
+            title="Build your study bundle"
+            lead={`Mix and match up to ${MAX_PAPERS} papers, ${money(pricePerPaper)} each.`}
+            actions={bundle ? (
+                <Button onClick={handlePurchaseClick} disabled={selectedCount === 0}>Pay {money(totalPrice)}</Button>
+            ) : undefined}
+        />
+    );
 
     if (loading) {
         return (
-            <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-                <div className="min-h-screen flex items-center justify-center bg-surface-sunken">
-                    <div className="text-center">
-                        <Spin size="large" />
-                        <p className="mt-4 text-ink-soft font-medium">Loading your workspace...</p>
-                    </div>
-                </div>
-            </ProtectedRoute>
+            <>
+                {head}
+                <Busy label="Loading your draft" />
+            </>
         );
     }
 
-    // ── Render ─────────────────────────────────────────────────────────────────
-
     return (
-        <ProtectedRoute allowedRoles={['STUDENT', 'SCHOOL_STUDENT']}>
-            <div className="min-h-screen bg-surface-sunken">
+        <>
+            {head}
 
-                {/* ── Page Header ── */}
-                <div className="bg-surface-raised border-b border-line">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-                        <div className="flex items-center justify-between flex-wrap gap-4">
-                            <div>
-                                <h1 className="text-2xl font-bold text-ink">Build Your Study Bundle</h1>
-                                <p className="text-ink-soft mt-0.5 text-sm">
-                                    Mix and match up to {MAX_PAPERS} papers — ${pricePerPaper.toFixed(2)} each
-                                </p>
-                            </div>
-
-                            {bundle && (
-                                <div className="flex items-center gap-4">
-                                    {/* Desktop progress bar */}
-                                    <div className="hidden sm:flex flex-col items-end gap-1.5">
-                                        <span className="text-xs font-semibold text-ink-soft uppercase tracking-wide">
-                                            {selectedCount} of {MAX_PAPERS} papers selected
-                                        </span>
-                                        <div className="w-48 h-2 bg-line rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full rounded-full"
-                                                style={{
-                                                    width: `${progressPct}%`,
-                                                    background: selectedCount === MAX_PAPERS
-                                                        ? 'linear-gradient(90deg, #10b981, #059669)'
-                                                        : 'linear-gradient(90deg, #6366f1, #8b5cf6)',
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <Button
-                                        type="primary"
-                                        size="large"
-                                        icon={<CreditCardOutlined />}
-                                        onClick={handlePurchaseClick}
-                                        disabled={selectedCount === 0}
-                                        className="bg-accent hover:bg-accent border-none font-semibold"
-                                    >
-                                        Pay ${totalPrice.toFixed(2)}
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-                    {/* ── No Bundle State ── */}
-                    {!bundle && (
-                        <div className="flex items-center justify-center min-h-[60vh]">
-                            <div className="text-center max-w-md">
-                                <div className="w-24 h-24 bg-accent-soft rounded-full flex items-center justify-center mx-auto mb-6">
-                                    <BookOutlined className="text-4xl text-accent" />
-                                </div>
-                                <h2 className="text-2xl font-bold text-ink mb-3">Start Building</h2>
-                                <p className="text-ink-soft mb-8 leading-relaxed">
-                                    Give your bundle a name, then hand-pick the papers you want to practice.
-                                    Mix subjects, exam types, past papers — it&apos;s yours to design.
-                                </p>
-                                <Button
-                                    type="primary"
-                                    icon={<PlusOutlined />}
-                                    onClick={() => setShowCreateModal(true)}
-                                    size="large"
-                                    className="bg-accent hover:bg-accent border-none font-semibold px-8"
-                                >
-                                    Create New Bundle
-                                </Button>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* ── Bundle Builder ── */}
-                    {bundle && (
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                            {/* Left: Paper Selection */}
-                            <div className="lg:col-span-2 space-y-4">
-
-                                {/* Search & Filter Bar */}
-                                <div className="bg-surface-raised rounded-xl border border-line p-4 space-y-3">
-                                    <Input
-                                        prefix={<SearchOutlined className="text-ink-soft" />}
-                                        placeholder="Search by name or description..."
-                                        value={searchQuery}
-                                        onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                                        size="large"
-                                        className="rounded-lg"
-                                        allowClear
-                                    />
-
-                                    {/* Quick-filter pills */}
-                                    <div className="flex flex-wrap gap-2">
-                                        {(['ALL', 'MCQ', 'ESSAY', 'MIXED'] as const).map(t => (
-                                            <button
-                                                key={t}
-                                                onClick={() => { setTypeFilter(t); setCurrentPage(1); }}
-                                                className={`px-4 py-1.5 rounded-full text-sm font-semibold border  ${
- typeFilter === t
- ? 'bg-accent text-accent-on border-accent '
- : 'bg-surface-raised text-ink-soft border-line-strong hover:border-accent hover:text-accent'
- }`}
-                                            >
-                                                {t === 'ALL' ? 'All Types' : t}
-                                            </button>
-                                        ))}
-                                        <button
-                                            onClick={() => { setPastPaperOnly(p => !p); setCurrentPage(1); }}
-                                            className={`px-4 py-1.5 rounded-full text-sm font-semibold border  flex items-center gap-1.5 ${
- pastPaperOnly
- ? 'bg-caution text-accent-on border-caution '
- : 'bg-surface-raised text-ink-soft border-line-strong hover:border-caution hover:text-caution'
- }`}
-                                        >
-                                            <ClockCircleOutlined />
-                                            Past Papers
-                                        </button>
-                                    </div>
-
-                                    <p className="text-xs text-ink-soft">
-                                        {totalPapers} paper{totalPapers !== 1 ? 's' : ''}
-                                        {searchQuery || typeFilter !== 'ALL' || pastPaperOnly
-                                            ? ' match your filters'
-                                            : ' available'}
-                                    </p>
-                                </div>
-
-                                {/* Paper Grid */}
-                                {papers.length === 0 ? (
-                                    <div className="bg-surface-raised rounded-xl border border-line p-12 text-center">
-                                        <div className="text-5xl mb-4">🔍</div>
-                                        <h3 className="text-lg font-bold text-ink-soft mb-2">No papers match</h3>
-                                        <p className="text-ink-soft text-sm">Try adjusting your search or filters</p>
-                                        <button
-                                            onClick={() => { setSearchQuery(''); setTypeFilter('ALL'); setPastPaperOnly(false); setCurrentPage(1); }}
-                                            className="mt-4 text-accent text-sm font-semibold hover:underline"
-                                        >
-                                            Clear all filters
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {papers.map(paper => {
-                                            const isSelected = selectedPapers.has(paper.id);
-                                            const isDisabled = !isSelected && selectedCount >= MAX_PAPERS;
-                                            const colors = TYPE_COLORS[paper.type] || TYPE_COLORS.MCQ;
-                                            const strip = TYPE_STRIP[paper.type] || TYPE_STRIP.MCQ;
-
-                                            return (
-                                                <div
-                                                    key={paper.id}
-                                                    onClick={() => !isDisabled && (isSelected ? handleRemovePaper(paper.id) : handleAddPaper(paper.id))}
-                                                    className={`relative bg-surface-raised rounded-xl border-2   overflow-hidden ${
- isSelected
- ? 'border-accent  cursor-pointer'
- : isDisabled
- ? 'border-line opacity-50 cursor-not-allowed'
- : 'border-line hover:border-accent  cursor-pointer'
- }`}
-                                                >
-                                                    {/* Coloured top strip */}
-                                                    <div className={`h-1.5 w-full ${strip}`} />
-
-                                                    <div className="p-4">
-                                                        {/* Badges */}
-                                                        <div className="flex flex-wrap gap-1.5 mb-3">
-                                                            <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${colors.bg} ${colors.text}`}>
-                                                                {paper.type}
-                                                            </span>
-                                                            {paper.pastPaper && (
-                                                                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-caution-soft text-caution">
-                                                                    Past Paper
-                                                                </span>
-                                                            )}
-                                                            {(paper.examTypes ?? []).slice(0, 1).map(et => (
-                                                                <span key={et} className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface-sunken text-ink-soft">
-                                                                    {et}
-                                                                </span>
-                                                            ))}
-                                                        </div>
-
-                                                        <h3 className="font-semibold text-ink text-sm leading-snug line-clamp-2 mb-1">
-                                                            {paper.name}
-                                                        </h3>
-                                                        {paper.description && (
-                                                            <p className="text-xs text-ink-soft line-clamp-2 mb-3">
-                                                                {paper.description}
-                                                            </p>
-                                                        )}
-
-                                                        <div className="flex items-center justify-between pt-2 border-t border-line">
-                                                            <span className="text-xs text-ink-soft font-medium">
-                                                                ${pricePerPaper.toFixed(2)}
-                                                            </span>
-                                                            <button
-                                                                onClick={e => {
-                                                                    e.stopPropagation();
-                                                                    if (!isDisabled) {
-                                                                        isSelected
-                                                                            ? handleRemovePaper(paper.id)
-                                                                            : handleAddPaper(paper.id);
-                                                                    }
-                                                                }}
-                                                                disabled={isDisabled}
-                                                                className={`text-xs font-semibold px-3 py-1.5 rounded-lg  ${
- isSelected
- ? 'bg-accent text-accent-on hover:bg-pen'
- : isDisabled
- ? 'bg-surface-sunken text-ink-soft cursor-not-allowed'
- : 'bg-accent-soft text-accent-strong hover:bg-accent hover:text-accent-on'
- }`}
-                                                            >
-                                                                {isSelected ? '✓ Added' : '+ Add'}
-                                                            </button>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Checkmark overlay */}
-                                                    {isSelected && (
-                                                        <div className="absolute top-3 right-3">
-                                                            <CheckCircleFilled className="text-accent text-lg" />
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-
-                                {/* Pagination */}
-                                {totalPages > 1 && (
-                                    <div className="flex justify-center items-center gap-2 pt-2">
-                                        <button
-                                            disabled={currentPage === 1}
-                                            onClick={() => setCurrentPage(p => p - 1)}
-                                            className="px-4 py-2 text-sm font-medium rounded-lg border border-line hover:border-accent disabled:opacity-40 disabled:cursor-not-allowed"
-                                        >
-                                            ← Previous
-                                        </button>
-                                        <span className="px-3 py-2 text-sm text-ink-soft">
-                                            {currentPage} / {totalPages}
-                                        </span>
-                                        <button
-                                            disabled={currentPage >= totalPages}
-                                            onClick={() => setCurrentPage(p => p + 1)}
-                                            className="px-4 py-2 text-sm font-medium rounded-lg border border-line hover:border-accent disabled:opacity-40 disabled:cursor-not-allowed"
-                                        >
-                                            Next →
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Right: Sticky Summary */}
-                            <div className="lg:col-span-1">
-                                <div className="sticky top-6 space-y-4">
-
-                                    {/* Progress + Price Card */}
-                                    <div className="bg-surface-raised rounded-xl border border-line p-5">
-                                        <div className="mb-4">
-                                            <h2 className="font-bold text-ink">{bundle.name}</h2>
-                                            {bundle.description && (
-                                                <p className="text-xs text-ink-soft mt-0.5">{bundle.description}</p>
-                                            )}
-                                        </div>
-
-                                        {/* Slot indicators */}
-                                        <div className="flex gap-2 mb-4">
-                                            {Array.from({ length: MAX_PAPERS }).map((_, i) => {
-                                                const paperId = Array.from(selectedPapers)[i];
-                                                const paper = paperId ? selectedDetails[paperId] : null;
-                                                return (
-                                                    <div
-                                                        key={i}
-                                                        className={`flex-1 h-8 rounded-lg flex items-center justify-center text-xs font-bold  ${
- paper
- ? 'bg-accent text-accent-on'
- : 'bg-surface-sunken text-ink-soft border-2 border-dashed border-line'
- }`}
-                                                    >
-                                                        {paper ? '✓' : i + 1}
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-
-                                        {/* Progress bar (mobile) */}
-                                        <div className="sm:hidden mb-4">
-                                            <div className="flex justify-between text-xs font-semibold text-ink-soft mb-1">
-                                                <span>{selectedCount} of {MAX_PAPERS} selected</span>
-                                            </div>
-                                            <div className="w-full h-2 bg-surface-sunken rounded-full overflow-hidden">
-                                                <div
-                                                    className="h-full rounded-full bg-accent"
-                                                    style={{ width: `${progressPct}%` }}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* Price */}
-                                        <div className="border-t border-line pt-3 space-y-1.5">
-                                            <div className="flex justify-between text-sm text-ink-soft">
-                                                <span>Papers</span>
-                                                <span>{selectedCount} × ${pricePerPaper.toFixed(2)}</span>
-                                            </div>
-                                            <div className="flex justify-between font-bold text-lg pt-1">
-                                                <span className="text-ink">Total</span>
-                                                <span className="text-accent">${totalPrice.toFixed(2)}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Selected Papers List */}
-                                    {selectedCount > 0 && (
-                                        <div className="bg-surface-raised rounded-xl border border-line p-5">
-                                            <h4 className="font-semibold text-ink-soft text-sm mb-3">Selected Papers</h4>
-                                            <div className="space-y-2 max-h-52 overflow-y-auto">
-                                                {Array.from(selectedPapers).map(id => {
-                                                    const paper = selectedDetails[id];
-                                                    return paper ? (
-                                                        <div key={id} className="flex items-center justify-between gap-2 text-sm group/item">
-                                                            <div className="flex items-center gap-2 min-w-0">
-                                                                <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${TYPE_STRIP[paper.type] || 'bg-ink-soft'}`} />
-                                                                <span className="truncate text-ink-soft">{paper.name}</span>
-                                                            </div>
-                                                            <button
-                                                                onClick={() => handleRemovePaper(id)}
-                                                                className="text-ink-soft hover:text-pen flex-shrink-0 text-lg leading-none opacity-0 group-hover/item:opacity-100"
-                                                            >
-                                                                ×
-                                                            </button>
-                                                        </div>
-                                                    ) : null;
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Actions */}
-                                    <div className="space-y-2">
-                                        <Button
-                                            type="primary"
-                                            size="large"
-                                            block
-                                            icon={<CreditCardOutlined />}
-                                            onClick={handlePurchaseClick}
-                                                disabled={selectedCount === 0}
-                                            className="bg-accent hover:bg-accent border-none font-semibold h-12"
-                                        >
-                                            {selectedCount === 0
-                                                ? 'Select papers to continue'
-                                                : `Pay $${totalPrice.toFixed(2)}`}
-                                        </Button>
-                                        <Button
-                                            danger
-                                            block
-                                            icon={<DeleteOutlined />}
-                                            onClick={handleDeleteBundle}
-                                            className="font-medium"
-                                        >
-                                            Delete Draft
-                                        </Button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Create Bundle Modal */}
-                <Modal
-                    title={
-                        <div className="flex items-center gap-2">
-                            <BookOutlined className="text-accent" />
-                            <span>Name Your Bundle</span>
-                        </div>
-                    }
-                    open={showCreateModal}
-                    onCancel={() => setShowCreateModal(false)}
-                    onOk={handleCreateBundle}
-                    confirmLoading={creating}
-                    okText="Let's Build It"
-                    okButtonProps={{ className: 'bg-accent hover:bg-accent border-none' }}
-                >
-                    <div className="space-y-4 py-4">
-                        <div>
-                            <label className="block text-sm font-medium text-ink-soft mb-1">Bundle Name *</label>
+            {!bundle ? (
+                <Card className="flex flex-col items-start gap-2 p-6" data-testid="empty">
+                    <h2 className="font-serif text-step-2 font-bold text-ink">Start building</h2>
+                    <p className="max-w-prose text-step-0 text-ink-soft">
+                        Give your bundle a name, then pick the papers you want to practise. Mix subjects, exam types and past papers.
+                    </p>
+                    <Button className="mt-2" onClick={() => { setNameError(''); setShowCreate(true); }}>Create a new bundle</Button>
+                </Card>
+            ) : (
+                <div className="v2s-two-col">
+                    <div className="min-w-0">
+                        <Card className="mb-4 flex flex-col gap-3 p-4">
                             <Input
-                                value={bundleName}
-                                onChange={e => setBundleName(e.target.value)}
-                                placeholder="e.g., A/L Chemistry Revision Pack"
-                                maxLength={100}
-                                size="large"
-                                onPressEnter={handleCreateBundle}
+                                type="search"
+                                label="Search papers"
+                                placeholder="Name or description"
+                                value={searchQuery}
+                                onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                             />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-ink-soft mb-1">Description (optional)</label>
-                            <Input.TextArea
-                                value={bundleDescription}
-                                onChange={e => setBundleDescription(e.target.value)}
-                                placeholder="What are you preparing for?"
-                                rows={3}
-                                maxLength={500}
+                            <div role="group" aria-label="Paper type" className="flex flex-wrap gap-2">
+                                {TYPE_FILTERS.map(t => (
+                                    <Button
+                                        key={t.value}
+                                        variant={typeFilter === t.value ? 'primary' : 'secondary'}
+                                        aria-pressed={typeFilter === t.value}
+                                        onClick={() => { setTypeFilter(t.value); setCurrentPage(1); }}
+                                    >
+                                        {t.label}
+                                    </Button>
+                                ))}
+                            </div>
+                            <CheckField
+                                label="Past papers only"
+                                checked={pastPaperOnly}
+                                onChange={() => { setPastPaperOnly(p => !p); setCurrentPage(1); }}
                             />
-                        </div>
-                    </div>
-                </Modal>
+                            <p className="text-step--1 text-ink-soft" role="status">
+                                {totalPapers} paper{totalPapers !== 1 ? 's' : ''}
+                                {searchQuery || typeFilter !== 'ALL' || pastPaperOnly ? ' match your filters' : ' available'}
+                            </p>
+                        </Card>
 
-                {/* Payment */}
-                {bundle && (
-                    <PayHereCheckout
-                        visible={showPayment}
-                        amount={totalPrice}
-                        description={`Custom Bundle: ${bundle.name} (${selectedCount} paper${selectedCount !== 1 ? 's' : ''})`}
-                        order={{ kind: 'CUSTOM_BUNDLE', customBundleId: bundle.id }}
-                        onClose={() => setShowPayment(false)}
+                        {papers.length === 0 ? (
+                            <Empty title="No papers match">
+                                Try a different search, or{' '}
+                                <button type="button" onClick={clearFilters} className="v2-focus min-h-[44px] font-semibold text-accent underline">
+                                    clear all filters
+                                </button>
+                                .
+                            </Empty>
+                        ) : (
+                            <ul className="v2s-grid-cards" aria-label="Papers">
+                                {papers.map(paper => {
+                                    const isSelected = selectedPapers.has(paper.id);
+                                    const isDisabled = !isSelected && selectedCount >= MAX_PAPERS;
+                                    const toggle = () => (isSelected ? handleRemovePaper(paper.id) : handleAddPaper(paper.id));
+                                    return (
+                                        <li key={paper.id} className="min-w-0">
+                                            <Card className={cx('flex h-full flex-col gap-2 p-4', isSelected && 'border-2 border-accent')}>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    <TypeChip type={paper.type} />
+                                                    {paper.pastPaper && <Chip tone="caution" icon={false}>Past paper</Chip>}
+                                                    {(paper.examTypes ?? []).slice(0, 1).map(et => <Chip key={et} icon={false}>{et}</Chip>)}
+                                                    {isSelected && <Chip tone="positive">Added</Chip>}
+                                                </div>
+                                                <h3 className="font-serif text-step-1 font-bold text-ink [overflow-wrap:anywhere]">{paper.name}</h3>
+                                                {paper.description && <p className="line-clamp-2 text-step--1 text-ink-soft">{paper.description}</p>}
+                                                <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+                                                    <span className="text-step-0 text-ink-soft">{money(pricePerPaper)}</span>
+                                                    <Button
+                                                        variant={isSelected ? 'secondary' : 'primary'}
+                                                        disabled={isDisabled}
+                                                        onClick={toggle}
+                                                        aria-label={`${isSelected ? 'Remove' : 'Add'} ${paper.name}`}
+                                                    >
+                                                        {isSelected ? 'Remove' : 'Add'}
+                                                    </Button>
+                                                </div>
+                                            </Card>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+
+                        <Pager page={currentPage - 1} pageSize={PAGE_SIZE} total={totalPapers} onPage={p => setCurrentPage(p + 1)} label="Paper pages" />
+                    </div>
+
+                    <aside className="v2s-two-col-aside flex min-w-0 flex-col gap-4" aria-label="Your bundle">
+                        <Card className="flex flex-col gap-3 p-4">
+                            <div>
+                                <h2 className="font-serif text-step-2 font-bold text-ink [overflow-wrap:anywhere]">{bundle.name}</h2>
+                                {bundle.description && <p className="text-step--1 text-ink-soft">{bundle.description}</p>}
+                            </div>
+                            <div>
+                                <p className="mb-1 text-step--1 font-semibold text-ink-soft">{selectedCount} of {MAX_PAPERS} papers selected</p>
+                                <div className="flex gap-1" aria-hidden="true">
+                                    {Array.from({ length: MAX_PAPERS }, (_, i) => (
+                                        <span key={i} className={cx('h-2 flex-1 rounded-t-pill', i < selectedCount ? 'bg-accent' : 'border border-line-strong bg-surface-sunken')} />
+                                    ))}
+                                </div>
+                            </div>
+                            <dl className="border-t border-line pt-3">
+                                <div className="flex justify-between gap-2 text-step-0 text-ink-soft">
+                                    <dt>Papers</dt>
+                                    <dd>{selectedCount} &times; {money(pricePerPaper)}</dd>
+                                </div>
+                                <div className="flex justify-between gap-2 text-step-2 font-bold text-ink">
+                                    <dt>Total</dt>
+                                    <dd className="tabular-nums">{money(totalPrice)}</dd>
+                                </div>
+                            </dl>
+                        </Card>
+
+                        {selectedCount > 0 && (
+                            <Card className="p-4">
+                                <h3 className="mb-2 font-semibold text-ink">Selected papers</h3>
+                                <ul>
+                                    {Array.from(selectedPapers).map(id => {
+                                        const name = selectedDetails[id]?.name ?? `Paper ${id}`;
+                                        return (
+                                            <li key={id} className="flex items-center justify-between gap-2 border-t border-line py-1 text-step--1">
+                                                <span className="min-w-0 text-ink [overflow-wrap:anywhere]">{name}</span>
+                                                <Button variant="quiet" onClick={() => handleRemovePaper(id)} aria-label={`Remove ${name} from the bundle`}>
+                                                    Remove
+                                                </Button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </Card>
+                        )}
+
+                        <Button size="lg" onClick={handlePurchaseClick} disabled={selectedCount === 0}>
+                            {selectedCount === 0 ? 'Select papers to continue' : `Pay ${money(totalPrice)}`}
+                        </Button>
+                        <Button variant="danger" onClick={() => setConfirmDelete(true)}>Delete draft</Button>
+                    </aside>
+                </div>
+            )}
+
+            <Sheet open={showCreate} onClose={() => setShowCreate(false)} title="Name your bundle">
+                <form onSubmit={handleCreateBundle} noValidate className="flex flex-col gap-3">
+                    <Input
+                        label="Bundle name"
+                        placeholder="For example, A/L Chemistry revision pack"
+                        value={bundleName}
+                        maxLength={100}
+                        error={nameError || undefined}
+                        onChange={e => { setBundleName(e.target.value); setNameError(''); }}
                     />
-                )}
-            </div>
-        </ProtectedRoute>
+                    <TextAreaField
+                        label="Description (optional)"
+                        placeholder="What are you preparing for?"
+                        value={bundleDescription}
+                        rows={3}
+                        maxLength={500}
+                        onChange={e => setBundleDescription(e.target.value)}
+                    />
+                    <Button type="submit" loading={creating} loadingLabel="Creating">Create bundle</Button>
+                </form>
+            </Sheet>
+
+            <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete this bundle draft?">
+                <p className="mb-4 text-step-0 text-ink">This permanently removes your draft and all selected papers.</p>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="secondary" onClick={() => setConfirmDelete(false)}>Keep draft</Button>
+                    <Button variant="danger" onClick={handleDeleteBundle}>Delete draft</Button>
+                </div>
+            </Sheet>
+
+            {bundle && (
+                <PayHereCheckout
+                    visible={showPayment}
+                    amount={totalPrice}
+                    description={`Custom Bundle: ${bundle.name} (${selectedCount} paper${selectedCount !== 1 ? 's' : ''})`}
+                    order={{ kind: 'CUSTOM_BUNDLE', customBundleId: bundle.id }}
+                    onClose={() => setShowPayment(false)}
+                />
+            )}
+        </>
     );
 }
