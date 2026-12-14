@@ -71,7 +71,7 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Instrument Sans', 'sans-serif'],
         body: 'var(--font-sans)',
         code: 'var(--font-mono)',
         serif: 'var(--font-serif)',
