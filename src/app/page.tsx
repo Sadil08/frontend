@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { DEFAULT_BRAND } from '@/config/brandDefaults';
-import { AUDIENCES, CAN_DO, CANNOT_DO, HERO_A, HOW_IT_WORKS, LIMITS_COPY, TRUST_POINTS, WHY_DIFFERENT, landingFaq } from '@/content/marketing';
+import { AUDIENCES, CAN_DO, CANNOT_DO, EXAMPLE_REPORT, WAYS_IN, HERO_A, HOW_IT_WORKS, LIMITS_COPY, TRUST_POINTS, WHY_DIFFERENT, landingFaq } from '@/content/marketing';
 import { applicationLd, faqLd, organizationLd, pageMetadata, websiteLd } from '@/content/seo';
 import { ButtonLink } from '@/ui/v2/Button';
 import { Icon } from '@/ui/v2/icons';
 import '@/components/v2/landing/hero3d.css';
+import ReportPreview from '@/components/v2/landing/ReportPreview';
 import FaqList from '@/components/v2/FaqList';
 import JsonLd from '@/components/v2/JsonLd';
 import PublicShell from '@/components/v2/PublicShell';
@@ -45,6 +46,30 @@ export default function LandingPage() {
         </div>
         <div id="example" className="min-w-0 scroll-mt-4">
           <MarkedExample compact />
+        </div>
+      </section>
+
+      {/* 2b. The two ways in */}
+      <section className={`${WRAP} py-4 md:py-6`} aria-label="Ways to practise">
+        <ul className="grid list-none gap-4 p-0 md:grid-cols-2">
+          {WAYS_IN.map((w) => (
+            <li key={w.title} className="lift3d flex flex-col items-start gap-2 rounded-t-lg border border-line bg-surface-raised p-5">
+              <h2 className="font-serif text-step-2 font-bold text-ink">{w.title}</h2>
+              <p className="max-w-prose text-step-0 text-ink-soft">{w.body}</p>
+              <ButtonLink href={w.href} variant="secondary" className="mt-auto">{w.cta}</ButtonLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 2c. The report */}
+      <section className={`${WRAP} grid gap-6 py-8 md:py-12 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12`} aria-labelledby="report-h">
+        <div className="flex flex-col gap-3">
+          <h2 id="report-h" className={H2}>{EXAMPLE_REPORT.title}</h2>
+          <p className="max-w-prose text-step-1 text-ink-soft">{EXAMPLE_REPORT.lead}</p>
+        </div>
+        <div className="min-w-0">
+          <ReportPreview />
         </div>
       </section>
 

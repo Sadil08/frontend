@@ -13,7 +13,7 @@ import { codeMeaning } from '@/ui/v2/pen/glyphs';
 
 /** The hero copy of the card gets the 3D stage; the full version lower down stays flat. */
 function Stage({ lifted, children }: { lifted: boolean; children: ReactNode }) {
-  return lifted ? <HeroStage>{children}</HeroStage> : <>{children}</>;
+  return lifted ? <HeroStage chips>{children}</HeroStage> : <>{children}</>;
 }
 
 /**
