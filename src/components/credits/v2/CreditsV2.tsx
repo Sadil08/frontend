@@ -79,6 +79,7 @@ function Balance({ credits }: { credits: Credits }) {
         </Callout>
       ) : null}
       {credits.videoCredits > 0 ? <p className="v2s-tabular">Video credits: {credits.videoCredits}</p> : null}
+      {credits.aiCredits ? <p className="v2s-tabular">AI credits: {credits.aiCredits}</p> : null}
       {level !== 'zero' ? (
         <div>
           <ButtonLink href="/start">Mark a paper</ButtonLink>

@@ -78,6 +78,9 @@ export const en = {
   'video.previous': 'Previous',
   'video.next': 'Next',
   'video.voice': 'Voice',
+  'video.cost': 'About {n} AI credits. You have {balance}.',
+  'video.notEnough': 'You need {hold} AI credits free to start this and have {balance}. Buying more is not available yet.',
+  'video.used': 'Used {n} AI credits.',
 } as const;
 
 export type MessageKey = keyof typeof en;

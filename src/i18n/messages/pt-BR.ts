@@ -80,4 +80,7 @@ export const ptBR: Messages = {
   'video.previous': 'Anterior',
   'video.next': 'Próxima',
   'video.voice': 'Voz',
+  'video.cost': 'Cerca de {n} créditos de IA. Você tem {balance}.',
+  'video.notEnough': 'Você precisa de {hold} créditos de IA livres para começar e tem {balance}. Ainda não é possível comprar mais.',
+  'video.used': '{n} créditos de IA usados.',
 };
