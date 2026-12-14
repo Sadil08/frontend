@@ -181,3 +181,64 @@ export const EXAMPLE_REPORT = {
   ],
   next: ['Trigonometric equations: check every angle in the range.', 'Factorising: expand your brackets once to catch sign slips.'],
 };
+
+/**
+ * The animated walkthroughs. `soon` marks a feature we have not built: the page must label it.
+ * Each caption is one step of the animation; the scenes in DemoScenes follow the same order.
+ */
+export const DEMOS = [
+  {
+    id: 'paper',
+    href: '/features/past-paper-marking',
+    soon: false,
+    title: 'Answer a paper and see every mark',
+    captions: [
+      'Open a question from your paper.',
+      'Write your answer: stylus, photo or typing.',
+      'Check what we read before anything is marked.',
+      'The method mark is awarded.',
+      'The accuracy mark for 120° is awarded.',
+      'The missing angle loses a mark, and you see why.',
+      'The score is saved with the rest of the paper.',
+      'Then see what to practise next.',
+    ],
+  },
+  {
+    id: 'notes',
+    href: '/features/notes',
+    soon: true,
+    title: 'Papers, handwriting and AI in one note',
+    captions: [
+      'Put questions from different papers on one page.',
+      'Work through the first in your own handwriting.',
+      'Then the second, from another paper.',
+      'Add a sketch and a reminder your way.',
+      'The AI reads it all: what is strong and what is not.',
+      'It points to the exact line with the mistake.',
+      'It asks a question, and you answer it.',
+      'Your note is corrected in your own words.',
+      'It sets a practice question and checks your answer.',
+    ],
+  },
+  {
+    id: 'video',
+    href: '/features/ai-video-explanations',
+    soon: true,
+    title: 'Watch an explanation of your own mistake',
+    /** What the preview video says, for anyone who cannot watch it. */
+    captions: [
+      'You answered x = 120°. There is a second answer.',
+      'This is cos x, from 0° to 360°.',
+      'You need the places where the curve is at −½.',
+      'It gets there once on the way down, and again on the way back up.',
+      'Both sit 60° either side of 180°, at 120° and 240°.',
+      'Next time, check the whole range before you stop.',
+    ],
+  },
+] as const;
+
+export const DEMOS_HEAD = {
+  title: 'See how it works',
+  lead: 'They play as you scroll. Parts marked "Coming soon" are being built and are not available yet.',
+  costNote: 'AI help in notes and AI videos will use credits, and you will see an estimate before you start.',
+};

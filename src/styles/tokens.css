@@ -38,6 +38,7 @@
   /* type scale (fluid-ish, mobile first) */
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat', var(--font-serif);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --step--1: 0.8125rem;
   --step-0: 1rem;

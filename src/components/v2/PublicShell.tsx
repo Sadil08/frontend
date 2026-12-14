@@ -53,6 +53,9 @@ export default function PublicShell({ children, compact }: { children: ReactNode
           </div>
           <div className="flex flex-col gap-3 md:items-end">
             <nav aria-label="Footer" className="flex flex-wrap md:justify-end">
+              <Link href="/features/past-paper-marking" className={LINK}>Paper marking</Link>
+              <Link href="/features/notes" className={LINK}>Notes</Link>
+              <Link href="/features/ai-video-explanations" className={LINK}>AI video</Link>
               <Link href="/about" className={LINK}>About</Link>
               <Link href="/privacy" className={LINK}>Privacy</Link>
               <Link href="/terms" className={LINK}>Terms</Link>
