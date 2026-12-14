@@ -6,7 +6,8 @@
  *    Old screens stay as they are until the flag is on.
  */
 
-const FIRST_EXACT = ['/', '/login', '/register', '/about', '/privacy', '/terms', '/students', '/parents', '/teachers'];
+const FIRST_EXACT = ['/', '/login', '/register', '/about', '/privacy', '/terms', '/students', '/parents', '/teachers',
+  '/features/past-paper-marking', '/features/notes', '/features/ai-video-explanations'];
 
 /**
  * The remaining student-facing screens that used the old template (bundles, old paper bundles, cart, dashboard, account

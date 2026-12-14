@@ -1,0 +1,53 @@
+/* The animated walkthroughs. Colours come from tokens only. */
+.demo-stage .hero3d { padding: 0.5rem 0.75rem 1.25rem; }
+.demo-scene { perspective: 900px; }
+.demo-pop { box-shadow: 0 4px 0 -1px rgb(var(--c-line)), 0 14px 22px -16px rgb(var(--c-ink) / 0.5); }
+.demo-screen { box-shadow: 0 6px 0 -1px rgb(var(--c-line-strong) / 0.5), 0 22px 30px -18px rgb(var(--c-ink) / 0.55); }
+.demo-step { opacity: 0.24; } /* what is coming shows faintly, so the picture is never blank */
+.demo-step.is-on { opacity: 1; animation: demo-in 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 50% 0; }
+g.demo-step.is-on { animation-name: demo-fade; }
+.demo-hand { font-family: var(--font-hand); font-weight: 500; font-size-adjust: 0.5; line-height: 1.25; color: rgb(var(--c-student-ink)); }
+.demo-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-on .demo-draw, .is-on.demo-draw { animation: demo-draw 1100ms ease-out forwards; }
+.demo-bar { transform-origin: left; }
+.is-on .demo-bar { animation: demo-grow 700ms ease-out both; }
+.demo-progress { transition: width 500ms ease-out; }
+.demo-voice > span { display: inline-block; width: 3px; height: 14px; margin-right: 3px; border-radius: 2px; background: currentColor; animation: demo-voice 800ms ease-in-out infinite alternate; }
+.demo-voice > span:nth-child(2) { animation-delay: -200ms; }
+.demo-voice > span:nth-child(3) { animation-delay: -400ms; }
+.demo-voice > span:nth-child(4) { animation-delay: -600ms; }
+.demo-paused .demo-voice > span { animation-play-state: paused; }
+.demo-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 1.75rem, rgb(var(--c-line)) 1.75rem calc(1.75rem + 1px)); }
+.demo-flagged { display: inline-block; border: 2px solid rgb(var(--c-pen)); border-radius: 50%; padding: 0 0.75rem; }
+@keyframes demo-in {
+  from { opacity: 0; transform: perspective(700px) translate3d(0, 16px, -90px) rotateX(-45deg); }
+  to { opacity: 1; transform: perspective(700px) translate3d(0, 0, 0) rotateX(0deg); }
+}
+@keyframes demo-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes demo-draw { to { stroke-dashoffset: 0; } }
+@keyframes demo-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes demo-voice { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-step.is-on, g.demo-step.is-on, .is-on .demo-bar, .demo-voice > span { animation: none; }
+  .demo-draw { stroke-dashoffset: 0; }
+  .is-on .demo-draw, .is-on.demo-draw { animation: none; }
+  .demo-progress { transition: none; }
+}
+:root[data-motion='reduce'] .demo-step.is-on, :root[data-motion='reduce'] .is-on .demo-bar, :root[data-motion='reduce'] .demo-voice > span { animation: none; }
+:root[data-motion='reduce'] .demo-draw { stroke-dashoffset: 0; animation: none !important; }
+:root[data-motion='reduce'] .demo-progress { transition: none; }
+@media (min-width: 1024px) {
+  /* Three across: tighter, so a whole walkthrough fits on a laptop screen. */
+  .demo-compact.gap-3 { gap: 0.5rem; }
+  .demo-compact h3 { font-size: var(--step-1); }
+  .demo-compact .demo-stage .hero3d { padding: 0.25rem 0.5rem 0.75rem; }
+  .demo-compact .demo-stage .hero3d-face > div { padding: 0.5rem; }
+  .demo-compact .demo-scene { gap: 0.375rem; }
+  .demo-compact .demo-pop { padding: 0.375rem 0.625rem; }
+  .demo-compact .demo-scene p { font-size: var(--step--1); line-height: 1.35; }
+  .demo-compact .demo-scene .demo-hand { font-size: var(--step-0); margin-top: 0.125rem; }
+  .demo-compact .demo-scene .font-serif:not(.demo-hand) { font-size: var(--step-0); }
+  .demo-compact .demo-scene p.mt-2 { margin-top: 0.125rem; }
+  .demo-compact .demo-progress ~ p, .demo-compact > p { min-height: 3.25rem; font-size: var(--step--1); }
+}
