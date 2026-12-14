@@ -42,7 +42,10 @@ describe('old header/footer wrapper with the new UI on by default', () => {
     localStorage.setItem('edify.ui', 'off');
     expect(show('/start').queryByTestId('old-header')).not.toBeNull();
     cleanup();
-    expect(show('/admin/jobs').queryByTestId('old-header')).not.toBeNull();
+    // staff and restyled pages have no old version any more, so they keep the new shell
+    expect(show('/admin/jobs').queryByTestId('old-header')).toBeNull();
+    cleanup();
+    expect(show('/bundles').queryByTestId('old-header')).toBeNull();
     cleanup();
     expect(show('/').queryByTestId('old-header')).toBeNull();
   });
