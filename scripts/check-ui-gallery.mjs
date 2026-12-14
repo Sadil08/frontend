@@ -137,7 +137,7 @@ try {
       await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme === 'night' ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
       for (const w of widths) {
         await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 1000 });
-        await evalJs('localStorage.clear()').catch(() => {});
+        await evalJs("localStorage.clear(); localStorage.setItem('edify.theme','auto')").catch(() => {}); // Auto = follow the emulated OS scheme (Day is the default now)
         await send('Page.navigate', { url: base + path });
         await sleep(Number(process.env.SETTLE_MS || 1800));
         const label = `${theme} ${String(w).padStart(4)}px${reduced ? ' rm' : '   '}`;
