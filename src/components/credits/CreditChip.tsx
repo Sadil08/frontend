@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/i18n';
 import { creditService } from '@/services/creditService';
 import { CREDITS_CHANGED } from './events';
 
@@ -11,6 +12,7 @@ import { CREDITS_CHANGED } from './events';
 export default function CreditChip() {
   const { user } = useAuth();
   const pathname = usePathname();
+  const { t } = useI18n();
   const [credits, setCredits] = useState<number | null>(null);
   const isStudent = user?.role === 'STUDENT' || user?.role === 'SCHOOL_STUDENT';
 
@@ -39,7 +41,7 @@ export default function CreditChip() {
         credits > 0 ? 'border-line-strong bg-surface-sunken text-ink' : 'border-caution bg-caution-soft text-ink'
       }`}
     >
-      {credits} {credits === 1 ? 'credit' : 'credits'}
+      {t(credits === 1 ? 'header.credit' : 'header.credits', { n: credits })}
     </Link>
   );
 }
