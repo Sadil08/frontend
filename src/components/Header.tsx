@@ -10,7 +10,7 @@ import { UserOutlined, LogoutOutlined, DashboardOutlined, ShoppingCartOutlined, 
 import { Badge } from 'antd';
 import { useBrand } from '@/config/brand';
 import CreditChip from '@/components/credits/CreditChip';
-import { ButtonLink } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { navLinks } from './headerLinks';
 
 const Header: React.FC = () => {

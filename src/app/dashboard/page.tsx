@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, Empty, PageHead, Section, Stat } from '@/components/v2student/legacy/kit';
-import { ButtonLink, Button, Callout, useToast } from '@/ui/v2';
+import { Button, Callout, useToast } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { useAuth } from '@/context/AuthContext';
 import { BundleCard } from '@/components/BundleCard';
 import { CustomBundleCard } from '@/components/CustomBundleCard';

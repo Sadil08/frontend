@@ -4,7 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { PaperBundleSummaryDto } from '@/types';
 import { useCart } from '@/context/CartContext';
-import { Button, ButtonLink, Card, Chip } from '@/ui/v2';
+import { Button, Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { TypeChip, money } from '@/components/v2student/legacy/kit';
 
 interface PublicBundleCardProps {

@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, PageHead } from '@/components/v2student/legacy/kit';
-import { Button, ButtonLink, Callout, Card, Chip, Sheet, useToast } from '@/ui/v2';
+import { Button, Callout, Card, Chip, Sheet, useToast } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { studentSchoolService } from '@/services/studentSchoolService';
 import { SchoolQuestionDto, SchoolAttemptDto, StudentAttemptResultDto, SchoolPaperDto } from '@/types/school';
 

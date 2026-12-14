@@ -3,7 +3,8 @@
 import { useAuth } from '@/context/AuthContext';
 import { roleHome } from '@/utils/roles';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { ButtonLink, Card } from '@/ui/v2';
+import { Card } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 
 function UnauthorizedContent() {
   const { user } = useAuth();

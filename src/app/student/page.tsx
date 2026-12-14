@@ -7,7 +7,8 @@ import { enrolmentService } from '@/services/enrolmentService';
 import { SchoolEnrolmentDto } from '@/types/school';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, Empty, PageHead } from '@/components/v2student/legacy/kit';
-import { ButtonLink, Card, Chip } from '@/ui/v2';
+import { Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import type { ChipTone } from '@/ui/v2/Chip';
 
 const STATUS: Record<string, { tone: ChipTone; word: string }> = {

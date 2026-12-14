@@ -4,7 +4,8 @@ import React from 'react';
 import { AttemptHistoryItem, AttemptHistoryProps } from '@/types';
 import YouTubeEmbed from './YouTubeEmbed';
 import { Busy, Empty } from '@/components/v2student/legacy/kit';
-import { ButtonLink, Card, Chip } from '@/ui/v2';
+import { Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import type { ChipTone } from '@/ui/v2/Chip';
 
 const STATUS: Record<string, { tone: ChipTone; word: string }> = {

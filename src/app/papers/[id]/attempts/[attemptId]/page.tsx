@@ -3,7 +3,7 @@
 import { useParams, useSearchParams } from 'next/navigation';
 import { AttemptResults } from '@/components/AttemptResults';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { ButtonLink } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 
 /**
  * Attempt Details Page

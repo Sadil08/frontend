@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { CustomBundleDto } from '@/services/customBundleService';
-import { ButtonLink, Card, Chip } from '@/ui/v2';
+import { Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { money } from '@/components/v2student/legacy/kit';
 
 interface CustomBundleCardProps {

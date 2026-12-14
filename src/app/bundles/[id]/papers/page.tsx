@@ -8,7 +8,8 @@ import { PaperCard } from '@/components/PaperCard';
 import { PaperDto, PaperBundleDetailDto } from '@/types';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, PageHead } from '@/components/v2student/legacy/kit';
-import { ButtonLink, useToast } from '@/ui/v2';
+import { useToast } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { API_URL } from '@/utils/apiUrl';
 
 

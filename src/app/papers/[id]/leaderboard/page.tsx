@@ -9,7 +9,8 @@ import { LeaderboardEntry } from '@/types/leaderboardTypes';
 import { PaperDto } from '@/types';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, Empty, PageHead } from '@/components/v2student/legacy/kit';
-import { Button, ButtonLink, Callout, Card } from '@/ui/v2';
+import { Button, Callout, Card } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 
 /** Leaderboard for one paper: rankings of students who chose to share their results. */
 function PaperLeaderboard() {

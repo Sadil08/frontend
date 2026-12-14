@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { acceptInvite } from '@/services/authService';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy } from '@/components/v2student/legacy/kit';
-import { Button, ButtonLink, Callout, Card, useToast } from '@/ui/v2';
+import { Button, Callout, Card, useToast } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { Input } from '@/ui/v2/Input';
 
 function AcceptInviteInner() {

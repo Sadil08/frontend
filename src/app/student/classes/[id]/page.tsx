@@ -6,7 +6,8 @@ import { studentSchoolService } from '@/services/studentSchoolService';
 import { SchoolPaperDto } from '@/types/school';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, Empty, PageHead } from '@/components/v2student/legacy/kit';
-import { ButtonLink, Card, Chip } from '@/ui/v2';
+import { Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 
 function ClassPapers() {
   const params = useParams();

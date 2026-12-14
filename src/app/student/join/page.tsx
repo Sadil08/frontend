@@ -5,7 +5,8 @@ import { useAuth } from '@/context/AuthContext';
 import { enrolmentService } from '@/services/enrolmentService';
 import { EnrolmentStatus } from '@/types/school';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { Button, ButtonLink, Callout, Card } from '@/ui/v2';
+import { Button, Callout, Card } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { Input } from '@/ui/v2/Input';
 
 function StudentJoinInner() {

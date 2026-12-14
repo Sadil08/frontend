@@ -1,7 +1,8 @@
 'use client';
 
 import { forwardRef, useId, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, type InputHTMLAttributes } from 'react';
-import { Button, ButtonLink, Card, Chip, Icon } from '@/ui/v2';
+import { Button, Card, Chip, Icon } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import type { ChipTone } from '@/ui/v2/Chip';
 import { cx } from '@/ui/v2/cx';
 
