@@ -176,12 +176,12 @@ function PaperAttempt() {
                 <Card className="mb-6 flex flex-col gap-4 p-5" data-testid="attempt-status">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <h1 className="font-serif text-step-2 font-bold text-ink">Attempt status</h1>
+                            <h2 className="font-serif text-step-2 font-bold text-ink">Attempt status</h2>
                             <p className="text-step-0 text-ink-soft">
                                 You have used <span className="font-semibold tabular-nums text-ink">{paperData.attemptsMade || 0}</span> of <span className="font-semibold tabular-nums text-ink">{paperData.maxAttempts || 0}</span> attempts.
                             </p>
                         </div>
-                        <div className="text-right">
+                        <div className="sm:text-right">
                             <p className="font-serif text-step-4 font-bold tabular-nums text-ink">{paperData.remainingAttempts || 0}</p>
                             <p className="text-step--1 text-ink-soft">remaining</p>
                             {paperData.canAttempt !== false && !customBundleId ? (

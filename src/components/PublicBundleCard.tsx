@@ -28,7 +28,7 @@ export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle, owne
     };
 
     return (
-        <Card className="flex h-full flex-col gap-3 p-0" data-testid="bundle-card">
+        <Card className="flex h-full flex-col gap-3 overflow-hidden !p-0" data-testid="bundle-card">
             <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex flex-wrap gap-1.5">
                     {bundle.examType ? <Chip tone="neutral" icon={false}>{bundle.examType}</Chip> : null}
@@ -36,7 +36,7 @@ export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle, owne
                     {bundle.isPastPaper ? <Chip tone="caution" icon={false}>Past paper</Chip> : null}
                 </div>
                 <h3 className="font-serif text-step-1 font-bold leading-snug text-ink [overflow-wrap:anywhere]">
-                    <Link href={`/bundles/${bundle.id}`} className="v2-focus rounded-t-sm text-ink no-underline hover:underline">{bundle.name}</Link>
+                    <Link href={`/bundles/${bundle.id}`} className="v2-focus inline-flex min-h-[44px] items-center rounded-t-sm text-ink no-underline hover:underline">{bundle.name}</Link>
                 </h3>
                 <p className="line-clamp-3 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{bundle.description}</p>
             </div>

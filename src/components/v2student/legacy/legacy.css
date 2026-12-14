@@ -79,6 +79,23 @@ html[data-ui='v2'] .v2-app .ant-alert { background: rgb(var(--c-surface-sunken))
 html[data-ui='v2'] .v2-app .ant-alert-message,
 html[data-ui='v2'] .v2-app .ant-alert-description { color: rgb(var(--c-ink)); }
 
+/* long antd button labels (answer photo upload) wrap instead of being clipped on phones */
+html[data-ui='v2'] .v2-app .ant-btn {
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+}
+html[data-ui='v2'] .v2-app .ant-badge,
+html[data-ui='v2'] .v2-app .ant-upload-wrapper,
+html[data-ui='v2'] .v2-app .ant-upload { max-width: 100%; }
+
+.v2s-sticky-actions { bottom: 0; }
+
+/* a sticky action bar sits above the phone tab bar (57px), not on top of it */
+@container app (max-width: 599px) {
+  .v2s-sticky-actions { bottom: calc(57px + env(safe-area-inset-bottom)); }
+}
+
 /* shared layout helpers for the restyled screens */
 .v2s-grid-cards {
   display: grid;
@@ -97,11 +114,14 @@ html[data-ui='v2'] .v2-app .ant-alert-description { color: rgb(var(--c-ink)); }
 @container app (min-width: 1000px) {
   .v2s-two-col { grid-template-columns: minmax(0, 1fr) 340px; }
   .v2s-two-col-aside { position: sticky; top: 16px; }
-  .v2s-filters-col { grid-template-columns: 260px minmax(0, 1fr); }
 }
 .v2s-filters-col {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
+}
+/* same threshold as the bundle page's switch from the filter sheet to the inline panel; must follow the base rule */
+@container app (min-width: 1100px) {
+  .v2s-filters-col { grid-template-columns: 260px minmax(0, 1fr); }
 }

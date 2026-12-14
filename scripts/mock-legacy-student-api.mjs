@@ -53,6 +53,7 @@ const attemptPaper = {
 const schoolPaper = { id: 1, schoolId: 1, classId: 1, name: 'Unit 3 test', description: 'Forty minutes.', type: 'MIXED', status: 'ASSIGNED', timeLimitMinutes: 40, examWindowStart: iso(24), examWindowEnd: null, resultsReleased: false };
 
 const ROUTES = [
+  ['GET', /^\/api\/public\/brand$/, () => ({})],
   ['GET', /^\/api\/auth\/me$/, () => ({ id: 1, role: state.role, email: 'nimali@example.test', name: 'Nimali', schoolId: state.role === 'SCHOOL_STUDENT' ? 1 : null, referralCode: 'NIM123' })],
   ['GET', /^\/api\/credits$/, () => ({ paperCredits: 3, freeCredits: 1, purchasedCredits: 2, ledger: [] })],
   ['GET', /^\/api\/carts\/my-cart$/, () => ({ id: 1, userId: 1, bundles: [BUNDLES[1], BUNDLES[2]] })],

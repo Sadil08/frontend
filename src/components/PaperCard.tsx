@@ -67,7 +67,7 @@ export function PaperCard({
         : isResume ? 'Resume attempt' : attemptsRemaining === 0 ? 'No attempts left' : isRetry ? 'Retry paper' : 'Start attempt';
 
     return (
-        <Card className="flex h-full flex-col gap-0 p-0" data-testid="paper-card">
+        <Card className="flex h-full flex-col gap-0 overflow-hidden !p-0" data-testid="paper-card">
             <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                     <TypeChip type={paper.type} />

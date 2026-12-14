@@ -279,13 +279,13 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
                     disabled={isProcessing || !canExtract}
                 >
                     {isExtractionTracking ? (
-                        <Badge count={`${extractionsUsed}/${extractionsMax}`} style={{ backgroundColor: canExtract ? 'rgb(var(--c-positive))' : 'rgb(var(--c-pen))' }}>
+                        <Badge count={`${extractionsUsed}/${extractionsMax}`} style={{ backgroundColor: canExtract ? 'rgb(var(--c-positive))' : 'rgb(var(--c-pen))', color: 'rgb(var(--c-surface))' }}>
                             <Button icon={isProcessing ? <Spin size="small" /> : <UploadOutlined />} disabled={!canExtract || isProcessing}>
                                 {label}
                             </Button>
                         </Badge>
                     ) : answerId ? (
-                        <Badge count={`${uploadCount}/${maxUploads}`} style={{ backgroundColor: uploadLimit.canUpload ? 'rgb(var(--c-positive))' : 'rgb(var(--c-pen))' }}>
+                        <Badge count={`${uploadCount}/${maxUploads}`} style={{ backgroundColor: uploadLimit.canUpload ? 'rgb(var(--c-positive))' : 'rgb(var(--c-pen))', color: 'rgb(var(--c-surface))' }}>
                             <Button icon={isProcessing ? <Spin size="small" /> : <UploadOutlined />} disabled={!uploadLimit.canUpload || isProcessing}>
                                 {label}
                             </Button>

@@ -199,16 +199,6 @@ function BundlesContent() {
             ) : null}
           </div>
 
-          {communityBundles.length > 0 ? (
-            <Section title="Community bundles" aside={<span className="text-step--1 text-ink-soft">Made by students</span>}>
-              <ul className="v2s-grid-cards">
-                {communityBundles.map((bundle) => (
-                  <li key={bundle.id}><PublicCustomBundleCard bundle={bundle} /></li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
           {loading ? (
             <Busy label="Loading bundles" />
           ) : bundles.length > 0 ? (
@@ -234,6 +224,16 @@ function BundlesContent() {
               {activeFilterCount > 0 ? 'Try broadening your search or clearing some filters.' : 'No bundles are currently available.'}
             </Empty>
           )}
+
+          {communityBundles.length > 0 ? (
+            <Section className="mt-8" title="Community bundles" aside={<span className="text-step--1 text-ink-soft">Made by students</span>}>
+              <ul className="v2s-grid-cards">
+                {communityBundles.map((bundle) => (
+                  <li key={bundle.id}><PublicCustomBundleCard bundle={bundle} /></li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
         </div>
       </div>
     </>

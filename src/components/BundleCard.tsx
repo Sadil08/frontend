@@ -12,7 +12,7 @@ interface BundleCardProps {
 
 /** A bundle the student owns. One clear action: open its papers. */
 export const BundleCard: React.FC<BundleCardProps> = ({ bundleAccess }) => (
-  <Card className="flex h-full flex-col p-0" data-testid="owned-bundle-card">
+  <Card className="flex h-full flex-col overflow-hidden !p-0" data-testid="owned-bundle-card">
     <div className="flex flex-1 flex-col gap-2 p-4">
       <div className="flex flex-wrap gap-1.5">
         <Chip tone="neutral" icon={false}>{bundleAccess.examTypeName}</Chip>

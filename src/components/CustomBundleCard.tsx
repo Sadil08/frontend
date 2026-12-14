@@ -15,7 +15,7 @@ const STATUS_WORD: Record<string, string> = { CREATED: 'Draft', PURCHASED: 'Purc
 export const CustomBundleCard: React.FC<CustomBundleCardProps> = ({ bundle }) => {
     const draft = bundle.status === 'CREATED';
     return (
-        <Card className="flex h-full flex-col p-0" data-testid="custom-bundle-card">
+        <Card className="flex h-full flex-col overflow-hidden !p-0" data-testid="custom-bundle-card">
             <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex flex-wrap gap-1.5">
                     <Chip tone="review" icon={false}>Custom bundle</Chip>

@@ -281,7 +281,7 @@ function AttemptInner() {
           <li key={q.id}>
             <Card className="flex flex-col gap-3 p-4 sm:p-6">
               <h2 className="flex flex-wrap items-center gap-2 font-serif text-step-1 font-bold text-ink">
-                Question {i + 1} {q.marks ? <Chip tone="neutral" icon={false}>{q.marks} marks</Chip> : null}
+                Question {i + 1} {q.marks ? <Chip tone="neutral" icon={false}>{q.marks} {q.marks === 1 ? 'mark' : 'marks'}</Chip> : null}
               </h2>
               {q.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element

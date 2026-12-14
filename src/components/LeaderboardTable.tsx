@@ -49,31 +49,31 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({ entries, loa
         <p className="p-6 text-step-0 text-ink-soft">No entries yet. Be the first to opt in.</p>
       ) : (
         <div className="v2-scroll-x" data-scroll-x tabIndex={0} role="group" aria-label="Leaderboard table, scrolls sideways on small screens">
-          <table className="w-full min-w-[34rem] border-collapse text-left text-step-0">
+          <table className="w-full min-w-[19rem] border-collapse text-left text-step-0">
             <caption className="v2-sr-only">Ranked by marks</caption>
             <thead>
               <tr className="border-b border-line bg-surface-sunken">
-                <th scope="col" aria-sort={ariaSort('rank')} className="px-3 py-1">{sortButton('rank', 'Rank')}</th>
-                <th scope="col" className="px-3 py-1 font-semibold text-ink">Student</th>
-                <th scope="col" aria-sort={ariaSort('marks')} className="px-3 py-1">{sortButton('marks', 'Score')}</th>
-                <th scope="col" aria-sort={ariaSort('timeTaken')} className="px-3 py-1">{sortButton('timeTaken', 'Time')}</th>
+                <th scope="col" aria-sort={ariaSort('rank')} className="px-1 py-1 sm:px-3">{sortButton('rank', 'Rank')}</th>
+                <th scope="col" className="px-1 py-1 sm:px-3 font-semibold text-ink">Student</th>
+                <th scope="col" aria-sort={ariaSort('marks')} className="px-1 py-1 sm:px-3">{sortButton('marks', 'Score')}</th>
+                <th scope="col" aria-sort={ariaSort('timeTaken')} className="px-1 py-1 sm:px-3">{sortButton('timeTaken', 'Time')}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={`${r.userId}-${r.rank}`} className={`border-b border-line last:border-0 ${r.isCurrentUser ? 'bg-accent-soft' : ''}`}>
-                  <td className="px-3 py-3 font-serif font-bold tabular-nums text-ink">#{r.rank}</td>
-                  <td className="px-3 py-3 text-ink">
+                  <td className="px-2 py-3 sm:px-3 font-serif font-bold tabular-nums text-ink">#{r.rank}</td>
+                  <td className="px-2 py-3 sm:px-3 text-ink">
                     <span className="inline-flex flex-wrap items-center gap-2">
                       <span className={r.isCurrentUser ? 'font-bold' : 'font-medium'}>{r.studentName}</span>
                       {r.isCurrentUser ? <Chip tone="accent" icon={false}>You</Chip> : null}
                     </span>
                   </td>
-                  <td className="px-3 py-3 tabular-nums text-ink">
+                  <td className="px-2 py-3 sm:px-3 tabular-nums text-ink">
                     <span className="font-bold">{r.marks}/{r.paperTotalMarks || 100}</span>
-                    {r.percentage !== undefined && r.percentage !== null ? <span className="ml-2 text-step--1 text-ink-soft">{r.percentage.toFixed(1)}%</span> : null}
+                    {r.percentage !== undefined && r.percentage !== null ? <span className="block text-step--1 text-ink-soft sm:ml-2 sm:inline">{r.percentage.toFixed(1)}%</span> : null}
                   </td>
-                  <td className="px-3 py-3 tabular-nums text-ink-soft">{r.timeTaken} min</td>
+                  <td className="px-2 py-3 sm:px-3 tabular-nums text-ink-soft">{r.timeTaken} min</td>
                 </tr>
               ))}
             </tbody>

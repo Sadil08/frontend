@@ -26,7 +26,7 @@ function ClassCard({ enrolment }: { enrolment: SchoolEnrolmentDto }) {
     <Card className="flex h-full flex-col gap-2" data-testid="class-card">
       <h2 className="font-serif text-step-1 font-bold text-ink [overflow-wrap:anywhere]">
         {active ? (
-          <Link href={`/student/classes/${enrolment.classId}`} className="v2-focus rounded-t-sm text-ink no-underline hover:underline">{title}</Link>
+          <Link href={`/student/classes/${enrolment.classId}`} className="v2-focus inline-flex min-h-[44px] min-w-[44px] items-center rounded-t-sm text-ink no-underline hover:underline">{title}</Link>
         ) : (
           title
         )}

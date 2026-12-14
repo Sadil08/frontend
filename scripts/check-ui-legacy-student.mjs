@@ -147,7 +147,7 @@ const SCREENS = [
   { name: 'custom-create', path: '/bundles/create-custom', text: 'My revision pack' },
   { name: 'custom-delete-sheet', path: '/bundles/create-custom', text: 'My revision pack', steps: async () => { await clickText('Delete draft'); await waitFor('[data-testid=sheet]'); await sleep(300); } },
   { name: 'custom-detail', path: '/custom-bundles/9', text: 'Mechanics 1: forces' },
-  { name: 'paper', path: '/papers/1?bundleId=1', text: 'Kasun Perera' },
+  { name: 'paper', path: '/papers/1?bundleId=1', text: 'My attempts (1)' },
   { name: 'attempt', path: '/papers/1/attempt?bundleId=1', text: 'Which is a root' },
   { name: 'results', path: '/papers/1/results?attemptId=7', text: 'Strong differentiation' },
   { name: 'past-attempts', path: '/papers/1/past-attempts?bundleId=1', text: 'Strong differentiation' },
@@ -161,7 +161,7 @@ const SCREENS = [
   { name: 'forgot-password', path: '/forgot-password', anon: true, text: 'password' },
   { name: 'set-password', path: '/set-password?token=t1', anon: true, text: 'password' },
   { name: 'invite', path: '/invite/accept?token=t1', anon: true, text: 'invit' },
-  { name: 'unauthorized', path: '/unauthorized', anon: true, text: 'access' },
+  { name: 'unauthorized', path: '/unauthorized', anon: true, text: 'permission' },
   { name: 'classes', path: '/student', role: 'SCHOOL_STUDENT', text: '12 Maths A' },
   { name: 'class-join', path: '/student/join', role: 'SCHOOL_STUDENT', text: 'code' },
   { name: 'class', path: '/student/classes/1', role: 'SCHOOL_STUDENT', text: 'Unit 2 test' },
@@ -192,7 +192,7 @@ try {
       for (const s of selected) {
         await fetch(`${api}/__mock/reset?role=${s.role || 'STUDENT'}`);
         await send('Page.navigate', { url: base + '/robots.txt' });
-        await sleep(150);
+        for (let n = 0; n < 60 && !(await evalJs(`location.pathname === '/robots.txt' && location.origin === ${JSON.stringify(new URL(base).origin)}`).catch(() => false)); n++) await sleep(100);
         // the theme is set explicitly, so the run does not depend on which theme is the default
         await evalJs(`localStorage.clear(); localStorage.setItem('edify.theme', '${theme}'); ${s.anon ? '' : "localStorage.setItem('token', 'mock');"}`);
         events.length = 0;
@@ -220,8 +220,21 @@ try {
         report(t.bad.length === 0, `${label} G3 touch targets (${t.count} checked)${t.bad.length ? ' too small: ' + t.bad.join('; ') : ''}`);
         const a = await evalJs(ANIMATING);
         report(a.running === 0 && a.n === 0, `${label} G4 reduced motion: getAnimations()=${a.running}, animated elements=${a.n}${a.n ? ' ' + a.els.join(',') : ''}`);
+        // axe at the full page height, so the fixed tab bar sits below the footer instead of covering content mid-page
+        const full = await evalJs('document.documentElement.scrollHeight');
+        await send('Emulation.setDeviceMetricsOverride', { width: w, height: Math.max(900, full), deviceScaleFactor: 1, mobile: w < 1000 });
         const v = await evalJs(AXE);
+        await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 1000 });
         report(v.length === 0, `${label} G2 axe${v.length ? ': ' + v.join(' || ') : ''}`);
+        // mid-page, nothing (a sticky action bar, say) may cover the phone tab bar
+        const covered = await evalJs(`(async () => {
+          window.scrollTo(0, Math.floor((document.documentElement.scrollHeight - innerHeight) / 2));
+          await new Promise((r) => setTimeout(r, 100));
+          const bad = [...document.querySelectorAll('.v2-tabbar a')].filter((a) => { const r = a.getBoundingClientRect(); if (!r.width) return false; const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !a.contains(hit) && !(hit && hit.closest('.v2-portal')); }).map((a) => a.textContent.trim());
+          window.scrollTo(0, 0);
+          return bad;
+        })()`);
+        report(covered.length === 0, `${label} tab bar not covered${covered.length ? ': ' + covered.join(', ') : ''}`);
         const errors = events.filter((e) => e.method === 'Runtime.exceptionThrown').map((e) => (e.params.exceptionDetails.exception?.description || e.params.exceptionDetails.text || '').split('\n')[0].slice(0, 160));
         report(errors.length === 0, `${label} no uncaught exception${errors.length ? ': ' + [...new Set(errors)].join(' | ') : ''}`);
         const missing = await (await fetch(`${api}/__mock/unmocked`)).json();

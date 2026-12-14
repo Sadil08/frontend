@@ -79,13 +79,13 @@ export const AttemptHistory: React.FC<AttemptHistoryProps> = ({ attempts, paperI
                                             <p className="mt-3 line-clamp-2 border-l-4 border-accent bg-surface-sunken p-3 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{attempt.overallFeedbackSummary}</p>
                                         ) : null}
                                     </div>
-                                    <div className="text-right">
+                                    <div className="sm:text-right">
                                         <p className="font-serif text-step-4 font-bold tabular-nums text-ink">
                                             {attempt.totalMarks}
                                             <span className="text-step-1 text-ink-soft">/{attempt.paperTotalMarks || '?'}</span>
                                         </p>
                                         <p className={`text-step-1 font-bold tabular-nums ${level(percentage)}`}>{percentage.toFixed(0)}%</p>
-                                        <div className="ml-auto mt-1 h-2 w-24 overflow-hidden rounded-t-pill bg-line" aria-hidden="true">
+                                        <div className="mt-1 h-2 sm:ml-auto w-24 overflow-hidden rounded-t-pill bg-line" aria-hidden="true">
                                             <div className={`h-full rounded-t-pill ${barTone(percentage)}`} style={{ width: `${Math.min(100, percentage)}%` }} />
                                         </div>
                                     </div>

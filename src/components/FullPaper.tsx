@@ -284,7 +284,7 @@ export const FullPaper: React.FC<FullPaperProps> = ({
             </ol>
 
             {/* submit bar: stays at the bottom, above the phone tab bar */}
-            <div className="sticky bottom-0 z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-t-lg border border-line bg-surface-raised px-4 py-3">
+            <div className="v2s-sticky-actions sticky z-20 mt-10 flex flex-wrap items-center justify-between gap-3 rounded-t-lg border border-line bg-surface-raised px-4 py-3">
                 <p className={`text-step-0 font-semibold ${incomplete ? 'text-caution' : 'text-positive'}`}>
                     {incomplete ? `${totalQuestions - answeredQuestions} remaining` : 'All answered'}
                 </p>

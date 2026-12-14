@@ -54,7 +54,7 @@ function ProgressContent() {
                                 <tr key={p.id} className="border-b border-line last:border-0">
                                     <td className="px-3 py-3 tabular-nums text-ink">{p.paperId}</td>
                                     <td className="px-3 py-3">
-                                        <Chip tone={p.status === 'COMPLETED' ? 'positive' : 'caution'}>{p.status === 'COMPLETED' ? 'Completed' : p.status}</Chip>
+                                        <Chip tone={p.status === 'COMPLETED' ? 'positive' : 'caution'}>{p.status === 'COMPLETED' ? 'Completed' : p.status === 'IN_PROGRESS' ? 'In progress' : p.status}</Chip>
                                     </td>
                                     <td className="px-3 py-3 tabular-nums text-ink">{p.completionPercentage}%</td>
                                     <td className="px-3 py-3 tabular-nums text-ink">{p.timeSpentMinutes}</td>

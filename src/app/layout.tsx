@@ -5,7 +5,8 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { DEFAULT_BRAND } from "@/config/brand";
+// from the plain module: @/config/brand is a client module, and a server layout would read undefined from it (empty <title>)
+import { DEFAULT_BRAND } from "@/config/brandDefaults";
 import { BOOTSTRAP_SCRIPT } from "@/ui/v2/bootstrap";
 import ThemeSync from "@/ui/v2/ThemeSync";
 import LegacyChrome from "@/ui/v2/LegacyChrome";
