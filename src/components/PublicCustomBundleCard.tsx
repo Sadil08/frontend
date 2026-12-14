@@ -1,64 +1,40 @@
+"use client";
+
 import React, { useState } from 'react';
-import { Button, Tag, message } from 'antd';
-import { ShoppingCartOutlined, InfoCircleOutlined, CreditCardOutlined } from '@ant-design/icons';
-import { CustomBundleDto, customBundleService } from '@/services/customBundleService';
-import { useRouter } from 'next/navigation';
+import { CustomBundleDto } from '@/services/customBundleService';
 import PayHereCheckout from '@/components/PayHereCheckout';
+import { Button, Card, Chip } from '@/ui/v2';
+import { money } from '@/components/v2student/legacy/kit';
 
 interface PublicCustomBundleCardProps {
     bundle: CustomBundleDto;
 }
 
+/** A student-made bundle on the shelf. Same card shape as the standard bundles; "Student made" is a word, not a colour. */
 export const PublicCustomBundleCard: React.FC<PublicCustomBundleCardProps> = ({ bundle }) => {
-    const router = useRouter();
-    const [purchasing, setPurchasing] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
     return (
         <>
-            <div className="bg-white rounded-xl shadow-sm border border-purple-100 overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
-                <div className="h-1 bg-gradient-to-r from-purple-400 to-indigo-500"></div>
-
-                <div className="p-6 flex-grow">
-                    <div className="flex justify-between items-start mb-3">
-                        <Tag color="purple">Community Bundle</Tag>
-                        <span className="text-xs text-gray-400">by {bundle.creatorName || 'Student'}</span>
+            <Card className="flex h-full flex-col overflow-hidden !p-0" data-testid="custom-bundle-card">
+                <div className="flex flex-1 flex-col gap-2 p-4">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <Chip tone="review" icon={false}>Student made</Chip>
+                        <Chip tone="neutral" icon={false}>{bundle.paperIds.length} {bundle.paperIds.length === 1 ? 'paper' : 'papers'}</Chip>
                     </div>
-
-                    <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
-                        {bundle.name}
-                    </h3>
-
-                    <p className="text-gray-600 text-sm line-clamp-3 mb-4">
-                        {bundle.description || 'No description provided.'}
+                    <h3 className="font-serif text-step-1 font-bold leading-snug text-ink [overflow-wrap:anywhere]">{bundle.name}</h3>
+                    <p className="text-step--1 text-ink-soft">by {bundle.creatorName || 'a student'}</p>
+                    <p className="line-clamp-3 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{bundle.description || 'No description provided.'}</p>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
+                    <p className="font-serif text-step-2 font-bold tabular-nums text-ink">
+                        <span className="v2-sr-only">Price </span>
+                        {money(bundle.totalPrice)}
                     </p>
-
-                    <div className="flex flex-wrap gap-2 mb-4">
-                        <Tag icon={<InfoCircleOutlined />} color="default">{bundle.paperIds.length} Papers</Tag>
-                    </div>
+                    {/* WALLET_DISABLED: card payment only */}
+                    <Button onClick={() => setShowPayment(true)} aria-label={`Pay with card for ${bundle.name}`}>Pay with card</Button>
                 </div>
-
-                <div className="px-6 py-4 bg-purple-50 border-t border-purple-100 flex items-center justify-between">
-                    <div>
-                        <span className="text-xs text-purple-600 font-bold uppercase block">Price</span>
-                        <span className="text-lg font-bold text-gray-900">
-                            ${bundle.totalPrice?.toFixed(2)}
-                        </span>
-                    </div>
-
-                    <Button
-                        type="primary"
-                        className="bg-purple-600 hover:bg-purple-700 border-purple-600 border-none"
-                        icon={<CreditCardOutlined />}
-                        loading={purchasing}
-                        onClick={() => setShowPayment(true)}
-                    >
-                        {/* WALLET_DISABLED: Changed from 'Buy Now' to 'Pay with Card' */}
-                        Pay with Card
-                    </Button>
-                </div>
-            </div>
-
+            </Card>
             <PayHereCheckout
                 visible={showPayment}
                 amount={bundle.totalPrice || 0}

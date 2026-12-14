@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Spin, message } from 'antd';
-import { ArrowLeftOutlined } from '@ant-design/icons';
 import { paperService } from '@/services/paperService';
 import { bundleService } from '@/services/bundleService';
 import { PaperCard } from '@/components/PaperCard';
 import { PaperDto, PaperBundleDetailDto } from '@/types';
-import Header from '@/components/Header';
-import { Button } from 'antd';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy, PageHead } from '@/components/v2student/legacy/kit';
+import { useToast } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { API_URL } from '@/utils/apiUrl';
 
 
-export default function BundlePapers() {
+function BundlePapersContent() {
+    const toast = useToast();
     const { id } = useParams();
     const router = useRouter();
     const [papers, setPapers] = useState<PaperDto[]>([]);
@@ -97,7 +98,7 @@ export default function BundlePapers() {
                     }
                 }
             } catch (error) {
-                message.error('Failed to load papers');
+                toast.push({ tone: 'pen', title: 'Failed to load papers' });
             } finally {
                 setLoading(false);
             }
@@ -105,34 +106,16 @@ export default function BundlePapers() {
         if (id) fetchData();
     }, [id]);
 
-    const handleAttempt = (paperId: number) => {
-        router.push(`/papers/${paperId}/attempt`);
-    };
-
-    if (loading) return <div className="flex justify-center p-12"><Spin size="large" /></div>;
+    if (loading) return <Busy label="Loading papers" />;
 
     return (
-        <div className="min-h-screen bg-gray-50">
-
-            <div className="max-w-7xl mx-auto p-6">
-                <Button
-                    type="text"
-                    icon={<ArrowLeftOutlined />}
-                    onClick={() => router.push('/dashboard')}
-                    className="mb-4"
-                >
-                    Back to Dashboard
-                </Button>
-
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">{bundle?.name} - Papers</h1>
-                    <p className="text-gray-600 mt-2">Select a paper to attempt</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {papers.map((paper) => (
+        <>
+            <ButtonLink href="/dashboard" variant="quiet" className="mb-2 -ml-4">Back to my bundles</ButtonLink>
+            <PageHead title={`${bundle?.name ?? 'Bundle'}: papers`} lead="Select a paper to attempt." />
+            <ul className="v2s-grid-cards" aria-label="Papers">
+                {papers.map((paper) => (
+                    <li key={paper.id}>
                         <PaperCard
-                            key={paper.id}
                             paper={paper}
                             attemptsRemaining={attemptInfo[paper.id]?.remainingAttempts ?? paper.maxFreeAttempts}
                             maxAttempts={attemptInfo[paper.id]?.maxAttempts}
@@ -140,10 +123,17 @@ export default function BundlePapers() {
                             inProgressAttemptId={inProgressAttempts[paper.id]}
                             bundleId={Number(id)}
                         />
-                    ))}
-                </div>
-            </div>
-        </div>
+                    </li>
+                ))}
+            </ul>
+        </>
     );
 }
 
+export default function BundlePapers() {
+    return (
+        <StudentPage>
+            <BundlePapersContent />
+        </StudentPage>
+    );
+}

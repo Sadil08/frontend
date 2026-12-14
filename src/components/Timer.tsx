@@ -57,16 +57,16 @@ export const Timer: React.FC<TimerProps> = ({
     const strokeDashoffset = circumference - (progress / 100) * circumference;
 
     return (
-        <div className={`
-      flex items-center gap-3 px-4 py-2 rounded-lg border shadow-sm transition-colors duration-300
-      ${isWarning
-                ? 'bg-red-50 border-red-200 text-red-700 animate-pulse'
-                : 'bg-white border-gray-200 text-gray-700'
-            }
-    `}>
+        <div role="timer" aria-label={`Time remaining ${formattedTime}`} className={`
+ flex items-center gap-3 px-4 py-2 rounded-t-lg border
+ ${isWarning
+ ? 'bg-pen-soft border-pen text-pen '
+ : 'bg-surface-raised border-line text-ink-soft'
+ }
+ `}>
             {/* Circular Progress */}
             <div className="relative w-10 h-10 flex items-center justify-center">
-                <svg className="w-full h-full transform -rotate-90">
+                <svg className="w-full h-full -rotate-90">
                     <circle
                         cx="20"
                         cy="20"
@@ -86,7 +86,7 @@ export const Timer: React.FC<TimerProps> = ({
                         strokeDasharray={circumference}
                         strokeDashoffset={strokeDashoffset}
                         strokeLinecap="round"
-                        className="transition-all duration-1000 ease-linear"
+                        className="ease-linear"
                     />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -98,7 +98,7 @@ export const Timer: React.FC<TimerProps> = ({
 
             {/* Time Display */}
             <div className="flex flex-col">
-                <span className="text-xs font-medium uppercase opacity-70">
+                <span className="text-step--1 font-semibold">
                     Time Remaining
                 </span>
                 <span className="text-xl font-bold font-mono leading-none">

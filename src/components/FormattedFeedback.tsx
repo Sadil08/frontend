@@ -52,15 +52,15 @@ export const FormattedFeedback: React.FC<FormattedFeedbackProps> = ({ content, c
                 components={{
                     // Style paragraphs
                     p: ({ children }) => (
-                        <p className="text-gray-700 leading-relaxed mb-2 last:mb-0">{children}</p>
+                        <p className="text-ink-soft leading-relaxed mb-2 last:mb-0">{children}</p>
                     ),
                     // Style bold text
                     strong: ({ children }) => (
-                        <strong className="font-semibold text-gray-900">{children}</strong>
+                        <strong className="font-semibold text-ink">{children}</strong>
                     ),
                     // Style inline code
                     code: ({ children }) => (
-                        <code className="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">{children}</code>
+                        <code className="bg-surface-sunken text-ink px-1.5 py-0.5 rounded text-sm font-mono">{children}</code>
                     ),
                     // Style lists
                     ul: ({ children }) => (
@@ -70,17 +70,17 @@ export const FormattedFeedback: React.FC<FormattedFeedbackProps> = ({ content, c
                         <ol className="list-decimal list-inside space-y-1 my-2">{children}</ol>
                     ),
                     li: ({ children }) => (
-                        <li className="text-gray-700">{children}</li>
+                        <li className="text-ink-soft">{children}</li>
                     ),
                     // Style headers
                     h1: ({ children }) => (
-                        <h3 className="text-base font-bold text-gray-900 mt-3 mb-1">{children}</h3>
+                        <h3 className="text-base font-bold text-ink mt-3 mb-1">{children}</h3>
                     ),
                     h2: ({ children }) => (
-                        <h4 className="text-sm font-bold text-gray-800 mt-2 mb-1">{children}</h4>
+                        <h4 className="text-sm font-bold text-ink mt-2 mb-1">{children}</h4>
                     ),
                     h3: ({ children }) => (
-                        <h5 className="text-sm font-semibold text-gray-800 mt-2 mb-1">{children}</h5>
+                        <h5 className="text-sm font-semibold text-ink mt-2 mb-1">{children}</h5>
                     ),
                 }}
             >

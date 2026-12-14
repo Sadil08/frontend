@@ -8,17 +8,22 @@ import { useAuth } from '@/context/AuthContext';
 import { useBrand } from '@/config/brand';
 import { creditService } from '@/services/creditService';
 import { CREDITS_CHANGED } from '@/components/credits/events';
+import { BOOTSTRAP_FORCED_SCRIPT } from '@/ui/v2/bootstrap';
+import { menuLinks } from './legacy/nav';
 import './student.css';
 
 export type StudentSection = 'start' | 'papers' | 'notebook' | 'credits';
 
-/** The four student destinations (UI-PLAN 4.1). Leaderboard, progress and cart are hidden from the v2 navigation. */
+/**
+ * The student destinations, the same three on every student screen (UI-PLAN 4.1, decision 5): Start, My uploads, Notebook.
+ * Credits are one tap away in the credit pill; Bundles, classes and feedback are in the account menu and footer;
+ * leaderboard, progress, cart and custom bundles are reachable by URL only.
+ */
 export function studentNav(current: StudentSection | null): NavItem[] {
   const items: { key: StudentSection; href: string; label: string; icon: NavItem['icon'] }[] = [
     { key: 'start', href: '/start', label: 'Start', icon: 'home' },
-    { key: 'papers', href: '/my-papers', label: 'Papers', icon: 'doc' },
+    { key: 'papers', href: '/my-papers', label: 'My uploads', icon: 'doc' },
     { key: 'notebook', href: '/notebook', label: 'Notebook', icon: 'book' },
-    { key: 'credits', href: '/wallet', label: 'Credits', icon: 'coin' },
   ];
   return items.map(({ key, ...n }) => ({ ...n, current: key === current }));
 }
@@ -52,10 +57,11 @@ function CreditPill() {
 /** Shell for every v2 student screen: rail / tab bar, credits, account menu with theme and sign out. */
 export default function StudentFrame({ current, children }: { current: StudentSection | null; children: ReactNode }) {
   const brand = useBrand();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const router = useRouter();
   return (
     <ToastProvider>
+      <script dangerouslySetInnerHTML={{ __html: BOOTSTRAP_FORCED_SCRIPT }} />
       <AppShell
         brandName={brand.name}
         items={studentNav(current)}
@@ -63,6 +69,11 @@ export default function StudentFrame({ current, children }: { current: StudentSe
           <div className="flex items-center gap-2">
             <CreditPill />
             <AccountMenu>
+              {menuLinks(user?.role).map((l) => (
+                <Link key={l.href} href={l.href} className="v2-focus v2-state flex min-h-[44px] items-center rounded-t-md px-3 text-step-0 font-semibold text-ink no-underline hover:bg-surface-sunken">
+                  {l.label}
+                </Link>
+              ))}
               <button
                 type="button"
                 className="v2-focus v2-state min-h-[44px] rounded-t-md px-3 text-left text-step-0 font-semibold text-ink hover:bg-surface-sunken"

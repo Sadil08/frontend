@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { Modal, Button, message, Divider, Typography } from 'antd';
-import { LockOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
-import { paymentService, PaymentOrderRequest } from '@/services/paymentService';
+"use client";
 
-const { Text, Title } = Typography;
+import React, { useState } from 'react';
+import { paymentService, PaymentOrderRequest } from '@/services/paymentService';
+import { Button, Callout, Card, Sheet } from '@/ui/v2';
 
 interface PayHereCheckoutProps {
     visible: boolean;
@@ -20,62 +19,41 @@ interface PayHereCheckoutProps {
  */
 const PayHereCheckout: React.FC<PayHereCheckoutProps> = ({ visible, amount, description, order, onClose }) => {
     const [redirecting, setRedirecting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const handlePay = async () => {
         setRedirecting(true);
+        setError(null);
         try {
             await paymentService.startCheckout(order);
-        } catch (error: any) {
+        } catch (e: any) {
             setRedirecting(false);
-            message.error(error?.response?.data?.error || 'Could not start checkout. Please try again.');
+            setError(e?.response?.data?.error || 'Could not start checkout. Please try again.');
         }
     };
 
     return (
-        <Modal
-            title={
-                <div className="flex items-center gap-2 text-primary-600">
-                    <SafetyCertificateOutlined />
-                    <span>Secure Checkout</span>
-                </div>
-            }
-            open={visible}
-            onCancel={!redirecting ? onClose : undefined}
-            footer={null}
-            maskClosable={!redirecting}
-            width={480}
-        >
-            <div className="mb-6 bg-slate-50 p-4 rounded-lg border border-slate-100">
-                <div className="flex justify-between items-center mb-1">
-                    <Text className="text-gray-500">Item</Text>
-                    <Text strong>{description}</Text>
-                </div>
-                <Divider className="my-2" />
-                <div className="flex justify-between items-center">
-                    <Text className="text-lg">Total</Text>
-                    <Title level={3} className="m-0 text-primary-600">
-                        ${amount.toFixed(2)} USD
-                    </Title>
-                </div>
+        <Sheet open={visible} onClose={() => (redirecting ? undefined : onClose())} title="Secure checkout">
+            <div className="flex flex-col gap-4">
+                <Card className="bg-surface-sunken">
+                    <dl className="flex flex-col gap-2">
+                        <div className="flex flex-wrap justify-between gap-x-4">
+                            <dt className="text-step-0 text-ink-soft">Item</dt>
+                            <dd className="font-semibold text-ink [overflow-wrap:anywhere]">{description}</dd>
+                        </div>
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line pt-2">
+                            <dt className="text-step-1 font-semibold text-ink">Total</dt>
+                            <dd className="font-serif text-step-3 font-bold tabular-nums text-ink">${amount.toFixed(2)} USD</dd>
+                        </div>
+                    </dl>
+                </Card>
+                {error ? <Callout tone="pen" title="Checkout did not start">{error}</Callout> : null}
+                <Button size="lg" loading={redirecting} loadingLabel="Opening PayHere" onClick={handlePay}>
+                    Continue to PayHere
+                </Button>
+                <p className="text-step--1 text-ink-soft">You will enter your card details on PayHere&apos;s secure page, never here.</p>
             </div>
-
-            <Button
-                type="primary"
-                block
-                size="large"
-                loading={redirecting}
-                onClick={handlePay}
-                className="h-12 font-semibold text-lg"
-            >
-                Continue to PayHere
-            </Button>
-
-            <div className="mt-4 text-center">
-                <Text type="secondary" className="text-xs">
-                    <LockOutlined /> You will enter your card details on PayHere&apos;s secure page.
-                </Text>
-            </div>
-        </Modal>
+        </Sheet>
     );
 };
 

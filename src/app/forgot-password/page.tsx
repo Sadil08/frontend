@@ -1,54 +1,68 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Button, Card, message, Typography } from 'antd';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { forgotPassword, resetPassword } from '@/services/authService';
-import { MailOutlined, LockOutlined, NumberOutlined, ArrowLeftOutlined } from '@ant-design/icons';
-import Link from 'next/link';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Button, Callout, Card, useToast } from '@/ui/v2';
+import { Input } from '@/ui/v2/Input';
 
-const { Title, Text } = Typography;
-
-export default function ForgotPasswordPage() {
+function ForgotPasswordContent() {
     const router = useRouter();
+    const toast = useToast();
     const [step, setStep] = useState<1 | 2>(1);
     const [loading, setLoading] = useState(false);
     const [email, setEmail] = useState('');
+    const [emailInput, setEmailInput] = useState('');
+    const [otp, setOtp] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    const [fieldErr, setFieldErr] = useState<{ email?: string; otp?: string; pw?: string }>({});
     const [timer, setTimer] = useState(0);
 
     useEffect(() => {
-        let interval: NodeJS.Timeout;
-        if (timer > 0) {
-            interval = setInterval(() => {
-                setTimer((prev) => prev - 1);
-            }, 1000);
-        }
+        if (timer <= 0) return;
+        const interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
         return () => clearInterval(interval);
     }, [timer]);
 
-    const onEmailFinish = async (values: { email: string }) => {
+    const onEmailFinish = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const v = emailInput.trim();
+        if (!v) return setFieldErr({ email: 'Please enter your email.' });
+        if (!/^\S+@\S+\.\S+$/.test(v)) return setFieldErr({ email: 'Please enter a valid email.' });
+        setFieldErr({});
+        setError(null);
         setLoading(true);
         try {
-            await forgotPassword(values.email);
-            setEmail(values.email);
+            await forgotPassword(v);
+            setEmail(v);
             setStep(2);
-            setTimer(60); // Start 60s cooldown
-            message.success('OTP sent to your email!');
-        } catch (error) {
-            message.error('Failed to send OTP. Please check your email and try again.');
+            setTimer(60); // 60 s cooldown before another code
+            toast.push({ tone: 'positive', title: 'Code sent to your email' });
+        } catch {
+            setError('Failed to send the code. Please check your email and try again.');
         } finally {
             setLoading(false);
         }
     };
 
-    const onResetFinish = async (values: { otp: string; newPassword: string }) => {
+    const onResetFinish = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const errs: typeof fieldErr = {};
+        if (otp.length !== 6) errs.otp = 'The code must be 6 digits.';
+        if (newPassword.length < 6) errs.pw = 'Password must be at least 6 characters.';
+        setFieldErr(errs);
+        if (errs.otp || errs.pw) return;
+        setError(null);
         setLoading(true);
         try {
-            await resetPassword(email, values.otp, values.newPassword);
-            message.success('Password reset successfully! Please login.');
+            await resetPassword(email, otp, newPassword);
+            toast.push({ tone: 'positive', title: 'Password reset', body: 'Please sign in.' });
             router.push('/login');
-        } catch (error) {
-            message.error('Failed to reset password. Invalid OTP or expired.');
+        } catch {
+            setError('Failed to reset the password. The code is invalid or has expired.');
         } finally {
             setLoading(false);
         }
@@ -60,124 +74,50 @@ export default function ForgotPasswordPage() {
         try {
             await forgotPassword(email);
             setTimer(60);
-            message.success('OTP resent successfully!');
-        } catch (error) {
-            message.error('Failed to resend OTP.');
+            toast.push({ tone: 'positive', title: 'Code sent again' });
+        } catch {
+            setError('Failed to resend the code.');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8">
-                <div className="text-center">
-                    <Link href="/login" className="inline-flex items-center text-primary-600 hover:text-primary-500 mb-4">
-                        <ArrowLeftOutlined className="mr-2" /> Back to Login
-                    </Link>
-                    <h2 className="text-3xl font-extrabold text-gray-900">
-                        {step === 1 ? 'Forgot Password?' : 'Reset Password'}
-                    </h2>
-                    <p className="mt-2 text-sm text-gray-600">
-                        {step === 1
-                            ? 'Enter your email address and we\'ll send you an OTP.'
-                            : `Enter the OTP sent to ${email} and your new password.`}
-                    </p>
-                </div>
+        <div className="py-4">
+            <Link href="/login" className="v2-focus mb-4 inline-flex min-h-[44px] items-center rounded-t-sm text-step-0 font-semibold text-accent underline" data-inline-link>
+                Back to sign in
+            </Link>
+            <h1 className="font-serif text-step-3 font-bold text-ink">{step === 1 ? 'Forgot your password?' : 'Reset your password'}</h1>
+            <p className="mb-6 mt-1 text-step-0 text-ink-soft [overflow-wrap:anywhere]">
+                {step === 1 ? 'Enter your email address and we will send you a 6-digit code.' : `Enter the code sent to ${email} and choose a new password.`}
+            </p>
 
-                <Card className="shadow-xl border-0 rounded-2xl overflow-hidden">
-                    {step === 1 ? (
-                        <Form
-                            onFinish={onEmailFinish}
-                            layout="vertical"
-                            size="large"
-                            className="p-4"
-                        >
-                            <Form.Item
-                                name="email"
-                                rules={[
-                                    { required: true, message: 'Please input your email!' },
-                                    { type: 'email', message: 'Please enter a valid email!' }
-                                ]}
-                            >
-                                <Input
-                                    prefix={<MailOutlined className="text-gray-400" />}
-                                    placeholder="Email Address"
-                                    className="rounded-lg"
-                                />
-                            </Form.Item>
-                            <Form.Item>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={loading}
-                                    className="w-full h-12 text-lg font-medium rounded-lg bg-primary-600 hover:bg-primary-700 border-none"
-                                >
-                                    Send OTP
-                                </Button>
-                            </Form.Item>
-                        </Form>
-                    ) : (
-                        <Form
-                            onFinish={onResetFinish}
-                            layout="vertical"
-                            size="large"
-                            className="p-4"
-                        >
-                            <Form.Item
-                                name="otp"
-                                rules={[
-                                    { required: true, message: 'Please input the OTP!' },
-                                    { len: 6, message: 'OTP must be 6 digits' }
-                                ]}
-                            >
-                                <Input
-                                    prefix={<NumberOutlined className="text-gray-400" />}
-                                    placeholder="Enter 6-digit OTP"
-                                    className="rounded-lg text-center tracking-widest font-mono text-lg"
-                                    maxLength={6}
-                                />
-                            </Form.Item>
-
-                            <Form.Item
-                                name="newPassword"
-                                rules={[
-                                    { required: true, message: 'Please input your new password!' },
-                                    { min: 6, message: 'Password must be at least 6 characters' }
-                                ]}
-                            >
-                                <Input.Password
-                                    prefix={<LockOutlined className="text-gray-400" />}
-                                    placeholder="New Password"
-                                    className="rounded-lg"
-                                />
-                            </Form.Item>
-
-                            <Form.Item>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={loading}
-                                    className="w-full h-12 text-lg font-medium rounded-lg bg-primary-600 hover:bg-primary-700 border-none mb-4"
-                                >
-                                    Reset Password
-                                </Button>
-
-                                <div className="text-center">
-                                    <Button
-                                        type="link"
-                                        onClick={handleResendOtp}
-                                        disabled={timer > 0 || loading}
-                                        className="text-primary-600"
-                                    >
-                                        {timer > 0 ? `Resend OTP in ${timer}s` : 'Resend OTP'}
-                                    </Button>
-                                </div>
-                            </Form.Item>
-                        </Form>
-                    )}
-                </Card>
-            </div>
+            <Card className="flex flex-col gap-4 p-5">
+                {error ? <Callout tone="pen" title="That did not work">{error}</Callout> : null}
+                {step === 1 ? (
+                    <form onSubmit={onEmailFinish} noValidate className="flex flex-col gap-4">
+                        <Input label="Email address" type="email" autoComplete="email" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} error={fieldErr.email} />
+                        <Button type="submit" size="lg" loading={loading} loadingLabel="Sending">Send code</Button>
+                    </form>
+                ) : (
+                    <form onSubmit={onResetFinish} noValidate className="flex flex-col gap-4">
+                        <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} error={fieldErr.otp} className="text-center font-mono tracking-widest" />
+                        <Input label="New password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={fieldErr.pw} hint="At least 6 characters." />
+                        <Button type="submit" size="lg" loading={loading} loadingLabel="Resetting">Reset password</Button>
+                        <Button variant="quiet" onClick={handleResendOtp} disabled={timer > 0 || loading}>
+                            {timer > 0 ? `Resend code in ${timer}s` : 'Resend code'}
+                        </Button>
+                    </form>
+                )}
+            </Card>
         </div>
+    );
+}
+
+export default function ForgotPasswordPage() {
+    return (
+        <StudentPage access="any" width="narrow">
+            <ForgotPasswordContent />
+        </StudentPage>
     );
 }
