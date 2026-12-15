@@ -38,7 +38,7 @@ function Row({ paperId, item, onSaved }: { paperId: number; item: SchemeItem; on
       </div>
       <div className="text-step-0 text-ink"><MathText text={item.text} /></div>
       <label className="flex flex-col gap-1 text-step--1 font-semibold">
-        Mark scheme lines (one per row, starting with the mark code, e.g. "M1 differentiates")
+        Mark scheme lines (one per row, starting with the mark code, e.g. &ldquo;M1 differentiates&rdquo;)
         <textarea className="min-h-[7rem] rounded-md border border-line-strong bg-surface-raised p-2 font-mono text-step--1 font-normal" value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <div className="flex flex-wrap items-center gap-3">
