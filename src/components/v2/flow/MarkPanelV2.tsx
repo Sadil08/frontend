@@ -23,20 +23,20 @@ export function markCostLine(credits: number | null): string {
 }
 
 /** Scheme choice, the cost with the balance, and "Mark my paper". Nothing is spent until the button is pressed. */
-export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondary }: { paperId: string; hasSchemeFiles: boolean; summary?: string; secondary?: ReactNode }) {
+export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondary, bundlePaper }: { paperId: string; hasSchemeFiles: boolean; summary?: string; secondary?: ReactNode; bundlePaper?: boolean }) {
   const router = useRouter();
   const credits = useLoad(() => creditService.getCredits());
   const [source, setSource] = useState<SchemeSource>(hasSchemeFiles ? 'UPLOADED' : 'AI');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ kind: 'credit' | 'conflict' | 'other'; message: string } | null>(null);
   const balance = credits.data ? credits.data.paperCredits : null;
-  const none = balance !== null && balance <= 0;
+  const none = !bundlePaper && balance !== null && balance <= 0;
 
   async function start() {
     setBusy(true);
     setError(null);
     try {
-      const { jobId } = await myPaperService.mark(paperId, source);
+      const { jobId } = await myPaperService.mark(paperId, bundlePaper ? 'OFFICIAL' : source);
       notifyCreditsChanged();
       router.push(`/jobs/${jobId}`);
     } catch (e) {
@@ -67,6 +67,9 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
   return (
     <div className="flex flex-col gap-4">
       {summary ? <p className="text-step-0 text-ink">{summary}</p> : null}
+      {bundlePaper ? (
+        <Chip tone="positive">Marked against the official answers</Chip>
+      ) : (<>
       <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
         <legend className="mb-1 p-0 text-step-0 font-semibold text-ink">Which mark scheme should we use?</legend>
         {option('AI', 'Let AI write the mark scheme', 'It may differ from the official one, and the result will say so.')}
@@ -75,10 +78,13 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
       <div data-testid="scheme-preview">
         {source === 'AI' ? <Callout tone="caution" title="AI-written scheme">{AI_SCHEME_LABEL}</Callout> : <Chip tone="positive">Official scheme (uploaded)</Chip>}
       </div>
+      </>)}
 
       <div className="rounded-t-md border border-line bg-surface-sunken p-3" data-testid="mark-cost">
         <p className="text-step-0 font-semibold text-ink">Cost</p>
-        <p className={cx('text-step-0', none ? 'font-semibold text-caution' : 'text-ink')}>{markCostLine(balance)}</p>
+        <p className={cx('text-step-0', none ? 'font-semibold text-caution' : 'text-ink')}>
+          {bundlePaper ? 'Included in your bundle: no paper credit is used.' : markCostLine(balance)}
+        </p>
       </div>
 
       {error ? (
@@ -91,7 +97,7 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
       <div className="flex flex-wrap gap-2">
         {secondary}
         <Button size="lg" onClick={() => void start()} loading={busy} loadingLabel="Starting" disabled={none}>
-          Mark my paper (1 credit)
+          {bundlePaper ? 'Mark my paper' : 'Mark my paper (1 credit)'}
         </Button>
       </div>
     </div>
