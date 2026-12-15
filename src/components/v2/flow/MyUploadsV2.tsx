@@ -30,7 +30,7 @@ export default function MyUploadsV2() {
 }
 
 function Body() {
-  const { data, loading, error, reload, setData } = useLoad<MyPaperSummary[]>(() => myPaperService.list());
+  const { data, loading, error, reload, setData } = useLoad<MyPaperSummary[]>(() => myPaperService.list().then((l) => l.filter((p) => !p.bundlePaper))); // bundle papers are opened from their bundle
   const [q, setQ] = useState('');
   const [asking, setAsking] = useState<MyPaperSummary | null>(null);
   const [deleting, setDeleting] = useState(false);

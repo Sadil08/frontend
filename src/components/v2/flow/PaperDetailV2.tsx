@@ -115,13 +115,13 @@ function Body({ id, step }: { id: string; step?: string | null }) {
         <p className="text-step--1 text-ink-soft">{p.board} &middot; {p.subject}</p>
       </div>
 
-      <Card role="group" aria-labelledby="journey-h">
+      {p.bundlePaper ? null : <Card role="group" aria-labelledby="journey-h">
         <h2 id="journey-h" className="mb-3 font-serif text-step-1 font-semibold text-ink">Where this paper is</h2>
         <Stepper label="Paper steps" steps={journeySteps(p, isReading)} />
         {isReading ? (
           <p role="status" aria-live="polite" className="mt-3 text-step-0 text-ink">Reading your paper. This usually takes under a minute. You can leave this page and come back; it is also listed under My uploads.</p>
         ) : null}
-      </Card>
+      </Card>}
 
       {marking ? (
         <Card className="flex flex-col items-start gap-2" role="group" aria-labelledby="marking-h">

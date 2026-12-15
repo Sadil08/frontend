@@ -69,6 +69,8 @@ export interface PaperQuestion {
   maxMarks: number;
   hasDiagram?: boolean;
   orderIndex?: number;
+  /** A bundle paper: the picture of the question, when it has one. */
+  imageUrl?: string | null;
 }
 
 export interface Job {

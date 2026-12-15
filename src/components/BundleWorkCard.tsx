@@ -8,7 +8,7 @@ import type { BundleWorkPaper } from '@/services/bundleWorkService';
 export function BundleWorkCard({ paper, busy, onStart }: { paper: BundleWorkPaper; busy: boolean; onStart: () => void }) {
   const left = Math.max(0, paper.maxAttempts - paper.attemptsUsed);
   const open = paper.current && paper.current.status !== 'MARKED' ? paper.current : null;
-  const done = paper.current?.status === 'MARKED' ? paper.current : null;
+  const done = paper.marked.length > 0;
   const marking = open?.status === 'MARKING';
   const label = open ? (marking ? 'Open your paper' : 'Continue') : left > 0 ? (paper.attemptsUsed > 0 ? 'Try again' : 'Start') : 'No attempts left';
   return (
@@ -29,11 +29,11 @@ export function BundleWorkCard({ paper, busy, onStart }: { paper: BundleWorkPape
           {label}
           <span className="v2-sr-only">: {paper.name}</span>
         </Button>
-        {done?.latestJobId ? (
-          <ButtonLink variant="secondary" href={`/jobs/${done.latestJobId}`}>
-            See your result<span className="v2-sr-only"> for {paper.name}</span>
+        {paper.marked.map((a, i) => (
+          <ButtonLink key={a.jobId} variant="secondary" href={`/jobs/${a.jobId}`}>
+            Attempt {i + 1}: {a.awarded}/{a.available}<span className="v2-sr-only"> result for {paper.name}</span>
           </ButtonLink>
-        ) : null}
+        ))}
       </div>
     </Card>
   );
