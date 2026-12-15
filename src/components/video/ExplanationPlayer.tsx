@@ -9,6 +9,9 @@ import { Button } from '@/ui/v2/Button';
 /** How long a scene stays when there is no voice to wait for. */
 export const sceneMs = (say: string) => Math.max(3000, say.split(/\s+/).length * 380);
 
+/** A line of working often arrives as bare LaTeX, without the $ signs: then the whole line is maths. */
+export const asMath = (line: string) => (!line.includes('$') && /\\[a-zA-Z]+|[\^_]|^\s*=/.test(line) ? `$${line}$` : line);
+
 const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 
 /** Fits the points into the box; axes are drawn where zero falls inside it. */
@@ -63,19 +66,19 @@ export default function ExplanationPlayer({ explanation }: { explanation: Explan
   }, [playing, voice, at, last, scene]);
 
   return (
-    <section aria-label={title} className="flex flex-col gap-3 rounded-t-lg border border-line-strong bg-surface-raised p-4">
-      <h3 className="m-0 font-serif text-step-2 font-semibold text-ink">{title}</h3>
+    <section aria-label={title.replace(/\$/g, '')} className="flex flex-col gap-3 rounded-t-lg border border-line-strong bg-surface-raised p-4">
+      <h3 className="m-0 font-serif text-step-2 font-semibold text-ink"><MathText text={title} /></h3>
       {scene.lines.length || scene.points ? (
         <div className="flex min-h-[12rem] flex-col justify-center gap-2 rounded-t-md border border-line bg-paper p-3">
           {scene.lines.map((l, i) => (
             <div key={`${at}-${i}`} className="text-center text-step-1 text-ink">
-              <MathText text={l} />
+              <MathText text={asMath(l)} />
             </div>
           ))}
           {scene.points ? <Graph points={scene.points} /> : null}
         </div>
       ) : null}
-      <p className="m-0 min-h-[3.5rem] text-step-0 text-ink" aria-live="polite">{scene.say}</p>
+      <p className="m-0 min-h-[3.5rem] text-step-0 text-ink" aria-live="polite"><MathText key={at} text={scene.say} /></p>
       <p className="m-0 text-step--1 text-ink-soft">{t('video.sceneOf', { n: at + 1, total: scenes.length })} · {t('video.aiWarning')}</p>
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => { if (!playing && last) setAt(0); setPlaying((p) => !p); }}>{playing ? t('video.pause') : t('video.play')}</Button>

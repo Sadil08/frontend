@@ -6,12 +6,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import PenCanvas from '@/components/workspace/PenCanvas';
 import { deserialise, type Stroke } from '@/components/workspace/strokes';
 import MathText from '@/components/workspace/MathText';
+import { noteChatOn } from '@/services/noteChatService';
 import { useI18n, type MessageKey } from '@/i18n';
 import ExplainQuestion from '@/components/video/ExplainQuestion';
 import { explanationsOn } from '@/services/explanationService';
 import { noteService, type Note, type NoteBlock } from '@/services/noteService';
 import { PaperQuestion } from '@/types/marking';
 import { Button } from '@/ui/v2/Button';
+import NoteChat from './NoteChat';
 import QuestionPicker, { questionLabel } from './QuestionPicker';
 import { useAutosave, type Draft, type SaveState } from './useAutosave';
 
@@ -101,8 +103,10 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
     }
   };
 
+  const chat = noteChatOn();
   return (
-    <div className="flex flex-col gap-4">
+    <div className={chat ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start' : 'flex flex-col gap-4'}>
+    <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/notes" className={BACK}>{t('notes.back')}</Link>
         <p role="status" className="m-0 text-step--1 text-ink-soft">
@@ -122,6 +126,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {draft.blocks.map((b, i) => (
           <li key={b.id} className="flex flex-col gap-2 rounded-t-lg border border-line bg-paper p-3">
+            {chat ? <p className="m-0 text-step--1 text-ink-soft">{t('chat.part', { n: i + 1 })}</p> : null}
             {b.type === 'TEXT' ? (
               <textarea aria-label={t('notes.textLabel')} placeholder={t('notes.textPlaceholder')} value={b.text} maxLength={10000} rows={Math.min(14, Math.max(3, b.text.split('\n').length + 1))} onChange={(e) => patch(b.id, { ...b, text: e.target.value })} className="v2-focus w-full resize-y rounded-t-md border border-line bg-surface-raised p-3 text-step-0 text-ink" />
             ) : b.type === 'INK' ? (
@@ -179,6 +184,8 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         )}
         {deleteFailed ? <p role="alert" className="mt-2 text-step-0 text-negative">{t('notes.loadFailed')}</p> : null}
       </div>
+    </div>
+    {chat ? <NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} /> : null}
     </div>
   );
 }
