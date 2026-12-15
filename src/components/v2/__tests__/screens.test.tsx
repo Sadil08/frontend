@@ -6,7 +6,7 @@ const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: vi.fn() }), usePathname: () => '/' }));
 vi.mock('@/services/jobService', () => ({ jobService: { getReview: vi.fn(), submitReview: vi.fn() } }));
 vi.mock('@/services/creditService', () => ({ creditService: { getCredits: vi.fn() } }));
-vi.mock('@/services/myPaperService', () => ({ myPaperService: { mark: vi.fn() } }));
+vi.mock('@/services/myPaperService', () => ({ myPaperService: { mark: vi.fn(), markPrice: vi.fn() } }));
 const login = vi.fn();
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ login, user: null, loading: false }) }));
 vi.mock('@/services/authService', () => ({ getGoogleConfig: vi.fn(), googleLogin: vi.fn() }));
@@ -64,6 +64,18 @@ describe('ReviewV2', () => {
 });
 
 describe('MarkPanelV2', () => {
+  beforeEach(() => {
+    fn(myPaperService.markPrice).mockResolvedValue({ mode: 'FREE_PAPER', estimateCredits: 0, holdCredits: 0, aiBalance: 0, paperCredits: 1 });
+  });
+
+  it('after the free paper it shows the AI-credit price, and is off when the balance cannot cover it', async () => {
+    fn(creditService.getCredits).mockResolvedValue({ paperCredits: 0, videoCredits: 0 });
+    fn(myPaperService.markPrice).mockResolvedValue({ mode: 'AI_CREDITS', estimateCredits: 6, holdCredits: 14, aiBalance: 3, paperCredits: 0 });
+    render(<MarkPanelV2 paperId="p1" hasSchemeFiles={false} />);
+    await screen.findByText(/paid in AI credits at its real cost: about 6.0/);
+    expect((screen.getByRole('button', { name: 'Mark my paper' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('shows the cost and balance before the button, and starts marking only on confirm', async () => {
     fn(creditService.getCredits).mockResolvedValue({ paperCredits: 3, videoCredits: 0 });
     fn(myPaperService.mark).mockResolvedValue({ jobId: 'j7' });

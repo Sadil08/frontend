@@ -11,6 +11,7 @@ import { Button, ButtonLink } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Card } from '@/ui/v2/Card';
 import StudentShell from '../StudentShell';
+import AnswerScriptCard from './AnswerScriptCard';
 import MarkPanelV2 from './MarkPanelV2';
 import Stepper, { type StepItem, type StepState } from './Stepper';
 import StatusChipV2, { nextAction } from './status';
@@ -179,6 +180,7 @@ function Body({ id, step }: { id: string; step?: string | null }) {
               <QuestionsEditor key={questions.data.map((q) => q.id).join(',')} initial={questions.data} onDirtyChange={setDirty} onSave={(qs) => myPaperService.saveQuestions(id, qs)} />
             </div>
           ) : null}
+          {questions.data && questions.data.length > 0 && !dirty ? <AnswerScriptCard paperId={id} /> : null}
           {questions.data && questions.data.length > 0 ? (
             <Card className="flex flex-col items-start gap-2" role="group" aria-labelledby="go-h">
               <h2 id="go-h" className="font-serif text-step-1 font-semibold text-ink">Ready to answer?</h2>
