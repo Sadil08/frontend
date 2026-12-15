@@ -6,6 +6,7 @@ vi.mock('@/services/noteChatService', () => ({ noteChatService: { list: vi.fn(),
 
 import { noteChatService, type ChatEstimate } from '@/services/noteChatService';
 import type { NoteBlock } from '@/services/noteService';
+import { NotFoundError } from '@/services/apiErrors';
 import NoteChat from '../NoteChat';
 
 const list = vi.mocked(noteChatService.list);
@@ -25,6 +26,15 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ask about this note', () => {
+  it('says plainly that it is not switched on, instead of a load error', async () => {
+    list.mockReset().mockRejectedValue(new NotFoundError());
+    render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
+    await settle();
+    expect(screen.getByText(/not switched on yet/)).toBeTruthy();
+    expect(screen.queryByText(/could not load/)).toBeNull();
+    expect(screen.queryByLabelText('Your question')).toBeNull();
+  });
+
   it('shows the price first, then the answer with the mistake it found', async () => {
     ask.mockResolvedValue({
       balance: 18,

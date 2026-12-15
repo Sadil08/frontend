@@ -71,6 +71,7 @@ export const ptBR: Messages = {
   'notes.close': 'Fechar',
   'chat.title': 'Pergunte sobre esta nota',
   'chat.intro': 'Pergunte sobre sua resolução ou qualquer coisa nesta nota. A IA lê o que você digitou, sua letra à mão e as questões que você adicionou.',
+  'chat.off': 'Perguntar à IA sobre sua nota ainda não está ativado. Todo o resto da sua nota funciona.',
   'chat.question': 'Sua pergunta',
   'chat.ask': 'Perguntar',
   'chat.thinking': 'Lendo sua nota…',
