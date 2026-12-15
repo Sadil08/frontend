@@ -6,8 +6,11 @@ import { explanationService, type Estimate, type Explanation } from '@/services/
 import { Button } from '@/ui/v2/Button';
 import ExplanationPlayer from './ExplanationPlayer';
 
-/** Under a question in a note: choose whether the AI may read the note, then make and play an explanation. */
-export default function ExplainQuestion({ paperId, questionId, notes }: { paperId: number; questionId: number; notes: string }) {
+/**
+ * Under a question in a note: choose whether the AI may read the note, then make and play an explanation.
+ * With {@code jobId} (on a marked result) the video walks through this student's own answer and what it lost.
+ */
+export default function ExplainQuestion({ paperId, questionId, notes, jobId }: { paperId: number; questionId: number; notes: string; jobId?: string }) {
   const { t } = useI18n();
   const [include, setInclude] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -17,8 +20,8 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
 
   const [price, setPrice] = useState<Estimate | null>(null);
   const body = useCallback(
-    () => ({ paperId, questionId, notes: include ? notes.slice(0, 4000) : undefined }),
-    [paperId, questionId, include, notes],
+    () => ({ paperId, questionId, notes: include && !jobId ? notes.slice(0, 4000) : undefined, jobId }),
+    [paperId, questionId, include, notes, jobId],
   );
   // The price is asked again when what would be sent changes; a student typing does not ask on every key.
   const size = include ? Math.ceil(Math.min(notes.length, 4000) / 500) : 0;
@@ -29,9 +32,9 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
   // A video made before is still here after a reload, and playing it again costs nothing.
   useEffect(() => {
     let gone = false;
-    explanationService.latest(paperId, questionId).then((e) => { if (!gone && e) setMade((now) => now ?? e); }, () => undefined);
+    explanationService.latest(paperId, questionId, jobId).then((e) => { if (!gone && e) setMade((now) => now ?? e); }, () => undefined);
     return () => { gone = true; };
-  }, [paperId, questionId]);
+  }, [paperId, questionId, jobId]);
   const short = price !== null && price.balance < price.holdCredits;
 
   const make = async () => {
@@ -51,8 +54,8 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" onClick={make} disabled={busy || short}>{busy ? t('video.making') : made ? t('video.again') : t('video.explain')}</Button>
-        {notes.trim() ? (
+        <Button variant="secondary" onClick={make} disabled={busy || short}>{busy ? t('video.making') : made ? t('video.again') : jobId ? t('video.mistake') : t('video.explain')}</Button>
+        {notes.trim() && !jobId ? (
           <label className="inline-flex min-h-[44px] items-center gap-2 text-step-0 text-ink">
             <input type="checkbox" checked={include} onChange={(e) => setInclude(e.target.checked)} />
             {t('video.includeNotes')}

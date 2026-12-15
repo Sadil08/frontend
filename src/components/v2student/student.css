@@ -27,6 +27,9 @@
   .v2s-why {
     position: sticky;
     top: 16px;
+    /* taller than the screen: scroll inside it, so the buttons at its end can be reached */
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
   }
 }
 @container app (max-width: 599px) {

@@ -141,7 +141,7 @@ function ResultBody({ jobId, r }: { jobId: string; r: JobResult }) {
           <aside className="v2s-why v2s-why-inline" aria-label="Why this mark" data-testid="why-inline">
             <Card elevated className="flex flex-col gap-3">
               <div ref={panelHeading}>
-                <WhyPanel key={current.questionId} q={current} jobId={jobId} headingId={headingId} saved={saved.has(current.questionId)} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
+                <WhyPanel key={current.questionId} q={current} jobId={jobId} paperId={Number(r.paperId)} headingId={headingId} saved={saved.has(current.questionId)} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
               </div>
             </Card>
           </aside>
@@ -150,7 +150,7 @@ function ResultBody({ jobId, r }: { jobId: string; r: JobResult }) {
 
       <Sheet open={phone && sheet && !!current} onClose={() => setSheet(false)} title="Why this mark">
         {current ? (
-          <WhyPanel key={current.questionId} q={current} jobId={jobId} headingId={`${headingId}-s`} saved={saved.has(current.questionId)} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
+          <WhyPanel key={current.questionId} q={current} jobId={jobId} paperId={Number(r.paperId)} headingId={`${headingId}-s`} saved={saved.has(current.questionId)} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
         ) : null}
       </Sheet>
 

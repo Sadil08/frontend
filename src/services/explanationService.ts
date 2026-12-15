@@ -66,13 +66,14 @@ export interface Estimate {
 export const explanationsOn = () => process.env.NEXT_PUBLIC_AI_VIDEO === '1';
 
 export const explanationService = {
-  estimate: (body: { paperId: number; questionId: number; notes?: string }) =>
+  estimate: (body: { paperId: number; questionId: number; notes?: string; jobId?: string }) =>
     request<Estimate>(() => apiClient.post('/api/explanations/estimate', body, { silent: true })),
   /** The video already made for this question, if any. */
-  latest: (paperId: number, questionId: number) =>
-    request<Explanation | ''>(() => apiClient.get('/api/explanations', { params: { paperId, questionId }, silent: true })).then((e) => e || null),
+  latest: (paperId: number, questionId: number, jobId?: string) =>
+    request<Explanation | ''>(() => apiClient.get('/api/explanations', { params: { paperId, questionId, jobId }, silent: true })).then((e) => e || null),
   audio: (id: string, scene: number) =>
     request<Blob>(() => apiClient.get(`/api/explanations/${id}/audio/${scene}`, { responseType: 'blob', silent: true })),
-  create: (body: { paperId: number; questionId: number; notes?: string }) =>
+  /** With {@code jobId} the video explains that student's marked answer; without it, the question alone. */
+  create: (body: { paperId: number; questionId: number; notes?: string; jobId?: string }) =>
     request<Explanation>(() => apiClient.post('/api/explanations', body, { silent: true, timeout: 200_000 })),
 };

@@ -82,6 +82,7 @@ export const es: Messages = {
   'chat.check': 'Revisa esto:',
   'chat.checkPart': 'Revisa la parte {n}:',
   'video.explain': 'Explicar con un video',
+  'video.mistake': 'Mostrarme dónde me equivoqué, con un video',
   'video.making': 'Preparando la explicación…',
   'video.includeNotes': 'Permitir que la IA lea mis apuntes',
   'video.failed': 'No se pudo crear: {reason}',
