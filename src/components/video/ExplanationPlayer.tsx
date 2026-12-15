@@ -149,7 +149,9 @@ export default function ExplanationPlayer({ explanation }: { explanation: Explan
       <h3 className="m-0 font-serif text-step-2 font-semibold text-ink"><MathText text={title} /></h3>
       {scene.show || scene.lines.length || scene.points ? (
         <div className="flex min-h-[12rem] flex-col justify-center gap-2 overflow-hidden rounded-t-md border border-line bg-paper p-3">
-          {scene.show ? <Animation show={scene.show} p={p} /> : lines}
+          {scene.show ? <Animation show={scene.show} p={p} /> : null}
+          {/* These pictures say what they are about by themselves; the others need the written working too. */}
+          {scene.show && ['balance', 'numberline', 'angles'].includes(scene.show.type) ? null : lines}
           {scene.points && !scene.show ? <Graph points={scene.points} p={p} /> : null}
         </div>
       ) : null}
