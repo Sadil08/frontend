@@ -69,6 +69,7 @@ export const en = {
   'notes.close': 'Close',
   'chat.title': 'Ask about this note',
   'chat.intro': 'Ask about your working, or anything in this note. The AI reads your typing, your handwriting and the questions you added.',
+  'chat.off': 'Asking the AI about your note is not switched on yet. Everything else in your note works.',
   'chat.question': 'Your question',
   'chat.ask': 'Ask',
   'chat.thinking': 'Reading your note…',

@@ -71,6 +71,7 @@ export const es: Messages = {
   'notes.close': 'Cerrar',
   'chat.title': 'Pregunta sobre esta nota',
   'chat.intro': 'Pregunta sobre tu desarrollo o cualquier cosa de esta nota. La IA lee lo que escribiste, tu letra a mano y las preguntas que añadiste.',
+  'chat.off': 'Preguntar a la IA sobre tu nota aún no está activado. Todo lo demás de tu nota funciona.',
   'chat.question': 'Tu pregunta',
   'chat.ask': 'Preguntar',
   'chat.thinking': 'Leyendo tu nota…',

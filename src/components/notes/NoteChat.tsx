@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MathText from '@/components/workspace/MathText';
 import { useI18n } from '@/i18n';
+import { NotFoundError } from '@/services/apiErrors';
 import { noteChatService, type ChatEstimate, type ChatMessage } from '@/services/noteChatService';
 import type { NoteBlock } from '@/services/noteService';
 import { Button } from '@/ui/v2/Button';
@@ -30,12 +31,13 @@ export default function NoteChat({ noteId, blocks, saved }: { noteId: string; bl
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [off, setOff] = useState(false);
 
   const load = useCallback(() => {
     setLoadFailed(false);
     noteChatService.list(noteId).then(
       (c) => setMessages(c.messages),
-      () => setLoadFailed(true),
+      (e) => (e instanceof NotFoundError ? setOff(true) : setLoadFailed(true)),
     );
   }, [noteId]);
   useEffect(load, [load]);
@@ -86,6 +88,15 @@ export default function NoteChat({ noteId, blocks, saved }: { noteId: string; bl
       setBusy(false);
     }
   };
+
+  if (off) {
+    return (
+      <section aria-label={t('chat.title')} className="rounded-lg border border-line bg-surface-raised p-3">
+        <h2 className="m-0 font-serif text-step-1 font-semibold text-ink">{t('chat.title')}</h2>
+        <p className="m-0 mt-2 text-step-0 text-ink-soft">{t('chat.off')}</p>
+      </section>
+    );
+  }
 
   return (
     <section aria-label={t('chat.title')} className="flex flex-col gap-3 rounded-t-lg border border-line bg-surface-raised p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
