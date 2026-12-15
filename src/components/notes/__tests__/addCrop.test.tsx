@@ -13,6 +13,7 @@ vi.mock('../CropTool', () => ({
   ),
 }));
 
+import { NoCreditError } from '@/services/apiErrors';
 import { myPaperService } from '@/services/myPaperService';
 import { uploadService } from '@/services/uploadService';
 import AddCrop from '../AddCrop';
@@ -106,5 +107,15 @@ describe('adding a cropped picture', () => {
     fireEvent.click(screen.getByText('A photo page of one of my papers'));
     fireEvent.click(await screen.findByText('A PDF paper'));
     expect(await screen.findByText(/A PDF cannot be cropped yet/)).toBeTruthy();
+  });
+
+  it('a refused upload (402) explains the storage, not paper credits', async () => {
+    upload.mockRejectedValue(new NoCreditError());
+    render(<AddCrop onAdd={vi.fn()} onClose={() => undefined} />);
+    const input = screen.getByLabelText('A photo from this device') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
+    fireEvent.click(await screen.findByText('mock use'));
+    expect(await screen.findByText(/over the free picture storage/)).toBeTruthy();
+    expect(screen.queryByText(/paper credits/)).toBeNull();
   });
 });

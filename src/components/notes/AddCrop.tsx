@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/i18n';
+import { ApiError } from '@/services/apiErrors';
 import { myPaperService } from '@/services/myPaperService';
 import { uploadService } from '@/services/uploadService';
 import type { MyPaperSummary } from '@/types/marking';
@@ -69,7 +70,7 @@ export default function AddCrop({ onAdd, onClose }: { onAdd: (fileId: string) =>
       const done = await uploadService.upload(file, 'NOTE_IMAGE');
       onAdd(done.fileId);
     } catch (e) {
-      setError((e as Error).message || t('crop.uploadFailed'));
+      setError(e instanceof ApiError && e.status === 402 ? t('crop.storageFull') : (e as Error).message || t('crop.uploadFailed'));
       setSending(false);
     }
   };

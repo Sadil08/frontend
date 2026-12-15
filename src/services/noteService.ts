@@ -18,6 +18,21 @@ export interface Note extends NoteSummary {
   version: number;
 }
 
+/** What a student's cropped note pictures use and cost (text and handwriting are always free). */
+export interface StorageMeter {
+  usedBytes: number;
+  freeBytes: number;
+  blockBytes: number;
+  blockCredits: number;
+  /** What keeping the pictures costs each month, in AI credits; 0 while under the free allowance. */
+  monthlyCredits: number;
+  balance: number;
+  over: boolean;
+  /** Over the allowance and the balance would not cover the monthly charge. */
+  lowBalance: boolean;
+  nextChargeOn: string;
+}
+
 /** What marking found for one question block of a note. */
 export interface NoteResult {
   awarded: number;
@@ -30,6 +45,7 @@ export interface NoteResult {
 }
 
 export const noteService = {
+  storage: () => request<StorageMeter>(() => apiClient.get('/api/notes/storage', { silent: true })),
   /** Marked result per question block id; blocks without a finished marking are absent. */
   results: (id: string) => request<Record<string, NoteResult>>(() => apiClient.get(`/api/notes/${id}/results`, { silent: true })),
   list: (q?: string) => request<NoteSummary[]>(() => apiClient.get('/api/notes', { params: q ? { q } : {} })),

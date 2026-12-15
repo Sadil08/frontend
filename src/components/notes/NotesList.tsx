@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { noteService, type NoteSummary } from '@/services/noteService';
 import { Button } from '@/ui/v2/Button';
+import StorageMeter from './StorageMeter';
 
 export default function NotesList() {
   const { t, locale } = useI18n();
@@ -54,6 +55,7 @@ export default function NotesList() {
         <Button onClick={create} disabled={creating}>{t('notes.new')}</Button>
       </div>
       <Link href="/notebook" className="v2-focus inline-flex min-h-[44px] items-center self-start rounded-t-md font-semibold text-accent underline underline-offset-2">{t('notes.mistakes')}</Link>
+      <StorageMeter />
       <input type="search" aria-label={t('notes.search')} placeholder={t('notes.search')} value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} className="v2-focus min-h-[44px] w-full rounded-t-md border border-line-strong bg-surface-raised px-3 text-step-0 text-ink" />
       {failed ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-step-0 text-negative">
