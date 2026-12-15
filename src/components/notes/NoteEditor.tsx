@@ -15,7 +15,9 @@ import { noteService, type Note, type NoteBlock, type NoteResult } from '@/servi
 import { PaperQuestion } from '@/types/marking';
 import { questionNumber, splitIntro } from '@/utils/sharedIntro';
 import { Button } from '@/ui/v2/Button';
+import AddCrop from './AddCrop';
 import NoteChat from './NoteChat';
+import NoteImage from './NoteImage';
 import QuestionPicker, { questionLabel } from './QuestionPicker';
 import { useAutosave, type Draft, type SaveState } from './useAutosave';
 
@@ -24,10 +26,10 @@ const BACK = 'v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-s
 
 function navTitle(b: NoteBlock, i: number, t: (k: MessageKey, v?: Record<string, string | number>) => string): string {
   if (b.type === 'QUESTION') return b.gone ? t('notes.navGone') : b.label || t('notes.navQuestion');
-  return t(b.type === 'INK' ? 'notes.navInk' : 'notes.navText', { n: i + 1 });
+  return t(b.type === 'INK' ? 'notes.navInk' : b.type === 'IMAGE' ? 'notes.navImage' : 'notes.navText', { n: i + 1 });
 }
 function navKind(b: NoteBlock, t: (k: MessageKey, v?: Record<string, string | number>) => string): string {
-  return t(b.type === 'QUESTION' ? 'notes.navQuestion' : b.type === 'INK' ? 'notes.navInkKind' : 'notes.navTextKind');
+  return t(b.type === 'QUESTION' ? 'notes.navQuestion' : b.type === 'INK' ? 'notes.navInkKind' : b.type === 'IMAGE' ? 'notes.navImageKind' : 'notes.navTextKind');
 }
 
 const newId = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
@@ -79,6 +81,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>({ title: note.title === 'Untitled note' ? '' : note.title, blocks: note.blocks });
   const [picking, setPicking] = useState(false);
+  const [cropping, setCropping] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -112,6 +115,13 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
     setBlocks((bs) => [...bs, { id, type: 'QUESTION', paperId, questionId: Number(q.id), label: questionLabel(q), text: q.text }]);
     setActive(id);
     setPicking(false);
+  };
+
+  const addImage = (fileId: string) => {
+    const id = newId();
+    setBlocks((bs) => [...bs, { id, type: 'IMAGE', fileId, caption: '' }]);
+    setActive(id);
+    setCropping(false);
   };
 
   const destroy = async () => {
@@ -175,6 +185,8 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
               <div role="group" aria-label={t('notes.inkLabel')}>
                 <PenCanvas initialStrokesJson={b.strokesJson} onChange={(c) => { if (!sameInk(b.strokesJson, c.strokes)) patch(b.id, { id: b.id, type: 'INK', strokesJson: c.strokesJson }); }} height={300} />
               </div>
+            ) : b.type === 'IMAGE' ? (
+              <NoteImage fileId={b.fileId} caption={b.caption} onCaption={(caption) => patch(b.id, { ...b, caption })} />
             ) : b.gone ? (
               <p className="m-0 text-step-0 text-ink-soft">{t('notes.questionGone')}</p>
             ) : (
@@ -246,7 +258,9 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         <Button onClick={() => { const id = newId(); setBlocks((bs) => [...bs, { id, type: 'TEXT', text: '' }]); setActive(id); }}>{t('notes.addText')}</Button>
         <Button onClick={() => { const id = newId(); setBlocks((bs) => [...bs, { id, type: 'INK', strokesJson: '' }]); setActive(id); }}>{t('notes.addInk')}</Button>
         <Button onClick={() => setPicking(true)}>{t('notes.addQuestion')}</Button>
+        <Button onClick={() => setCropping(true)}>{t('crop.add')}</Button>
       </div>
+      {cropping ? <AddCrop onAdd={addImage} onClose={() => setCropping(false)} /> : null}
       {picking ? <QuestionPicker onPick={addQuestion} onClose={() => setPicking(false)} /> : null}
       {explanationsOn() ? (
         <NoteVideo noteId={note.id} saved={state === 'saved'} hasText={draft.blocks.some((b) => (b.type === 'TEXT' && !!b.text?.trim()) || (b.type === 'QUESTION' && !b.gone))} />

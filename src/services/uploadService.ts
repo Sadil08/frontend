@@ -83,6 +83,11 @@ async function putBytes(slot: UploadSlot, file: File, o: UploadOptions, report: 
   report(1);
 }
 
+/** A path such as /api/uploads/.../content?... belongs to the backend; a full address is left alone. */
+export function absoluteUrl(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 export const uploadService = {
   requestSlot: (kind: UploadKind, file: Pick<File, 'name' | 'type' | 'size'>) =>
     request<UploadSlot>(() =>
@@ -101,8 +106,12 @@ export const uploadService = {
   complete: (fileId: string) =>
     request<UploadedFile>(() => apiClient.post<UploadedFile>(`/api/uploads/${fileId}/complete`)),
 
+  /** The signed address of a stored file. In local storage mode it is a path on the backend, so it is made absolute here. */
   getUrl: (fileId: string) =>
-    request<{ url: string; expiresInSeconds: number }>(() => apiClient.get(`/api/uploads/${fileId}/url`, { silent: true })),
+    request<{ url: string; expiresInSeconds: number }>(() => apiClient.get(`/api/uploads/${fileId}/url`, { silent: true })).then((r) => ({
+      ...r,
+      url: absoluteUrl(r.url),
+    })),
 
   /** Full flow: shrink -> request slot -> PUT bytes -> complete. Resolves with the READY file. */
   async upload(original: File, kind: UploadKind, o: UploadOptions = {}): Promise<UploadedFile> {
