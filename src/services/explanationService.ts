@@ -1,8 +1,39 @@
 import apiClient from '@/utils/apiClient';
 import { request } from './apiErrors';
 
+export type Point = [number, number];
+
+/** A graph whose every point the server calculated from a formula. */
+export interface GraphShow {
+  type: 'graph';
+  x: Point;
+  y: Point;
+  /** Same scale on both axes (polar curves). */
+  equal: boolean;
+  curves: { label: string; paths: Point[][] }[];
+  asymptotes?: { label: string; from: Point; to: Point; old?: boolean }[];
+  marks: { x: number; y: number; label: string; old?: boolean }[];
+  shade?: Point[];
+  /** How many of the curves were already drawn in the scene before. */
+  drawn?: number;
+  /** The value given to a constant, e.g. "a = 2". */
+  note?: string;
+}
+
+export type MechanicsShow = {
+  /** The same diagram as the scene before: draw it finished. */
+  settled?: boolean;
+} & (
+  | { type: 'forces'; support: 'none' | 'floor' | 'incline' | 'string'; angle?: number; string?: number; forces: { label: string; dir: number }[] }
+  | { type: 'circle'; plane: 'vertical' | 'horizontal'; centre: string; angle?: number; from?: number; to?: number; slack?: boolean; forces: string[] }
+  | { type: 'projectile'; time: number; particles: { label: string; path: Point[] }[]; meet?: { x: number; y: number } }
+  | { type: 'collision'; stage: 'before' | 'after'; spheres: { label: string; mass: string; v: string; angle: number }[] }
+);
+
 /** A ready-made animation; the server has checked every number in it. */
 export type Show =
+  | GraphShow
+  | MechanicsShow
   | { type: 'balance'; stage: 'puzzle' | 'balance' | 'remove' | 'share' | 'open' | 'check'; a: number; b: number; c: number; variable: string }
   | { type: 'numberline'; start: number; jumps: number[]; drawn?: number }
   | { type: 'angles'; shape: 'triangle' | 'line'; known: number[]; missing: number; reveal?: 'no' | 'now' | 'done' };

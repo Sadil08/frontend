@@ -8,26 +8,17 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import type { Show } from '@/services/explanationService';
+import GraphScene from './graph';
+import MechanicsScene from './mechanics';
+import { clamp, ease, mix, phase, pop, Words } from './draw';
 
 type Balance = Extract<Show, { type: 'balance' }>;
 
-const clamp = (v: number) => Math.max(0, Math.min(1, v));
-/** 0 before {@code from}, 1 after {@code to}. */
-export const phase = (p: number, from: number, to: number) => clamp((p - from) / (to - from));
-const ease = (v: number) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
-const pop = (v: number) => 1 + 2.7 * (v - 1) ** 3 + 1.7 * (v - 1) ** 2;
-const mix = (a: number, b: number, v: number) => a + (b - a) * v;
+export { phase };
+
 const times = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** Position of the i-th counter in a block of rows, {@code per} to a row, built upwards from 0,0. */
 const slot = (i: number, per: number) => [((i % per) - (per - 1) / 2) * 30, -Math.floor(i / per) * 30] as const;
-
-function Words({ x, y, size = 26, className = 'fill-ink', hand, opacity, children }: { x: number; y: number; size?: number; className?: string; hand?: boolean; opacity?: number; children: ReactNode }) {
-  return (
-    <text x={x} y={y} fontSize={size} textAnchor="middle" fontWeight={700} opacity={opacity} className={`${className} font-sans`} style={hand ? { fontFamily: 'var(--font-hand)' } : undefined}>
-      {children}
-    </text>
-  );
-}
 
 /** A mystery box with a face; x,y is the middle of its bottom edge. */
 function Box({ x, y, s = 1, label, smile }: { x: number; y: number; s?: number; label: string; smile?: boolean }) {
@@ -283,7 +274,11 @@ export default function Animation({ show, p }: { show: Show; p: number }) {
   const { t } = useI18n();
   return (
     <svg viewBox="0 0 800 450" className="block h-auto w-full" role="img" aria-label={t('video.picture')}>
-      {show.type === 'balance' ? <BalanceScene show={show} p={p} /> : show.type === 'numberline' ? <NumberLine show={show} p={p} /> : <Angles show={show} p={p} />}
+      {show.type === 'balance' ? <BalanceScene show={show} p={p} />
+        : show.type === 'numberline' ? <NumberLine show={show} p={p} />
+        : show.type === 'angles' ? <Angles show={show} p={p} />
+        : show.type === 'graph' ? <GraphScene show={show} p={p} />
+        : <MechanicsScene show={show} p={p} />}
     </svg>
   );
 }
