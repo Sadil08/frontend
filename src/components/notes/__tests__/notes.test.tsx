@@ -91,13 +91,15 @@ describe('question-centred layout', () => {
       { id: 'q', type: 'QUESTION', paperId: 1, questionId: 2, label: '2(a)', text: 'Solve 2x+3=11' },
     ] };
     get.mockResolvedValue(withQ);
-    vi.mocked(noteService.results).mockResolvedValue({ q: { awarded: 1, max: 3, jobId: 'j1', reasons: ['You added 3 to 11.'], feedback: '' } });
+    vi.mocked(noteService.results).mockResolvedValue({ q: { awarded: 1, max: 3, jobId: 'j1', reasons: ['You added 3 to 11.'], feedback: '', answer: '2x = 14' } });
     await open();
     const nav = screen.getByRole('navigation', { name: 'In this note' });
     expect(nav.textContent).toContain('2(a)');
     expect(nav.textContent).toContain('1/3');
     expect(screen.getByText('Marked result: 1 of 3 marks')).toBeTruthy();
     expect(screen.getByText('You added 3 to 11.')).toBeTruthy();
+    expect(screen.getByText('2x = 14')).toBeTruthy();
+    expect(screen.getByText('What you wrote')).toBeTruthy();
     expect(screen.getByLabelText('Typed note').closest('li')?.hasAttribute('hidden')).toBe(false); // first part is open
     fireEvent.click(screen.getByRole('button', { name: /2\(a\)/ }));
     expect(screen.getByLabelText('Typed note').closest('li')?.hasAttribute('hidden')).toBe(true);

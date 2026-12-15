@@ -32,7 +32,7 @@ function MathText({ text, className }: { text: string; className?: string }) {
       {splitMath(text).map((seg, i) => {
         if (seg.type === 'text') return <span key={i}>{seg.value}</span>;
         // katex output is escaped by katex itself; trust:false disables \href and friends
-        return <span key={i} data-math="" dangerouslySetInnerHTML={{ __html: render(seg.value, !!seg.display) }} />;
+        return <span key={i} data-math="" style={seg.display ? { display: 'block', maxWidth: '100%', overflowX: 'auto', overflowY: 'hidden' } : undefined} dangerouslySetInnerHTML={{ __html: render(seg.value, !!seg.display) }} />;
       })}
     </span>
   );

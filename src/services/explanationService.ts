@@ -66,6 +66,29 @@ export interface Estimate {
 /** The button shows only where the backend has video switched on too. */
 export const explanationsOn = () => process.env.NEXT_PUBLIC_AI_VIDEO === '1';
 
+/** The narrators a student can choose between (the server ignores any other name). */
+export const VOICES = [
+  { id: 'Sulafat', label: 'Warm' },
+  { id: 'Achird', label: 'Friendly' },
+  { id: 'Aoede', label: 'Light' },
+] as const;
+const VOICE_KEY = 'edify.voice';
+export const savedVoice = (): string => {
+  try {
+    const v = typeof window === 'undefined' ? null : window.localStorage.getItem(VOICE_KEY);
+    return VOICES.some((x) => x.id === v) ? (v as string) : VOICES[0].id;
+  } catch {
+    return VOICES[0].id;
+  }
+};
+export const saveVoice = (v: string) => {
+  try {
+    window.localStorage.setItem(VOICE_KEY, v);
+  } catch {
+    // not remembered; the choice still applies now
+  }
+};
+
 export const explanationService = {
   estimate: (body: { paperId: number; questionId: number; notes?: string; jobId?: string }) =>
     request<Estimate>(() => apiClient.post('/api/explanations/estimate', body, { silent: true })),
@@ -80,8 +103,8 @@ export const explanationService = {
   noteLatest: (noteId: string) =>
     request<Explanation | ''>(() => apiClient.get(`/api/explanations/note/${noteId}`, { silent: true })).then((e) => e || null),
   /** A video teaching the typed text and questions of the saved note. */
-  noteCreate: (noteId: string) =>
-    request<Explanation>(() => apiClient.post('/api/explanations/note', { noteId }, { silent: true, timeout: 200_000 })),
-  create: (body: { paperId: number; questionId: number; notes?: string; jobId?: string }) =>
+  noteCreate: (noteId: string, voice?: string) =>
+    request<Explanation>(() => apiClient.post('/api/explanations/note', { noteId, voice }, { silent: true, timeout: 200_000 })),
+  create: (body: { paperId: number; questionId: number; notes?: string; jobId?: string; voice?: string }) =>
     request<Explanation>(() => apiClient.post('/api/explanations', body, { silent: true, timeout: 200_000 })),
 };
