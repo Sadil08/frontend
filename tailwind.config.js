@@ -24,6 +24,8 @@ module.exports = {
         review: { DEFAULT: 'rgb(var(--c-review) / <alpha-value>)', soft: 'rgb(var(--c-review-soft) / <alpha-value>)' },
         student: 'rgb(var(--c-student-ink) / <alpha-value>)',
         paper: 'rgb(var(--c-paper) / <alpha-value>)',
+        // the mystery boxes in animations: the same bright amber in both themes, with its own face colours
+        toy: { DEFAULT: 'rgb(var(--c-toy) / <alpha-value>)', ink: 'rgb(var(--c-toy-ink) / <alpha-value>)', face: 'rgb(var(--c-toy-face) / <alpha-value>)' },
         primary: {
           50: '#eef2ff',
           100: '#e0e7ff',
