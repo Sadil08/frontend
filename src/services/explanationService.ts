@@ -50,7 +50,8 @@ export interface Scene {
 
 export interface Explanation {
   id: string;
-  questionId: number;
+  /** Null for a video made from a note. */
+  questionId: number | null;
   script: { title: string; scenes: Scene[] };
   creditsCharged?: number;
 }
@@ -74,6 +75,13 @@ export const explanationService = {
   audio: (id: string, scene: number) =>
     request<Blob>(() => apiClient.get(`/api/explanations/${id}/audio/${scene}`, { responseType: 'blob', silent: true })),
   /** With {@code jobId} the video explains that student's marked answer; without it, the question alone. */
+  noteEstimate: (noteId: string) =>
+    request<Estimate>(() => apiClient.post('/api/explanations/note/estimate', { noteId }, { silent: true })),
+  noteLatest: (noteId: string) =>
+    request<Explanation | ''>(() => apiClient.get(`/api/explanations/note/${noteId}`, { silent: true })).then((e) => e || null),
+  /** A video teaching the typed text and questions of the saved note. */
+  noteCreate: (noteId: string) =>
+    request<Explanation>(() => apiClient.post('/api/explanations/note', { noteId }, { silent: true, timeout: 200_000 })),
   create: (body: { paperId: number; questionId: number; notes?: string; jobId?: string }) =>
     request<Explanation>(() => apiClient.post('/api/explanations', body, { silent: true, timeout: 200_000 })),
 };

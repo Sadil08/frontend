@@ -9,6 +9,7 @@ import MathText from '@/components/workspace/MathText';
 import { noteChatOn } from '@/services/noteChatService';
 import { useI18n, type MessageKey } from '@/i18n';
 import ExplainQuestion from '@/components/video/ExplainQuestion';
+import NoteVideo from '@/components/video/NoteVideo';
 import { explanationsOn } from '@/services/explanationService';
 import { noteService, type Note, type NoteBlock } from '@/services/noteService';
 import { PaperQuestion } from '@/types/marking';
@@ -171,6 +172,9 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         <Button onClick={() => setPicking(true)}>{t('notes.addQuestion')}</Button>
       </div>
       {picking ? <QuestionPicker onPick={addQuestion} onClose={() => setPicking(false)} /> : null}
+      {explanationsOn() ? (
+        <NoteVideo noteId={note.id} saved={state === 'saved'} hasText={draft.blocks.some((b) => (b.type === 'TEXT' && !!b.text?.trim()) || (b.type === 'QUESTION' && !b.gone))} />
+      ) : null}
 
       <div className="mt-4 border-t border-line pt-3">
         {deleting ? (
