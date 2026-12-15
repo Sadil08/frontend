@@ -11,7 +11,7 @@ import { useI18n, type MessageKey } from '@/i18n';
 import ExplainQuestion from '@/components/video/ExplainQuestion';
 import NoteVideo from '@/components/video/NoteVideo';
 import { explanationsOn } from '@/services/explanationService';
-import { noteService, type Note, type NoteBlock } from '@/services/noteService';
+import { noteService, type Note, type NoteBlock, type NoteResult } from '@/services/noteService';
 import { PaperQuestion } from '@/types/marking';
 import { Button } from '@/ui/v2/Button';
 import NoteChat from './NoteChat';
@@ -20,6 +20,14 @@ import { useAutosave, type Draft, type SaveState } from './useAutosave';
 
 const STATE_KEY: Record<Exclude<SaveState, 'failed' | 'conflict'>, MessageKey> = { saved: 'notes.saved', saving: 'notes.saving', unsaved: 'notes.unsaved' };
 const BACK = 'v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2';
+
+function navTitle(b: NoteBlock, i: number, t: (k: MessageKey, v?: Record<string, string | number>) => string): string {
+  if (b.type === 'QUESTION') return b.gone ? t('notes.navGone') : b.label || t('notes.navQuestion');
+  return t(b.type === 'INK' ? 'notes.navInk' : 'notes.navText', { n: i + 1 });
+}
+function navKind(b: NoteBlock, t: (k: MessageKey, v?: Record<string, string | number>) => string): string {
+  return t(b.type === 'QUESTION' ? 'notes.navQuestion' : b.type === 'INK' ? 'notes.navInkKind' : 'notes.navTextKind');
+}
 
 const newId = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
 
@@ -74,6 +82,14 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
   const { state, reason, change } = useAutosave(note);
+  const [active, setActive] = useState<string | null>(note.blocks[0]?.id ?? null);
+  const [results, setResults] = useState<Record<string, NoteResult>>({});
+  useEffect(() => {
+    let gone = false;
+    noteService.results(note.id).then((r) => { if (!gone) setResults(r ?? {}); }, () => undefined);
+    return () => { gone = true; };
+  }, [note.id]);
+  const current = draft.blocks.some((b) => b.id === active) ? active : draft.blocks[0]?.id ?? null;
 
   const update = (next: (d: Draft) => Draft) =>
     setDraft((d) => {
@@ -91,7 +107,9 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
     });
 
   const addQuestion = (paperId: number, q: PaperQuestion) => {
-    setBlocks((bs) => [...bs, { id: newId(), type: 'QUESTION', paperId, questionId: Number(q.id), label: questionLabel(q), text: q.text }]);
+    const id = newId();
+    setBlocks((bs) => [...bs, { id, type: 'QUESTION', paperId, questionId: Number(q.id), label: questionLabel(q), text: q.text }]);
+    setActive(id);
     setPicking(false);
   };
 
@@ -124,9 +142,31 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
       <input aria-label={t('notes.titleLabel')} placeholder={t('notes.untitled')} maxLength={120} value={draft.title} onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} className="v2-focus min-h-[52px] w-full rounded-t-md border border-line bg-surface-raised px-3 font-serif text-step-2 font-semibold text-ink" />
 
       {draft.blocks.length === 0 ? <p className="text-step-0 text-ink-soft">{t('notes.blank')}</p> : null}
-      <ol className="m-0 flex list-none flex-col gap-3 p-0">
+      <div className="flex flex-col gap-3 md:grid md:grid-cols-[11rem_minmax(0,1fr)] md:items-start">
+      {draft.blocks.length > 0 ? (
+        <nav aria-label={t('notes.inThis')} className="flex min-w-0 flex-col gap-1">
+          <p className="m-0 hidden text-step--1 text-ink-soft md:block">{t('notes.inThis')}</p>
+          <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 md:flex-col md:overflow-visible">
+            {draft.blocks.map((b, i) => {
+              const r = results[b.id];
+              return (
+                <li key={b.id} className="flex-none md:flex-auto">
+                  <button type="button" aria-current={b.id === current ? 'true' : undefined} onClick={() => setActive(b.id)} className={`v2-focus flex min-h-[44px] w-full items-center justify-between gap-2 rounded-t-md border px-3 py-1 text-left ${b.id === current ? 'border-accent bg-surface-raised' : 'border-line'}`}>
+                    <span className="min-w-0">
+                      <span className="block text-step-0 font-semibold text-ink">{navTitle(b, i, t)}</span>
+                      <span className="hidden text-step--1 text-ink-soft md:block">{navKind(b, t)}</span>
+                    </span>
+                    {r ? <span className={`rounded-full px-2 text-step--1 font-bold ${r.awarded >= r.max ? 'bg-positive-soft text-positive' : 'bg-caution-soft text-caution'}`}>{r.awarded}/{r.max}</span> : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
+      <ol className="m-0 flex min-w-0 list-none flex-col gap-3 p-0">
         {draft.blocks.map((b, i) => (
-          <li key={b.id} className="flex flex-col gap-2 rounded-t-lg border border-line bg-paper p-3">
+          <li key={b.id} hidden={b.id !== current} className={`flex-col gap-2 rounded-t-lg border border-line bg-paper p-3 ${b.id === current ? 'flex' : 'hidden'}`}>
             {chat ? <p className="m-0 text-step--1 text-ink-soft">{t('chat.part', { n: i + 1 })}</p> : null}
             {b.type === 'TEXT' ? (
               <textarea aria-label={t('notes.textLabel')} placeholder={t('notes.textPlaceholder')} value={b.text} maxLength={10000} rows={Math.min(14, Math.max(3, b.text.split('\n').length + 1))} onChange={(e) => patch(b.id, { ...b, text: e.target.value })} className="v2-focus w-full resize-y rounded-t-md border border-line bg-surface-raised p-3 text-step-0 text-ink" />
@@ -142,6 +182,20 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
                 <div className="mt-1 break-words text-step-0 text-ink">
                   <MathText text={b.text ?? ''} />
                 </div>
+                {results[b.id] ? (
+                  <section className="mt-3 flex flex-col gap-1 rounded-t-md border border-line bg-surface-raised p-3" aria-label={t('notes.marked')}>
+                    <p className="m-0 text-step-0 font-semibold text-ink">{t('notes.marked')}: {t('notes.marksOf', { a: results[b.id].awarded, m: results[b.id].max })}</p>
+                    {results[b.id].reasons.length ? (
+                      <ul className="m-0 list-disc pl-5 text-step-0 text-ink">
+                        {results[b.id].reasons.map((x, k) => <li key={k}>{x}</li>)}
+                      </ul>
+                    ) : null}
+                    {results[b.id].feedback ? <p className="m-0 text-step-0 text-ink-soft">{results[b.id].feedback}</p> : null}
+                    {explanationsOn() && results[b.id].awarded < results[b.id].max ? (
+                      <ExplainQuestion paperId={b.paperId} questionId={b.questionId} notes="" jobId={results[b.id].jobId} />
+                    ) : null}
+                  </section>
+                ) : null}
                 {explanationsOn() ? (
                   <div className="mt-3">
                     <ExplainQuestion paperId={b.paperId} questionId={b.questionId} notes={draft.blocks.map((x) => (x.type === 'TEXT' ? x.text : '')).filter(Boolean).join('\n')} />
@@ -165,10 +219,11 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
           </li>
         ))}
       </ol>
+      </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setBlocks((bs) => [...bs, { id: newId(), type: 'TEXT', text: '' }])}>{t('notes.addText')}</Button>
-        <Button onClick={() => setBlocks((bs) => [...bs, { id: newId(), type: 'INK', strokesJson: '' }])}>{t('notes.addInk')}</Button>
+        <Button onClick={() => { const id = newId(); setBlocks((bs) => [...bs, { id, type: 'TEXT', text: '' }]); setActive(id); }}>{t('notes.addText')}</Button>
+        <Button onClick={() => { const id = newId(); setBlocks((bs) => [...bs, { id, type: 'INK', strokesJson: '' }]); setActive(id); }}>{t('notes.addInk')}</Button>
         <Button onClick={() => setPicking(true)}>{t('notes.addQuestion')}</Button>
       </div>
       {picking ? <QuestionPicker onPick={addQuestion} onClose={() => setPicking(false)} /> : null}
