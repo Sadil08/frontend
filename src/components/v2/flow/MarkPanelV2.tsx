@@ -8,7 +8,7 @@ import { useLoad } from '@/components/mypapers/useLoad';
 import { AI_SCHEME_LABEL } from '@/content/marketing';
 import { ConflictError, NoCreditError, PaperLockedError } from '@/services/apiErrors';
 import { creditService } from '@/services/creditService';
-import { myPaperService } from '@/services/myPaperService';
+import { myPaperService, type MarkPrice } from '@/services/myPaperService';
 import type { SchemeSource } from '@/types/marking';
 import { Button } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
@@ -22,6 +22,14 @@ export function markCostLine(credits: number | null): string {
   return `Marking uses 1 paper credit. You have ${credits}, so you will have ${credits - 1} after. If marking fails, the credit is returned.`;
 }
 
+/** The cost line when the free paper is used up and marking is paid in AI credits at its real cost. */
+export function aiMarkCostLine(price: MarkPrice): string {
+  const short = price.aiBalance < price.holdCredits;
+  return `Your free paper is used, so marking is paid in AI credits at its real cost: about ${price.estimateCredits.toFixed(1)} for this paper. `
+    + `We set aside up to ${price.holdCredits.toFixed(1)} while it runs and give back what is not used. You have ${price.aiBalance.toFixed(1)}.`
+    + (short ? ' That is not enough yet.' : ' If marking fails, nothing is charged.');
+}
+
 /** Scheme choice, the cost with the balance, and "Mark my paper". Nothing is spent until the button is pressed. */
 export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondary, bundlePaper }: { paperId: string; hasSchemeFiles: boolean; summary?: string; secondary?: ReactNode; bundlePaper?: boolean }) {
   const router = useRouter();
@@ -29,8 +37,10 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
   const [source, setSource] = useState<SchemeSource>(hasSchemeFiles ? 'UPLOADED' : 'AI');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ kind: 'credit' | 'conflict' | 'other'; message: string } | null>(null);
+  const price = useLoad(() => myPaperService.markPrice(paperId), [paperId]);
   const balance = credits.data ? credits.data.paperCredits : null;
-  const none = !bundlePaper && balance !== null && balance <= 0;
+  const aiMode = !bundlePaper && price.data?.mode === 'AI_CREDITS';
+  const none = aiMode ? price.data!.aiBalance < price.data!.holdCredits : !bundlePaper && balance !== null && balance <= 0;
 
   async function start() {
     setBusy(true);
@@ -40,7 +50,7 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
       notifyCreditsChanged();
       router.push(`/jobs/${jobId}`);
     } catch (e) {
-      if (e instanceof NoCreditError) setError({ kind: 'credit', message: 'You have no paper credits left, so we cannot mark this paper yet.' });
+      if (e instanceof NoCreditError) setError({ kind: 'credit', message: aiMode ? 'You do not have enough AI credits to mark this paper yet.' : 'You have no paper credits left, so we cannot mark this paper yet.' });
       else if (e instanceof PaperLockedError) setError({ kind: 'conflict', message: 'This paper is already being marked, or has been marked.' });
       else if (e instanceof ConflictError) setError({ kind: 'conflict', message: e.message.startsWith('Read the questions') ? e.message : 'This paper is already being marked, or has been marked.' });
       else setError({ kind: 'other', message: (e as Error).message || 'Something went wrong. Please try again.' });
@@ -83,7 +93,7 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
       <div className="rounded-t-md border border-line bg-surface-sunken p-3" data-testid="mark-cost">
         <p className="text-step-0 font-semibold text-ink">Cost</p>
         <p className={cx('text-step-0', none ? 'font-semibold text-caution' : 'text-ink')}>
-          {bundlePaper ? 'Included in your bundle: no paper credit is used.' : markCostLine(balance)}
+          {bundlePaper ? 'Included in your bundle: no paper credit is used.' : aiMode ? aiMarkCostLine(price.data!) : markCostLine(balance)}
         </p>
       </div>
 
@@ -97,7 +107,7 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
       <div className="flex flex-wrap gap-2">
         {secondary}
         <Button size="lg" onClick={() => void start()} loading={busy} loadingLabel="Starting" disabled={none}>
-          {bundlePaper ? 'Mark my paper' : 'Mark my paper (1 credit)'}
+          {bundlePaper || aiMode ? 'Mark my paper' : 'Mark my paper (1 credit)'}
         </Button>
       </div>
     </div>

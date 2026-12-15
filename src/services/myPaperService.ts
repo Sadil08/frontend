@@ -15,6 +15,15 @@ import { request } from './apiErrors';
 /** fetch keepalive bodies are capped at 64 KB by browsers */
 export const KEEPALIVE_MAX_BYTES = 60_000;
 
+/** What marking would cost this student now: the free paper, AI credits, or nothing (a bought bundle paper). */
+export interface MarkPrice {
+  mode: 'FREE_PAPER' | 'AI_CREDITS' | 'BUNDLE';
+  estimateCredits: number;
+  holdCredits: number;
+  aiBalance: number;
+  paperCredits: number;
+}
+
 export const myPaperService = {
   create: (body: CreateMyPaperRequest) =>
     request<{ id: string; status: string }>(() => apiClient.post('/api/my-papers', body)),
@@ -50,6 +59,8 @@ export const myPaperService = {
     return true;
   },
   /** 202 {jobId}; 402 NoCreditError; 409 ConflictError; 400 ValidationError. */
+  markPrice: (id: string) =>
+    request<MarkPrice>(() => apiClient.get(`/api/my-papers/${id}/mark-price`)),
   mark: (id: string, schemeSource: SchemeSource) =>
     request<{ jobId: string }>(() => apiClient.post(`/api/my-papers/${id}/mark`, { schemeSource })),
 };
