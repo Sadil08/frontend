@@ -6,6 +6,7 @@ import type { MyPaperFile, PaperQuestion } from '@/types/marking';
 import { Chip } from '@/ui/v2/Chip';
 import { SegmentedControl } from '@/ui/v2/SegmentedControl';
 import MathText from '../MathText';
+import { getFullImageUrl } from '@/utils/imageUrl';
 import { resolveFileUrl } from '../PaperViewer';
 import { questionLabel } from '../QuestionList';
 import { WsIcon } from './icons';
@@ -38,7 +39,7 @@ export default function PaperPane({ question, files, urls }: Props) {
         <Chip>
           {question.maxMarks} {question.maxMarks === 1 ? 'mark' : 'marks'}
         </Chip>
-        <SegmentedControl<'question' | 'paper'>
+        {pages.length > 0 ? <SegmentedControl<'question' | 'paper'>
           label="What to show"
           className="w-full [&_button]:min-h-[48px]"
           options={[
@@ -47,13 +48,17 @@ export default function PaperPane({ question, files, urls }: Props) {
           ]}
           value={view}
           onChange={setView}
-        />
+        /> : null}
       </div>
       <div className="ws2-paper-body" data-testid="paper-body">
         {view === 'question' ? (
           <div className="rounded-t-md border border-line bg-surface-raised p-3 font-serif text-[1.15rem] leading-relaxed text-ink" style={{ maxWidth: '68ch' }}>
             <MathText text={question.text} />
-            {question.hasDiagram && (
+            {question.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={getFullImageUrl(question.imageUrl)} alt="Diagram for this question" className="mt-2 h-auto max-w-full rounded-t-md border border-line bg-surface-raised" />
+            ) : null}
+            {question.hasDiagram && pages.length > 0 && (
               <p className="mt-2 font-sans text-step--1 text-ink-soft">
                 This question has a diagram.{' '}
                 <button type="button" className={link} onClick={() => setView('paper')}>

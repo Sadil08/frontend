@@ -10,7 +10,7 @@ import { useLoad } from './useLoad';
 import { ui } from './ui';
 
 export default function MyPapersList() {
-  const { data, loading, error, reload, setData } = useLoad<MyPaperSummary[]>(() => myPaperService.list());
+  const { data, loading, error, reload, setData } = useLoad<MyPaperSummary[]>(() => myPaperService.list().then((l) => l.filter((p) => !p.bundlePaper)));
   const [confirming, setConfirming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);

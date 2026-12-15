@@ -8,6 +8,13 @@ export interface BundleWorkCurrent {
   latestJobId: string | null;
 }
 
+export interface BundleWorkAttempt {
+  myPaperId: number;
+  jobId: string;
+  awarded: number;
+  available: number;
+}
+
 export interface BundleWorkPaper {
   paperId: number;
   name: string;
@@ -15,6 +22,8 @@ export interface BundleWorkPaper {
   attemptsUsed: number;
   maxAttempts: number;
   current: BundleWorkCurrent | null;
+  /** Marked attempts, oldest first. */
+  marked: BundleWorkAttempt[];
 }
 
 export const bundleWorkService = {
