@@ -1,6 +1,6 @@
 /** Types for the upload-and-mark product. Shapes follow product/SPEC.md exactly. */
 
-export type UploadKind = 'QUESTION_PAPER' | 'ANSWER_PAGE' | 'MARK_SCHEME';
+export type UploadKind = 'QUESTION_PAPER' | 'ANSWER_PAGE' | 'MARK_SCHEME' | 'NOTE_IMAGE';
 export const ALLOWED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const MAX_FILES_PER_PAPER = 40;

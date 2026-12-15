@@ -4,6 +4,7 @@ import { request } from './apiErrors';
 export type NoteBlock =
   | { id: string; type: 'TEXT'; text: string }
   | { id: string; type: 'INK'; strokesJson: string }
+  | { id: string; type: 'IMAGE'; fileId: string; caption: string }
   | { id: string; type: 'QUESTION'; paperId: number; questionId: number; label?: string; text?: string; gone?: boolean };
 
 export interface NoteSummary {

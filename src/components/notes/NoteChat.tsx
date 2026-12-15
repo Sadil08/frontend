@@ -14,6 +14,7 @@ const MAX_QUESTION = 1000;
 function partName(b: NoteBlock, t: ReturnType<typeof useI18n>['t']): string {
   if (b.type === 'TEXT') return b.text.trim().slice(0, 40) || t('notes.textLabel');
   if (b.type === 'INK') return t('notes.inkLabel');
+  if (b.type === 'IMAGE') return t('crop.chatPart');
   return t('notes.questionLabel', { label: b.label ?? '' });
 }
 
