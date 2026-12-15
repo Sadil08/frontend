@@ -28,7 +28,10 @@ export function adminGroups(pathname: string): AdminGroup[] {
       { href: '/admin/jobs', label: 'Uploads and jobs', icon: 'queue' },
       { href: '/admin/feedback', label: 'Reviews and feedback', icon: 'wave' },
     ]),
-    g('Money', [{ href: '/admin/credits', label: 'Credits ledger', icon: 'coin' }]),
+    g('Money', [
+      { href: '/admin/credits', label: 'Credits ledger', icon: 'coin' },
+      { href: '/admin/ai-credits', label: 'AI credits', icon: 'coin' },
+    ]),
     g('People', [
       { href: '/admin/users', label: 'Users', icon: 'people' },
       { href: '/admin/schools', label: 'Schools', icon: 'people' },
@@ -43,7 +46,10 @@ export function adminGroups(pathname: string): AdminGroup[] {
       { href: '/admin/bundles', label: 'Bundles', icon: 'doc' },
       { href: '/admin/custom-bundles', label: 'Custom bundles', icon: 'doc' },
     ]),
-    g('System', [{ href: '/admin/settings', label: 'Settings', icon: 'settings' }]),
+    g('System', [
+      { href: '/admin/audit', label: 'Audit log', icon: 'doc' },
+      { href: '/admin/settings', label: 'Settings', icon: 'settings' },
+    ]),
   ];
 }
 
