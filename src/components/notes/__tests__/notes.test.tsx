@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const replace = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
-vi.mock('@/services/noteService', () => ({ noteService: { get: vi.fn(), save: vi.fn(), remove: vi.fn(), list: vi.fn(), create: vi.fn() } }));
+vi.mock('@/services/noteService', () => ({ noteService: { get: vi.fn(), save: vi.fn(), remove: vi.fn(), list: vi.fn(), create: vi.fn(), results: vi.fn().mockResolvedValue({}) } }));
 vi.mock('@/components/workspace/PenCanvas', () => ({ default: () => <div data-testid="pad" /> }));
 
 import { ConflictError } from '@/services/apiErrors';
@@ -81,5 +81,25 @@ describe('handwriting changes', () => {
     expect(sameInk(saved, [])).toBe(false);
     expect(sameInk(saved, [stroke, { ...stroke, id: 's2' }])).toBe(false);
     expect(sameInk('', [])).toBe(true);
+  });
+});
+
+describe('question-centred layout', () => {
+  it('lists each part with its marks, shows one at a time, and shows what marking found beside the question', async () => {
+    const withQ: Note = { ...NOTE, blocks: [
+      { id: 'a', type: 'TEXT', text: 'first' },
+      { id: 'q', type: 'QUESTION', paperId: 1, questionId: 2, label: '2(a)', text: 'Solve 2x+3=11' },
+    ] };
+    get.mockResolvedValue(withQ);
+    vi.mocked(noteService.results).mockResolvedValue({ q: { awarded: 1, max: 3, jobId: 'j1', reasons: ['You added 3 to 11.'], feedback: '' } });
+    await open();
+    const nav = screen.getByRole('navigation', { name: 'In this note' });
+    expect(nav.textContent).toContain('2(a)');
+    expect(nav.textContent).toContain('1/3');
+    expect(screen.getByText('Marked result: 1 of 3 marks')).toBeTruthy();
+    expect(screen.getByText('You added 3 to 11.')).toBeTruthy();
+    expect(screen.getByLabelText('Typed note').closest('li')?.hasAttribute('hidden')).toBe(false); // first part is open
+    fireEvent.click(screen.getByRole('button', { name: /2\(a\)/ }));
+    expect(screen.getByLabelText('Typed note').closest('li')?.hasAttribute('hidden')).toBe(true);
   });
 });
