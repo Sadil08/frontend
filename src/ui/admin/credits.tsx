@@ -1,6 +1,6 @@
 'use client';
 
-/** Credits ledger (append-only list) and the reconciliation check. Read-only: there is no grant or refund API yet. */
+/** Credits ledger (append-only list) and the reconciliation check. Granting and refunding AI credits is on the AI credits screen. */
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button, Callout, Chip, Input } from '@/ui/v2';
@@ -177,6 +177,20 @@ export function CreditsScreen() {
   const [errors, setErrors] = useState<{ user?: string; range?: string }>({});
   const list = useLoad(() => adminOpsService.ledger({ ...applied, page, size: 20 }), JSON.stringify([applied, page]));
   const data = list.data;
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<ApiError>();
+  /** The server builds the file (up to 10,000 lines) and records the export in the audit log. */
+  const exportAll = async () => {
+    setExporting(true);
+    setExportError(undefined);
+    try {
+      download('credit-ledger.csv', await adminOpsService.ledgerCsv(applied));
+    } catch (err) {
+      setExportError(err instanceof ApiError ? err : new ApiError('Something went wrong. Please try again.'));
+    } finally {
+      setExporting(false);
+    }
+  };
   const set = (k: keyof Draft) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [k]: e.target.value }));
 
   const apply = (e: FormEvent) => {
@@ -195,7 +209,11 @@ export function CreditsScreen() {
         <Button variant="secondary" disabled={!data?.content.length} onClick={() => data && download(`credit-ledger-page-${page + 1}.csv`, ledgerCsv(data.content))}>
           Export this page (CSV)
         </Button>
+        <Button variant="secondary" loading={exporting} loadingLabel="Preparing" disabled={!data?.content.length} onClick={exportAll}>
+          Export all matching (CSV)
+        </Button>
       </PageHeader>
+      {exportError ? <ErrorBox error={exportError} what="the export" onRetry={exportAll} /> : null}
       <ReconciliationPanel />
       <Panel title="Filters">
         <form onSubmit={apply} className="flex flex-col gap-3" aria-label="Ledger filters" noValidate>

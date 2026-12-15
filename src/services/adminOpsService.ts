@@ -109,6 +109,27 @@ export interface AiCost {
   perKind: { kind: string; costMicros: number; jobs: number }[];
   topUsers: { userId: number; email: string; costMicros: number; jobs: number }[];
   today: { day: string; costMicros: number; budgetMicros: number; fractionOfBudget: number | null; overBudget: boolean; jobsStarted: number };
+  /** What each model cost over the last 30 days. Missing on an older backend. */
+  perModel?: { model: string; costMicros: number; calls: number }[];
+}
+
+export interface AuditLine {
+  id: number;
+  adminUserId: number;
+  adminEmail: string | null;
+  action: string;
+  targetType: string;
+  targetId: string;
+  detail: string | null;
+  createdAt: string;
+}
+export interface AuditQuery {
+  action?: string;
+  adminId?: number;
+  from?: string;
+  to?: string;
+  page?: number;
+  size?: number;
 }
 
 export interface LedgerLine {
@@ -180,13 +201,13 @@ export function clampPaging(page?: number, size?: number): { page: number; size:
 }
 
 /** Drops empty values and rejects malformed input early (the server answers 400 for it). */
-export function buildParams(q: JobsQuery | LedgerQuery): Record<string, string | number> {
+export function buildParams(q: JobsQuery | LedgerQuery | AuditQuery): Record<string, string | number> {
   const out: Record<string, string | number> = {};
   for (const [k, v] of Object.entries(q)) {
     if (k === 'page' || k === 'size') continue;
     if (v === undefined || v === null || v === '') continue;
     if ((k === 'from' || k === 'to') && !DATE.test(String(v))) throw new ValidationError(`${k} must be a date like 2026-12-31`);
-    if (k === 'userId' && !(Number.isInteger(v) && (v as number) > 0)) throw new ValidationError('User id must be a whole number');
+    if ((k === 'userId' || k === 'adminId') && !(Number.isInteger(v) && (v as number) > 0)) throw new ValidationError('User id must be a whole number');
     out[k] = typeof v === 'string' ? v.trim() : (v as number);
   }
   const { page, size } = clampPaging(q.page, q.size);
@@ -271,5 +292,11 @@ export const adminOpsService = {
   queueHealth: () => call(() => apiClient.get<QueueHealth>(`${BASE}/queue-health`, quiet)),
   aiCost: () => call(() => apiClient.get<AiCost>(`${BASE}/ai-cost`, quiet)),
   ledger: (q: LedgerQuery = {}) => call(() => apiClient.get<OpsPage<LedgerLine>>(`${BASE}/credits/ledger`, { params: buildParams(q), ...quiet })),
+  /** Every line the filters match (up to 10,000), as the server's CSV text. Each export is logged by the server. */
+  ledgerCsv: (q: LedgerQuery = {}) => {
+    const { page: _p, size: _s, ...filters } = buildParams(q);
+    return call(() => apiClient.get<string>(`${BASE}/credits/ledger.csv`, { params: filters, responseType: 'text', ...quiet }));
+  },
+  auditLog: (q: AuditQuery = {}) => call(() => apiClient.get<OpsPage<AuditLine>>(`${BASE}/audit-log`, { params: buildParams(q), ...quiet })),
   reconciliation: (userId?: number) => call(() => apiClient.get<Reconciliation>(`${BASE}/credits/reconciliation`, { params: userId ? { userId } : undefined, ...quiet })),
 };

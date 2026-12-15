@@ -158,6 +158,21 @@ export function CostPanel({ cost }: { cost: AiCost }) {
           </li>
         ))}
       </ul>
+      <h3 className="mb-1 mt-4 font-semibold">By model, 30 days</h3>
+      {cost.perModel?.length ? (
+        <ul className="adm-list" aria-label="Cost by model">
+          {cost.perModel.map((m) => (
+            <li key={m.model}>
+              <span className="adm-mono break-all">{m.model}</span>
+              <span className="tabular-nums">
+                {formatMicros(m.costMicros)} <span className="text-ink-soft">({m.calls} {m.calls === 1 ? 'call' : 'calls'})</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-ink-soft">No model calls recorded yet.</p>
+      )}
       <h3 className="mb-1 mt-4 font-semibold">Top spenders, 30 days</h3>
       {cost.topUsers.length ? (
         <ol className="adm-list" aria-label="Top spenders">
