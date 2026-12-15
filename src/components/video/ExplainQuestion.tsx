@@ -13,6 +13,7 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [made, setMade] = useState<Explanation | null>(null);
+  const [fresh, setFresh] = useState(false); // only a video made just now says what it cost
 
   const [price, setPrice] = useState<Estimate | null>(null);
   const body = useCallback(
@@ -25,6 +26,12 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
   useEffect(() => {
     void ask();
   }, [paperId, questionId, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A video made before is still here after a reload, and playing it again costs nothing.
+  useEffect(() => {
+    let gone = false;
+    explanationService.latest(paperId, questionId).then((e) => { if (!gone && e) setMade((now) => now ?? e); }, () => undefined);
+    return () => { gone = true; };
+  }, [paperId, questionId]);
   const short = price !== null && price.balance < price.holdCredits;
 
   const make = async () => {
@@ -32,6 +39,7 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
     setError('');
     try {
       setMade(await explanationService.create(body()));
+      setFresh(true);
       void ask();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
@@ -43,7 +51,7 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" onClick={make} disabled={busy || short}>{busy ? t('video.making') : t('video.explain')}</Button>
+        <Button variant="secondary" onClick={make} disabled={busy || short}>{busy ? t('video.making') : made ? t('video.again') : t('video.explain')}</Button>
         {notes.trim() ? (
           <label className="inline-flex min-h-[44px] items-center gap-2 text-step-0 text-ink">
             <input type="checkbox" checked={include} onChange={(e) => setInclude(e.target.checked)} />
@@ -58,7 +66,7 @@ export default function ExplainQuestion({ paperId, questionId, notes }: { paperI
             : t('video.cost', { n: price.credits, balance: price.balance })}
         </p>
       ) : null}
-      {made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}
+      {fresh && made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}
       {error ? <p role="alert" className="m-0 text-step-0 text-negative">{t('video.failed', { reason: error })}</p> : null}
       {made ? <ExplanationPlayer key={made.id} explanation={made} /> : null}
     </div>

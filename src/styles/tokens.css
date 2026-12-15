@@ -35,6 +35,11 @@
   --c-student-ink: 31 58 138;
   --c-paper: 255 254 249;
 
+  /* animation props: the same in both themes */
+  --c-toy: 233 169 59;
+  --c-toy-ink: 28 27 24;
+  --c-toy-face: 255 255 255;
+
   /* type scale (fluid-ish, mobile first) */
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
