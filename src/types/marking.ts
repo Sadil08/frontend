@@ -52,6 +52,8 @@ export interface MyPaperSummary {
   questionCount: number;
   latestJobId?: string | null;
   latestJobState?: JobState | null;
+  /** A working copy of a bought bundle paper: marked against the official answers, paid for by the bundle. */
+  bundlePaper?: boolean;
 }
 
 export interface MyPaperDetail extends MyPaperSummary {
@@ -120,7 +122,7 @@ export interface Credits {
 }
 
 export type AnswerMode = 'TYPED' | 'STYLUS' | 'PHOTO';
-export type SchemeSource = 'AI' | 'UPLOADED';
+export type SchemeSource = 'AI' | 'UPLOADED' | 'OFFICIAL';
 
 export interface Answer {
   questionId: string;

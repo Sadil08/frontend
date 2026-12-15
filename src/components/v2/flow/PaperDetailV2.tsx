@@ -146,7 +146,7 @@ function Body({ id, step }: { id: string; step?: string | null }) {
       ) : null}
       {readError ? <Callout tone="pen" title="Reading did not finish">{readError}</Callout> : null}
 
-      <Card role="group" aria-labelledby="files-h">
+      {p.bundlePaper ? null : <Card role="group" aria-labelledby="files-h">
         <h2 id="files-h" className="font-serif text-step-1 font-semibold text-ink">Your files</h2>
         <p className="text-step--1 text-ink-soft">Question paper: {qpFiles.length} file(s). Mark scheme: {msFiles.length ? `${msFiles.length} file(s)` : 'none (we will write one)'}.</p>
         {p.files.length > 0 ? (
@@ -156,7 +156,7 @@ function Body({ id, step }: { id: string; step?: string | null }) {
             ))}
           </ul>
         ) : null}
-      </Card>
+      </Card>}
 
       {step === 'mark' && p.status === 'READY' && !isReading ? (
         <Card role="group" aria-labelledby="mark-h">
@@ -164,6 +164,7 @@ function Body({ id, step }: { id: string; step?: string | null }) {
           <MarkPanelV2
             paperId={id}
             hasSchemeFiles={msFiles.length > 0}
+            bundlePaper={p.bundlePaper}
             secondary={<ButtonLink href={`/my-papers/${id}/workspace`} variant="secondary" size="lg">Back to my answers</ButtonLink>}
           />
         </Card>
@@ -173,7 +174,7 @@ function Body({ id, step }: { id: string; step?: string | null }) {
         <>
           {questions.loading ? <p role="status" className="text-step-0 text-ink-soft">Loading questions&hellip;</p> : null}
           {questions.error ? <Callout tone="pen" title="We could not load the questions">{questions.error}</Callout> : null}
-          {questions.data ? (
+          {questions.data && !p.bundlePaper ? (
             <div className="fl-touch">
               <QuestionsEditor key={questions.data.map((q) => q.id).join(',')} initial={questions.data} onDirtyChange={setDirty} onSave={(qs) => myPaperService.saveQuestions(id, qs)} />
             </div>
