@@ -10,6 +10,7 @@ import { Callout } from '@/ui/v2/Callout';
 import { Card } from '@/ui/v2/Card';
 import { Input } from '@/ui/v2/Input';
 import { Sheet } from '@/ui/v2/Sheet';
+import TopicsOverview from './TopicsOverview';
 import StatusChipV2, { displayStatus, nextAction } from './status';
 import StudentShell from '../StudentShell';
 
@@ -57,6 +58,8 @@ function Body() {
         <h1 className="font-serif text-step-4 font-bold text-ink">My uploads</h1>
         <ButtonLink href="/my-papers/new">Upload a paper</ButtonLink>
       </div>
+
+      <TopicsOverview />
 
       {loading && !data ? <p role="status" className="text-step-0 text-ink-soft">Loading your papers&hellip;</p> : null}
       {error ? (

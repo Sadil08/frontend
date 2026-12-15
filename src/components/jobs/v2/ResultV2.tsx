@@ -8,6 +8,7 @@ import type { JobResult, Workspace } from '@/types/marking';
 import MathText from '@/components/workspace/MathText';
 import { useLoad } from '@/components/mypapers/useLoad';
 import { usePhone, useReducedMotion } from '@/components/v2student/useV2';
+import AttemptReport from './AttemptReport';
 import CoachDiagramView from '../CoachDiagram';
 import MarkedScript, { workByQuestion } from './MarkedScript';
 import QuestionGrid from './QuestionGrid';
@@ -155,6 +156,7 @@ function ResultBody({ jobId, r }: { jobId: string; r: JobResult }) {
       </Sheet>
 
       <Coach r={r} />
+      <AttemptReport paperId={r.paperId} />
       <p className="text-step--1 text-ink-soft">AI marking can be wrong. If a mark looks off, check the scheme lines and the reasons.</p>
     </div>
   );
