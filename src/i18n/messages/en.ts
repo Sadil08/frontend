@@ -80,6 +80,7 @@ export const en = {
   'chat.check': 'Check this:',
   'chat.checkPart': 'Check part {n}:',
   'video.explain': 'Explain with a video',
+  'video.mistake': 'Show me where I went wrong, with a video',
   'video.making': 'Making the explanation…',
   'video.includeNotes': 'Let the AI read my typed notes',
   'video.failed': 'Could not make it: {reason}',

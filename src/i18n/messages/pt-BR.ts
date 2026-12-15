@@ -82,6 +82,7 @@ export const ptBR: Messages = {
   'chat.check': 'Confira isto:',
   'chat.checkPart': 'Confira a parte {n}:',
   'video.explain': 'Explicar com um vídeo',
+  'video.mistake': 'Mostrar onde errei, com um vídeo',
   'video.making': 'Preparando a explicação…',
   'video.includeNotes': 'Deixar a IA ler minhas anotações',
   'video.failed': 'Não foi possível criar: {reason}',

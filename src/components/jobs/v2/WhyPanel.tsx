@@ -5,13 +5,15 @@ import type { QuestionResult } from '@/types/marking';
 import MathText from '@/components/workspace/MathText';
 import { formatMarks, marksLost } from '../helpers';
 import AddToNotebook from './AddToNotebook';
+import ExplainQuestion from '@/components/video/ExplainQuestion';
+import { explanationsOn } from '@/services/explanationService';
 import { flagNotes, questionStatus, resolveLines, STATUS_WORD } from './resultModel';
 import { codeMeaning } from '@/ui/v2/pen/glyphs';
 
 const STATUS_CHIP = { 'not-submitted': 'neutral', full: 'positive', partial: 'pen', none: 'pen' } as const;
 
 /** "Why this mark": scheme lines with a verdict each, the reasons, feedback, notes and the add-to-notebook action. */
-export default function WhyPanel({ q, jobId, saved, onSaved, headingId }: { q: QuestionResult; jobId: string; saved: boolean; onSaved: () => void; headingId: string }) {
+export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId }: { q: QuestionResult; jobId: string; saved: boolean; onSaved: () => void; headingId: string; paperId?: number }) {
   const status = questionStatus(q);
   const { lines, source } = resolveLines(q);
   const notes = flagNotes(q.flags);
@@ -102,6 +104,10 @@ export default function WhyPanel({ q, jobId, saved, onSaved, headingId }: { q: Q
         <MarginNote seed={q.questionId}>
           <MathText text={q.feedback} />
         </MarginNote>
+      ) : null}
+
+      {!skipped && lost > 0 && paperId !== undefined && explanationsOn() ? (
+        <ExplainQuestion paperId={paperId} questionId={Number(q.questionId)} notes="" jobId={jobId} />
       ) : null}
 
       {!skipped && lost > 0 ? <AddToNotebook jobId={jobId} questionId={q.questionId} label={q.label} saved={saved} onSaved={onSaved} /> : null}
