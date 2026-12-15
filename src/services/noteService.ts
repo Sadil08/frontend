@@ -24,6 +24,8 @@ export interface NoteResult {
   jobId: string;
   reasons: string[];
   feedback: string;
+  /** What the student wrote, as confirmed before marking. */
+  answer: string;
 }
 
 export const noteService = {

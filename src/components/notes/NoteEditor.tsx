@@ -13,6 +13,7 @@ import NoteVideo from '@/components/video/NoteVideo';
 import { explanationsOn } from '@/services/explanationService';
 import { noteService, type Note, type NoteBlock, type NoteResult } from '@/services/noteService';
 import { PaperQuestion } from '@/types/marking';
+import { questionNumber, splitIntro } from '@/utils/sharedIntro';
 import { Button } from '@/ui/v2/Button';
 import NoteChat from './NoteChat';
 import QuestionPicker, { questionLabel } from './QuestionPicker';
@@ -179,12 +180,32 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
             ) : (
               <div className="min-w-0">
                 <p className="m-0 text-step--1 font-semibold text-ink-soft">{t('notes.questionLabel', { label: b.label ?? '' })}</p>
-                <div className="mt-1 break-words text-step-0 text-ink">
-                  <MathText text={b.text ?? ''} />
-                </div>
+                {(() => {
+                  const earlier = draft.blocks.slice(0, i).reverse().find((x) => x.type === 'QUESTION' && !x.gone && x.paperId === b.paperId && !!questionNumber(x.label) && questionNumber(x.label) === questionNumber(b.label) && x.id !== b.id);
+                  const shared = earlier && earlier.type === 'QUESTION' ? splitIntro(b.text ?? '', earlier.text ?? '') : null;
+                  return shared && earlier && earlier.type === 'QUESTION' ? (
+                    <div className="mt-1 break-words text-step-0 text-ink">
+                      <details className="mb-2 rounded-t-md border border-line bg-surface-raised p-2">
+                        <summary className="v2-focus cursor-pointer text-step--1 font-semibold text-ink-soft">{t('notes.sharedIntro', { label: earlier.label ?? '' })}</summary>
+                        <div className="mt-1"><MathText text={shared.intro} /></div>
+                      </details>
+                      <MathText text={shared.rest} />
+                    </div>
+                  ) : (
+                    <div className="mt-1 break-words text-step-0 text-ink">
+                      <MathText text={b.text ?? ''} />
+                    </div>
+                  );
+                })()}
                 {results[b.id] ? (
                   <section className="mt-3 flex flex-col gap-1 rounded-t-md border border-line bg-surface-raised p-3" aria-label={t('notes.marked')}>
                     <p className="m-0 text-step-0 font-semibold text-ink">{t('notes.marked')}: {t('notes.marksOf', { a: results[b.id].awarded, m: results[b.id].max })}</p>
+                    {results[b.id].answer ? (
+                      <div className="rounded-t-md border border-line bg-paper p-2">
+                        <p className="m-0 text-step--1 font-semibold text-ink-soft">{t('notes.myWorking')}</p>
+                        <div className="break-words text-step-0 text-ink"><MathText text={results[b.id].answer} /></div>
+                      </div>
+                    ) : null}
                     {results[b.id].reasons.length ? (
                       <ul className="m-0 list-disc pl-5 text-step-0 text-ink">
                         {results[b.id].reasons.map((x, k) => <li key={k}>{x}</li>)}

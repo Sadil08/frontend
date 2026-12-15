@@ -22,7 +22,7 @@ describe('a video from a note', () => {
     await screen.findByText(/7/);
     fireEvent.click(screen.getByRole('button', { name: 'Make a video of this note' }));
     expect(await screen.findByText('Used 6 AI credits.')).toBeTruthy();
-    expect(create).toHaveBeenCalledWith('abc');
+    expect(create).toHaveBeenCalledWith('abc', 'Sulafat');
   });
 
   it('is off, with the reason, when the note has no typed text or is not saved yet', () => {

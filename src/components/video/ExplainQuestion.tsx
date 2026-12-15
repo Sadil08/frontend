@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
-import { explanationService, type Estimate, type Explanation } from '@/services/explanationService';
+import { explanationService, saveVoice, savedVoice, type Estimate, type Explanation } from '@/services/explanationService';
 import { Button } from '@/ui/v2/Button';
 import ExplanationPlayer from './ExplanationPlayer';
+import VoicePicker from './VoicePicker';
 
 /**
  * Under a question in a note: choose whether the AI may read the note, then make and play an explanation.
@@ -16,6 +17,8 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [made, setMade] = useState<Explanation | null>(null);
+  const [voice, setVoice] = useState('Sulafat');
+  useEffect(() => setVoice(savedVoice()), []);
   const [fresh, setFresh] = useState(false); // only a video made just now says what it cost
 
   const [price, setPrice] = useState<Estimate | null>(null);
@@ -41,7 +44,7 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
     setBusy(true);
     setError('');
     try {
-      setMade(await explanationService.create(body()));
+      setMade(await explanationService.create({ ...body(), voice }));
       setFresh(true);
       void ask();
     } catch (e) {
@@ -55,6 +58,7 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={make} disabled={busy || short}>{busy ? t('video.making') : made ? t('video.again') : jobId ? t('video.mistake') : t('video.explain')}</Button>
+        <VoicePicker value={voice} onChange={(v) => { setVoice(v); saveVoice(v); }} />
         {notes.trim() && !jobId ? (
           <label className="inline-flex min-h-[44px] items-center gap-2 text-step-0 text-ink">
             <input type="checkbox" checked={include} onChange={(e) => setInclude(e.target.checked)} />

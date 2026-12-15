@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
-import { explanationService, type Estimate, type Explanation } from '@/services/explanationService';
+import { explanationService, saveVoice, savedVoice, type Estimate, type Explanation } from '@/services/explanationService';
 import { Button } from '@/ui/v2/Button';
 import ExplanationPlayer from './ExplanationPlayer';
+import VoicePicker from './VoicePicker';
 
 /** Turns the saved note (its typed text and questions) into a narrated video, paid in AI credits. */
 export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; saved: boolean; hasText: boolean }) {
@@ -12,6 +13,8 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [made, setMade] = useState<Explanation | null>(null);
+  const [voice, setVoice] = useState('Sulafat');
+  useEffect(() => setVoice(savedVoice()), []);
   const [fresh, setFresh] = useState(false);
   const [price, setPrice] = useState<Estimate | null>(null);
 
@@ -30,7 +33,7 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
     setBusy(true);
     setError('');
     try {
-      setMade(await explanationService.noteCreate(noteId));
+      setMade(await explanationService.noteCreate(noteId, voice));
       setFresh(true);
       void ask();
     } catch (e) {
@@ -46,6 +49,7 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
         <Button variant="secondary" onClick={make} disabled={busy || short || !saved || !hasText}>
           {busy ? t('video.making') : made ? t('video.again') : t('video.fromNote')}
         </Button>
+        <VoicePicker value={voice} onChange={(v) => { setVoice(v); saveVoice(v); }} />
       </div>
       {!hasText ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteNeedsText')}</p> : !saved ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteSaveFirst')}</p> : null}
       {price && saved && hasText ? (
