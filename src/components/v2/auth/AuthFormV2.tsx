@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { useAuth } from '@/context/AuthContext';
+import { signInReason } from '@/services/apiErrors';
 import { login, register } from '@/services/authService';
 import type { JwtResponse } from '@/types';
 import AdminSecondStep from './AdminSecondStep';
@@ -18,6 +19,8 @@ import RedirectIfSignedIn from '../landing/RedirectIfSignedIn';
 export function authErrorMessage(err: unknown): string {
   const status = (err as { response?: { status?: number } })?.response?.status;
   const hasResponse = !!(err as { response?: unknown })?.response;
+  const reason = signInReason(err);
+  if (reason) return reason;
   if (status === 401 || status === 403) return 'That email and password do not match. Please check them and try again.';
   if (status === 404) return 'We could not find an account with that email. You can create one instead.';
   if (status === 409) return 'An account with that email already exists. Try signing in instead.';
@@ -39,6 +42,7 @@ export function validate(v: Fields, isRegister: boolean): FieldErrors {
   if (!v.email.trim()) e.email = 'Please enter your email address.';
   else if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = 'That does not look like an email address.';
   if (!v.password) e.password = 'Please enter your password.';
+  else if (isRegister && v.password.length < 8) e.password = 'At least 8 characters.';
   return e;
 }
 
@@ -119,6 +123,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
           value={v.password}
           onChange={set('password')}
           error={errors.password}
+          hint={isRegister ? 'At least 8 characters. Avoid common words.' : undefined}
         />
         {formError ? (
           <div id="auth-error">

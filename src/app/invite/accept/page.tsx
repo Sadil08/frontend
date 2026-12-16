@@ -8,6 +8,7 @@ import { Busy } from '@/components/v2student/legacy/kit';
 import { Button, Callout, Card, useToast } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { Input } from '@/ui/v2/Input';
+import { signInReason } from '@/services/apiErrors';
 
 function AcceptInviteInner() {
   const router = useRouter();
@@ -35,7 +36,7 @@ function AcceptInviteInner() {
     e.preventDefault();
     const next: typeof errs = {};
     if (!name.trim()) next.name = 'Please enter your name.';
-    if (password.length < 8) next.password = 'At least 8 characters.';
+    if (password.length < 10) next.password = 'At least 10 characters.';
     setErrs(next);
     if (next.name || next.password) return;
     setError(null);
@@ -44,8 +45,8 @@ function AcceptInviteInner() {
       await acceptInvite(token, name.trim(), password);
       toast.push({ tone: 'positive', title: 'Account ready', body: 'Please sign in.' });
       router.push('/login');
-    } catch {
-      setError('This invite is invalid or has expired.');
+    } catch (err) {
+      setError(signInReason(err) ?? 'This invite is invalid or has expired.');
     } finally {
       setLoading(false);
     }
@@ -59,7 +60,7 @@ function AcceptInviteInner() {
         {error ? <Callout tone="pen" title="Invite problem">{error}</Callout> : null}
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <Input label="Full name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errs.name} />
-          <Input label="Choose a password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} hint="At least 8 characters." />
+          <Input label="Choose a password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} hint="At least 10 characters. Avoid common words." />
           <Button type="submit" size="lg" loading={loading} loadingLabel="Activating">Activate account</Button>
         </form>
       </Card>

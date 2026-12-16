@@ -62,6 +62,13 @@ export function fileProblemReason(reason: unknown): string | undefined {
   return typeof reason === 'string' && reason.startsWith('This PDF ') ? reason : undefined;
 }
 
+/** A refused password or a sign-in delay: the server's words say what to do next, so they are repeated. */
+export function signInReason(error: unknown): string | undefined {
+  const data = (error as { response?: { data?: { error?: unknown } } })?.response?.data;
+  const reason = data?.error;
+  return typeof reason === 'string' && /^(Choose a |Too many tries for this account)/.test(reason) ? reason : undefined;
+}
+
 /**
  * Backend 409s all look alike (`{error: reason, code: 409}`), so the reason text tells the variants apart:
  * "no longer be changed" / "already being marked" / "before marking starts" = the paper is locked,

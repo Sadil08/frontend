@@ -10,6 +10,7 @@ import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy } from '@/components/v2student/legacy/kit';
 import { Button, Callout, Card, useToast } from '@/ui/v2';
 import { Input } from '@/ui/v2/Input';
+import { signInReason } from '@/services/apiErrors';
 
 function SetPasswordInner() {
   const router = useRouter();
@@ -47,8 +48,8 @@ function SetPasswordInner() {
       const authUser = await setAuth();
       toast.push({ tone: 'positive', title: 'Account activated, welcome' });
       router.push(roleHome(authUser?.role));
-    } catch {
-      setError('Could not activate. Check your email and code (it may have expired).');
+    } catch (err) {
+      setError(signInReason(err) ?? 'Could not activate. Check your email and code (it may have expired).');
     } finally {
       setLoading(false);
     }
@@ -65,7 +66,7 @@ function SetPasswordInner() {
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <Input label="Email address" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errs.email} />
           <Input label="One-time code" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} error={errs.otp} />
-          <Input label="Choose a password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} hint="At least 8 characters." />
+          <Input label="Choose a password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} hint="At least 8 characters (10 for school staff). Avoid common words." />
           <Button type="submit" size="lg" loading={loading} loadingLabel="Activating">Activate and sign in</Button>
         </form>
         <Link href="/forgot-password" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-sm text-step-0 font-semibold text-accent underline" data-inline-link>Need a new code?</Link>

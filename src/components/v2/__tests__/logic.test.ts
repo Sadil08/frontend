@@ -46,6 +46,13 @@ describe('auth form logic', () => {
     expect(validate({ name: '', email: 'a@b.co', password: 'x' }, false)).toEqual({});
     expect(validate({ name: 'A', email: 'nope', password: 'x' }, true).email).toMatch(/email/);
   });
+  it('repeats why a password or a sign-in was refused', () => {
+    const refused = (status: number, error: string) => ({ response: { status, data: { error } } });
+    expect(authErrorMessage(refused(400, 'Choose a password that is harder to guess; this one is very common.'))).toMatch(/harder to guess/);
+    expect(authErrorMessage(refused(429, 'Too many tries for this account. Wait 2 minutes, or reset your password.'))).toMatch(/2 minutes/);
+    expect(authErrorMessage(refused(429, 'internal detail'))).not.toMatch(/internal/);
+    expect(validate({ name: 'A', email: 'a@b.co', password: 'short' }, true).password).toMatch(/8/);
+  });
   it('maps failures to fixed words, never raw bodies', () => {
     expect(authErrorMessage({ response: { status: 401, data: 'secret' } })).toMatch(/do not match/);
     expect(authErrorMessage({})).toMatch(/reach the server/);
