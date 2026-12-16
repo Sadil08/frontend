@@ -57,7 +57,7 @@ export default function BirthFields({ value, onChange, locked = false }: { value
           {COUNTRIES.map((c) => <option key={c} value={c}>{names(c)}</option>)}
         </select>
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 items-end gap-3">
         <Field id="profile-month" label={t('profile.month')}>
           <select id="profile-month" className={SELECT} disabled={locked} value={value.month} onChange={(e) => onChange({ month: e.target.value })}>
             <option value="">{t('profile.choose')}</option>
