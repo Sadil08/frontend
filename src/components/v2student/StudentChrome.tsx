@@ -29,7 +29,8 @@ export function StudentAccountMenu({ email, role, onSignOut }: { email?: string;
 /** Footer inside the signed-in shell: the places that are not in the main navigation. */
 export function StudentFooter({ role }: { role: string | undefined }) {
   const { t } = useI18n();
-  const links = [...menuLinks(role, t), { href: '/about', label: t('menu.about') }, { href: '/privacy', label: t('menu.privacy') }, { href: '/terms', label: t('menu.terms') }];
+  const links = [...menuLinks(role, t), { href: '/about', label: t('menu.about') }, { href: '/privacy', label: t('menu.privacy') }, { href: '/terms', label: t('menu.terms') },
+    { href: '/pricing', label: t('menu.prices') }, { href: '/refunds', label: t('menu.refunds') }, { href: '/contact', label: t('menu.contact') }];
   return (
     <footer className="mt-12 border-t border-line pt-4" data-testid="student-footer">
       <nav aria-label={t('nav.more')} className="flex flex-wrap">

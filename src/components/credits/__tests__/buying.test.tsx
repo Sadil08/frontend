@@ -28,6 +28,18 @@ describe('buying with credits', () => {
     expect(bought).toHaveBeenCalled();
   });
 
+  it('still says what was bought after the cart behind it empties', async () => {
+    balance(300);
+    vi.spyOn(paymentService, 'buy').mockResolvedValue({ creditsSpent: 200, balance: 100 });
+    const props = { visible: true, order: { kind: 'CART' as const }, onClose: vi.fn() };
+    const view = render(<CreditCheckout {...props} credits={200} description="2 bundles" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Buy for 200 credits' }));
+    await screen.findByText('It is in your account now.');
+    view.rerender(<CreditCheckout {...props} credits={0} description="0 bundles" />);
+    expect(screen.getByText('2 bundles')).toBeTruthy();
+    expect(screen.getByText('200 credits')).toBeTruthy();
+  });
+
   it('does not count free trial credits, and points to where credits are sold', async () => {
     balance(210, 20);
     sheet();

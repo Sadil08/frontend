@@ -19,7 +19,10 @@ interface CreditCheckoutProps {
 }
 
 /** Confirmation step for spending credits on bundles or attempts. */
-const CreditCheckout: React.FC<CreditCheckoutProps> = ({ visible, credits, description, order, onClose, onBought }) => {
+const CreditCheckout: React.FC<CreditCheckoutProps> = ({ visible, order, onClose, onBought, ...props }) => {
+    // What was confirmed stays on screen after buying, when the cart or draft behind it has already emptied.
+    const [confirmed, setConfirmed] = useState<{ credits: number; description: string } | null>(null);
+    const { credits, description } = confirmed ?? props;
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [done, setDone] = useState(false);
@@ -31,6 +34,7 @@ const CreditCheckout: React.FC<CreditCheckoutProps> = ({ visible, credits, descr
         let gone = false;
         requestId.current = crypto.randomUUID();
         setDone(false);
+        setConfirmed(null);
         setError(null);
         setOwn(null);
         creditService.getCredits().then(
@@ -45,6 +49,7 @@ const CreditCheckout: React.FC<CreditCheckoutProps> = ({ visible, credits, descr
     const buy = async () => {
         setBusy(true);
         setError(null);
+        setConfirmed({ credits, description });
         try {
             await paymentService.buy(order, requestId.current);
             setDone(true);
