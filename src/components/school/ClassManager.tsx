@@ -29,6 +29,7 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
   const [email, setEmail] = useState('');
   const [fieldError, setFieldError] = useState<string>();
   const [removing, setRemoving] = useState<number | null>(null);
+  const [recoding, setRecoding] = useState(false);
   const [leaving, setLeaving] = useState<SchoolEnrolmentDto | null>(null);
 
   const d = data.data;
@@ -157,11 +158,14 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
               >
                 Copy
               </Button>
+              <Button variant="quiet" aria-label="New join code" onClick={() => openSheet(setRecoding)}>
+                New code
+              </Button>
             </dd>
           </div>
         </dl>
       </Panel>
-      {!assigning && !enrolling && removing === null && leaving === null ? <ActionError>{action.error}</ActionError> : null}
+      {!assigning && !enrolling && !recoding && removing === null && leaving === null ? <ActionError>{action.error}</ActionError> : null}
       <Panel title="Teachers" aside={canManageTeachers ? <Button onClick={() => openSheet(setAssigning)}>Assign teacher</Button> : undefined}>
         {cls.teacherIds?.length ? (
           <DataTable caption="Teachers" columns={roster} rows={cls.teacherIds.map((id) => ({ id }))} rowKey={(t) => t.id} />
@@ -230,6 +234,19 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
             error={action.error}
             onConfirm={() => void act(() => schoolStudentService.remove(leaving.studentId), 'Student removed').then((ok) => ok && setLeaving(null))}
             onBack={() => setLeaving(null)}
+          />
+        ) : null}
+      </Sheet>
+      <Sheet open={recoding} onClose={() => setRecoding(false)} title="New join code">
+        {recoding ? (
+          <ConfirmPanel
+            title="Replace the join code?"
+            consequence={<p>The old code stops working at once. Students already in the class are not affected.</p>}
+            confirmLabel="Replace code"
+            busy={action.busy}
+            error={action.error}
+            onConfirm={() => void act(() => schoolClassService.newCode(classId), 'Join code replaced').then((ok) => ok && setRecoding(false))}
+            onBack={() => setRecoding(false)}
           />
         ) : null}
       </Sheet>

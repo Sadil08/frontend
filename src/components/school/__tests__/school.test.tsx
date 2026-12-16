@@ -10,7 +10,7 @@ import PaperDetail from '../PaperDetail';
 import TeachersPage from '@/app/school/teachers/page';
 
 vi.mock('@/services/schoolService', () => ({
-  schoolClassService: { list: vi.fn(), get: vi.fn(), create: vi.fn(), assignTeacher: vi.fn(), removeTeacher: vi.fn() },
+  schoolClassService: { list: vi.fn(), get: vi.fn(), create: vi.fn(), assignTeacher: vi.fn(), removeTeacher: vi.fn(), newCode: vi.fn() },
   enrolmentReviewService: { list: vi.fn(), accept: vi.fn(), reject: vi.fn(), directEnrol: vi.fn(), invitations: vi.fn(), cancelInvitation: vi.fn() },
   schoolStudentService: { remove: vi.fn() },
   schoolInviteService: { list: vi.fn(), create: vi.fn(), resend: vi.fn(), revoke: vi.fn() },
@@ -80,6 +80,15 @@ describe('class management', () => {
     expect(classes.removeTeacher).not.toHaveBeenCalled();
     await userEvent.click(within(dialog()).getByRole('button', { name: 'Remove teacher' }));
     expect(classes.removeTeacher).toHaveBeenCalledWith(2, 7);
+  });
+
+  it('replaces the join code only after confirming', async () => {
+    classes.newCode.mockResolvedValue({} as never);
+    show(<ClassManager classId={2} canManageTeachers={false} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'New join code' }));
+    expect(classes.newCode).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Replace code' }));
+    expect(classes.newCode).toHaveBeenCalledWith(2);
   });
 
   it('gives a teacher no roster controls', async () => {

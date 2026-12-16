@@ -24,6 +24,10 @@ export const schoolClassService = {
   create: async (body: SchoolClassCreate): Promise<SchoolClassDto> =>
     (await apiClient.post<SchoolClassDto>('/api/school/classes', body)).data,
 
+  /** Replaces the join code; the old one stops working. */
+  newCode: async (classId: number): Promise<SchoolClassDto> =>
+    (await apiClient.post<SchoolClassDto>(`/api/school/classes/${classId}/new-code`)).data,
+
   assignTeacher: async (classId: number, teacherId: number): Promise<SchoolClassDto> =>
     (await apiClient.post<SchoolClassDto>(`/api/school/classes/${classId}/teachers/${teacherId}`)).data,
 
