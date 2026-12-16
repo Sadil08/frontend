@@ -41,6 +41,7 @@ describe('input rules match the server', () => {
   it('credits: 0.01 to 10,000 with at most two decimals', () => {
     expect(parseCredits('4.5').value).toBe(4.5);
     expect(parseCredits('10000').value).toBe(10000);
+    expect(parseCredits('2001', 2000).error).toMatch(/2,000/); // the limit for a gift
     for (const bad of ['', '0', '0.001', '-3', '10001', 'abc', '1,5']) expect(parseCredits(bad).error).toBeTruthy();
   });
   it('margin: 0 to 500', () => {
