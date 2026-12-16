@@ -77,6 +77,13 @@
 .adm-table tbody tr {
   border-top: 1px solid rgb(var(--c-line));
 }
+/* Row buttons stay on one line when there is room for a real table, so labels never stack or break mid-word. */
+@container adm (min-width: 880px) {
+  .adm-table td .adm-actions {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
 .adm-table .adm-num {
   text-align: right;
 }

@@ -1,118 +1,93 @@
-"use client";
+'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Button, Modal, Form, Input, message, Card, Typography, Tag, Empty, Spin } from 'antd';
-import { PlusOutlined, RightOutlined, TeamOutlined } from '@ant-design/icons';
+import { Button, Chip, Input, Sheet } from '@/ui/v2';
+import { ActionError, DataTable, Empty, ErrorBox, Loading, PageHeader, Panel, useAction, useLoad, type Column } from '@/ui/admin/kit';
 import { schoolClassService } from '@/services/schoolService';
-import { SchoolClassDto, SchoolClassCreate } from '@/types/school';
+import type { SchoolClassDto } from '@/types/school';
 
-const { Title, Text } = Typography;
-
-/** A clickable class chip that lifts on hover, mirroring the teacher/student dashboards. */
-function ClassChip({ cls }: { cls: SchoolClassDto }) {
-  const teacherCount = cls.teacherIds?.length ?? 0;
-  return (
-    <Link href={`/school/classes/${cls.id}`} className="block">
-      <Card
-        hoverable
-        className="transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
-        styles={{ body: { padding: 16 } }}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <TeamOutlined className="text-accent" />
-              <Text strong className="break-words">{cls.name}</Text>
-            </div>
-            <div className="mt-2 flex items-center gap-2 flex-wrap">
-              {cls.subject && <Text type="secondary" className="text-xs">{cls.subject}</Text>}
-              {cls.yearGroup && <Tag>{cls.yearGroup}</Tag>}
-              <Tag color="blue">{cls.classCode}</Tag>
-              <Text type="secondary" className="text-xs">{teacherCount} teacher{teacherCount === 1 ? '' : 's'}</Text>
-            </div>
-          </div>
-          <RightOutlined className="text-ink-faint" />
-        </div>
-      </Card>
-    </Link>
-  );
-}
+const BLANK = { name: '', subject: '', yearGroup: '', teacherId: '' };
 
 export default function SchoolClassesPage() {
-  const [classes, setClasses] = useState<SchoolClassDto[]>([]);
-  const [loading, setLoading] = useState(false);
+  const list = useLoad(() => schoolClassService.list(), 'classes');
   const [open, setOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [form] = Form.useForm<SchoolClassCreate & { teacherId?: string }>();
+  const [form, setForm] = useState(BLANK);
+  const [errors, setErrors] = useState<{ name?: string; teacherId?: string }>({});
+  const action = useAction();
+  const field = (k: keyof typeof BLANK) => ({ value: form[k], onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value })) });
 
-  const fetchClasses = useCallback(async () => {
-    setLoading(true);
-    try {
-      setClasses(await schoolClassService.list());
-    } catch {
-      /* toast handled by apiClient */
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchClasses();
-  }, [fetchClasses]);
-
-  const handleCreate = async () => {
-    try {
-      const values = await form.validateFields();
-      setSubmitting(true);
-      await schoolClassService.create({
-        name: values.name,
-        subject: values.subject,
-        yearGroup: values.yearGroup,
-        teacherId: values.teacherId ? Number(values.teacherId) : null,
-      });
-      message.success('Class created');
+  const create = async (e: FormEvent) => {
+    e.preventDefault();
+    const v = {
+      name: form.name.trim() ? undefined : 'Give the class a name',
+      teacherId: form.teacherId.trim() && !/^\d+$/.test(form.teacherId.trim()) ? 'A user id is a number' : undefined,
+    };
+    setErrors(v);
+    if (v.name || v.teacherId) return;
+    const body = {
+      name: form.name.trim(),
+      subject: form.subject.trim() || undefined,
+      yearGroup: form.yearGroup.trim() || undefined,
+      teacherId: form.teacherId.trim() ? Number(form.teacherId) : null,
+    };
+    if (await action.run(() => schoolClassService.create(body), 'Class created')) {
       setOpen(false);
-      form.resetFields();
-      fetchClasses();
-    } catch (e: any) {
-      if (e?.errorFields) return;
-    } finally {
-      setSubmitting(false);
+      setForm(BLANK);
+      list.reload();
     }
   };
 
+  const columns: Column<SchoolClassDto>[] = [
+    {
+      key: 'name',
+      header: 'Class',
+      primary: true,
+      cell: (c) => (
+        <Link href={`/school/classes/${c.id}`} className="v2-focus font-semibold">
+          {c.name}
+        </Link>
+      ),
+    },
+    { key: 'subject', header: 'Subject', cell: (c) => c.subject || '—' },
+    { key: 'year', header: 'Year group', cell: (c) => c.yearGroup || '—' },
+    { key: 'code', header: 'Join code', cell: (c) => <Chip tone="neutral">{c.classCode}</Chip> },
+    { key: 'teachers', header: 'Teachers', numeric: true, cell: (c) => c.teacherIds?.length ?? 0 },
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-4">
-        <Title level={1} className="!mb-0 !text-2xl">Classes</Title>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New class</Button>
-      </div>
-
-      {loading ? (
-        <div className="flex justify-center py-12"><Spin /></div>
-      ) : classes.length === 0 ? (
-        <Card><Empty description="No classes yet. Create your first class." /></Card>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {classes.map((c) => <ClassChip key={c.id} cls={c} />)}
-        </div>
-      )}
-
-      <Modal title="New class" open={open} onOk={handleCreate} confirmLoading={submitting}
-        onCancel={() => setOpen(false)} okText="Create" destroyOnClose>
-        <Form form={form} layout="vertical">
-          <Form.Item name="name" label="Class name" rules={[{ required: true, message: 'Required' }]}>
-            <Input placeholder="Grade 10 - Physics" />
-          </Form.Item>
-          <Form.Item name="subject" label="Subject"><Input placeholder="Physics" /></Form.Item>
-          <Form.Item name="yearGroup" label="Year group"><Input placeholder="G10" /></Form.Item>
-          <Form.Item name="teacherId" label="Assign teacher (user id, optional)"
-            tooltip="You can also assign teachers from the class page after creation.">
-            <Input placeholder="e.g. 42" />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </div>
+    <>
+      <PageHeader eyebrow="School" title="Classes" area="">
+        <Button
+          onClick={() => {
+            action.reset();
+            setErrors({});
+            setOpen(true);
+          }}
+        >
+          New class
+        </Button>
+      </PageHeader>
+      <Panel title="All classes">
+        {list.error && !list.data ? <ErrorBox error={list.error} what="classes" onRetry={list.reload} /> : null}
+        {list.loading && !list.data ? <Loading what="classes" /> : null}
+        {list.data && list.data.length === 0 ? <Empty title="No classes yet">Create your first class.</Empty> : null}
+        {list.data && list.data.length > 0 ? <DataTable caption="Classes" columns={columns} rows={list.data} rowKey={(c) => c.id} /> : null}
+      </Panel>
+      <Sheet open={open} onClose={() => setOpen(false)} title="New class">
+        <form onSubmit={create} noValidate className="flex flex-col gap-3" aria-label="New class">
+          <Input label="Class name" placeholder="Grade 10 - Physics" autoComplete="off" error={errors.name} {...field('name')} />
+          <Input label="Subject" placeholder="Physics" autoComplete="off" {...field('subject')} />
+          <Input label="Year group" placeholder="G10" autoComplete="off" {...field('yearGroup')} />
+          <Input label="Assign teacher (user id, optional)" hint="You can also assign teachers from the class page later." inputMode="numeric" autoComplete="off" error={errors.teacherId} {...field('teacherId')} />
+          <ActionError>{action.error}</ActionError>
+          <div className="adm-actions">
+            <Button type="submit" loading={action.busy} loadingLabel="Creating">
+              Create
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+    </>
   );
 }

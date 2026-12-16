@@ -1,465 +1,324 @@
-"use client";
+'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Card, Typography, Tag, Table, Button, Space, message, Modal, Form, Input, Select, InputNumber, DatePicker,
-  Descriptions, Drawer, Divider, Spin, Popconfirm, Upload, Radio, Tooltip,
-} from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, FileImageOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
-import { schoolPaperService, attemptReviewService } from '@/services/schoolPaperService';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Button, Chip, Input, Sheet } from '@/ui/v2';
+import { ActionError, ConfirmPanel, DataTable, Empty, ErrorBox, Loading, PageHeader, Panel, SelectField, TextAreaField, useAction, useLoad, type Column } from '@/ui/admin/kit';
+import { attemptReviewService, schoolPaperService, type AddQuestionBody } from '@/services/schoolPaperService';
 import { schoolClassService } from '@/services/schoolService';
-import {
-  SchoolPaperDto, SchoolQuestionDto, SchoolClassDto, QuestionType, SchoolAttemptReviewDto, AttemptAnswerReviewDto,
-} from '@/types/school';
+import type { SchoolAttemptReviewDto, SchoolClassDto, SchoolPaperDto, SchoolQuestionDto } from '@/types/school';
+import { PAPER_TONE } from './PaperList';
+import QuestionForm from './QuestionForm';
+import ReviewPanel from './ReviewPanel';
+import MathText from '@/components/workspace/MathText';
 
-const { Title, Paragraph } = Typography;
-const statusColor: Record<string, string> = { DRAFT: 'default', APPROVED: 'blue', ASSIGNED: 'green' };
+type Open =
+  | { kind: 'question'; question: SchoolQuestionDto | null }
+  | { kind: 'delete'; question: SchoolQuestionDto }
+  | { kind: 'edit' }
+  | { kind: 'assign' }
+  | { kind: 'review'; attempt: SchoolAttemptReviewDto }
+  | null;
+
+const running = (a: SchoolAttemptReviewDto) => a.aiMarkingStatus === 'PENDING' || a.aiMarkingStatus === 'RUNNING';
 
 /** Shared paper authoring + lifecycle surface (SCHOOL_ADMIN and TEACHER). */
 export default function PaperDetail({ paperId }: { paperId: number }) {
-  const [paper, setPaper] = useState<SchoolPaperDto | null>(null);
-  const [questions, setQuestions] = useState<SchoolQuestionDto[]>([]);
-  const [classes, setClasses] = useState<SchoolClassDto[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [attempts, setAttempts] = useState<SchoolAttemptReviewDto[]>([]);
-  const [qOpen, setQOpen] = useState(false);
-  const [editingQ, setEditingQ] = useState<SchoolQuestionDto | null>(null);
-  const [qImageUrl, setQImageUrl] = useState<string | undefined>();
-  const [qModelImageUrl, setQModelImageUrl] = useState<string | undefined>();
-  const [mcqOptions, setMcqOptions] = useState<{ text: string; correct: boolean }[]>([]);
-  const [extracting, setExtracting] = useState<'question' | 'answer' | null>(null);
-  const [paperEditOpen, setPaperEditOpen] = useState(false);
-  const [assignOpen, setAssignOpen] = useState(false);
-  const [overrideFor, setOverrideFor] = useState<SchoolAttemptReviewDto | null>(null);
-  const [reviewAnswers, setReviewAnswers] = useState<AttemptAnswerReviewDto[]>([]);
-  const [reviewLoading, setReviewLoading] = useState(false);
-  const [qForm] = Form.useForm();
-  const [paperForm] = Form.useForm();
-  const [assignForm] = Form.useForm();
-  const [overrideForm] = Form.useForm();
-  const watchedType = Form.useWatch('type', qForm);
-  const isMcq = watchedType === 'MCQ';
+  const data = useLoad(async () => {
+    const [paper, questions] = await Promise.all([schoolPaperService.get(paperId), schoolPaperService.questions(paperId)]);
+    // submissions only exist once the paper is assigned
+    const attempts: SchoolAttemptReviewDto[] = paper.status === 'ASSIGNED' ? await attemptReviewService.forPaper(paperId).catch(() => []) : [];
+    return { paper, questions, attempts };
+  }, `paper-${paperId}`);
+  const classes = useLoad<SchoolClassDto[]>(() => schoolClassService.list(), 'classes');
+  const action = useAction();
+  const [open, setOpen] = useState<Open>(null);
 
-  // Open the question modal for either adding a new question or editing an existing one.
-  const openQuestionModal = (q?: SchoolQuestionDto) => {
-    setEditingQ(q ?? null);
-    setQImageUrl(q?.imageUrl);
-    setQModelImageUrl(q?.modelAnswerImageUrl);
-    if (q?.type === 'MCQ' && q.options?.length) {
-      setMcqOptions(q.options.map((o) => ({ text: o.text, correct: !!o.correct })));
-    } else {
-      // Sensible default for a fresh MCQ: two blank options, the first marked correct.
-      setMcqOptions([{ text: '', correct: true }, { text: '', correct: false }]);
-    }
-    if (q) {
-      qForm.setFieldsValue({ text: q.text, type: q.type, marks: q.marks, correctAnswerText: q.correctAnswerText });
-    } else {
-      qForm.resetFields();
-    }
-    setQOpen(true);
-  };
-
-  const closeQuestionModal = () => {
-    setQOpen(false); setEditingQ(null); setQImageUrl(undefined); setQModelImageUrl(undefined);
-    setMcqOptions([]); qForm.resetFields();
-  };
-
-  // MCQ option editor helpers (single-correct, 2-10 options).
-  const correctIndex = mcqOptions.findIndex((o) => o.correct);
-  const addOption = () => setMcqOptions((o) => (o.length >= 10 ? o : [...o, { text: '', correct: false }]));
-  const removeOption = (idx: number) => setMcqOptions((o) => {
-    if (o.length <= 2) return o;
-    const next = o.filter((_, i) => i !== idx);
-    if (!next.some((x) => x.correct)) next[0].correct = true; // keep exactly one correct
-    return next;
-  });
-  const setOptionText = (idx: number, text: string) =>
-    setMcqOptions((o) => o.map((x, i) => (i === idx ? { ...x, text } : x)));
-  const setCorrect = (idx: number) =>
-    setMcqOptions((o) => o.map((x, i) => ({ ...x, correct: i === idx })));
-
-  // Upload a question/model-answer image, store it, and drop the AI-extracted text into the form.
-  const extractImage = async (file: File, docType: 'question' | 'answer') => {
-    setExtracting(docType);
-    try {
-      const res = await schoolPaperService.extract(paperId, file, docType);
-      if (docType === 'question') {
-        setQImageUrl(res.imageUrl);
-        if (res.extractedText) qForm.setFieldValue('text', res.extractedText);
-      } else {
-        setQModelImageUrl(res.imageUrl);
-        if (res.extractedText) qForm.setFieldValue('correctAnswerText', res.extractedText);
-      }
-      message.success('Image uploaded — text extracted. Review and edit before saving.');
-    } catch {
-      /* toast handled by apiClient */
-    } finally {
-      setExtracting(null);
-    }
-    return false; // prevent antd Upload's default POST
-  };
-
-  const openPaperEdit = () => {
-    paperForm.setFieldsValue({ name: paper?.name, description: paper?.description });
-    setPaperEditOpen(true);
-  };
-
-  const openReview = async (r: SchoolAttemptReviewDto) => {
-    setOverrideFor(r);
-    overrideForm.setFieldsValue({ mark: r.effectiveMark ?? r.aiMark ?? 0, note: '' });
-    setReviewLoading(true);
-    setReviewAnswers([]);
-    try {
-      setReviewAnswers(await attemptReviewService.answers(r.id));
-    } catch {
-      /* toasted */
-    } finally {
-      setReviewLoading(false);
-    }
-  };
-
-  const refresh = useCallback(async () => {
-    if (!paperId) return;
-    setLoading(true);
-    try {
-      const [p, q] = await Promise.all([schoolPaperService.get(paperId), schoolPaperService.questions(paperId)]);
-      setPaper(p);
-      setQuestions(q);
-      // Submissions only exist once the paper is assigned.
-      if (p.status === 'ASSIGNED') {
-        try { setAttempts(await attemptReviewService.forPaper(paperId)); } catch { /* toasted */ }
-      } else {
-        setAttempts([]);
-      }
-    } catch {
-      /* toast handled by apiClient */
-    } finally {
-      setLoading(false);
-    }
-  }, [paperId]);
-
-  useEffect(() => {
-    refresh();
-    schoolClassService.list().then(setClasses).catch(() => setClasses([]));
-  }, [refresh]);
-
-  const act = async (fn: () => Promise<unknown>, ok: string) => {
-    try { await fn(); message.success(ok); refresh(); } catch { /* toasted */ }
-  };
-
-  // While any submission is still being AI-marked, poll so the teacher sees marks appear.
-  const anyMarking = attempts.some((a) => a.aiMarkingStatus === 'PENDING' || a.aiMarkingStatus === 'RUNNING');
+  // while any submission is still being AI-marked, poll so the teacher sees marks appear
+  const anyMarking = data.data?.attempts.some(running) ?? false;
+  const { reload } = data;
   useEffect(() => {
     if (!anyMarking) return;
-    const t = setTimeout(() => refresh(), 5000);
+    const t = setTimeout(reload, 5000);
     return () => clearTimeout(t);
-  }, [anyMarking, attempts, refresh]);
+  }, [anyMarking, data.data, reload]);
 
-  const status = paper?.status;
+  const d = data.data;
+  if (!d) {
+    return data.error ? <ErrorBox error={data.error} what="this paper" onRetry={data.reload} /> : <Loading what="this paper" />;
+  }
+  const { paper, questions, attempts } = d;
+  const draft = paper.status === 'DRAFT';
   const totalMarks = questions.reduce((s, q) => s + (q.marks || 0), 0);
 
-  const qColumns = [
-    { title: '#', key: 'idx', width: 50, render: (_: unknown, __: unknown, i: number) => i + 1 },
+  const act = async (fn: () => Promise<unknown>, done: string) => {
+    const ok = await action.run(fn, done);
+    if (ok) reload();
+    return ok;
+  };
+  const actAndClose = async (fn: () => Promise<unknown>, done: string) => {
+    if (await act(fn, done)) setOpen(null);
+  };
+  const show = (next: Open) => {
+    action.reset();
+    setOpen(next);
+  };
+  const close = () => setOpen(null);
+  const saveQuestion = (body: AddQuestionBody) => {
+    const q = open?.kind === 'question' ? open.question : null;
+    void actAndClose(() => (q ? schoolPaperService.updateQuestion(paperId, q.id, body) : schoolPaperService.addQuestion(paperId, body)), q ? 'Question updated' : 'Question added');
+  };
+
+  const questionColumns: Column<SchoolQuestionDto & { n: number }>[] = [
     {
-      title: 'Question', dataIndex: 'text', key: 'text',
-      render: (text: string, q: SchoolQuestionDto) => (
-        <Space>
-          {q.imageUrl && <FileImageOutlined title="Has question image" className="text-accent" />}
-          <span>{text || <em className="text-ink-faint">(image only)</em>}</span>
-        </Space>
+      key: 'q',
+      header: 'Question',
+      primary: true,
+      cell: (q) => (
+        <span>
+          <span className="font-semibold">{q.n}.</span> {q.text ? <MathText text={q.text} /> : <em className="text-ink-faint">(picture only)</em>}
+          {q.imageUrl ? <Chip tone="neutral" className="ml-2">Has picture</Chip> : null}
+        </span>
       ),
     },
-    { title: 'Type', dataIndex: 'type', key: 'type', width: 90 },
-    { title: 'Marks', dataIndex: 'marks', key: 'marks', width: 80 },
-    // Questions are only mutable while the paper is a DRAFT (locked once APPROVED/ASSIGNED).
-    ...(status === 'DRAFT' ? [{
-      title: 'Actions', key: 'actions', width: 130,
-      render: (_: unknown, q: SchoolQuestionDto) => (
-        <Space>
-          <Button size="small" icon={<EditOutlined />} onClick={() => openQuestionModal(q)} />
-          <Popconfirm title="Delete this question?" okText="Delete" okButtonProps={{ danger: true }}
-            onConfirm={() => act(() => schoolPaperService.deleteQuestion(paperId, q.id), 'Question deleted')}>
-            <Button size="small" danger icon={<DeleteOutlined />} />
-          </Popconfirm>
-        </Space>
+    { key: 'type', header: 'Type', cell: (q) => q.type },
+    { key: 'marks', header: 'Marks', numeric: true, cell: (q) => q.marks },
+    // questions only change while the paper is a draft
+    ...(draft
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            wide: true,
+            cell: (q: SchoolQuestionDto & { n: number }) => (
+              <div className="adm-actions">
+                <Button variant="secondary" aria-label={`Edit question ${q.n}`} onClick={() => show({ kind: 'question', question: q })}>
+                  Edit
+                </Button>
+                <Button variant="quiet" aria-label={`Delete question ${q.n}`} onClick={() => show({ kind: 'delete', question: q })}>
+                  Delete
+                </Button>
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const attemptColumns: Column<SchoolAttemptReviewDto>[] = [
+    { key: 'student', header: 'Student', primary: true, cell: (r) => <span className="font-semibold">{r.studentName || `#${r.studentId}`}</span> },
+    { key: 'status', header: 'Status', cell: (r) => <Chip tone="neutral">{r.status}</Chip> },
+    {
+      key: 'ai',
+      header: 'AI mark',
+      cell: (r) => (
+        <span className="flex flex-wrap items-center gap-2">
+          {r.aiFlagged ? (
+            <Chip tone="caution">
+              Flagged
+            </Chip>
+          ) : null}
+          {running(r) ? <Chip tone="accent">Marking…</Chip> : r.aiMarkingStatus === 'FAILED' ? <Chip tone="pen">Failed</Chip> : (r.aiMark ?? '—')}
+          {r.aiFlagged ? <span className="text-step--1 text-ink-soft">An answer contained text aimed at the AI marker. Do not rely on the AI marks; the student sees no mark until you set one in Review.</span> : null}
+          {r.aiMarkingStatus === 'FAILED' ? <span className="text-step--1 text-ink-soft">{r.aiMarkingError || 'AI marking failed'}</span> : null}
+        </span>
       ),
-    }] : []),
+      wide: true,
+    },
+    { key: 'override', header: 'Override', numeric: true, cell: (r) => r.teacherOverrideMark ?? '—' },
+    {
+      key: 'effective',
+      header: 'Effective',
+      numeric: true,
+      // while AI marking runs, aiMark only holds the MCQ part, so it is not shown as the total
+      cell: (r) => <strong>{r.teacherOverrideMark != null ? r.effectiveMark : running(r) ? '…' : r.aiMarkingStatus === 'FAILED' ? '—' : (r.effectiveMark ?? '—')}</strong>,
+    },
+    {
+      key: 'action',
+      header: 'Action',
+      wide: true,
+      cell: (r) => (
+        <div className="adm-actions">
+          <Button variant="secondary" aria-label={`Review ${r.studentName || r.studentId}`} onClick={() => show({ kind: 'review', attempt: r })}>
+            Review
+          </Button>
+          {r.aiMarkingStatus === 'FAILED' ? (
+            <Button variant="secondary" disabled={action.busy} onClick={() => void act(() => attemptReviewService.retryAiMarking(r.id), 'AI marking restarted')}>
+              Retry AI
+            </Button>
+          ) : null}
+        </div>
+      ),
+    },
   ];
 
   return (
-    <div className="max-w-5xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-3">
-        <Title level={3} className="!mb-0">{paper?.name ?? 'Paper'}</Title>
-        {status && <Tag color={statusColor[status]}>{status}</Tag>}
-      </div>
-
-      <Card className="mb-4" loading={loading}>
-        <Descriptions column={2} size="small">
-          <Descriptions.Item label="Type">{paper?.type}</Descriptions.Item>
-          <Descriptions.Item label="Total marks">{totalMarks}</Descriptions.Item>
-          <Descriptions.Item label="Description" span={2}>{paper?.description || '—'}</Descriptions.Item>
-          <Descriptions.Item label="Results">{paper?.resultsReleased ? 'Released' : 'Hidden'}</Descriptions.Item>
-        </Descriptions>
-        <Space className="mt-3">
-          {status === 'DRAFT' && (
-            <Button icon={<EditOutlined />} onClick={openPaperEdit}>Edit details</Button>
-          )}
-          {status === 'DRAFT' && (
-            <Button type="primary" disabled={questions.length === 0}
-              onClick={() => act(() => schoolPaperService.approve(paperId), 'Paper approved')}>
-              Approve
-            </Button>
-          )}
-          {status === 'APPROVED' && (
-            <Button type="primary" onClick={() => setAssignOpen(true)}>Assign to class</Button>
-          )}
-          {status === 'ASSIGNED' && !paper?.resultsReleased && (
-            <Button onClick={() => act(() => schoolPaperService.releaseResults(paperId), 'Results released')}>
+    <>
+      <PageHeader eyebrow="Paper" title={paper.name} area="">
+        <Chip tone={PAPER_TONE[paper.status]}>{paper.status}</Chip>
+      </PageHeader>
+      <Panel title="Details">
+        <dl className="grid gap-3 sm:grid-cols-4">
+          <Fact label="Type">{paper.type}</Fact>
+          <Fact label="Total marks">{totalMarks}</Fact>
+          <Fact label="Results">{paper.resultsReleased ? 'Released' : 'Hidden'}</Fact>
+          <Fact label="Description">{paper.description || '—'}</Fact>
+        </dl>
+        <div className="adm-actions mt-3">
+          {draft ? (
+            <>
+              <Button variant="secondary" onClick={() => show({ kind: 'edit' })}>
+                Edit details
+              </Button>
+              <Button disabled={questions.length === 0 || action.busy} onClick={() => void act(() => schoolPaperService.approve(paperId), 'Paper approved')}>
+                Approve
+              </Button>
+            </>
+          ) : null}
+          {paper.status === 'APPROVED' ? <Button onClick={() => show({ kind: 'assign' })}>Assign to class</Button> : null}
+          {paper.status === 'ASSIGNED' && !paper.resultsReleased ? (
+            <Button disabled={action.busy} onClick={() => void act(() => schoolPaperService.releaseResults(paperId), 'Results released')}>
               Release results
             </Button>
-          )}
-        </Space>
-      </Card>
+          ) : null}
+        </div>
+        {!open ? <ActionError>{action.error}</ActionError> : null}
+      </Panel>
 
-      <Card title={`Questions (${questions.length})`}
-        extra={status === 'DRAFT' ? <Button icon={<PlusOutlined />} onClick={() => openQuestionModal()}>Add question</Button> : null}>
-        <Table rowKey="id" loading={loading} columns={qColumns} dataSource={questions} pagination={false} />
-      </Card>
-
-      {status === 'ASSIGNED' && (
-        <Card title={`Submissions (${attempts.length})`} className="mt-4">
-          <Table rowKey="id" loading={loading} pagination={{ pageSize: 20 }} dataSource={attempts}
-            columns={[
-              { title: 'Student', key: 's', render: (_: unknown, r: SchoolAttemptReviewDto) => r.studentName || `#${r.studentId}` },
-              { title: 'Status', dataIndex: 'status', key: 'st', width: 130, render: (s: string) => <Tag>{s}</Tag> },
-              {
-                title: 'AI mark', key: 'ai', width: 130,
-                render: (_: unknown, r: SchoolAttemptReviewDto) => {
-                  const flag = r.aiFlagged
-                    ? <Tooltip title="An answer contained text aimed at the AI marker. Treat the AI marks as unreliable. The student cannot see a mark until you set one in the review drawer."><Tag color="warning">Flagged</Tag></Tooltip>
-                    : null;
-                  if (r.aiMarkingStatus === 'PENDING' || r.aiMarkingStatus === 'RUNNING') return <>{flag}<Tag color="processing">Marking…</Tag></>;
-                  if (r.aiMarkingStatus === 'FAILED') {
-                    return <>{flag}<Tooltip title={r.aiMarkingError || 'AI marking failed'}><Tag color="error">Failed</Tag></Tooltip></>;
-                  }
-                  return <>{flag}{r.aiMark ?? '—'}</>;
-                },
-              },
-              { title: 'Override', dataIndex: 'teacherOverrideMark', key: 'ov', width: 90, render: (m: number | null) => m ?? '—' },
-              {
-                title: 'Effective', key: 'ef', width: 90,
-                // While AI marking is running aiMark only holds the MCQ part, so don't present it as the total.
-                render: (_: unknown, r: SchoolAttemptReviewDto) => (
-                  <strong>{r.teacherOverrideMark != null ? r.effectiveMark
-                    : (r.aiMarkingStatus === 'PENDING' || r.aiMarkingStatus === 'RUNNING') ? '…'
-                    : r.aiMarkingStatus === 'FAILED' ? '—' : (r.effectiveMark ?? '—')}</strong>
-                ),
-              },
-              {
-                title: 'Action', key: 'a', width: 190,
-                render: (_: unknown, r: SchoolAttemptReviewDto) => (
-                  <Space>
-                    <Button size="small" onClick={() => openReview(r)}>Review</Button>
-                    {r.aiMarkingStatus === 'FAILED' && (
-                      <Button size="small" onClick={() => act(() => attemptReviewService.retryAiMarking(r.id), 'AI marking restarted')}>
-                        Retry AI
-                      </Button>
-                    )}
-                  </Space>
-                ),
-              },
-            ]} />
-        </Card>
-      )}
-
-      <Drawer width={620} open={!!overrideFor} onClose={() => setOverrideFor(null)}
-        title={`Review${overrideFor?.studentName ? ` — ${overrideFor.studentName}` : ''}`}>
-        {reviewLoading ? (
-          <div className="flex justify-center py-10"><Spin /></div>
+      <Panel title={`Questions (${questions.length})`} aside={draft ? <Button onClick={() => show({ kind: 'question', question: null })}>Add question</Button> : undefined}>
+        {questions.length ? (
+          <DataTable caption="Questions" columns={questionColumns} rows={questions.map((q, i) => ({ ...q, n: i + 1 }))} rowKey={(q) => q.id} />
         ) : (
-          <Space direction="vertical" size="middle" className="w-full">
-            {reviewAnswers.map((a, i) => (
-              <Card key={a.questionId} size="small"
-                title={<>Q{i + 1} {a.maxMarks != null && <Tag>{a.maxMarks} marks</Tag>}
-                  {a.aiMark != null && <Tag color="blue">AI: {a.aiMark}</Tag>}</>}>
-                <Paragraph className="!mb-1"><strong>Question:</strong> {a.questionText || '—'}</Paragraph>
-                {a.imageUrl && (
-                  <div className="mb-2">
-                    <Typography.Text type="secondary">Handwritten answer:</Typography.Text>
-                    <a href={a.imageUrl} target="_blank" rel="noreferrer">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={a.imageUrl} alt="Student handwritten answer"
-                        style={{ maxWidth: '100%', maxHeight: 240, display: 'block', border: '1px solid rgb(var(--c-line))', borderRadius: 6 }} />
-                    </a>
-                  </div>
-                )}
-                <Paragraph className="!mb-1">
-                  <strong>{a.imageUrl ? 'Extracted answer:' : 'Answer:'}</strong> {a.answerText || <em>(no answer)</em>}
-                </Paragraph>
-                {a.aiFeedback && <Paragraph type="secondary" className="!mb-1"><strong>AI feedback:</strong> {a.aiFeedback}</Paragraph>}
-                {a.markingScheme && <Paragraph type="secondary" className="!mb-0"><strong>Marking scheme:</strong> {a.markingScheme}</Paragraph>}
-              </Card>
-            ))}
-            {reviewAnswers.length === 0 && <Card size="small">No answers recorded.</Card>}
-
-            <Divider className="!my-2" />
-            <Title level={5}>Override total mark</Title>
-            <Form form={overrideForm} layout="vertical" onFinish={async (v) => {
-              if (!overrideFor) return;
-              await act(() => attemptReviewService.override(overrideFor.id, v.mark, v.note), 'Mark overridden');
-              setOverrideFor(null); overrideForm.resetFields();
-            }}>
-              <Form.Item name="mark" label={`Mark (out of ${totalMarks || '?'})`} rules={[{ required: true, message: 'Required' }]}>
-                <InputNumber min={0} max={totalMarks || 1000} className="w-full" />
-              </Form.Item>
-              <Form.Item name="note" label="Justification note (required, audit trail)"
-                rules={[{ required: true, message: 'A note is required' }]}>
-                <Input.TextArea rows={3} />
-              </Form.Item>
-              <Button type="primary" htmlType="submit">Save override</Button>
-            </Form>
-          </Space>
+          <Empty title="No questions yet">Add at least one before approving the paper.</Empty>
         )}
-      </Drawer>
+      </Panel>
 
-      <Modal title={editingQ ? 'Edit question' : 'Add question'} open={qOpen} okText={editingQ ? 'Save' : 'Add'}
-        destroyOnClose onCancel={closeQuestionModal}
-        onOk={async () => {
-          const v = await qForm.validateFields();
-          if (!v.text?.trim() && !qImageUrl) {
-            message.error('Add question text or a question image.');
-            return;
-          }
-          const mcq = v.type === 'MCQ';
-          if (mcq) {
-            if (mcqOptions.some((o) => !o.text.trim())) { message.error('Every option needs text.'); return; }
-            if (mcqOptions.length < 2 || mcqOptions.length > 10) { message.error('Provide 2–10 options.'); return; }
-            if (correctIndex < 0) { message.error('Mark one option as correct.'); return; }
-          }
-          const body = {
-            text: v.text || '', type: v.type as QuestionType, marks: v.marks,
-            correctAnswerText: mcq ? undefined : v.correctAnswerText,
-            imageUrl: qImageUrl ?? '', modelAnswerImageUrl: mcq ? '' : (qModelImageUrl ?? ''),
-            options: mcq ? mcqOptions.map((o) => ({ text: o.text.trim(), correct: o.correct })) : undefined,
-          };
-          await act(() => editingQ
-            ? schoolPaperService.updateQuestion(paperId, editingQ.id, body)
-            : schoolPaperService.addQuestion(paperId, body), editingQ ? 'Question updated' : 'Question added');
-          closeQuestionModal();
-        }}>
-        <Form form={qForm} layout="vertical" initialValues={{ type: 'ESSAY', marks: 10 }}>
-          <Form.Item label="Question image (optional — AI extracts the text)">
-            <Space direction="vertical" className="w-full">
-              <Upload accept="image/*" maxCount={1} showUploadList={false}
-                beforeUpload={(file) => extractImage(file as unknown as File, 'question')}>
-                <Button icon={<FileImageOutlined />} loading={extracting === 'question'}>
-                  {qImageUrl ? 'Replace question image' : 'Upload question image'}
-                </Button>
-              </Upload>
-              {qImageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={qImageUrl} alt="Question" style={{ maxHeight: 160, borderRadius: 6, border: '1px solid rgb(var(--c-line))' }} />
-              )}
-            </Space>
-          </Form.Item>
-          <Form.Item name="text" label="Question text"
-            tooltip="Auto-filled from the image when you upload one. You can edit it.">
-            <Input.TextArea rows={3} placeholder="Type the question, or upload an image above to extract it" />
-          </Form.Item>
-          <Form.Item name="type" label="Type" rules={[{ required: true }]}>
-            <Select options={[{ value: 'ESSAY', label: 'Essay / written' }, { value: 'MCQ', label: 'MCQ' }]} />
-          </Form.Item>
-          <Form.Item name="marks" label="Marks" rules={[{ required: true }]}>
-            <InputNumber min={0} max={1000} className="w-full" />
-          </Form.Item>
+      {paper.status === 'ASSIGNED' ? (
+        <Panel title={`Submissions (${attempts.length})`}>
+          {attempts.length ? <DataTable caption="Submissions" columns={attemptColumns} rows={attempts} rowKey={(r) => r.id} /> : <Empty title="No submissions yet" />}
+        </Panel>
+      ) : null}
 
-          {isMcq ? (
-            <Form.Item label="Options — select the one correct answer (2–10)" required>
-              <Radio.Group value={correctIndex} onChange={(e) => setCorrect(e.target.value)} className="w-full">
-                <Space direction="vertical" className="w-full">
-                  {mcqOptions.map((opt, idx) => (
-                    <Space key={idx} align="center">
-                      <Radio value={idx} />
-                      <Input value={opt.text} style={{ width: 360 }}
-                        placeholder={`Option ${String.fromCharCode(65 + idx)}`}
-                        onChange={(e) => setOptionText(idx, e.target.value)} />
-                      <Button type="text" danger icon={<DeleteOutlined />}
-                        disabled={mcqOptions.length <= 2} onClick={() => removeOption(idx)} />
-                    </Space>
-                  ))}
-                </Space>
-              </Radio.Group>
-              <Button type="dashed" className="mt-2" icon={<PlusOutlined />}
-                disabled={mcqOptions.length >= 10} onClick={addOption}>Add option</Button>
-            </Form.Item>
-          ) : (
-            <>
-              <Form.Item name="correctAnswerText" label="Marking scheme / model answer (not shown to students)">
-                <Input.TextArea rows={3} />
-              </Form.Item>
-              <Form.Item label="Model answer image (optional — AI extracts it; never shown to students)">
-                <Space direction="vertical" className="w-full">
-                  <Upload accept="image/*" maxCount={1} showUploadList={false}
-                    beforeUpload={(file) => extractImage(file as unknown as File, 'answer')}>
-                    <Button icon={<FileImageOutlined />} loading={extracting === 'answer'}>
-                      {qModelImageUrl ? 'Replace model answer image' : 'Upload model answer image'}
-                    </Button>
-                  </Upload>
-                  {qModelImageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={qModelImageUrl} alt="Model answer" style={{ maxHeight: 160, borderRadius: 6, border: '1px solid rgb(var(--c-line))' }} />
-                  )}
-                </Space>
-              </Form.Item>
-            </>
-          )}
-        </Form>
-      </Modal>
+      <Sheet open={open?.kind === 'question'} onClose={close} title={open?.kind === 'question' && open.question ? 'Edit question' : 'Add question'}>
+        {open?.kind === 'question' ? <QuestionForm paperId={paperId} question={open.question} busy={action.busy} error={action.error} onSave={saveQuestion} /> : null}
+      </Sheet>
+      <Sheet open={open?.kind === 'delete'} onClose={close} title="Delete question">
+        {open?.kind === 'delete' ? (
+          <ConfirmPanel
+            title="Delete this question?"
+            consequence={<p>It is removed from the paper.</p>}
+            confirmLabel="Delete question"
+            danger
+            busy={action.busy}
+            error={action.error}
+            onConfirm={() => void actAndClose(() => schoolPaperService.deleteQuestion(paperId, open.question.id), 'Question deleted')}
+            onBack={close}
+          />
+        ) : null}
+      </Sheet>
+      <Sheet open={open?.kind === 'edit'} onClose={close} title="Edit paper details">
+        {open?.kind === 'edit' ? (
+          <EditDetails paper={paper} busy={action.busy} error={action.error} onSave={(body) => void actAndClose(() => schoolPaperService.update(paperId, body), 'Paper updated')} />
+        ) : null}
+      </Sheet>
+      <Sheet open={open?.kind === 'assign'} onClose={close} title="Assign to class">
+        {open?.kind === 'assign' ? (
+          <Assign classes={classes.data ?? []} busy={action.busy} error={action.error} onAssign={(body) => void actAndClose(() => schoolPaperService.assign(paperId, body), 'Paper assigned')} />
+        ) : null}
+      </Sheet>
+      <Sheet open={open?.kind === 'review'} onClose={close} title={open?.kind === 'review' && open.attempt.studentName ? `Review: ${open.attempt.studentName}` : 'Review'}>
+        {open?.kind === 'review' ? (
+          <ReviewPanel
+            attempt={open.attempt}
+            totalMarks={totalMarks}
+            busy={action.busy}
+            error={action.error}
+            onOverride={(mark, note) => void actAndClose(() => attemptReviewService.override(open.attempt.id, mark, note), 'Mark overridden')}
+          />
+        ) : null}
+      </Sheet>
+    </>
+  );
+}
 
-      <Modal title="Edit paper details" open={paperEditOpen} okText="Save" destroyOnClose
-        onCancel={() => setPaperEditOpen(false)}
-        onOk={async () => {
-          const v = await paperForm.validateFields();
-          await act(() => schoolPaperService.update(paperId, { name: v.name, description: v.description }), 'Paper updated');
-          setPaperEditOpen(false);
-        }}>
-        <Form form={paperForm} layout="vertical">
-          <Form.Item name="name" label="Paper name" rules={[{ required: true, message: 'Required' }]}>
-            <Input placeholder="e.g. Mid-term Physics" />
-          </Form.Item>
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal title="Assign to class" open={assignOpen} okText="Assign" destroyOnClose onCancel={() => setAssignOpen(false)}
-        onOk={async () => {
-          const v = await assignForm.validateFields();
-          const [start, end] = v.window || [];
-          await act(() => schoolPaperService.assign(paperId, {
-            classId: v.classId,
-            examWindowStart: start ? start.toISOString() : undefined,
-            examWindowEnd: end ? end.toISOString() : undefined,
-            timeLimitMinutes: v.timeLimitMinutes,
-          }), 'Paper assigned');
-          setAssignOpen(false); assignForm.resetFields();
-        }}>
-        <Form form={assignForm} layout="vertical">
-          <Form.Item name="classId" label="Class" rules={[{ required: true, message: 'Pick a class' }]}>
-            <Select placeholder="Select a class"
-              options={classes.map((c) => ({ value: c.id, label: `${c.name}${c.subject ? ` (${c.subject})` : ''}` }))} />
-          </Form.Item>
-          <Form.Item name="window" label="Exam window (optional)">
-            <DatePicker.RangePicker showTime className="w-full"
-              disabledDate={(d) => !!d && d.valueOf() < dayjs().startOf('day').valueOf()} />
-          </Form.Item>
-          <Form.Item name="timeLimitMinutes" label="Time limit (minutes, optional)">
-            <InputNumber min={1} max={600} className="w-full" />
-          </Form.Item>
-        </Form>
-      </Modal>
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-step--1 text-ink-soft">{label}</dt>
+      <dd className="break-words">{children}</dd>
     </div>
+  );
+}
+
+function EditDetails({ paper, busy, error, onSave }: { paper: SchoolPaperDto; busy: boolean; error?: string; onSave: (body: { name: string; description?: string }) => void }) {
+  const [name, setName] = useState(paper.name);
+  const [description, setDescription] = useState(paper.description ?? '');
+  const [nameError, setNameError] = useState<string>();
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return setNameError('Give the paper a name');
+    onSave({ name: name.trim(), description });
+  };
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3" aria-label="Edit paper details">
+      <Input label="Paper name" autoComplete="off" value={name} error={nameError} onChange={(e) => setName(e.target.value)} />
+      <TextAreaField label="Description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+      <ActionError>{error}</ActionError>
+      <div className="adm-actions">
+        <Button type="submit" loading={busy} loadingLabel="Saving">
+          Save
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function Assign({ classes, busy, error, onAssign }: { classes: SchoolClassDto[]; busy: boolean; error?: string; onAssign: (body: { classId: number; examWindowStart?: string; examWindowEnd?: string; timeLimitMinutes?: number }) => void }) {
+  const [classId, setClassId] = useState('');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [limit, setLimit] = useState('');
+  const [problem, setProblem] = useState<string>();
+  const today = new Date();
+  const min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}T00:00`;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const minutes = limit.trim() ? Number(limit) : undefined;
+    const bad = !classId
+      ? 'Pick a class'
+      : (start && !end) || (!start && end)
+        ? 'Give both a start and an end for the exam window, or neither.'
+        : start && (start < min || end <= start)
+          ? 'The window must start today or later and end after it starts.'
+          : minutes !== undefined && !(Number.isInteger(minutes) && minutes >= 1 && minutes <= 600)
+            ? 'The time limit is 1 to 600 minutes.'
+            : undefined;
+    setProblem(bad);
+    if (bad) return;
+    onAssign({
+      classId: Number(classId),
+      examWindowStart: start ? new Date(start).toISOString() : undefined,
+      examWindowEnd: end ? new Date(end).toISOString() : undefined,
+      timeLimitMinutes: minutes,
+    });
+  };
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3" aria-label="Assign to class">
+      <SelectField
+        label="Class"
+        value={classId}
+        onChange={(e) => setClassId(e.target.value)}
+        options={[{ value: '', label: 'Select a class' }, ...classes.map((c) => ({ value: String(c.id), label: `${c.name}${c.subject ? ` (${c.subject})` : ''}` }))]}
+      />
+      <Input label="Exam window opens (optional)" type="datetime-local" min={min} value={start} onChange={(e) => setStart(e.target.value)} />
+      <Input label="Exam window closes (optional)" type="datetime-local" min={start || min} value={end} onChange={(e) => setEnd(e.target.value)} />
+      <Input label="Time limit in minutes (optional)" type="number" min={1} max={600} value={limit} onChange={(e) => setLimit(e.target.value)} />
+      <ActionError>{problem ?? error}</ActionError>
+      <div className="adm-actions">
+        <Button type="submit" loading={busy} loadingLabel="Assigning">
+          Assign
+        </Button>
+      </div>
+    </form>
   );
 }

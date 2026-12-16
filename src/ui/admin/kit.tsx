@@ -3,7 +3,7 @@
 /** Small building blocks shared by the admin screens: loading hook, status chip, fields, data table, pager, confirm. */
 import './admin.css';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { Button, Callout, Card, Chip, Icon, Input } from '@/ui/v2';
+import { Button, Callout, Card, Chip, Icon, Input, useToast } from '@/ui/v2';
 import { cx } from '@/ui/v2/cx';
 import { DEFAULT_BRAND } from '@/config/brand';
 import { ApiError } from '@/services/apiErrors';
@@ -40,6 +40,41 @@ export function useLoad<T>(fn: () => Promise<T>, key: string): Loaded<T> {
   return { ...state, reload };
 }
 
+/** One write at a time: busy flag, the server's message on failure, a toast on success. Resolves true when it worked. */
+export function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const toast = useToast();
+  const run = useCallback(
+    async (fn: () => Promise<unknown>, done: string): Promise<boolean> => {
+      setBusy(true);
+      setError(undefined);
+      try {
+        await fn();
+        toast.push({ tone: 'positive', title: done });
+        return true;
+      } catch (e) {
+        setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [toast],
+  );
+  const reset = useCallback(() => setError(undefined), []);
+  return { busy, error, run, reset };
+}
+
+/** A failed write, said where the button is. */
+export function ActionError({ children }: { children?: string }) {
+  return children ? (
+    <p role="alert" className="text-pen">
+      {children}
+    </p>
+  ) : null;
+}
+
 /* ---- status -------------------------------------------------------------------------------------------------- */
 
 /** Word + shape + tone. `data-status` lets the G5 gate find every status element. */
@@ -54,11 +89,11 @@ export const JobChip = ({ state, errorCode }: { state: JobState; errorCode?: str
 
 /* ---- layout bits --------------------------------------------------------------------------------------------- */
 
-export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, children, area = 'Admin' }: { eyebrow?: string; title: string; children?: ReactNode; area?: string }) {
   // the tab title follows the screen (and gives the document a non-empty title even before Next streams its metadata)
   useEffect(() => {
-    document.title = `${title} · ${DEFAULT_BRAND.name} Admin`;
-  }, [title]);
+    document.title = `${title} · ${DEFAULT_BRAND.name}${area ? ` ${area}` : ''}`;
+  }, [title, area]);
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
@@ -209,7 +244,7 @@ export function Pager({ page, totalPages, totalElements, onPage, noun }: { page:
   return (
     <nav className="mt-3 flex flex-wrap items-center justify-between gap-3" aria-label={`${noun} pages`}>
       <p className="text-step--1 text-ink-soft" aria-live="polite">
-        {totalElements} {noun}, page {Math.min(page, last) + 1} of {Math.max(1, totalPages)}
+        {totalElements} {totalElements === 1 ? noun.replace(/ies$/, 'y').replace(/s$/, '') : noun}, page {Math.min(page, last) + 1} of {Math.max(1, totalPages)}
       </p>
       <div className="adm-actions">
         <Button variant="secondary" disabled={page <= 0} onClick={() => onPage(page - 1)}>
