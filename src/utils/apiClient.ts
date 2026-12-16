@@ -1,4 +1,4 @@
-import { dailyLimitReason } from '@/services/apiErrors';
+import { dailyLimitReason, fileProblemReason } from '@/services/apiErrors';
 import axios from 'axios';
 import { message } from 'antd';
 import { API_URL } from '@/utils/apiUrl';
@@ -87,7 +87,8 @@ apiClient.interceptors.response.use(
       }
     } else if (isBrowser() && !cfg?.silent && !url?.startsWith('/api/auth/')) {
       // Auth screens handle their own messaging; elsewhere show a friendly toast.
-      message.error((status === 429 && dailyLimitReason(error.response?.data?.error)) || friendlyMessage(status));
+      const reason = error.response?.data?.error;
+      message.error((status === 429 && dailyLimitReason(reason)) || (status === 400 && fileProblemReason(reason)) || friendlyMessage(status));
     }
     return Promise.reject(error);
   }

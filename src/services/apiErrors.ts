@@ -57,6 +57,11 @@ export function dailyLimitReason(reason: unknown): string | undefined {
   return typeof reason === 'string' && /tomorrow/i.test(reason) ? reason : undefined;
 }
 
+/** Why a PDF was refused (too many pages, locked) is something the user can fix, so it is repeated to them. */
+export function fileProblemReason(reason: unknown): string | undefined {
+  return typeof reason === 'string' && reason.startsWith('This PDF ') ? reason : undefined;
+}
+
 /**
  * Backend 409s all look alike (`{error: reason, code: 409}`), so the reason text tells the variants apart:
  * "no longer be changed" / "already being marked" / "before marking starts" = the paper is locked,
@@ -79,7 +84,7 @@ export function mapApiError(error: unknown): ApiError {
     case 401:
       return new SessionExpiredError();
     case 400:
-      return new ValidationError();
+      return new ValidationError(fileProblemReason(res?.data?.error));
     case 402:
       return new NoCreditError();
     case 404:
