@@ -2,6 +2,7 @@
 
 import { logout as endSession } from '@/services/authService';
 import { isSignedIn, markSignedIn, markSignedOut } from '@/utils/session';
+import { clearOtherAttempts } from '@/utils/paperAttemptStorage';
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { User } from '@/types';
 import { getMe } from '@/services/authService';
@@ -52,6 +53,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         schoolId: me.schoolId,
         referralCode: me.referralCode,
       };
+      clearOtherAttempts(Number(u.id));
       setUser(u);
       return u;
     } catch (err) {
@@ -79,6 +81,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = useCallback(() => {
     void endSession();
+    clearOtherAttempts();
     markSignedOut();
     setUser(null);
   }, []);

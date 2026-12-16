@@ -209,3 +209,22 @@ export function getAllAnswers(
 ): Map<number, StoredAnswer> {
     return loadPaperAttempt(paperId, userId) || new Map();
 }
+
+/**
+ * Drops the saved answers on this computer: all of them at sign-out, or everybody else's when somebody signs in
+ * (a shared school computer). A session that merely expired keeps them, so the same student can carry on.
+ */
+export function clearOtherAttempts(keepUserId?: number): void {
+    try {
+        const keys: string[] = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key?.startsWith(STORAGE_PREFIX) && !(keepUserId !== undefined && key.endsWith(`_${keepUserId}_v${STORAGE_VERSION}`))) {
+                keys.push(key);
+            }
+        }
+        keys.forEach(key => localStorage.removeItem(key));
+    } catch (error) {
+        console.error('[PaperStorage] Failed to clear:', error);
+    }
+}
