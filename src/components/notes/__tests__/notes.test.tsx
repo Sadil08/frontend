@@ -86,8 +86,8 @@ describe('handwriting changes', () => {
 
 describe('question-centred layout', () => {
   it('keeps a long part inside its own scrolling box, with the tools outside it', async () => {
-    render(<NoteEditor id="n1" />);
-    const box = (await screen.findAllByTestId('note-part-body'))[0];
+    await open();
+    const box = screen.getAllByTestId('note-part-body')[0];
     expect(box.className).toMatch(/overflow-y-auto/);
     expect(box.className).toMatch(/max-h-/);
     expect(box.textContent).not.toMatch(/Move up/);
