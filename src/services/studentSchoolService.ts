@@ -23,10 +23,16 @@ export const studentSchoolService = {
   start: async (paperId: number): Promise<SchoolAttemptDto> =>
     (await apiClient.post<SchoolAttemptDto>('/api/student/attempts/start', { paperId })).data,
 
+  /** Answers already on the server, to refill the form after a reload. */
+  savedAnswers: async (attemptId: number):
+      Promise<{ questionId: number; answerText: string | null; selectedOptionId: number | null }[]> =>
+    (await apiClient.get(`/api/student/attempts/${attemptId}/answers`)).data,
+
   answer: async (attemptId: number, questionId: number, answerText: string,
       selectedOptionId?: number): Promise<void> => {
     await apiClient.post(`/api/student/attempts/${attemptId}/answers`,
-      { questionId, answerText, selectedOptionId });
+      { questionId, answerText, selectedOptionId },
+      { silent: true }); // the exam screen shows its own "not saved" state
   },
 
   /** Upload a handwritten answer image; returns the AI-extracted text (and stored image URL). */

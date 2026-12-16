@@ -110,6 +110,8 @@ export interface SchoolAttemptDto {
   status: string;
   effectiveMark?: number | null;
   startedAt?: string | null;
+  /** Time left, from the server. Only on the student's own start/resume. */
+  secondsLeft?: number | null;
 }
 
 export interface StudentResultOption {

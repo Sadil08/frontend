@@ -9,15 +9,10 @@ import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButt
 import { studentSchoolService } from '@/services/studentSchoolService';
 import { SchoolQuestionDto, SchoolAttemptDto, StudentAttemptResultDto, SchoolPaperDto } from '@/types/school';
 
-/** Earliest hard deadline: exam-window end and/or (attempt start + time limit). */
-function computeDeadline(paper: SchoolPaperDto, attempt: SchoolAttemptDto): number | null {
-  const limits: number[] = [];
-  if (paper.examWindowEnd) limits.push(new Date(paper.examWindowEnd).getTime());
-  if (paper.timeLimitMinutes && attempt.startedAt) {
-    limits.push(new Date(attempt.startedAt).getTime() + paper.timeLimitMinutes * 60_000);
-  }
-  return limits.length ? Math.min(...limits) : null;
-}
+/** An answer not yet on the server: text for written questions, the option id for multiple choice. */
+type Unsaved = { text: string; optionId?: number };
+
+const isTimeOver = (e: unknown) => (e as { response?: { status?: number } })?.response?.status === 409;
 
 function AttemptInner() {
   const toast = useToast();
@@ -36,8 +31,57 @@ function AttemptInner() {
   const [confirming, setConfirming] = useState(false);
   const [notOpen, setNotOpen] = useState<string | null>(null);
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const deadlineRef = useRef<number | null>(null);
   const submitRef = useRef<(auto?: boolean) => Promise<void>>();
+  const unsavedRef = useRef(new Map<number, Unsaved>());
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const submittingRef = useRef(false);
+  const attemptId = attempt?.id;
+
+  /** Sends everything unsaved, one request at a time so an older answer can never overwrite a newer one. */
+  const flush = useCallback((): Promise<void> => {
+    clearTimeout(saveTimerRef.current);
+    if (!attemptId) return queueRef.current;
+    queueRef.current = queueRef.current.then(async () => {
+      const unsaved = unsavedRef.current;
+      if (unsaved.size === 0) return;
+      setSaveState('saving');
+      for (const [questionId, value] of Array.from(unsaved)) {
+        try {
+          await studentSchoolService.answer(attemptId, questionId, value.text, value.optionId);
+          if (unsaved.get(questionId) === value) unsaved.delete(questionId); // unless typed over meanwhile
+        } catch (e) {
+          if (isTimeOver(e)) {
+            unsaved.clear();
+            if (!submittingRef.current) void submitRef.current?.(true);
+            return;
+          }
+          setSaveState('failed');
+          clearTimeout(saveTimerRef.current);
+          saveTimerRef.current = setTimeout(() => void flush(), 10_000);
+          return;
+        }
+      }
+      setSaveState('saved');
+    });
+    return queueRef.current;
+  }, [attemptId]);
+
+  const keep = (questionId: number, value: Unsaved, delayMs: number) => {
+    unsavedRef.current.set(questionId, value);
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => void flush(), delayMs);
+  };
+
+  // Save at once when the student switches app or tab; a phone may never come back to this page.
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') void flush(); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [flush]);
+  useEffect(() => () => clearTimeout(saveTimerRef.current), []);
 
   const load = useCallback(async () => {
     if (!paperId) return;
@@ -67,8 +111,20 @@ function AttemptInner() {
       if (att.status && att.status !== 'IN_PROGRESS') {
         setResult(await studentSchoolService.result(att.id));
       } else {
-        setQuestions(await studentSchoolService.questions(paperId));
-        deadlineRef.current = computeDeadline(p, att);
+        const [qs, saved] = await Promise.all([
+          studentSchoolService.questions(paperId),
+          studentSchoolService.savedAnswers(att.id),
+        ]);
+        const texts: Record<number, string> = {};
+        const picks: Record<number, number> = {};
+        for (const row of saved) {
+          if (row.selectedOptionId != null) picks[row.questionId] = row.selectedOptionId;
+          else texts[row.questionId] = row.answerText ?? '';
+        }
+        setAnswers(texts);
+        setMcqAnswers(picks);
+        setQuestions(qs);
+        deadlineRef.current = att.secondsLeft != null ? Date.now() + att.secondsLeft * 1000 : null;
       }
     } catch {
       /* access errors toasted by apiClient */
@@ -82,32 +138,28 @@ function AttemptInner() {
   }, [load]);
 
   const submit = useCallback(async (auto = false) => {
-    if (!attempt) return;
+    if (!attempt || submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
     try {
-      for (const q of questions) {
-        if (q.type === 'MCQ') {
-          const optId = mcqAnswers[q.id];
-          if (optId != null) {
-            await studentSchoolService.answer(attempt.id, q.id, '', optId);
-          }
-        } else {
-          const text = answers[q.id];
-          if (text && text.trim()) {
-            await studentSchoolService.answer(attempt.id, q.id, text);
-          }
-        }
+      await flush();
+      // By choice, never submit with an answer missing. At time up, submit what reached the server.
+      if (!auto && unsavedRef.current.size > 0) {
+        toast.push({ tone: 'pen', title: 'Some answers are not saved yet', body: 'Check your connection, then submit again.' });
+        return;
       }
       const submitted = await studentSchoolService.submit(attempt.id);
       toast.push(auto ? { tone: 'info', title: 'Time is up', body: 'Your answers were submitted.' } : { tone: 'positive', title: 'Submitted' });
+      deadlineRef.current = null;
       setAttempt(submitted);
       setResult(await studentSchoolService.result(submitted.id));
     } catch {
-      /* toasted */
+      /* toasted; the server submits saved answers by itself once time runs out */
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
-  }, [attempt, questions, answers, mcqAnswers]);
+  }, [attempt, flush, toast]);
 
   // keep a ref so the countdown can trigger auto-submit without re-subscribing
   submitRef.current = submit;
@@ -115,16 +167,19 @@ function AttemptInner() {
   // Countdown + auto-submit on expiry.
   useEffect(() => {
     if (result || notOpen || deadlineRef.current == null) return;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let done = false;
     const tick = () => {
       const left = (deadlineRef.current as number) - Date.now();
       setRemainingMs(left);
       if (left <= 0) {
+        done = true;
         clearInterval(timer);
         submitRef.current?.(true);
       }
     };
     tick();
-    const timer = setInterval(tick, 1000);
+    if (!done) timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [result, notOpen, loading]);
 
@@ -132,6 +187,8 @@ function AttemptInner() {
     if (!attempt) return false;
     setUploadingQ(questionId);
     try {
+      unsavedRef.current.delete(questionId); // the picture replaces what was typed
+      await flush();
       const res = await studentSchoolService.answerImage(attempt.id, questionId, file);
       setAnswers((a) => ({ ...a, [questionId]: res.extractedText || '' }));
       toast.push({ tone: 'positive', title: 'Text extracted from your image', body: 'Review it and edit if needed.' });
@@ -294,7 +351,7 @@ function AttemptInner() {
                   <legend className="v2-sr-only">Options for question {i + 1}</legend>
                   {(q.options || []).map((opt) => (
                     <label key={opt.id} className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-t-lg border-2 p-3 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-focus ${mcqAnswers[q.id] === opt.id ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface-raised text-ink'}`}>
-                      <input type="radio" name={`q-${q.id}`} className="v2-sr-only" checked={mcqAnswers[q.id] === opt.id} onChange={() => setMcqAnswers((m) => ({ ...m, [q.id]: opt.id }))} />
+                      <input type="radio" name={`q-${q.id}`} className="v2-sr-only" checked={mcqAnswers[q.id] === opt.id} onChange={() => { setMcqAnswers((m) => ({ ...m, [q.id]: opt.id })); keep(q.id, { text: '', optionId: opt.id }, 0); }} />
                       <span aria-hidden="true" className={`grid h-6 w-6 shrink-0 place-items-center rounded-t-pill border-2 ${mcqAnswers[q.id] === opt.id ? 'border-accent bg-accent' : 'border-line-strong bg-surface-raised'}`}>
                         {mcqAnswers[q.id] === opt.id ? <span className="h-2.5 w-2.5 rounded-t-pill bg-accent-on" /> : null}
                       </span>
@@ -327,7 +384,8 @@ function AttemptInner() {
                     aria-label={`Your answer to question ${i + 1}`}
                     placeholder="Type your answer, or upload a photo above..."
                     value={answers[q.id] || ''}
-                    onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                    onChange={(e) => { const text = e.target.value; setAnswers((a) => ({ ...a, [q.id]: text })); keep(q.id, { text }, 1500); }}
+                    onBlur={() => void flush()}
                     className="v2-focus min-h-[120px] w-full resize-y rounded-t-md border border-line-strong bg-surface-sunken p-3 text-[16px] text-ink placeholder:text-ink-faint"
                   />
                 </>
@@ -337,8 +395,11 @@ function AttemptInner() {
         ))}
       </ol>
       {questions.length === 0 ? <Card>No questions in this paper.</Card> : null}
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button size="lg" loading={submitting} loadingLabel="Submitting" disabled={questions.length === 0} onClick={confirmSubmit}>Submit answers</Button>
+        <p role="status" className={`text-step--1 ${saveState === 'failed' ? 'font-semibold text-pen' : 'text-ink-soft'}`}>
+          {saveState === 'saving' ? 'Saving' : saveState === 'saved' ? 'All answers saved' : saveState === 'failed' ? 'Not saved yet. Check your connection; we will keep trying.' : ''}
+        </p>
       </div>
 
       <Sheet open={confirming} onClose={() => setConfirming(false)} title="Submit your answers?">
