@@ -6,6 +6,13 @@ RUN npm ci
 COPY . .
 # Empty = call /api on the same domain, so one image works in every environment.
 ENV NEXT_PUBLIC_API_URL="" NEXT_TELEMETRY_DISABLED=1
+# Feature switches, frozen into the bundle at build time. "1" turns one on; empty leaves it hidden.
+# Video and note chat spend money on every use and the backend has its own switch for each
+# (VIDEO_ENABLED, NOTE_CHAT_ENABLED): turn both sides on together.
+ARG NEXT_PUBLIC_AI_VIDEO=""
+ARG NEXT_PUBLIC_NOTE_CHAT=""
+ARG NEXT_PUBLIC_LANGUAGES=""
+ENV NEXT_PUBLIC_AI_VIDEO=$NEXT_PUBLIC_AI_VIDEO NEXT_PUBLIC_NOTE_CHAT=$NEXT_PUBLIC_NOTE_CHAT NEXT_PUBLIC_LANGUAGES=$NEXT_PUBLIC_LANGUAGES
 RUN npm run build && mkdir -p public
 
 # Run

@@ -203,6 +203,8 @@ export const ms: Messages = {
   'video.next': 'Seterusnya',
   'video.voice': 'Bunyi',
   'video.again': 'Buat video baharu',
+  'video.watch': 'Tonton video',
+  'video.yours': 'Video anda',
   'video.noVoice': 'Yang ini tiada suara.',
   'video.picture': 'Gambar animasi langkah ini',
   'video.inside': 'Apa di dalam setiap kotak?',

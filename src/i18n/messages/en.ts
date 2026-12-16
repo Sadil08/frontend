@@ -201,6 +201,8 @@ export const en = {
   'video.next': 'Next',
   'video.voice': 'Sound',
   'video.again': 'Make a new video',
+  'video.watch': 'Watch the video',
+  'video.yours': 'Your video',
   'video.noVoice': 'This one has no voice.',
   'video.picture': 'Animated picture of this step',
   'video.inside': 'What is inside each box?',

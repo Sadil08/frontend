@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { explanationService, saveVoice, savedVoice, type Estimate, type Explanation } from '@/services/explanationService';
 import { Button } from '@/ui/v2/Button';
-import ExplanationPlayer from './ExplanationPlayer';
 import VoicePicker from './VoicePicker';
+import WatchVideo from './WatchVideo';
 
 /**
  * Under a question in a note: choose whether the AI may read the note, then make and play an explanation.
@@ -56,6 +56,7 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
 
   return (
     <div className="flex flex-col gap-2">
+      {made ? <WatchVideo key={made.id} explanation={made} fresh={fresh} /> : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={make} disabled={busy || short}>{busy ? t('video.making') : made ? t('video.again') : jobId ? t('video.mistake') : t('video.explain')}</Button>
         <VoicePicker value={voice} onChange={(v) => { setVoice(v); saveVoice(v); }} />
@@ -75,7 +76,6 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
       ) : null}
       {fresh && made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}
       {error ? <p role="alert" className="m-0 text-step-0 text-negative">{t('video.failed', { reason: error })}</p> : null}
-      {made ? <ExplanationPlayer key={made.id} explanation={made} /> : null}
     </div>
   );
 }

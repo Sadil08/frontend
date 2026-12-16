@@ -44,6 +44,16 @@ describe('ReviewV2', () => {
     expect(screen.getByTestId('doubts-left').textContent).toBe('1 doubt left');
   });
 
+  it('shows a typed answer once, ready to edit, without an empty picture box', async () => {
+    fn(jobService.getReview).mockResolvedValue(review);
+    render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
+    const [photographed, typed] = await screen.findAllByTestId('review-item');
+    expect(within(typed).queryByText(/no image/)).toBeNull();
+    expect(within(typed).queryByTestId('reading-preview')).toBeNull();
+    expect((within(typed).getByLabelText('Your typed answer') as HTMLTextAreaElement).value).toBe('y = 2x');
+    expect(within(photographed).getByTestId('reading-preview')).toBeTruthy();
+  });
+
   it('resolving a doubt updates the transcript, the counter and the button, then submits what was confirmed', async () => {
     fn(jobService.getReview).mockResolvedValue(review);
     fn(jobService.submitReview).mockResolvedValue(undefined);

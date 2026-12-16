@@ -203,6 +203,8 @@ export const it: Messages = {
   'video.next': 'Successivo',
   'video.voice': 'Audio',
   'video.again': 'Crea un nuovo video',
+  'video.watch': 'Guarda il video',
+  'video.yours': 'Il tuo video',
   'video.noVoice': 'Questo non ha la voce.',
   'video.picture': 'Immagine animata di questo passaggio',
   'video.inside': 'Cosa c\'è in ogni scatola?',

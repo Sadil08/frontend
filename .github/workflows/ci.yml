@@ -49,8 +49,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Switches come from repository variables (Settings, Actions, Variables). Unset means off.
       - name: Build image
-        run: docker build -t app:ci .
+        run: >
+          docker build -t app:ci
+          --build-arg NEXT_PUBLIC_AI_VIDEO="${{ vars.NEXT_PUBLIC_AI_VIDEO }}"
+          --build-arg NEXT_PUBLIC_NOTE_CHAT="${{ vars.NEXT_PUBLIC_NOTE_CHAT }}"
+          --build-arg NEXT_PUBLIC_LANGUAGES="${{ vars.NEXT_PUBLIC_LANGUAGES }}"
+          .
 
       - name: Check the image serves pages
         run: |

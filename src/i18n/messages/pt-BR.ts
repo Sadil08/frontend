@@ -203,6 +203,8 @@ export const ptBR: Messages = {
   'video.next': 'Próxima',
   'video.voice': 'Som',
   'video.again': 'Criar um vídeo novo',
+  'video.watch': 'Assistir ao vídeo',
+  'video.yours': 'Seu vídeo',
   'video.noVoice': 'Este não tem voz.',
   'video.picture': 'Animação deste passo',
   'video.inside': 'O que há dentro de cada caixa?',

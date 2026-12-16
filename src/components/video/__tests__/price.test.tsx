@@ -39,6 +39,9 @@ describe('AI credit price', () => {
     const create = vi.spyOn(explanationService, 'create');
     render(<ExplainQuestion paperId={1} questionId={2} notes="" />);
     expect(await screen.findByRole('button', { name: 'Make a new video' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull(); // an old video waits to be asked for
+    fireEvent.click(screen.getByRole('button', { name: 'Watch the video' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('First.')).toBeTruthy();
     expect(screen.queryByText('Used 4.4 AI credits.')).toBeNull();
     expect(create).not.toHaveBeenCalled();
