@@ -7,7 +7,13 @@ import { adminService } from '@/services/adminService';
 import type { AdminBundleDto, UserAttemptInfoDto, UserBundleAccessDto } from '@/types/admin';
 import { ActionError, ConfirmPanel, DataTable, Empty, ErrorBox, Loading, PageHeader, Panel, SelectField, TextAreaField, useAction, useLoad, type Column } from './kit';
 
-type Open = { kind: 'grant' } | { kind: 'revoke'; access: UserBundleAccessDto } | { kind: 'limit'; attempt: UserAttemptInfoDto } | null;
+type Open = { kind: 'grant' } | { kind: 'revoke'; access: UserBundleAccessDto } | { kind: 'limit'; attempt: UserAttemptInfoDto } | { kind: 'account'; action: keyof typeof ACCOUNT } | null;
+
+const ACCOUNT = {
+  suspend: { title: 'Suspend account', confirm: 'Suspend', done: 'Account suspended', effect: 'They are signed out everywhere now and cannot sign in until you reactivate the account.' },
+  reactivate: { title: 'Reactivate account', confirm: 'Reactivate', done: 'Account reactivated', effect: 'They can sign in again.' },
+  signOut: { title: 'Sign out everywhere', confirm: 'Sign out', done: 'Signed out everywhere', effect: 'Every device is signed out. They can sign in again.' },
+} as const;
 
 export function UserDetailScreen({ userId }: { userId: number }) {
   const data = useLoad(async () => {
@@ -106,6 +112,26 @@ export function UserDetailScreen({ userId }: { userId: number }) {
           ))}
         </dl>
       </Panel>
+      <Panel title="Account">
+        <div className="flex min-w-0 flex-col gap-3">
+          <p className="flex flex-wrap items-center gap-2 break-words">
+            <Chip tone={user.suspendedAt ? 'pen' : 'positive'}>{user.suspendedAt ? 'Suspended' : 'Active'}</Chip>
+            {user.suspendedAt ? <span>{`Since ${new Date(user.suspendedAt).toLocaleString()}: ${user.suspendedReason ?? ''}`}</span> : null}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {user.suspendedAt ? (
+              <Button onClick={() => show({ kind: 'account', action: 'reactivate' })}>Reactivate account</Button>
+            ) : (
+              <Button variant="secondary" onClick={() => show({ kind: 'account', action: 'suspend' })}>
+                Suspend account
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => show({ kind: 'account', action: 'signOut' })}>
+              Sign out everywhere
+            </Button>
+          </div>
+        </div>
+      </Panel>
       <Panel title="Bundle access" aside={<Button onClick={() => show({ kind: 'grant' })}>Grant access</Button>}>
         {bundles.length ? <DataTable caption="Bundle access" columns={access} rows={bundles} rowKey={(a) => a.accessId} /> : <Empty title="No bundles" />}
       </Panel>
@@ -113,6 +139,20 @@ export function UserDetailScreen({ userId }: { userId: number }) {
         {attempts.length ? <DataTable caption="Attempts by paper" columns={limits} rows={attempts} rowKey={(a) => a.paperId} /> : <Empty title="No attempts yet" />}
       </Panel>
 
+      <Sheet open={open?.kind === 'account'} onClose={close} title={open?.kind === 'account' ? ACCOUNT[open.action].title : 'Account'}>
+        {open?.kind === 'account' ? (
+          <AccountAction
+            key={open.action}
+            {...ACCOUNT[open.action]}
+            busy={action.busy}
+            error={action.error}
+            onConfirm={(reason) => {
+              const run = { suspend: adminService.suspendUser, reactivate: adminService.reactivateUser, signOut: adminService.signOutUser }[open.action];
+              void act(() => run(userId, reason), ACCOUNT[open.action].done);
+            }}
+          />
+        ) : null}
+      </Sheet>
       <Sheet open={open?.kind === 'grant'} onClose={close} title="Grant bundle access">
         {open?.kind === 'grant' ? (
           <Grant
@@ -148,6 +188,29 @@ export function UserDetailScreen({ userId }: { userId: number }) {
         ) : null}
       </Sheet>
     </>
+  );
+}
+
+function AccountAction({ effect, confirm, busy, error, onConfirm }: { effect: string; confirm: string; busy: boolean; error?: string; onConfirm: (reason: string) => void }) {
+  const [reason, setReason] = useState('');
+  const [problem, setProblem] = useState<string>();
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const bad = reason.trim() ? undefined : 'Give a reason';
+    setProblem(bad);
+    if (!bad) onConfirm(reason.trim());
+  };
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3" aria-label={confirm}>
+      <p>{effect}</p>
+      <TextAreaField label="Reason" hint="Kept in the audit log" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+      <ActionError>{problem ?? error}</ActionError>
+      <div className="adm-actions">
+        <Button type="submit" loading={busy} loadingLabel="Saving">
+          {confirm}
+        </Button>
+      </div>
+    </form>
   );
 }
 

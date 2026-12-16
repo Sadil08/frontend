@@ -211,6 +211,20 @@ export const adminService = {
         return response.data;
     },
 
+    /** End the account's sessions and refuse new ones until reactivated. */
+    suspendUser: async (id: number, reason: string): Promise<void> => {
+        await apiClient.post(`/api/admin/users/${id}/suspend`, { reason });
+    },
+
+    reactivateUser: async (id: number, reason: string): Promise<void> => {
+        await apiClient.post(`/api/admin/users/${id}/reactivate`, { reason });
+    },
+
+    /** Sign the account out on every device; it can sign in again. */
+    signOutUser: async (id: number, reason: string): Promise<void> => {
+        await apiClient.post(`/api/admin/users/${id}/sign-out`, { reason });
+    },
+
     /**
      * Get all bundles a user has access to
      * GET /api/admin/users/{userId}/bundles

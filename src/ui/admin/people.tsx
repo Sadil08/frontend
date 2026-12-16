@@ -22,6 +22,7 @@ const userColumns: Column<AdminUserDto>[] = [
   { key: 'name', header: 'Name', primary: true, cell: (u) => <span className="font-semibold">{u.username}</span> },
   { key: 'email', header: 'Email', cell: (u) => u.email, wide: true },
   { key: 'role', header: 'Role', cell: (u) => (u.role === 'ADMIN' ? <Chip tone="accent" icon="settings">Admin</Chip> : <Chip tone="neutral" icon="user">Student</Chip>) },
+  { key: 'status', header: 'Status', cell: (u) => (u.suspendedAt ? <Chip tone="pen">Suspended</Chip> : 'Active') },
   { key: 'attempts', header: 'Attempts', numeric: true, cell: (u) => u.totalAttempts },
   { key: 'bundles', header: 'Bundles', numeric: true, cell: (u) => u.totalBundlesPurchased },
   { key: 'created', header: 'Joined', cell: (u) => dateOnly(u.createdAt) },
