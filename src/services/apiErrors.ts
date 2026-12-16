@@ -10,7 +10,7 @@ export class ApiError extends Error {
 }
 export class NoCreditError extends ApiError {
   constructor() {
-    super('You have no paper credits left.', 402);
+    super('You do not have enough credits.', 402);
   }
 }
 export class ConflictError extends ApiError {

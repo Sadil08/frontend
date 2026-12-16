@@ -39,7 +39,7 @@ describe('/my-papers/[id]?step=mark', () => {
     render(<PaperDetailView id="p1" step="mark" />);
     expect(((await screen.findByLabelText(/Use the mark scheme I uploaded/)) as HTMLInputElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /Mark my paper/ }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/no paper credits/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/enough credits|no credits left/);
   });
 
   it('is not shown without step=mark', async () => {

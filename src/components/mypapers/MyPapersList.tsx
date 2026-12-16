@@ -78,7 +78,7 @@ export default function MyPapersList() {
                 )}
                 {inMarking && (
                   <p className="mt-t-2xs">
-                    If marking has started, only the work already done is charged: a paper credit stays used, and the rest of the held AI credits comes back.
+                    If marking has started, only the work already done is charged: a free paper stays used, and the rest of any held credits comes back.
                   </p>
                 )}
                 <div className="mt-t-xs flex gap-t-xs">

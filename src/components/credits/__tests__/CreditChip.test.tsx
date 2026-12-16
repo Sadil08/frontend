@@ -18,7 +18,7 @@ describe('CreditChip', () => {
   it('shows the paper credit balance for students and refreshes after marking', async () => {
     getCredits.mockResolvedValueOnce({ paperCredits: 1, videoCredits: 0 }).mockResolvedValue({ paperCredits: 0, videoCredits: 0 });
     render(<CreditChip />);
-    expect((await screen.findByTestId('credit-chip')).textContent).toBe('1 credit');
+    expect((await screen.findByTestId('credit-chip')).textContent).toBe('0 credits · 1 free paper');
     await act(async () => { notifyCreditsChanged(); });
     expect((await screen.findByText('0 credits'))).toBeTruthy();
   });
@@ -26,7 +26,7 @@ describe('CreditChip', () => {
   it('shows the AI balance too, so money left is never shown as nothing', async () => {
     getCredits.mockResolvedValue({ paperCredits: 0, videoCredits: 0, aiCredits: 41.8 });
     render(<CreditChip />);
-    expect((await screen.findByTestId('credit-chip')).textContent).toBe('0 credits · 41 AI');
+    expect((await screen.findByTestId('credit-chip')).textContent).toBe('41 credits');
   });
 
   it('renders nothing for non-students and when logged out, and without calling the API', async () => {

@@ -40,7 +40,7 @@ export default function PrivacyPage() {
     >
       <div className="mt-8 max-w-prose">
         <Callout tone="info" title="A plain-English summary">
-          This page explains our practice in plain English. A fuller legal text, reviewed by a lawyer, will replace it before payments go live.
+          This page explains our practice in plain English.
         </Callout>
       </div>
     </ProsePage>

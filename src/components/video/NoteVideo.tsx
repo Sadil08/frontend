@@ -7,7 +7,7 @@ import { Button } from '@/ui/v2/Button';
 import VoicePicker from './VoicePicker';
 import WatchVideo from './WatchVideo';
 
-/** Turns the saved note (its typed text and questions) into a narrated video, paid in AI credits. */
+/** Turns the saved note (its typed text and questions) into a narrated video, paid with credits. */
 export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; saved: boolean; hasText: boolean }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,7 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
     explanationService.noteLatest(noteId).then((e) => { if (!gone && e) setMade((now) => now ?? e); }, () => undefined);
     return () => { gone = true; };
   }, [noteId]);
-  const short = price !== null && price.balance < price.holdCredits;
+  const short = price !== null && price.balance < price.credits;
 
   const make = async () => {
     setBusy(true);
@@ -56,7 +56,7 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
       {!hasText ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteNeedsText')}</p> : !saved ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteSaveFirst')}</p> : null}
       {price && saved && hasText ? (
         <p className="m-0 text-step--1 text-ink-soft">
-          {short ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance }) : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })}
+          {short ? t('video.notEnough', { hold: price.credits, balance: price.balance }) : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })}
         </p>
       ) : null}
       {fresh && made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}

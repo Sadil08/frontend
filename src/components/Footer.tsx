@@ -28,6 +28,7 @@ const Footer = () => {
                     <div>
                         <h3 className="mb-4 text-sm font-semibold text-ink">Company</h3>
                         <ul>
+                            <li><Link href="/pricing" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">Prices</Link></li>
                             <li><Link href="/about" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">About Us</Link></li>
                             <li><Link href="/privacy" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">Privacy Policy</Link></li>
                             <li><Link href="/terms" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">Terms of Service</Link></li>

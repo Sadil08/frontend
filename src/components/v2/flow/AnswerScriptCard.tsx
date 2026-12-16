@@ -18,15 +18,15 @@ export default function AnswerScriptCard({ paperId }: { paperId: string }) {
   const [result, setResult] = useState<AnswerScriptResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const free = price.data?.mode === 'FREE_PAPER';
-  const [max, setMax] = useState<number | null>(null);
+  const [cost, setCost] = useState<{ credits: number; maxCredits: number } | null>(null);
   const [asked, setAsked] = useState(0); // asked again after a refusal
   const ids = pages.uploading ? '' : pages.fileIds.join(',');
   useEffect(() => {
-    setMax(null);
+    setCost(null);
     if (!ids || free) return;
     let gone = false;
     answerScriptService.price(paperId, ids.split(',')).then(
-      (p) => !gone && setMax(p.maxCredits),
+      (p) => !gone && setCost(p),
       () => !gone && setError('We could not work out the price. Check your connection and add the pages again.'),
     );
     return () => { gone = true; };
@@ -36,10 +36,10 @@ export default function AnswerScriptCard({ paperId }: { paperId: string }) {
     setBusy(true);
     setError(null);
     try {
-      setResult(await answerScriptService.split(paperId, pages.fileIds, max ?? undefined));
+      setResult(await answerScriptService.split(paperId, pages.fileIds, cost?.maxCredits));
     } catch (e) {
       setAsked((n) => n + 1);
-      setError(e instanceof NoCreditError ? 'You do not have enough AI credits to read the script yet.' : (e as Error).message || 'Something went wrong. Please try again.');
+      setError(e instanceof NoCreditError ? 'You do not have enough credits to read the script yet.' : (e as Error).message || 'Something went wrong. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -52,7 +52,7 @@ export default function AnswerScriptCard({ paperId }: { paperId: string }) {
         Photograph all your answer pages, in order. We separate them into one answer per question, and you check each one before marking. We never change an answer you have already written.
       </p>
       <p className="text-step--1 text-ink-soft" data-testid="script-cost">
-        {free ? 'Free with your free paper.' : `This uses AI credits, charged at the real cost${max ? `, never more than ${max}` : ''}.`}
+        {free ? 'Free with your free paper.' : cost ? `This costs ${cost.credits} credits, and never more than ${cost.maxCredits}.` : 'This costs credits. The price shows once your pages are added.'}
       </p>
       <UploadDropzone kind="ANSWER_PAGE" label="Your answer pages" hint="Photos or a PDF, in the order you wrote them. Up to 20 pages." onChange={setPages} />
       {error ? <Callout tone="pen" title="Could not read the script">{error}</Callout> : null}
@@ -62,7 +62,7 @@ export default function AnswerScriptCard({ paperId }: { paperId: string }) {
         </Callout>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button size="lg" onClick={() => void read()} loading={busy} loadingLabel="Reading your script" disabled={pages.fileIds.length === 0 || pages.uploading || (!free && max === null)}>
+        <Button size="lg" onClick={() => void read()} loading={busy} loadingLabel="Reading your script" disabled={pages.fileIds.length === 0 || pages.uploading || (!free && cost === null)}>
           Read my script
         </Button>
         {result ? <ButtonLink href={`/my-papers/${paperId}/workspace`} variant="secondary" size="lg">Check my answers</ButtonLink> : null}

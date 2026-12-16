@@ -36,7 +36,7 @@ export default function ProgressV2({ job, now = Date.now() }: { job: Job; now?: 
 
       {failed ? (
         <Callout tone="pen" title="Something went wrong while marking your paper">
-          <p>Your paper credit has been returned, so you have not lost anything. You can try again.</p>
+          <p>Nothing was charged: your free paper or credits are back in your account. You can try again.</p>
           <p className="mt-2 flex flex-wrap gap-2">
             <ButtonLink href={`/my-papers/${job.paperId}?step=mark`} size="md">Try marking again</ButtonLink>
             <ButtonLink href="/my-papers" variant="secondary">Back to my uploads</ButtonLink>

@@ -21,7 +21,7 @@ describe('a video from a note', () => {
     render(<NoteVideo noteId="abc" saved hasText />);
     await screen.findByText(/7/);
     fireEvent.click(screen.getByRole('button', { name: 'Make a video of this note' }));
-    expect(await screen.findByText('Used 6 AI credits.')).toBeTruthy();
+    expect(await screen.findByText('Used 6 credits.')).toBeTruthy();
     expect(create).toHaveBeenCalledWith('abc', 'Sulafat', 12);
     expect(screen.getByRole('dialog').textContent).toContain('Let us begin.');
   });
@@ -37,7 +37,7 @@ describe('a video from a note', () => {
   it('is off when the balance cannot cover the hold', async () => {
     vi.spyOn(explanationService, 'noteEstimate').mockResolvedValue({ credits: 7, holdCredits: 12, balance: 3 });
     render(<NoteVideo noteId="abc" saved hasText />);
-    await screen.findByText(/12/);
+    await screen.findByText(/You need 7 credits/);
     expect((screen.getByRole('button', { name: 'Make a video of this note' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

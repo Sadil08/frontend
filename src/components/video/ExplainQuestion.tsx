@@ -38,7 +38,7 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
     explanationService.latest(paperId, questionId, jobId).then((e) => { if (!gone && e) setMade((now) => now ?? e); }, () => undefined);
     return () => { gone = true; };
   }, [paperId, questionId, jobId]);
-  const short = price !== null && price.balance < price.holdCredits;
+  const short = price !== null && price.balance < price.credits;
 
   const make = async () => {
     setBusy(true);
@@ -71,7 +71,7 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
       {price ? (
         <p className="m-0 text-step--1 text-ink-soft">
           {short
-            ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance })
+            ? t('video.notEnough', { hold: price.credits, balance: price.balance })
             : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })}
         </p>
       ) : null}

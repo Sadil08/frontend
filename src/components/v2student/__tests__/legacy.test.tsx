@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: auth.user, loading: auth.loading, logout: vi.fn() }) }));
 vi.mock('@/components/credits/CreditChip', () => ({ default: () => null }));
 vi.mock('@/components/v2/PublicShell', () => ({ default: ({ children }: { children: React.ReactNode }) => <div data-testid="public-shell">{children}</div> }));
-vi.mock('@/components/PayHereCheckout', () => ({ default: () => null }));
+vi.mock('@/components/credits/CreditCheckout', () => ({ default: () => null }));
 vi.mock('@/services/customBundleService', () => ({
   customBundleService: {
     getPricePerPaper: async () => 2,
@@ -194,7 +194,7 @@ describe('restyled student pages', () => {
   const dirs = ['bundles', 'cart', 'custom-bundles', 'dashboard', 'leaderboard', 'progress', 'feedback', 'forgot-password', 'set-password', 'invite', 'unauthorized', 'student', 'papers', 'payment', 'wallet'];
   const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : n.endsWith('.tsx') ? [join(d, n)] : []));
   const files = dirs.flatMap((d) => walk(join(process.cwd(), 'src/app', d)));
-  const components = ['AttemptHistory', 'AttemptResults', 'AttemptStatusBanner', 'BundleCard', 'BundleFilters', 'CustomBundleCard', 'ExtraAttemptsModal', 'Footer', 'FullPaper', 'Header', 'ImageLightbox', 'LeaderboardTable', 'PaperCard', 'PayHereCheckout', 'PublicBundleCard', 'PublicCustomBundleCard', 'QuestionReview', 'ResultsCard']
+  const components = ['AttemptHistory', 'AttemptResults', 'AttemptStatusBanner', 'BundleCard', 'BundleFilters', 'CustomBundleCard', 'ExtraAttemptsModal', 'Footer', 'FullPaper', 'Header', 'ImageLightbox', 'LeaderboardTable', 'PaperCard', 'PublicBundleCard', 'PublicCustomBundleCard', 'QuestionReview', 'ResultsCard']
     .map((c) => join(process.cwd(), 'src/components', `${c}.tsx`));
 
   it('use no old palette classes or gradients', () => {

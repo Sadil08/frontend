@@ -1,20 +1,25 @@
-export type CreditLevel = 'zero' | 'low' | 'ok';
+export type CreditLevel = 'zero' | 'ok';
 
-/** zero: cannot mark; low: exactly one left; ok otherwise. */
-export function creditLevel(n: number): CreditLevel {
-  return n <= 0 ? 'zero' : n === 1 ? 'low' : 'ok';
+/** zero: nothing to spend and no free paper. */
+export function creditLevel(credits: number, freePapers: number): CreditLevel {
+  return credits <= 0 && freePapers <= 0 ? 'zero' : 'ok';
 }
 
-export const creditWord = (n: number) => `${n} ${n === 1 ? 'paper credit' : 'paper credits'}`;
+export const creditWord = (n: number) => `${n} ${n === 1 ? 'credit' : 'credits'}`;
 
-/** Terms exactly as the product works (SPEC: spend on marking start, refund on failure, first paper free, no payments yet). */
+/** A bundle's price is kept in dollars; it is bought with credits, one a cent. */
+export const asCredits = (dollars: number | null | undefined) => Math.round((dollars ?? 0) * 100);
+
+export const freePaperWord = (n: number) => (n === 1 ? '1 free paper' : `${n} free papers`);
+
+/** Terms exactly as the product works. */
 export const CREDIT_TERMS: string[] = [
-  'One paper credit marks one paper.',
-  'A credit is held when marking starts. You are never charged twice for the same paper.',
-  'If marking fails on our side, the credit is returned to you automatically.',
-  'Confirm what we read within 7 days. After that the credit stays used, because your answers have been read.',
+  'Credits pay for everything: marking papers, videos, questions about your notes and bundles.',
+  'Each action has a set price, shown before you start, with the most it could cost.',
+  'Credits are set aside when work starts. If it fails on our side, nothing is charged.',
+  'Confirm what we read within 7 days. After that, what reading your answers cost is not returned.',
   'Your first paper is free when you sign in with Google.',
-  'There is no subscription and nothing renews by itself.',
+  'Credits you buy do not expire. There is no subscription and nothing renews by itself.',
 ];
 
 export type PaymentView = 'checking' | 'paid' | 'slow' | 'failed' | 'cancelled';
@@ -33,17 +38,17 @@ export function paymentCopy(v: PaymentView): PaymentCopy {
     case 'checking':
       return { tone: 'info', title: 'Confirming your payment', body: 'This usually takes a few seconds. You can stay on this page.' };
     case 'paid':
-      return { tone: 'positive', title: 'Payment confirmed', body: 'Your purchase is now available.', action: { label: 'Go to dashboard', href: '/dashboard' } };
+      return { tone: 'positive', title: 'Payment confirmed', body: 'Your credits have been added.', action: { label: 'See your credits', href: '/wallet' } };
     case 'slow':
       return {
         tone: 'caution',
         title: 'We are still confirming your payment',
-        body: 'This can take a minute. If you were charged, your purchase will appear on your dashboard shortly.',
-        action: { label: 'Go to dashboard', href: '/dashboard' },
+        body: 'This can take a minute. If you were charged, your credits will appear shortly.',
+        action: { label: 'See your credits', href: '/wallet' },
       };
     case 'cancelled':
-      return { tone: 'caution', title: 'Payment cancelled', body: 'No payment was taken.', action: { label: 'Back to cart', href: '/cart' } };
+      return { tone: 'caution', title: 'Payment cancelled', body: 'No payment was taken.', action: { label: 'Back to credits', href: '/wallet' } };
     default:
-      return { tone: 'pen', title: 'Payment was not completed', body: 'You have not been charged for this order.', action: { label: 'Back to cart', href: '/cart' } };
+      return { tone: 'pen', title: 'Payment was not completed', body: 'You have not been charged for this order.', action: { label: 'Back to credits', href: '/wallet' } };
   }
 }

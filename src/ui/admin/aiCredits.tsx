@@ -6,6 +6,7 @@ import { Button, Callout, Input, useToast } from '@/ui/v2';
 import { adminAiCreditsService, newRequestId } from '@/services/adminAiCreditsService';
 import { ApiError } from '@/services/apiErrors';
 import { formatDateTime, formatMicros } from './format';
+import { PricesPanel } from './prices';
 import { ConfirmPanel, ErrorBox, Loading, PageHeader, Panel, useLoad } from './kit';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -71,7 +72,7 @@ function Adjust({ mode, onDone }: { mode: 'grant' | 'refund'; onDone: () => void
     try {
       const a = { email: review.email, credits: review.credits, reason: review.reason };
       const r = give ? await adminAiCreditsService.grant(a, review.id) : await adminAiCreditsService.refund(a, review.id);
-      toast.push({ tone: 'positive', title: give ? 'Credits added' : 'Credits taken back', body: `${review.email} now has ${r.balance} AI credits.` });
+      toast.push({ tone: 'positive', title: give ? 'Credits added' : 'Credits taken back', body: `${review.email} now has ${r.balance} credits.` });
       setReview(null);
       setEmail('');
       setCredits('');
@@ -87,10 +88,10 @@ function Adjust({ mode, onDone }: { mode: 'grant' | 'refund'; onDone: () => void
   if (review) {
     return (
       <ConfirmPanel
-        title={give ? 'Add these AI credits?' : 'Take these AI credits back?'}
+        title={give ? 'Add these credits?' : 'Take these credits back?'}
         consequence={
           <p>
-            {give ? 'Add' : 'Take back'} <strong>{review.credits}</strong> AI credits {give ? 'to' : 'from'} <strong>{review.email}</strong>.{review.reason ? ` Reason: ${review.reason}.` : ''} This is written to the audit log.
+            {give ? 'Add' : 'Take back'} <strong>{review.credits}</strong> credits {give ? 'to' : 'from'} <strong>{review.email}</strong>.{review.reason ? ` Reason: ${review.reason}.` : ''} This is written to the audit log.
           </p>
         }
         confirmLabel={give ? 'Add credits' : 'Take credits back'}
@@ -104,9 +105,9 @@ function Adjust({ mode, onDone }: { mode: 'grant' | 'refund'; onDone: () => void
     );
   }
   return (
-    <form onSubmit={check} className="flex flex-col gap-3" aria-label={give ? 'Give AI credits' : 'Take AI credits back'} noValidate>
+    <form onSubmit={check} className="flex flex-col gap-3" aria-label={give ? 'Give credits' : 'Take credits back'} noValidate>
       <Input label="Student email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} autoComplete="off" />
-      <Input label="AI credits" inputMode="decimal" value={credits} onChange={(e) => setCredits(e.target.value)} error={errors.credits} hint="1 credit is worth $0.01" autoComplete="off" />
+      <Input label="Credits" inputMode="decimal" value={credits} onChange={(e) => setCredits(e.target.value)} error={errors.credits} hint="1 credit is worth $0.01" autoComplete="off" />
       <Input label="Reason (required)" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} error={errors.reason} autoComplete="off" />
       <div>
         <Button type="submit" variant={give ? 'primary' : 'secondary'}>
@@ -193,7 +194,7 @@ export function AiCreditsScreen() {
 
   return (
     <>
-      <PageHeader eyebrow="Money" title="AI credits">
+      <PageHeader eyebrow="Money" title="Credits and prices">
         <Button variant="secondary" onClick={data.reload}>
           Refresh
         </Button>
@@ -210,9 +211,9 @@ export function AiCreditsScreen() {
               <p className="m-0 text-step--1 text-ink-soft">When a limit is reached, every AI call stops until the next day or month. The limits are changed in the server settings, not here.</p>
             </div>
           </Panel>
-          <Panel title="Margin on AI charges">
+          <Panel title="Lowest margin">
             <p className="mb-3">
-              Students pay the AI&apos;s cost plus <strong>{s.marginPercent}%</strong> margin{s.feePercent ? ` and ${s.feePercent}% payment fee` : ''}. One credit is worth {formatMicros(s.creditValueMicros)}.
+              Students pay the listed price. If the AI&apos;s cost plus <strong>{s.marginPercent}%</strong>{s.feePercent ? ` and a ${s.feePercent}% payment fee` : ''} comes to more, they pay that, up to the maximum they were shown. One credit is worth {formatMicros(s.creditValueMicros)}.
             </p>
             <form onSubmit={saveMargin} className="adm-filters mb-3" aria-label="Change the margin" noValidate>
               <Input label="New margin (percent)" inputMode="decimal" value={margin} onChange={(e) => setMargin(e.target.value)} error={marginError} hint="0 to 500. Applies to new charges only." autoComplete="off" />
@@ -237,11 +238,12 @@ export function AiCreditsScreen() {
           </Panel>
         </>
       ) : null}
+      <PricesPanel />
       <div className="adm-two">
-        <Panel title="Give AI credits">
+        <Panel title="Give credits">
           <Adjust mode="grant" onDone={data.reload} />
         </Panel>
-        <Panel title="Take AI credits back">
+        <Panel title="Take credits back">
           <Callout tone="caution" title="For refunds and corrections">
             This cannot take a balance below zero. Every change is in the credit ledger and the audit log.
           </Callout>

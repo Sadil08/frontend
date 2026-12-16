@@ -35,7 +35,7 @@ export default function MarkPanel({ paperId, hasSchemeFiles, summary, secondary,
       notifyCreditsChanged();
       router.push(`/jobs/${jobId}`);
     } catch (e) {
-      if (e instanceof NoCreditError) setError({ kind: 'credit', message: 'You have no paper credits left, so we cannot mark this paper yet.' });
+      if (e instanceof NoCreditError) setError({ kind: 'credit', message: 'You do not have enough credits to mark this paper yet.' });
       else if (e instanceof PaperLockedError) setError({ kind: 'conflict', message: 'This paper is already being marked, or has been marked.' });
       else if (e instanceof ConflictError) setError({ kind: 'conflict', message: e.message.startsWith('Read the questions') ? e.message : 'This paper is already being marked, or has been marked.' });
       else setError({ kind: 'other', message: (e as Error).message || 'Something went wrong. Please try again.' });
@@ -63,14 +63,14 @@ export default function MarkPanel({ paperId, hasSchemeFiles, summary, secondary,
       {error && (
         <div role="alert" className={`${ui.alertError} mt-t-sm`}>
           {error.message}{' '}
-          {error.kind === 'credit' && <Link href="/start" className={ui.btnLink}>See how to get a credit</Link>}
+          {error.kind === 'credit' && <Link href="/wallet" className={ui.btnLink}>See your credits</Link>}
           {error.kind === 'conflict' && <Link href={`/my-papers/${paperId}`} className={ui.btnLink}>Open the paper</Link>}
         </div>
       )}
       <div className="mt-t-md flex flex-wrap gap-t-xs">
         {secondary}
         <button ref={autoFocusRef} type="button" className={ui.btnPrimary} onClick={() => void start()} disabled={busy}>
-          {busy ? 'Starting…' : 'Mark my paper (uses 1 credit)'}
+          {busy ? 'Starting…' : 'Mark my paper'}
         </button>
       </div>
     </div>

@@ -36,7 +36,7 @@ describe('old header/footer wrapper with the new UI on by default', () => {
     expect(container.querySelector('.v2-hide-when-on [data-testid="old-header"]')).not.toBeNull();
   });
   it('keeps the old chrome on a legacy-only route', () => {
-    expect(show('/pricing').queryByTestId('old-header')).not.toBeNull();
+    expect(show('/a-page-only-the-old-look-has').queryByTestId('old-header')).not.toBeNull();
   });
   it('with ?ui=off stored, the flag routes get the old chrome back but v2-first pages stay new', () => {
     localStorage.setItem('edify.ui', 'off');

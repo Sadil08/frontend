@@ -49,7 +49,7 @@ describe('ReviewV2', () => {
     fn(jobService.getReview).mockResolvedValue({ ...review, deadline: '2026-12-23T12:00:00Z', ifNotConfirmed: 'PAPER_CREDIT', aiCredits: 0 });
     render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
     expect((await screen.findByTestId('review-deadline')).textContent).toBe(
-      'We have read your answers. Check them and send them to get your marks. If you do not, your paper credit stays used.',
+      'We have read your answers. Check them and send them to get your marks. If you do not, your free paper stays used.',
     );
     expect(screen.getByText('Confirm by 23 December')).toBeTruthy();
   });
@@ -57,7 +57,7 @@ describe('ReviewV2', () => {
   it('names the AI credits the reading cost', async () => {
     fn(jobService.getReview).mockResolvedValue({ ...review, deadline: '2026-12-23T12:00:00Z', ifNotConfirmed: 'AI_CREDITS', aiCredits: 2.4 });
     render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
-    expect((await screen.findByTestId('review-deadline')).textContent).toContain('you pay 2.4 AI credits for reading them');
+    expect((await screen.findByTestId('review-deadline')).textContent).toContain('you pay 2.4 credits for reading them');
   });
 
   it('shows a typed answer once, ready to edit, without an empty picture box', async () => {
@@ -94,11 +94,11 @@ describe('MarkPanelV2', () => {
     fn(myPaperService.markPrice).mockResolvedValue({ mode: 'FREE_PAPER', estimateCredits: 0, holdCredits: 0, aiBalance: 0, paperCredits: 1 });
   });
 
-  it('after the free paper it shows the AI-credit price, and is off when the balance cannot cover it', async () => {
+  it('after the free paper it shows the price in credits, and is off when the balance cannot cover it', async () => {
     fn(creditService.getCredits).mockResolvedValue({ paperCredits: 0, videoCredits: 0 });
     fn(myPaperService.markPrice).mockResolvedValue({ mode: 'AI_CREDITS', estimateCredits: 6, holdCredits: 14, aiBalance: 3, paperCredits: 0 });
     render(<MarkPanelV2 paperId="p1" hasSchemeFiles={false} />);
-    await screen.findByText(/paid in AI credits at its real cost: about 6.0/);
+    await screen.findByText(/costs 6 credits, and never more than 14/);
     expect((screen.getByRole('button', { name: 'Mark my paper' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -107,7 +107,7 @@ describe('MarkPanelV2', () => {
     fn(myPaperService.markPrice).mockResolvedValue({ mode: 'AI_CREDITS', estimateCredits: 6, holdCredits: 14, aiBalance: 30, paperCredits: 0 });
     fn(myPaperService.mark).mockRejectedValue(classifyConflict('The price has changed: it could now be up to 18 AI credits. Nothing was charged. Check it and try again.'));
     render(<MarkPanelV2 paperId="p1" hasSchemeFiles={false} />);
-    await screen.findByText(/never more than 14.0/);
+    await screen.findByText(/never more than 14:/);
     fireEvent.click(screen.getByRole('button', { name: 'Mark my paper' }));
     await screen.findByText(/could now be up to 18 AI credits/);
     expect(myPaperService.mark).toHaveBeenCalledWith('p1', 'AI', 14);
@@ -118,19 +118,21 @@ describe('MarkPanelV2', () => {
     fn(creditService.getCredits).mockResolvedValue({ paperCredits: 3, videoCredits: 0 });
     fn(myPaperService.mark).mockResolvedValue({ jobId: 'j7' });
     render(<MarkPanelV2 paperId="p1" hasSchemeFiles={false} />);
-    await screen.findByText(/You have 3, so you will have 2 after/);
+    await screen.findByText(/This is your free paper/);
     expect(screen.getByText('AI-written scheme')).toBeTruthy();
     expect(myPaperService.mark).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark my paper (1 credit)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark my paper (free)' }));
     await waitFor(() => expect(push).toHaveBeenCalledWith('/jobs/j7'));
     expect(myPaperService.mark).toHaveBeenCalledWith('p1', 'AI');
   });
 
-  it('with no credits the button is off and the reason is in words', async () => {
+  it('with no free paper and no credits the button is off and the reason is in words', async () => {
     fn(creditService.getCredits).mockResolvedValue({ paperCredits: 0, videoCredits: 0 });
+    fn(myPaperService.markPrice).mockResolvedValue({ mode: 'AI_CREDITS', estimateCredits: 60, holdCredits: 90, aiBalance: 0, paperCredits: 0 });
     render(<MarkPanelV2 paperId="p1" hasSchemeFiles />);
-    await screen.findByText(/you have none left/);
-    expect((screen.getByRole('button', { name: 'Mark my paper (1 credit)' }) as HTMLButtonElement).disabled).toBe(true);
+    await screen.findByText(/That is not enough yet/);
+    expect((screen.getByRole('button', { name: 'Mark my paper' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('link', { name: 'Get credits' }).getAttribute('href')).toBe('/wallet');
     expect(screen.getByText('Official scheme (uploaded)')).toBeTruthy();
   });
 });
@@ -150,7 +152,7 @@ describe('ProgressV2', () => {
   });
   it('a failed job says the credit came back and offers another go', () => {
     render(<ProgressV2 job={{ ...job, state: 'FAILED' }} />);
-    expect(screen.getByRole('alert').textContent).toMatch(/credit has been returned/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Nothing was charged/);
     expect(screen.getByRole('link', { name: 'Try marking again' }).getAttribute('href')).toBe('/my-papers/p?step=mark');
   });
 });

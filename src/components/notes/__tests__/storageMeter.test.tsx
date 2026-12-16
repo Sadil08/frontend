@@ -29,7 +29,7 @@ describe('picture storage meter', () => {
     storage.mockResolvedValue({ ...BASE, usedBytes: 80 * MB, over: true, monthlyCredits: 1, balance: 5 });
     render(<StorageMeter />);
     expect(await screen.findByText('Over the free storage')).toBeTruthy();
-    expect(screen.getByText(/we take 1 AI credits/)).toBeTruthy();
+    expect(screen.getByText(/we take 1 credits/)).toBeTruthy();
     expect(screen.getByText(/You have 5/)).toBeTruthy();
     expect(screen.queryByText(/Nothing is deleted/)).toBeNull();
   });

@@ -94,7 +94,7 @@ describe('MyPapersList', () => {
     render(<MyPapersList />);
     await screen.findByRole('link', { name: 'Waiting' });
     fireEvent.click(screen.getByRole('button', { name: /Delete Waiting/ }));
-    expect(screen.getByRole('alertdialog').textContent).toMatch(/only the work already done is charged.*rest of the held AI credits comes back/i);
+    expect(screen.getByRole('alertdialog').textContent).toMatch(/only the work already done is charged.*rest of any held credits comes back/i);
   });
   it('warns that the notebook entries and note questions go with the paper', async () => {
     m(myPaperService.list).mockResolvedValue(rows);
@@ -133,7 +133,7 @@ describe('CreditBalance', () => {
   it('shows a clear no-credit state at zero', async () => {
     m(creditService.getCredits).mockResolvedValue({ paperCredits: 0, videoCredits: 0 });
     render(<CreditBalance />);
-    expect((await screen.findByTestId('no-credit')).textContent).toMatch(/no paper credits/);
+    expect((await screen.findByTestId('no-credit')).textContent).toMatch(/enough credits|no credits left/);
   });
 });
 
