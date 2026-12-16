@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from 'react';
 
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { Busy, CheckField, Empty, money, PageHead, Pager, TextAreaField, TypeChip } from '@/components/v2student/legacy/kit';
-import PayHereCheckout from '@/components/PayHereCheckout';
+import { Busy, CheckField, Empty, PageHead, Pager, TextAreaField, TypeChip } from '@/components/v2student/legacy/kit';
+import CreditCheckout from '@/components/credits/CreditCheckout';
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
 import { paperService } from '@/services/paperService';
 import { PaperDto } from '@/types';
@@ -186,9 +187,9 @@ function Builder() {
     const head = (
         <PageHead
             title="Build your study bundle"
-            lead={`Mix and match up to ${MAX_PAPERS} papers, ${money(pricePerPaper)} each.`}
+            lead={`Mix and match up to ${MAX_PAPERS} papers, ${creditWord(asCredits(pricePerPaper))} each.`}
             actions={bundle ? (
-                <Button onClick={handlePurchaseClick} disabled={selectedCount === 0}>Pay {money(totalPrice)}</Button>
+                <Button onClick={handlePurchaseClick} disabled={selectedCount === 0}>Buy for {creditWord(asCredits(totalPrice))}</Button>
             ) : undefined}
         />
     );
@@ -274,7 +275,7 @@ function Builder() {
                                                 <h3 className="font-serif text-step-1 font-bold text-ink [overflow-wrap:anywhere]">{paper.name}</h3>
                                                 {paper.description && <p className="line-clamp-2 text-step--1 text-ink-soft">{paper.description}</p>}
                                                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
-                                                    <span className="text-step-0 text-ink-soft">{money(pricePerPaper)}</span>
+                                                    <span className="text-step-0 text-ink-soft">{creditWord(asCredits(pricePerPaper))}</span>
                                                     <Button
                                                         variant={isSelected ? 'secondary' : 'primary'}
                                                         disabled={isDisabled}
@@ -311,11 +312,11 @@ function Builder() {
                             <dl className="border-t border-line pt-3">
                                 <div className="flex justify-between gap-2 text-step-0 text-ink-soft">
                                     <dt>Papers</dt>
-                                    <dd>{selectedCount} &times; {money(pricePerPaper)}</dd>
+                                    <dd>{selectedCount} &times; {creditWord(asCredits(pricePerPaper))}</dd>
                                 </div>
                                 <div className="flex justify-between gap-2 text-step-2 font-bold text-ink">
                                     <dt>Total</dt>
-                                    <dd className="tabular-nums">{money(totalPrice)}</dd>
+                                    <dd className="tabular-nums">{creditWord(asCredits(totalPrice))}</dd>
                                 </div>
                             </dl>
                         </Card>
@@ -340,7 +341,7 @@ function Builder() {
                         )}
 
                         <Button size="lg" onClick={handlePurchaseClick} disabled={selectedCount === 0}>
-                            {selectedCount === 0 ? 'Select papers to continue' : `Pay ${money(totalPrice)}`}
+                            {selectedCount === 0 ? 'Select papers to continue' : `Buy for ${creditWord(asCredits(totalPrice))}`}
                         </Button>
                         <Button variant="danger" onClick={() => setConfirmDelete(true)}>Delete draft</Button>
                     </aside>
@@ -378,9 +379,9 @@ function Builder() {
             </Sheet>
 
             {bundle && (
-                <PayHereCheckout
+                <CreditCheckout
                     visible={showPayment}
-                    amount={totalPrice}
+                    credits={asCredits(totalPrice)}
                     description={`Custom Bundle: ${bundle.name} (${selectedCount} paper${selectedCount !== 1 ? 's' : ''})`}
                     order={{ kind: 'CUSTOM_BUNDLE', customBundleId: bundle.id }}
                     onClose={() => setShowPayment(false)}

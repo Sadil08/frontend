@@ -135,7 +135,7 @@ export default function PaperDetailView({ id, step }: { id: string; step?: strin
           <MarkPanel
             paperId={id}
             hasSchemeFiles={msFiles.length > 0}
-            summary="Marking uses 1 paper credit. If marking fails, the credit is returned."
+            summary="Your free paper is used first, then credits at the listed price. If marking fails, nothing is charged."
             secondary={<Link href={`/my-papers/${id}/workspace`} className={ui.btnSecondary}>Back to my answers</Link>}
           />
         </section>

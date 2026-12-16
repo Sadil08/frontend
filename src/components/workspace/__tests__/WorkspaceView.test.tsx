@@ -218,14 +218,14 @@ describe('WorkspaceView', () => {
     await waitFor(() => expect(mark).toHaveBeenCalledWith('p1', 'UPLOADED'));
   });
 
-  it('402 shows a no-credit message with a link to /start; 409 shows already marked', async () => {
+  it('402 shows a no-credit message with a link to the credits page; 409 shows already marked', async () => {
     await ready();
     fireEvent.click(screen.getByRole('button', { name: 'Finish and check' }));
     await screen.findByRole('dialog');
     mark.mockRejectedValueOnce(new NoCreditError());
     fireEvent.click(screen.getByRole('button', { name: /Mark my paper/ }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/no paper credits/);
-    expect(screen.getByRole('link', { name: /get a credit/ }).getAttribute('href')).toBe('/start');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/enough credits|no credits left/);
+    expect(screen.getByRole('link', { name: 'See your credits' }).getAttribute('href')).toBe('/wallet');
     mark.mockRejectedValueOnce(new ConflictError());
     fireEvent.click(screen.getByRole('button', { name: /Mark my paper/ }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/already being marked/));

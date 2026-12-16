@@ -9,8 +9,8 @@ import { DataTable, Empty, ErrorBox, Loading, PageHeader, Pager, Panel, SelectFi
 
 const ACTIONS = [
   { value: '', label: 'Any action' },
-  { value: 'AI_GRANT', label: 'AI credits given' },
-  { value: 'AI_REFUND', label: 'AI credits taken back' },
+  { value: 'AI_GRANT', label: 'Credits given' },
+  { value: 'AI_REFUND', label: 'Credits taken back' },
   { value: 'AI_MARGIN', label: 'Margin changed' },
   { value: 'JOB_RETRY', label: 'Job retried' },
   { value: 'JOB_CANCEL', label: 'Job cancelled' },

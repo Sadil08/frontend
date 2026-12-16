@@ -1,6 +1,6 @@
 'use client';
 
-/** Credits ledger (append-only list) and the reconciliation check. Granting and refunding AI credits is on the AI credits screen. */
+/** Credits ledger (append-only list) and the reconciliation check. Granting and refunding credits is on the Credits and prices screen. */
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button, Callout, Chip, Input } from '@/ui/v2';
@@ -11,9 +11,9 @@ import { DataTable, Empty, ErrorBox, Loading, PageHeader, Pager, Panel, SelectFi
 
 const KIND_OPTIONS = [
   { value: '', label: 'Any kind' },
-  { value: 'PAPER', label: 'Paper credits' },
+  { value: 'PAPER', label: 'Free papers' },
   { value: 'VIDEO', label: 'Video credits' },
-  { value: 'AI', label: 'AI credits' },
+  { value: 'AI', label: 'Credits' },
 ];
 
 const MISMATCH_LABEL: Record<string, string> = {

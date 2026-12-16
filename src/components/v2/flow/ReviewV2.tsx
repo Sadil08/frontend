@@ -41,8 +41,8 @@ export default function ReviewV2({ jobId, onSubmitted }: Props) {
 
 function deadlineLine({ ifNotConfirmed, aiCredits }: JobReview): string {
   const lost = {
-    PAPER_CREDIT: 'your paper credit stays used',
-    AI_CREDITS: `you pay ${aiCredits} AI credits for reading them, and the rest of what was held comes back`,
+    PAPER_CREDIT: 'your free paper stays used',
+    AI_CREDITS: `you pay ${aiCredits} credits for reading them, and the rest of what was held comes back`,
     BUNDLE_ATTEMPT: 'this marking attempt stays used',
     NOTHING: 'you will need to start marking again',
   }[ifNotConfirmed ?? 'NOTHING'];

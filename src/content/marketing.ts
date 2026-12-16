@@ -28,7 +28,7 @@ export function landingFaq(brand: Brand): Faq[] {
     { q: 'Is it affiliated with exam boards?', a: `No. Cambridge and Pearson Edexcel are not involved and do not endorse ${brand.name}.` },
     { q: 'What if the AI gets a mark wrong?', a: 'Flagged answers show "needs review". You can also fix what we read before anything is marked.' },
     { q: 'Does it write my answers?', a: 'No. It marks yours and explains the scheme; it does not do your paper for you.' },
-    { q: 'What does it cost after the first paper?', a: 'Plans are not live yet. We will show prices before you pay and never renew silently.' },
+    { q: 'What does it cost after the first paper?', a: 'You buy credits and spend them on what you need: packs start at $3, and the price of each thing is shown before you start. There is no subscription. See the prices page.' },
   ];
 }
 
@@ -119,7 +119,7 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
           { heading: 'Your paper, your working', body: ['Upload a Cambridge or Edexcel Maths paper you have already done, or one you want to try. Answer with a stylus, a photo of your handwriting, or typing.', 'Marks follow your method and accuracy line by line against the scheme, so you can see exactly where a method mark was won or lost.'] },
           { heading: 'You check what we read first', body: [REVIEW_STEP_COPY] },
           { heading: 'The mistake notebook', body: ['Lost marks become a tagged list by topic: careless, concept, method or time. Come back to it before the real exam to see what is worth practising.'] },
-          { heading: 'What the free paper includes', body: ['Signing in with Google gives one free paper. No card is asked for. Plans are not live yet, and we will show prices before you pay.'] },
+          { heading: 'What the free paper includes', body: ['Signing in with Google gives one free paper. No card is asked for. After that you buy credits, and the price is shown before you start.'] },
         ],
         faq: landingFaq(brand).filter((f) => ['How accurate is the marking?', 'Do you use the official mark scheme?', 'Does it write my answers?'].includes(f.q)),
       };
@@ -136,7 +136,7 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
           { heading: 'What your child does and sees', body: ['They upload a past paper, answer it, check what the AI read from their handwriting, and then see each mark explained against a scheme line.'] },
           { heading: 'How marking works, and what a human can check', body: [REVIEW_STEP_COPY, LIMITS_COPY] },
           { heading: 'Privacy and data, in plain English', body: [PRIVACY_PROMISE, 'Only the signed-in account sees the work. Staff access for support is limited and logged.'] },
-          { heading: 'Prices', body: ['Signing in with Google gives one free paper. Plans are not live yet. We will show prices before you pay and never renew silently.'] },
+          { heading: 'Prices', body: ['Signing in with Google gives one free paper. After that, credit packs start at $3, with no subscription. The prices page lists what each thing costs.'] },
           { heading: 'Is it a replacement for a tutor?', body: ['No. It gives fast practice feedback between lessons. Your child’s teacher and the exam board decide real grades.'] },
         ],
         faq: landingFaq(brand).filter((f) => ['Is the first paper really free?', 'How long do you keep photos?', 'Is it affiliated with exam boards?', 'What does it cost after the first paper?'].includes(f.q)),

@@ -3,7 +3,7 @@ import { DEFAULT_BRAND } from '@/config/brandDefaults';
 import { siteUrl } from '@/content/seo';
 
 /** Only the public, indexable pages. Signed-in screens are not listed (and are disallowed in robots.ts). */
-export const PUBLIC_PATHS = ['/', '/features/past-paper-marking', '/features/notes', '/features/ai-video-explanations', '/students', '/parents', '/teachers', '/about', '/privacy', '/terms', '/refunds', '/contact'];
+export const PUBLIC_PATHS = ['/', '/features/past-paper-marking', '/features/notes', '/features/ai-video-explanations', '/students', '/parents', '/teachers', '/about', '/privacy', '/terms', '/refunds', '/contact', '/pricing'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl(DEFAULT_BRAND);

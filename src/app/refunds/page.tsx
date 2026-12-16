@@ -20,10 +20,11 @@ export default function RefundsPage() {
       title="Refund and cancellation policy"
       intro="Last updated 16 December 2026."
       sections={[
-        { heading: 'What you can buy', body: [`${brand.name} sells digital services only: paper bundles, extra marking attempts and credits used for marking and AI features. Nothing is posted to you. What you buy appears in your account once the payment is confirmed. The price and currency are shown before you pay.`] },
+        { heading: 'What you can buy', body: [`${brand.name} sells digital services only. Money buys credit packs, and credits pay for marking, AI features, paper bundles and extra attempts. Nothing is posted to you. Credits appear in your account once the payment is confirmed. The price and currency are shown before you pay.`] },
         { heading: 'What credits are', body: [`Credits are prepaid units for using ${brand.name}. They work only inside ${brand.name}, are not money, and cannot be transferred to another account or exchanged for cash, except as a refund under this policy.`] },
         { heading: 'When you get your money back', body: [
-          'Within 14 days of buying, you can ask for a full refund of credits you have not used, or of a bundle in which you have not started any paper.',
+          'Within 14 days of buying a credit pack, you can ask for a full refund of credits you have not used.',
+          'Within 14 days of getting a bundle with credits, if you have not started any paper in it, we can return those credits to your account.',
           'If only some credits from a purchase are used, the unused part is refunded at the price you paid for it.',
           'If you are charged twice, or pay and do not receive what you bought, you get the extra or missing amount back.',
           'Credits you have used are not refunded, nor is a bundle in which you have started a paper. After 14 days there is no refund. In both cases, any right the law gives you still applies.',

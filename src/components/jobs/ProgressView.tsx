@@ -27,7 +27,7 @@ export default function ProgressView({ job }: { job: Job }) {
       {failed && (
         <div role="alert" className={ui.alertError}>
           <p className="font-medium">Sorry, something went wrong while marking your paper.</p>
-          <p className="mt-t-2xs text-ink">Your paper credit has been returned, so you have not lost anything. You can try again.</p>
+          <p className="mt-t-2xs text-ink">Nothing was charged: your free paper or credits are back in your account. You can try again.</p>
           <p className="mt-t-xs flex flex-wrap gap-t-sm">
             <Link href={`/my-papers/${job.paperId}?step=mark`} className={ui.btnLink}>Try marking again</Link>
             <Link href="/my-papers" className={ui.btnLink}>Back to my papers</Link>

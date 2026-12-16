@@ -24,7 +24,7 @@ const read = () => screen.getByRole('button', { name: 'Read my script' }) as HTM
 
 describe('reading an answer script with AI credits', () => {
   it('shows the most it can cost before the button works, and sends that with the order', async () => {
-    vi.spyOn(answerScriptService, 'price').mockResolvedValue({ maxCredits: 2.2 });
+    vi.spyOn(answerScriptService, 'price').mockResolvedValue({ credits: 15, maxCredits: 2.2 });
     const split = vi.spyOn(answerScriptService, 'split').mockResolvedValue({ filled: 1, alreadyAnswered: [], notFound: [], creditsCharged: 1 });
     render(<AnswerScriptCard paperId="p1" />);
     fireEvent.click(screen.getByText('add pages'));

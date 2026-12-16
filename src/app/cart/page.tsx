@@ -2,20 +2,18 @@
 
 import React, { useState } from 'react';
 import { useCart } from '@/context/CartContext';
-import PayHereCheckout from '@/components/PayHereCheckout';
+import CreditCheckout from '@/components/credits/CreditCheckout';
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { Empty, PageHead, money } from '@/components/v2student/legacy/kit';
+import { Empty, PageHead } from '@/components/v2student/legacy/kit';
 import { Button, Card } from '@/ui/v2';
 
-/** Cart: reachable by URL (and from "Add to cart"), not in the main navigation. Card payment only. */
+/** Cart: reachable by URL (and from "Add to cart"), not in the main navigation. Bundles are bought with credits. */
 function CartContent() {
-    const { items, removeFromCart, total } = useCart();
+    const { items, removeFromCart, total, clearCart } = useCart();
     const [showPayment, setShowPayment] = useState(false);
 
-    // WALLET_DISABLED: Wallet balance fetching removed.
-    // When re-enabling wallet, restore the useEffect here to fetch wallet balance.
-
-    if (items.length === 0) {
+    if (items.length === 0 && !showPayment) {
         return (
             <>
                 <PageHead title="Your cart" />
@@ -38,7 +36,7 @@ function CartContent() {
                                     <h2 className="font-serif text-step-1 font-bold text-ink [overflow-wrap:anywhere]">{item.name}</h2>
                                     <p className="line-clamp-2 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{item.description}</p>
                                 </div>
-                                <p className="font-serif text-step-2 font-bold tabular-nums text-ink">{money(item.price)}</p>
+                                <p className="font-serif text-step-2 font-bold tabular-nums text-ink">{creditWord(asCredits(item.price))}</p>
                                 <Button variant="danger" onClick={() => removeFromCart(item.id)} aria-label={`Remove ${item.name} from cart`}>Remove</Button>
                             </Card>
                         </li>
@@ -51,23 +49,22 @@ function CartContent() {
                         <dl className="flex flex-col gap-2">
                             <div className="flex justify-between gap-4 text-step-0 text-ink-soft">
                                 <dt>Subtotal ({items.length} {items.length === 1 ? 'item' : 'items'})</dt>
-                                <dd className="font-semibold tabular-nums text-ink">{money(total)}</dd>
+                                <dd className="font-semibold tabular-nums text-ink">{creditWord(asCredits(total))}</dd>
                             </div>
                             <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
                                 <dt className="text-step-1 font-semibold text-ink">Total</dt>
-                                <dd className="font-serif text-step-3 font-bold tabular-nums text-ink">{money(total)}</dd>
+                                <dd className="font-serif text-step-3 font-bold tabular-nums text-ink">{creditWord(asCredits(total))}</dd>
                             </div>
                         </dl>
-                        {/* WALLET_DISABLED: wallet balance and "Pay with Wallet" removed; card payment only. */}
-                        <Button size="lg" onClick={() => setShowPayment(true)}>Pay with card</Button>
-                        <p className="text-step--1 text-ink-soft">Secure checkout powered by PayHere. No card details are entered here.</p>
+                        <Button size="lg" onClick={() => setShowPayment(true)}>Buy with credits</Button>
                     </Card>
                 </aside>
             </div>
 
-            <PayHereCheckout
+            <CreditCheckout
                 visible={showPayment}
-                amount={total}
+                credits={asCredits(total)}
+                onBought={clearCart}
                 description={`${items.length} bundle${items.length !== 1 ? 's' : ''} purchase`}
                 order={{ kind: 'CART' }}
                 onClose={() => setShowPayment(false)}

@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { creditService } from '@/services/creditService';
 import { CREDITS_CHANGED } from './events';
 
-/** Small header chip with the paper credit balance, and the AI balance when there is any. Students only; hides itself if the balance cannot load. */
+/** Small header chip with the credit balance, and the free paper while it is unused. Students only; hides itself if the balance cannot load. */
 export default function CreditChip() {
   const { user } = useAuth();
   const pathname = usePathname();
@@ -41,8 +41,8 @@ export default function CreditChip() {
         credits.paper > 0 || credits.ai > 0 ? 'border-line-strong bg-surface-sunken text-ink' : 'border-caution bg-caution-soft text-ink'
       }`}
     >
-      {t(credits.paper === 1 ? 'header.credit' : 'header.credits', { n: credits.paper })}
-      {credits.ai > 0 ? ` · ${t('header.aiCredits', { n: credits.ai })}` : ''}
+      {t(credits.ai === 1 ? 'header.credit' : 'header.credits', { n: credits.ai })}
+      {credits.paper > 0 ? ` · ${t('header.freePaper', { n: credits.paper })}` : ''}
     </Link>
   );
 }

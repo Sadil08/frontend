@@ -72,7 +72,7 @@ describe('AI credits screen', () => {
   it('refuses a bad margin without calling the server, and saves a good one', async () => {
     ai.setMargin.mockResolvedValue({ ...SETTINGS, marginPercent: 150 });
     withToasts(<AiCreditsScreen />);
-    await screen.findByText('Margin on AI charges');
+    await screen.findByText('Lowest margin');
     await userEvent.type(screen.getByLabelText('New margin (percent)'), '900');
     await userEvent.click(screen.getByRole('button', { name: 'Save margin' }));
     expect(screen.getByText('Enter a margin from 0 to 500 percent')).toBeTruthy();
@@ -86,18 +86,18 @@ describe('AI credits screen', () => {
   it('a refund needs a reason, is reviewed first, and is sent once with one request id', async () => {
     ai.refund.mockResolvedValue({ taken: true, balance: 5.5 });
     withToasts(<AiCreditsScreen />);
-    await screen.findByText('Take AI credits back');
-    const form = screen.getByRole('form', { name: 'Take AI credits back' });
+    await screen.findByText('Take credits back');
+    const form = screen.getByRole('form', { name: 'Take credits back' });
     const field = (n: string) => form.querySelector(`input[type]`) && (Array.from(form.querySelectorAll('input')).find((i) => i.labels?.[0]?.textContent?.startsWith(n)) as HTMLInputElement);
     await userEvent.type(field('Student email')!, 'kid@school.test');
-    await userEvent.type(field('AI credits')!, '4.5');
+    await userEvent.type(field('Credits')!, '4.5');
     await userEvent.click(screen.getByRole('button', { name: 'Review and take back' }));
     expect(screen.getByText(/A reason is required/)).toBeTruthy();
     expect(ai.refund).not.toHaveBeenCalled();
 
     await userEvent.type(field('Reason')!, 'paid twice');
     await userEvent.click(screen.getByRole('button', { name: 'Review and take back' }));
-    expect(screen.getByText(/Take these AI credits back\?/)).toBeTruthy();
+    expect(screen.getByText(/Take these credits back\?/)).toBeTruthy();
     expect(ai.refund).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Take credits back' }));
     await waitFor(() => expect(ai.refund).toHaveBeenCalledTimes(1));
@@ -110,8 +110,8 @@ describe('AI credits screen', () => {
     const { ApiError } = await import('@/services/apiErrors');
     ai.refund.mockRejectedValue(new ApiError('That user has fewer AI credits than that', 400));
     withToasts(<AiCreditsScreen />);
-    await screen.findByText('Take AI credits back');
-    const form = screen.getByRole('form', { name: 'Take AI credits back' });
+    await screen.findByText('Take credits back');
+    const form = screen.getByRole('form', { name: 'Take credits back' });
     const inputs = Array.from(form.querySelectorAll('input')) as HTMLInputElement[];
     await userEvent.type(inputs[0], 'kid@school.test');
     await userEvent.type(inputs[1], '50');
@@ -130,7 +130,7 @@ describe('audit log screen', () => {
     });
     render(<AuditScreen />);
     expect(await screen.findByText('4.5 credits: paid twice')).toBeTruthy();
-    expect(screen.getAllByText('AI credits taken back').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Credits taken back').length).toBeGreaterThan(0);
     expect(actionLabel('SOMETHING_NEW')).toBe('Something new');
     await userEvent.selectOptions(screen.getByLabelText('Action'), 'AI_GRANT');
     await userEvent.click(screen.getByRole('button', { name: 'Apply filters' }));

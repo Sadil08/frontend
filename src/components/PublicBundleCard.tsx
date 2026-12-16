@@ -1,12 +1,13 @@
 "use client";
 
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import React from 'react';
 import Link from 'next/link';
 import { PaperBundleSummaryDto } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { Button, Card, Chip } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
-import { TypeChip, money } from '@/components/v2student/legacy/kit';
+import { TypeChip } from '@/components/v2student/legacy/kit';
 
 interface PublicBundleCardProps {
     bundle: PaperBundleSummaryDto;
@@ -44,7 +45,7 @@ export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle, owne
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
                 <p className="font-serif text-step-2 font-bold tabular-nums text-ink">
                     <span className="v2-sr-only">Price </span>
-                    {money(bundle.price)}
+                    {creditWord(asCredits(bundle.price))}
                 </p>
                 {owned ? (
                     <ButtonLink href={`/bundles/${bundle.id}`} variant="secondary">Owned, open</ButtonLink>

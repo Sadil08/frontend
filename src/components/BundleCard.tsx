@@ -1,10 +1,10 @@
 "use client";
 
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import React from 'react';
 import { StudentBundleAccess } from '@/types';
 import { Card, Chip } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
-import { money } from '@/components/v2student/legacy/kit';
 
 interface BundleCardProps {
   /** Bundle access data with flat structure from backend */
@@ -28,7 +28,7 @@ export const BundleCard: React.FC<BundleCardProps> = ({ bundleAccess }) => (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
       <p className="font-serif text-step-1 font-bold tabular-nums text-ink">
         <span className="v2-sr-only">Price </span>
-        {money(bundleAccess.price)}
+        {creditWord(asCredits(bundleAccess.price))}
       </p>
       <ButtonLink href={`/bundles/${bundleAccess.bundleId}/papers`}>
         View papers<span className="v2-sr-only">: {bundleAccess.bundleName}</span>

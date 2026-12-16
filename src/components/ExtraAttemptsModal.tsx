@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from 'react';
-import PayHereCheckout from '@/components/PayHereCheckout';
+import React, { useEffect, useState } from 'react';
+import CreditCheckout from '@/components/credits/CreditCheckout';
+import { creditWord } from '@/components/credits/v2/creditsModel';
+import { pricingService } from '@/services/pricingService';
 import { Button, Card, Sheet } from '@/ui/v2';
 import { Input } from '@/ui/v2/Input';
 
@@ -13,18 +15,23 @@ interface ExtraAttemptsModalProps {
     onPurchaseSuccess: () => void;
 }
 
-/**
- * Sheet for buying extra attempts for a paper.
- *
- * WALLET_DISABLED: Previously debited wallet directly.
- * Now uses the PayHere payment flow for card-based payments.
- */
-export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({ visible, onClose, paperId, bundleId }) => {
+/** Sheet for buying extra attempts for a paper with credits. */
+export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({ visible, onClose, paperId, bundleId, onPurchaseSuccess }) => {
     const [quantity, setQuantity] = useState(1);
     const [showPayment, setShowPayment] = useState(false);
 
-    const pricePerAttempt = 5.0;
-    const totalPrice = quantity * pricePerAttempt;
+    const [each, setEach] = useState<number | null>(null);
+    const total = quantity * (each ?? 0);
+
+    useEffect(() => {
+        if (!visible) return;
+        let gone = false;
+        pricingService.list().then(
+            (p) => !gone && setEach(p.actions.find((a) => a.code === 'EXTRA_ATTEMPT')?.credits ?? null),
+            () => undefined,
+        );
+        return () => { gone = true; };
+    }, [visible]);
 
     return (
         <>
@@ -43,21 +50,22 @@ export const ExtraAttemptsModal: React.FC<ExtraAttemptsModalProps> = ({ visible,
                     />
                     <Card className="bg-surface-sunken">
                         <dl className="flex flex-col gap-2">
-                            <div className="flex justify-between gap-4"><dt className="text-ink-soft">Price per attempt</dt><dd className="font-semibold tabular-nums text-ink">${pricePerAttempt.toFixed(2)}</dd></div>
+                            <div className="flex justify-between gap-4"><dt className="text-ink-soft">Price per attempt</dt><dd className="font-semibold tabular-nums text-ink">{each === null ? '…' : creditWord(each)}</dd></div>
                             <div className="flex justify-between gap-4"><dt className="text-ink-soft">Quantity</dt><dd className="font-semibold tabular-nums text-ink">×{quantity}</dd></div>
-                            <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2"><dt className="text-step-1 font-semibold text-ink">Total</dt><dd className="font-serif text-step-3 font-bold tabular-nums text-ink">${totalPrice.toFixed(2)}</dd></div>
+                            <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2"><dt className="text-step-1 font-semibold text-ink">Total</dt><dd className="font-serif text-step-3 font-bold tabular-nums text-ink">{each === null ? '…' : creditWord(total)}</dd></div>
                         </dl>
                     </Card>
                     <div className="flex flex-wrap gap-3">
                         <Button variant="secondary" onClick={onClose}>Cancel</Button>
-                        <Button onClick={() => setShowPayment(true)}>Pay with card</Button>
+                        <Button disabled={each === null} onClick={() => setShowPayment(true)}>Buy with credits</Button>
                     </div>
                 </div>
             </Sheet>
 
-            <PayHereCheckout
+            <CreditCheckout
                 visible={showPayment}
-                amount={totalPrice}
+                credits={total}
+                onBought={onPurchaseSuccess}
                 description={`${quantity} extra attempt${quantity > 1 ? 's' : ''} purchase`}
                 order={{ kind: 'EXTRA_ATTEMPTS', paperId, bundleId: bundleId as number, attemptsCount: quantity }}
                 onClose={() => setShowPayment(false)}

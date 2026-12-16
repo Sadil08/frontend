@@ -25,12 +25,12 @@ const BOARDS = [
   { value: 'OTHER' as const, label: 'Other' },
 ];
 
-/** What the student is told before confirming. Pure so it can be tested without a browser. */
-export function costSummary(credits: number | null): { free: string; marking: string; low: boolean } {
+/** What the student is told before confirming. Pure so it can be tested without a browser. {@code freePapers} is what is left of the free paper. */
+export function costSummary(freePapers: number | null): { free: string; marking: string; low: boolean } {
   const free = 'Creating the paper and reading its questions is free.';
-  if (credits === null) return { free, marking: 'Marking later uses 1 paper credit.', low: false };
-  if (credits <= 0) return { free, marking: 'Marking later uses 1 paper credit, and you have none left. Buying more is not available yet.', low: true };
-  return { free, marking: `Marking later uses 1 paper credit. You have ${credits}. If marking fails, the credit is returned.`, low: false };
+  if (freePapers === null) return { free, marking: 'Marking later uses your free paper, or credits at the listed price.', low: false };
+  if (freePapers <= 0) return { free, marking: 'Marking later uses credits. You will see the price before you confirm.', low: false };
+  return { free, marking: `Marking later uses your free paper (you have ${freePapers}). If marking fails, you get it back.`, low: false };
 }
 
 export default function NewPaperV2({ upload }: { upload?: UploadFn }) {

@@ -62,7 +62,7 @@ describe('JobView progress', () => {
     render(<JobView jobId="j1" />);
     await flush(0);
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toMatch(/credit has been returned/);
+    expect(alert.textContent).toMatch(/Nothing was charged/);
     expect(alert.textContent).not.toMatch(/boom/);
     expect(document.querySelector('[data-step="MARK"]')?.getAttribute('data-status')).toBe('failed');
     expect(get).toHaveBeenCalledTimes(1);

@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import { CustomBundleDto } from '@/services/customBundleService';
-import PayHereCheckout from '@/components/PayHereCheckout';
+import CreditCheckout from '@/components/credits/CreditCheckout';
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import { Button, Card, Chip } from '@/ui/v2';
-import { money } from '@/components/v2student/legacy/kit';
 
 interface PublicCustomBundleCardProps {
     bundle: CustomBundleDto;
@@ -29,15 +29,14 @@ export const PublicCustomBundleCard: React.FC<PublicCustomBundleCardProps> = ({ 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
                     <p className="font-serif text-step-2 font-bold tabular-nums text-ink">
                         <span className="v2-sr-only">Price </span>
-                        {money(bundle.totalPrice)}
+                        {creditWord(asCredits(bundle.totalPrice))}
                     </p>
-                    {/* WALLET_DISABLED: card payment only */}
-                    <Button onClick={() => setShowPayment(true)} aria-label={`Pay with card for ${bundle.name}`}>Pay with card</Button>
+                    <Button onClick={() => setShowPayment(true)} aria-label={`Buy ${bundle.name} with credits`}>Buy</Button>
                 </div>
             </Card>
-            <PayHereCheckout
+            <CreditCheckout
                 visible={showPayment}
-                amount={bundle.totalPrice || 0}
+                credits={asCredits(bundle.totalPrice)}
                 description={`Custom Bundle: ${bundle.name}`}
                 order={{ kind: 'CUSTOM_BUNDLE', customBundleId: bundle.id }}
                 onClose={() => setShowPayment(false)}

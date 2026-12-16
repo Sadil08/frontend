@@ -105,7 +105,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
     if (saved) priceNow();
   }, [saved, priceNow]);
 
-  const short = price !== null && price.balance < price.holdCredits;
+  const short = price !== null && price.balance < price.credits;
   const ready = saved && !busy && !short && !problem && ids !== '' && question.trim() !== '';
 
   const ask = async () => {
@@ -151,11 +151,11 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
     if (!changed.length) return;
     const timer = setTimeout(async () => {
       if (busyRef.current) return;
-      const body = { question: t('chat.autoAsk'), blockIds: changed.map((b) => b.id) };
+      const body = { question: t('chat.autoAsk'), blockIds: changed.map((b) => b.id), typing: true };
       busyRef.current = true;
       try {
         const p = await noteChatService.estimate(noteId, body);
-        if (p.balance < p.holdCredits) {
+        if (p.balance < p.credits) {
           setAuto(false);
           setAutoNote(t('chat.autoLow'));
           return;
@@ -278,7 +278,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
             ? problem
             : price
               ? short
-                ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance })
+                ? t('video.notEnough', { hold: price.credits, balance: price.balance })
                 : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })
               : ''}
       </p>

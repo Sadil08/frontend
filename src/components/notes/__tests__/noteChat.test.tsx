@@ -44,7 +44,7 @@ describe('ask about this note', () => {
     });
     render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
     await settle();
-    expect(screen.getByText('About 2 AI credits, never more than 4. You have 20.')).toBeTruthy();
+    expect(screen.getByText('2 credits, never more than 4. You have 20.')).toBeTruthy();
     expect(button('Ask').disabled).toBe(true);
     write('Is this right?');
     fireEvent.click(button('Ask'));
@@ -84,7 +84,7 @@ describe('ask about this note', () => {
     estimate.mockResolvedValue({ ...PRICE, balance: 1 });
     view.rerender(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
     await settle();
-    expect(screen.getByText(/You need 4 AI credits free/)).toBeTruthy();
+    expect(screen.getByText(/You need 2 credits/)).toBeTruthy();
     expect(button('Ask').disabled).toBe(true);
   });
 });

@@ -26,7 +26,7 @@ export default function TermsPage() {
         { heading: 'What the service is', body: [`${brand.name} marks papers you upload and explains the marks against a mark scheme. ${LIMITS_COPY}`] },
         { heading: 'Your work', body: ['Your papers and answers are yours. You give us permission to use them to mark your work and show you the result. Only upload papers and photos you are happy for us to process.'] },
         { heading: 'Mark schemes and exam papers', body: ['Upload papers and schemes you are allowed to use for your own study. Do not upload material you do not have the right to share. We do not host or republish exam papers or mark schemes.'] },
-        { heading: 'Credits and prices', body: ['Your first paper is free when you sign in with Google. Marking uses paper credits, and we show the cost before you confirm. If marking fails, the credit is returned. If you start marking and do not confirm what we read within 7 days, what was already used on reading your answers is not returned. Paid plans are not live yet; we will show prices before you pay and never renew silently.'] },
+        { heading: 'Credits and prices', body: ['Your first paper is free when you sign in with Google. After that, marking and AI features use credits you buy; each has a listed price, shown before you start with the most it could cost. If marking fails, nothing is charged. If you start marking and do not confirm what we read within 7 days, what was already used on reading your answers is not returned. Prices are listed at /pricing. Credits you buy do not expire and nothing renews by itself.'] },
         { heading: 'Paying and refunds', body: ['Payments are taken on the secure page of our payment provider, PayHere; we do not see or keep your card number. What you buy is digital and is added to your account when the payment is confirmed. Credits are for use inside the service only and are not money. Our refund and cancellation policy, at /refunds, is part of these terms.'] },
         { heading: 'Orders and price changes', body: ['We may change prices; the price shown when you pay is the one that applies to that purchase. We may refuse or cancel an order if a price was shown wrongly by mistake or we suspect fraud, and then we return what you paid.'] },
         { heading: 'Your account', body: ['Give true details when you sign up, including your birth month and year, and keep your password to yourself. Under 18 you need a parent or guardian’s permission to use the service and to pay; below the age your country sets, we ask them to confirm by email.'] },
@@ -41,7 +41,7 @@ export default function TermsPage() {
     >
       <div className="mt-8 max-w-prose">
         <Callout tone="info" title="A plain-English summary">
-          A fuller legal text, reviewed by a lawyer, will replace this page before payments go live.
+          These terms are written in plain English on purpose.
         </Callout>
       </div>
     </ProsePage>

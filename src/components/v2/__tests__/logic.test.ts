@@ -99,16 +99,16 @@ describe('papers and status', () => {
 });
 
 describe('cost before confirm', () => {
-  it('upload screen: free to create, marking costs 1 credit, says what is left', () => {
+  it('upload screen: free to create, marking uses the free paper or credits, says what is left', () => {
     expect(costSummary(3).free).toMatch(/free/);
-    expect(costSummary(3).marking).toMatch(/1 paper credit.*You have 3/);
-    expect(costSummary(0)).toMatchObject({ low: true });
-    expect(costSummary(null).marking).toMatch(/1 paper credit/);
+    expect(costSummary(3).marking).toMatch(/free paper \(you have 3\)/);
+    expect(costSummary(0).marking).toMatch(/uses credits/);
+    expect(costSummary(null).marking).toMatch(/free paper, or credits/);
   });
-  it('mark panel: states cost, balance and the balance after', () => {
-    expect(markCostLine(3)).toMatch(/You have 3, so you will have 2 after/);
-    expect(markCostLine(0)).toMatch(/none left/);
-    expect(markCostLine(null)).toMatch(/1 paper credit/);
+  it('mark panel: says the free paper is what pays', () => {
+    expect(markCostLine(3)).toMatch(/This is your free paper/);
+    expect(markCostLine(0)).toMatch(/free paper is used/);
+    expect(markCostLine(null)).toMatch(/free paper is used first/);
   });
 });
 

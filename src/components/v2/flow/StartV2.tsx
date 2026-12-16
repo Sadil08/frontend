@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { useLoad } from '@/components/mypapers/useLoad';
+import { freePaperWord } from '@/components/credits/v2/creditsModel';
 import { creditService } from '@/services/creditService';
 import { mistakeService } from '@/services/mistakeService';
 import { myPaperService } from '@/services/myPaperService';
@@ -34,6 +35,7 @@ function StartBody() {
   const mistakes = useLoad(() => mistakeService.list().catch(() => []));
   const resume = useMemo(() => (papers.data ? pickResume(papers.data) : null), [papers.data]);
   const balance = credits.data?.paperCredits;
+  const owned = Math.floor(credits.data?.aiCredits ?? 0);
   const isNew = !!papers.data && papers.data.length === 0;
 
   return (
@@ -81,7 +83,7 @@ function StartBody() {
 
         {/* Credits */}
         <Card className="flex flex-col gap-2" role="group" aria-labelledby="credits-h" data-testid="credits-card">
-          <h2 id="credits-h" className="text-step-0 font-semibold text-ink-soft">Paper credits</h2>
+          <h2 id="credits-h" className="text-step-0 font-semibold text-ink-soft">Credits</h2>
           {credits.loading && credits.data === null ? (
             <p role="status" className="text-step-0 text-ink-soft">Checking&hellip;</p>
           ) : credits.error || balance === undefined ? (
@@ -90,8 +92,11 @@ function StartBody() {
             </p>
           ) : (
             <>
-              <p className="font-serif text-step-4 font-bold tabular-nums text-ink" data-testid="credit-balance">{balance}</p>
-              <p className="text-step--1 text-ink-soft">1 credit marks 1 paper. Uploading and reading the questions is free.</p>
+              <p className="font-serif text-step-4 font-bold tabular-nums text-ink" data-testid="credit-balance">{owned}</p>
+              <p className="text-step--1 text-ink-soft">
+                {balance > 0 ? `Plus ${freePaperWord(balance)}. ` : ''}Uploading and reading the questions is free.{' '}
+                <Link href="/wallet" className="v2-focus rounded-t-sm text-accent underline">Get credits</Link>
+              </p>
             </>
           )}
         </Card>
@@ -124,9 +129,9 @@ function StartBody() {
         </Card>
       </div>
 
-      {balance !== undefined && balance <= 0 ? (
-        <Callout tone="caution" title="You have no paper credits left">
-          You can still upload a paper and let us read its questions for free. Marking needs 1 credit. Buying more is not available yet; we will say when it is.
+      {balance !== undefined && balance <= 0 && owned <= 0 ? (
+        <Callout tone="caution" title="You have no credits left">
+          You can still upload a paper and let us read its questions for free. Marking it needs credits.
         </Callout>
       ) : null}
 

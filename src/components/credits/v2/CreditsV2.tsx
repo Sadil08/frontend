@@ -1,13 +1,17 @@
 'use client';
 
+import Link from 'next/link';
+import { useState } from 'react';
 import { ButtonLink, Button, Callout, Card } from '@/ui/v2';
+import { paymentService } from '@/services/paymentService';
+import { money, pricingService, type Prices } from '@/services/pricingService';
 import { creditService } from '@/services/creditService';
 import type { Credits } from '@/types/marking';
 import { useLoad } from '@/components/mypapers/useLoad';
 import StudentFrame from '@/components/v2student/StudentFrame';
-import { CREDIT_TERMS, creditLevel, creditWord, paymentCopy, type PaymentView } from './creditsModel';
+import { CREDIT_TERMS, creditLevel, creditWord, freePaperWord, paymentCopy, type PaymentView } from './creditsModel';
 
-/** Credits screen (v2): balance as a numeral, what it means, how credits work. Calm, outside the marking flow, no purchase prompts. */
+/** Credits screen (v2): balance as a numeral, how credits work, and the packs on sale. Calm, outside the marking flow. */
 export default function CreditsV2() {
   const { data, loading, error, reload } = useLoad<Credits>(() => creditService.getCredits(), []);
   return (
@@ -15,7 +19,7 @@ export default function CreditsV2() {
       <div className="v2s-page" data-testid="credits-v2">
         <header>
           <h1 className="font-serif text-step-3 font-bold">Credits</h1>
-          <p className="mt-1 text-ink-soft">What you have to mark papers with, and how it works.</p>
+          <p className="mt-1 text-ink-soft">What you have to spend, how it works, and how to get more.</p>
         </header>
 
         {loading && !data ? (
@@ -47,43 +51,38 @@ export default function CreditsV2() {
                 </li>
               ))}
             </ul>
-            <p className="text-step--1 text-ink-soft">Buying more credits is not open yet. When it is, the exact price and terms will be shown here first.</p>
           </Card>
         </div>
+        <Packs />
       </div>
     </StudentFrame>
   );
 }
 
 function Balance({ credits }: { credits: Credits }) {
-  const level = creditLevel(credits.paperCredits);
+  const owned = Math.floor(credits.aiCredits ?? 0);
+  const level = creditLevel(owned, credits.paperCredits);
   return (
     <Card className="flex flex-col gap-3 sm:p-6" role="region" aria-labelledby="v2-balance-h" data-testid="balance-card" data-level={level}>
       <h2 id="v2-balance-h" className="text-step--1 font-semibold uppercase tracking-wide text-ink-soft">
         Your balance
       </h2>
-      <p className="v2s-score-num v2s-tabular" role="img" aria-label={creditWord(credits.paperCredits)} data-testid="balance-num">
-        <span aria-hidden="true">{credits.paperCredits}</span>
+      <p className="v2s-score-num v2s-tabular" role="img" aria-label={creditWord(owned)} data-testid="balance-num">
+        <span aria-hidden="true">{owned}</span>
       </p>
       <p className="text-step-1 text-ink-soft" aria-hidden="true">
-        {credits.paperCredits === 1 ? 'paper credit' : 'paper credits'}
+        {owned === 1 ? 'credit' : 'credits'}
       </p>
+      {credits.paperCredits > 0 ? <p className="font-semibold text-ink">Plus {freePaperWord(credits.paperCredits)}.</p> : null}
       {level === 'zero' ? (
         <Callout tone="caution" title="No credits left">
-          You need one paper credit to mark a paper. You can still read your past results and your notebook.
+          You can still read your past results and your notebook. Buy a pack below to mark another paper.
         </Callout>
       ) : null}
-      {level === 'low' ? (
-        <Callout tone="info" title="This is your last credit">
-          It is only used when you start marking, and it comes back if marking fails.
-        </Callout>
-      ) : null}
-      {credits.videoCredits > 0 ? <p className="v2s-tabular">Video credits: {credits.videoCredits}</p> : null}
-      {credits.aiCredits ? <p className="v2s-tabular">AI credits: {credits.aiCredits}</p> : null}
       {credits.trialCredits && credits.trialEndsAt ? (
         <p className="text-step--1 text-ink-soft" data-testid="trial-note">
-          {credits.trialCredits} of these are your free trial, for videos and note questions. Use them by{' '}
-          {new Date(credits.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.
+          {credits.trialCredits} of these are your free trial. Use them by{' '}
+          {new Date(credits.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. They cannot buy bundles.
         </p>
       ) : null}
       {level !== 'zero' ? (
@@ -92,6 +91,56 @@ function Balance({ credits }: { credits: Credits }) {
         </div>
       ) : null}
     </Card>
+  );
+}
+
+/** The packs on sale, from the price list. Paying happens on PayHere's page. */
+function Packs() {
+  const { data, error, reload } = useLoad<Prices>(() => pricingService.list(), []);
+  const [buying, setBuying] = useState<string | null>(null);
+  const [problem, setProblem] = useState('');
+
+  async function buy(pack: string) {
+    setBuying(pack);
+    setProblem('');
+    try {
+      await paymentService.startCheckout(pack);
+    } catch (e: any) {
+      setProblem(e?.response?.data?.error || 'Could not start checkout. Please try again.');
+      setBuying(null);
+    }
+  }
+
+  return (
+    <section aria-labelledby="packs-h" className="flex flex-col gap-3">
+      <h2 id="packs-h" className="font-serif text-step-2 font-semibold text-ink">Buy credits</h2>
+      {error ? (
+        <Callout tone="pen" title="We could not load the packs">
+          {error}
+          <div className="mt-3"><Button variant="secondary" onClick={reload}>Try again</Button></div>
+        </Callout>
+      ) : null}
+      {problem ? <Callout tone="pen" title="Checkout did not start">{problem}</Callout> : null}
+      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
+        {data?.packs.map((p) => (
+          <li key={p.code}>
+            <Card className="flex h-full flex-col items-start gap-2 p-4" data-testid={`pack-${p.code}`}>
+              <h3 className="font-serif text-step-1 font-bold text-ink">{p.label}</h3>
+              <p className="font-serif text-step-3 font-bold tabular-nums text-ink">{money(p)}</p>
+              <p className="text-step-0 tabular-nums text-ink-soft">{p.credits} credits</p>
+              <Button className="mt-auto" loading={buying === p.code} loadingLabel="Opening PayHere" disabled={buying !== null} onClick={() => void buy(p.code)}>
+                Buy {p.label}
+              </Button>
+            </Card>
+          </li>
+        ))}
+      </ul>
+      <p className="text-step--1 text-ink-soft">
+        You enter your card details on PayHere&apos;s secure page, never here. Credits do not expire.{' '}
+        <Link href="/pricing" className="v2-focus rounded-t-sm text-accent underline">What things cost</Link>{' · '}
+        <Link href="/refunds" className="v2-focus rounded-t-sm text-accent underline">Refunds</Link>
+      </p>
+    </section>
   );
 }
 
