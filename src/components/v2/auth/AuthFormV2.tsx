@@ -6,6 +6,8 @@ import { FormEvent, useState } from 'react';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { useAuth } from '@/context/AuthContext';
 import { login, register } from '@/services/authService';
+import type { JwtResponse } from '@/types';
+import AdminSecondStep from './AdminSecondStep';
 import { Button } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Input } from '@/ui/v2/Input';
@@ -48,8 +50,21 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [second, setSecond] = useState<JwtResponse | null>(null);
 
   const set = (k: keyof Fields) => (e: { target: { value: string } }) => setV((p) => ({ ...p, [k]: e.target.value }));
+
+  async function finish(token: string) {
+    const user = await setAuth(token);
+    router.push(homeFor(user?.role));
+  }
+
+  /** Back to the password, which is typed again. */
+  function startAgain(reason?: string) {
+    setSecond(null);
+    setV((p) => ({ ...p, password: '' }));
+    setFormError(reason ?? null);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -61,12 +76,24 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
     try {
       if (isRegister) await register(v.email.trim(), v.password, v.name.trim());
       const jwt = await login(v.email.trim(), v.password);
-      const user = await setAuth(jwt.token);
-      router.push(homeFor(user?.role));
+      if (jwt.mfaRequired) {
+        setSecond(jwt);
+        setBusy(false);
+        return;
+      }
+      await finish(jwt.token!);
     } catch (err) {
       setFormError(authErrorMessage(err));
       setBusy(false);
     }
+  }
+
+  if (second) {
+    return (
+      <div className="w-full max-w-[420px] rounded-t-lg border border-line bg-surface-raised p-5 shadow-t-1">
+        <AdminSecondStep challenge={second.challenge!} setup={second.setup} onSignedIn={finish} onStartAgain={startAgain} />
+      </div>
+    );
   }
 
   return (

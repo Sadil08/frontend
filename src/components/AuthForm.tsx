@@ -33,7 +33,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
       const jwtResponse = await login(values.email, values.password);
       // FE-A1.1: identity/role come from the server-validated /api/auth/me (via context), not
       // from a client-decoded JWT.
-      const authUser = await setAuth(jwtResponse.token);
+      const authUser = await setAuth(jwtResponse.token!);
       message.success(isRegister ? `Registration successful! Welcome to ${brand.name}.` : 'Welcome back!');
       router.push(roleHome(authUser?.role));
     } catch (error: any) {

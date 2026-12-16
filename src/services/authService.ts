@@ -6,6 +6,12 @@ export const login = async (email: string, password: string): Promise<JwtRespons
   return response.data;
 };
 
+/** ADM-1: the second step of an admin's sign-in, with a code from the authenticator app or a backup code. */
+export const verifyMfa = async (challenge: string, code: string): Promise<JwtResponse> => {
+  const response = await apiClient.post<JwtResponse>('/api/auth/mfa', { challenge, code });
+  return response.data;
+};
+
 /** FE-A1.1: server-validated identity — the only trusted source of role/identity. */
 export const getMe = async (): Promise<MeResponse> => {
   const response = await apiClient.get<MeResponse>('/api/auth/me');

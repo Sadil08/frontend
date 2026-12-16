@@ -38,6 +38,12 @@ function SetPasswordInner() {
       await resetPassword(email.trim(), otp.trim(), password);
       // ...then sign in straight away for a seamless activation.
       const jwt = await apiLogin(email.trim(), password);
+      if (!jwt.token) {
+        // an admin still has the authenticator step, which the sign-in page does
+        toast.push({ tone: 'positive', title: 'Password set. Sign in to finish setting up.' });
+        router.push('/login');
+        return;
+      }
       const authUser = await setAuth(jwt.token);
       toast.push({ tone: 'positive', title: 'Account activated, welcome' });
       router.push(roleHome(authUser?.role));

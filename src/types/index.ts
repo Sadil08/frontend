@@ -38,7 +38,14 @@ export interface MeResponse {
 
 /** JWT authentication response */
 export interface JwtResponse {
-  token: string;
+  /** the session; absent while an admin still has the second step to do */
+  token?: string;
+  mfaRequired?: boolean;
+  challenge?: string;
+  /** present when this admin has no authenticator yet */
+  setup?: { secret: string; uri: string };
+  /** backup codes, shown once when the authenticator is set up */
+  recoveryCodes?: string[];
 }
 
 /** User registration/profile response */
