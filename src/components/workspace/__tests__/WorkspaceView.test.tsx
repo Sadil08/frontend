@@ -92,6 +92,7 @@ describe('WorkspaceView', () => {
 
   it('Alt+Arrow moves between questions (WCAG 2.1.4: no single-letter keys by default), arrows only inside the list', async () => {
     await ready();
+    await act(async () => {}); // the key listener is added by an effect: let it run first (slow CI)
     fireEvent.keyDown(window, { key: 'j' });
     expect(screen.getByRole('heading', { name: 'Question 1' })).toBeTruthy(); // plain letters do nothing
     fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });

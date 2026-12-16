@@ -168,6 +168,7 @@ describe('v2 workspace', () => {
   it('keeps Alt+Arrow question shortcuts and the question count', async () => {
     await ready();
     expect(screen.getByRole('navigation', { name: 'Questions' }).textContent).toContain('0 of 2 answered');
+    await act(async () => {}); // the key listener is added by an effect: let it run first (slow CI)
     fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
     expect(screen.getByRole('heading', { name: 'Question 2(a)' })).toBeTruthy();
   });
