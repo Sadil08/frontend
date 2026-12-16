@@ -62,7 +62,6 @@ export interface SchoolInviteDto {
   email: string;
   role: string;
   status: string;
-  token: string;
   expiresAt: string;
 }
 

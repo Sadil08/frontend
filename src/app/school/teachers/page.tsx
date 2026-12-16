@@ -1,26 +1,17 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Button, Chip, Input, Sheet, useToast } from '@/ui/v2';
+import { Button, Chip, Input, Sheet } from '@/ui/v2';
 import { ActionError, DataTable, Empty, ErrorBox, Loading, PageHeader, Panel, useAction, useLoad, type Column } from '@/ui/admin/kit';
 import { schoolInviteService } from '@/services/schoolService';
 import type { SchoolInviteDto } from '@/types/school';
-
-const linkOf = (token: string) => `${window.location.origin}/invite/accept?token=${token}`;
 
 export default function SchoolTeachersPage() {
   const list = useLoad(() => schoolInviteService.list(), 'invites');
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string>();
-  const [created, setCreated] = useState<SchoolInviteDto | null>(null);
   const action = useAction();
-  const toast = useToast();
-
-  const copy = (token: string) => {
-    void navigator.clipboard?.writeText(linkOf(token));
-    toast.push({ tone: 'positive', title: 'Invite link copied' });
-  };
   const invite = async (e: FormEvent) => {
     e.preventDefault();
     const value = email.trim();
@@ -29,13 +20,14 @@ export default function SchoolTeachersPage() {
       return;
     }
     setEmailError(undefined);
-    let made: SchoolInviteDto | undefined;
-    if (await action.run(async () => (made = await schoolInviteService.create(value)), 'Teacher invited')) {
+    if (await action.run(() => schoolInviteService.create(value), 'Invitation emailed')) {
       setOpen(false);
       setEmail('');
-      setCreated(made ?? null);
       list.reload();
     }
+  };
+  const act = async (fn: () => Promise<unknown>, done: string) => {
+    if (await action.run(fn, done)) list.reload();
   };
 
   const columns: Column<SchoolInviteDto>[] = [
@@ -44,13 +36,20 @@ export default function SchoolTeachersPage() {
     { key: 'status', header: 'Status', cell: (r) => <Chip tone={r.status === 'ACCEPTED' ? 'positive' : r.status === 'EXPIRED' ? 'pen' : 'neutral'}>{r.status}</Chip> },
     { key: 'expires', header: 'Expires', cell: (r) => new Date(r.expiresAt).toLocaleDateString() },
     {
-      key: 'link',
-      header: 'Link',
-      cell: (r) => (
-        <Button variant="secondary" aria-label={`Copy invite link for ${r.email}`} onClick={() => copy(r.token)}>
-          Copy link
-        </Button>
-      ),
+      key: 'actions',
+      header: 'Actions',
+      wide: true,
+      cell: (r) =>
+        r.status === 'PENDING' || r.status === 'EXPIRED' ? (
+          <div className="adm-actions">
+            <Button variant="secondary" disabled={action.busy} aria-label={`Send again to ${r.email}`} onClick={() => void act(() => schoolInviteService.resend(r.id), 'Invitation emailed again')}>
+              Send again
+            </Button>
+            <Button variant="quiet" disabled={action.busy} aria-label={`Withdraw invitation to ${r.email}`} onClick={() => void act(() => schoolInviteService.revoke(r.id), 'Invitation withdrawn')}>
+              Withdraw
+            </Button>
+          </div>
+        ) : null,
     },
   ];
 
@@ -66,8 +65,9 @@ export default function SchoolTeachersPage() {
           Invite teacher
         </Button>
       </PageHeader>
-      <p className="max-w-prose text-ink-soft">Invite teachers by email. They get a link to set a password and join your school.</p>
+      <p className="max-w-prose text-ink-soft">Invite teachers by email. We email them a link to set a password and join your school. Only they receive it.</p>
       <Panel title="Invites">
+        {!open ? <ActionError>{action.error}</ActionError> : null}
         {list.error && !list.data ? <ErrorBox error={list.error} what="invites" onRetry={list.reload} /> : null}
         {list.loading && !list.data ? <Loading what="invites" /> : null}
         {list.data && list.data.length === 0 ? <Empty title="No invites yet">Invite your first teacher.</Empty> : null}
@@ -83,17 +83,6 @@ export default function SchoolTeachersPage() {
             </Button>
           </div>
         </form>
-      </Sheet>
-      <Sheet open={!!created} onClose={() => setCreated(null)} title="Invite created">
-        {created ? (
-          <div className="flex flex-col gap-3">
-            <p>Share this link with {created.email}. It was also sent by email.</p>
-            <p className="break-all rounded-t-sm bg-surface-sunken p-2 text-step--1">{linkOf(created.token)}</p>
-            <div className="adm-actions">
-              <Button onClick={() => copy(created.token)}>Copy link</Button>
-            </div>
-          </div>
-        ) : null}
       </Sheet>
     </>
   );

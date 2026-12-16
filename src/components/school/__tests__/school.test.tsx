@@ -13,7 +13,7 @@ vi.mock('@/services/schoolService', () => ({
   schoolClassService: { list: vi.fn(), get: vi.fn(), create: vi.fn(), assignTeacher: vi.fn(), removeTeacher: vi.fn() },
   enrolmentReviewService: { list: vi.fn(), accept: vi.fn(), reject: vi.fn(), directEnrol: vi.fn(), invitations: vi.fn(), cancelInvitation: vi.fn() },
   schoolStudentService: { remove: vi.fn() },
-  schoolInviteService: { list: vi.fn(), create: vi.fn() },
+  schoolInviteService: { list: vi.fn(), create: vi.fn(), resend: vi.fn(), revoke: vi.fn() },
   schoolTeacherService: { list: vi.fn() },
 }));
 vi.mock('@/services/schoolPaperService', () => ({
@@ -139,13 +139,28 @@ describe('paper authoring', () => {
 });
 
 describe('teacher invites', () => {
-  it('shows the acceptance link after inviting', async () => {
+  const INVITE = { id: 1, email: 't@s.test', role: 'TEACHER', status: 'PENDING', expiresAt: '2026-12-30T00:00:00' };
+
+  it('says the link was emailed and never shows one', async () => {
     vi.mocked(schoolInviteService.list).mockResolvedValue([]);
-    vi.mocked(schoolInviteService.create).mockResolvedValue({ id: 1, email: 't@s.test', role: 'TEACHER', status: 'PENDING', token: 'tok', expiresAt: '2026-12-30T00:00:00' });
-    show(<TeachersPage />);
+    vi.mocked(schoolInviteService.create).mockResolvedValue(INVITE);
+    const { container } = show(<TeachersPage />);
     await userEvent.click(await screen.findByRole('button', { name: 'Invite teacher' }));
     await userEvent.type(within(dialog()).getByLabelText('Teacher email'), 't@s.test');
     await userEvent.click(within(dialog()).getByRole('button', { name: 'Send invite' }));
-    expect(await screen.findByText(/invite\/accept\?token=tok/)).toBeTruthy();
+    expect(await screen.findByText('Invitation emailed')).toBeTruthy();
+    expect(container.textContent).not.toMatch(/invite\/accept|Copy/);
+  });
+
+  it('can send a waiting invitation again or withdraw it', async () => {
+    vi.mocked(schoolInviteService.list).mockResolvedValue([INVITE, { ...INVITE, id: 2, email: 'done@s.test', status: 'ACCEPTED' }]);
+    vi.mocked(schoolInviteService.resend).mockResolvedValue(INVITE);
+    vi.mocked(schoolInviteService.revoke).mockResolvedValue(undefined);
+    show(<TeachersPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Send again to t@s.test' }));
+    expect(schoolInviteService.resend).toHaveBeenCalledWith(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Withdraw invitation to t@s.test' }));
+    expect(schoolInviteService.revoke).toHaveBeenCalledWith(1);
+    expect(screen.queryByRole('button', { name: 'Send again to done@s.test' })).toBeNull();
   });
 });

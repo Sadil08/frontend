@@ -69,4 +69,12 @@ export const schoolInviteService = {
 
   create: async (email: string): Promise<SchoolInviteDto> =>
     (await apiClient.post<SchoolInviteDto>('/api/school/invites', { email })).data,
+
+  /** A fresh link, emailed; the previous one stops working. */
+  resend: async (id: number): Promise<SchoolInviteDto> =>
+    (await apiClient.post<SchoolInviteDto>(`/api/school/invites/${id}/resend`)).data,
+
+  revoke: async (id: number): Promise<void> => {
+    await apiClient.delete(`/api/school/invites/${id}`);
+  },
 };
