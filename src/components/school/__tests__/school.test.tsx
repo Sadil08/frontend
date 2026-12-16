@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/ui/v2';
-import { schoolClassService, enrolmentReviewService, schoolTeacherService, schoolInviteService } from '@/services/schoolService';
+import { schoolClassService, enrolmentReviewService, schoolTeacherService, schoolInviteService, schoolStudentService } from '@/services/schoolService';
 import { schoolPaperService, attemptReviewService } from '@/services/schoolPaperService';
 import ClassManager from '../ClassManager';
 import PaperDetail from '../PaperDetail';
@@ -11,7 +11,8 @@ import TeachersPage from '@/app/school/teachers/page';
 
 vi.mock('@/services/schoolService', () => ({
   schoolClassService: { list: vi.fn(), get: vi.fn(), create: vi.fn(), assignTeacher: vi.fn(), removeTeacher: vi.fn() },
-  enrolmentReviewService: { list: vi.fn(), accept: vi.fn(), reject: vi.fn(), directEnrol: vi.fn() },
+  enrolmentReviewService: { list: vi.fn(), accept: vi.fn(), reject: vi.fn(), directEnrol: vi.fn(), invitations: vi.fn(), cancelInvitation: vi.fn() },
+  schoolStudentService: { remove: vi.fn() },
   schoolInviteService: { list: vi.fn(), create: vi.fn() },
   schoolTeacherService: { list: vi.fn() },
 }));
@@ -30,6 +31,7 @@ const PAPER = { id: 3, schoolId: 1, classId: null, name: 'Mid-term', type: 'MIXE
 
 beforeEach(() => {
   vi.clearAllMocks();
+  enrol.invitations.mockResolvedValue([]);
   classes.get.mockResolvedValue({ id: 2, schoolId: 1, teacherId: null, teacherIds: [7], name: 'G10', classCode: 'ABC123' });
   classes.list.mockResolvedValue([{ id: 2, schoolId: 1, teacherId: null, teacherIds: [], name: 'G10', classCode: 'ABC123' }]);
   enrol.list.mockResolvedValue([{ id: 4, classId: 2, studentId: 9, studentName: 'Sam', status: 'PENDING' }]);
@@ -40,6 +42,34 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('class management', () => {
+  it('says an invitation was sent, lists those waiting and lets staff take one back', async () => {
+    enrol.list.mockResolvedValue([]);
+    enrol.invitations.mockResolvedValue([{ id: 9, email: 'new@s.test', sentAt: '2026-12-16T10:00:00' }]);
+    enrol.directEnrol.mockResolvedValue({ result: 'INVITED', email: 'ann@s.test' });
+    enrol.cancelInvitation.mockResolvedValue(undefined);
+    show(<ClassManager classId={2} canManageTeachers={false} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel invitation to new@s.test' }));
+    expect(enrol.cancelInvitation).toHaveBeenCalledWith(2, 9);
+    await userEvent.click(screen.getByRole('button', { name: 'Add student' }));
+    await userEvent.type(screen.getByLabelText('Student email'), 'ann@s.test');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('Invitation sent')).toBeTruthy();
+  });
+
+  it('lets only the school admin remove a student, after confirming', async () => {
+    enrol.list.mockResolvedValue([{ id: 4, classId: 2, studentId: 33, studentName: 'Sam', status: 'ACTIVE' }]);
+    vi.mocked(schoolStudentService.remove).mockResolvedValue(undefined);
+    show(<ClassManager classId={2} canManageTeachers={false} />);
+    await screen.findByText('Sam');
+    expect(screen.queryByRole('button', { name: 'Remove Sam from school' })).toBeNull();
+    cleanup();
+    show(<ClassManager classId={2} canManageTeachers />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Sam from school' }));
+    expect(schoolStudentService.remove).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Remove from school' }));
+    expect(schoolStudentService.remove).toHaveBeenCalledWith(33);
+  });
+
   it('accepts a join request and removes a teacher only after confirming', async () => {
     enrol.accept.mockResolvedValue({} as never);
     classes.removeTeacher.mockResolvedValue({} as never);

@@ -30,6 +30,26 @@ export interface SchoolEnrolmentDto {
   status: EnrolmentStatus;
 }
 
+/** An invitation as the student sees it. */
+export interface SchoolInvitation {
+  id: number;
+  schoolName: string;
+  className: string;
+}
+
+/** An invitation still waiting, as the school sees it. */
+export interface SentInvitation {
+  id: number;
+  email: string;
+  sentAt: string;
+}
+
+/** ENROLLED: already a student of this school. INVITED: anyone else, account or not. */
+export interface DirectEnrolResult {
+  result: 'ENROLLED' | 'INVITED';
+  email: string;
+}
+
 export interface SchoolTeacherDto {
   id: number;
   name: string;

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { Invitations } from '@/components/school/Membership';
 import { enrolmentService } from '@/services/enrolmentService';
 import { EnrolmentStatus } from '@/types/school';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
@@ -60,6 +61,7 @@ export default function StudentJoinPage() {
   // A consumer STUDENT joins here and becomes a SCHOOL_STUDENT; both may view this page.
   return (
     <StudentPage width="narrow">
+      <Invitations />
       <StudentJoinInner />
     </StudentPage>
   );

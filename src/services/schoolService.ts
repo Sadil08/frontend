@@ -5,8 +5,7 @@ import {
   SchoolEnrolmentDto,
   SchoolInviteDto,
   SchoolTeacherDto,
-  EnrolmentStatus,
-} from '@/types/school';
+  EnrolmentStatus, DirectEnrolResult, SentInvitation } from '@/types/school';
 
 /** B1: the school's teachers (for assignment pickers). */
 export const schoolTeacherService = {
@@ -45,8 +44,22 @@ export const enrolmentReviewService = {
   reject: async (classId: number, enrolmentId: number): Promise<SchoolEnrolmentDto> =>
     (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/${enrolmentId}/reject`)).data,
 
-  directEnrol: async (classId: number, email: string): Promise<SchoolEnrolmentDto> =>
-    (await apiClient.post<SchoolEnrolmentDto>(`/api/school/classes/${classId}/enrolments/direct`, { email })).data,
+  directEnrol: async (classId: number, email: string): Promise<DirectEnrolResult> =>
+    (await apiClient.post<DirectEnrolResult>(`/api/school/classes/${classId}/enrolments/direct`, { email })).data,
+
+  invitations: async (classId: number): Promise<SentInvitation[]> =>
+    (await apiClient.get<SentInvitation[]>(`/api/school/classes/${classId}/enrolments/invitations`)).data,
+
+  cancelInvitation: async (classId: number, invitationId: number): Promise<void> => {
+    await apiClient.delete(`/api/school/classes/${classId}/enrolments/invitations/${invitationId}`);
+  },
+};
+
+export const schoolStudentService = {
+  /** SCHOOL_ADMIN only. */
+  remove: async (studentId: number): Promise<void> => {
+    await apiClient.delete(`/api/school/students/${studentId}`);
+  },
 };
 
 /** B1: teacher invites (SCHOOL_ADMIN). */
