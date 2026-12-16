@@ -26,7 +26,7 @@ export default function RefundsPage() {
           'Within 14 days of buying, you can ask for a full refund of credits you have not used, or of a bundle in which you have not started any paper.',
           'If only some credits from a purchase are used, the unused part is refunded at the price you paid for it.',
           'If you are charged twice, or pay and do not receive what you bought, you get the extra or missing amount back.',
-          'After 14 days, or once credits are used or a bundle paper is started, there is no refund, except where the law gives you one.',
+          'Credits you have used are not refunded, nor is a bundle in which you have started a paper. After 14 days there is no refund. In both cases, any right the law gives you still applies.',
         ] },
         { heading: 'When the service fails', body: ['If marking or another AI feature fails, the credits held for it go back to your account automatically. If you start marking and do not confirm what we read within 7 days, what was already used on reading your answers is not returned.'] },
         { heading: 'Free and trial credits', body: ['Credits given free have no cash value and are not refunded.'] },
