@@ -40,6 +40,7 @@ export function menuLinks(role: Role | string | undefined | null, t: T = english
       { href: '/student', label: t('menu.classes') },
       { href: '/student/join', label: t('menu.joinClass') },
       { href: '/feedback', label: t('menu.feedback') },
+      { href: '/welcome', label: t('menu.profile') },
     );
   }
   return links;

@@ -284,6 +284,15 @@ export function reasonBody(reason?: string): { reason: string } | undefined {
 const quiet = { silent: true } as const;
 const enc = encodeURIComponent;
 
+export interface ChatReport {
+  id: string;
+  userId: number;
+  reason: string;
+  question: string;
+  answer: string;
+  createdAt: string;
+}
+
 export const adminOpsService = {
   listJobs: (q: JobsQuery = {}) => call(() => apiClient.get<OpsPage<OpsJobSummary>>(`${BASE}/jobs`, { params: buildParams(q), ...quiet })),
   getJob: (id: string) => call(() => apiClient.get<OpsJobDetail>(`${BASE}/jobs/${enc(id)}`, quiet)),
@@ -298,5 +307,6 @@ export const adminOpsService = {
     return call(() => apiClient.get<string>(`${BASE}/credits/ledger.csv`, { params: filters, responseType: 'text', ...quiet }));
   },
   auditLog: (q: AuditQuery = {}) => call(() => apiClient.get<OpsPage<AuditLine>>(`${BASE}/audit-log`, { params: buildParams(q), ...quiet })),
+  chatReports: (page = 0, size = 20) => call(() => apiClient.get<OpsPage<ChatReport>>(`${BASE}/chat-reports`, { params: { page, size }, ...quiet })),
   reconciliation: (userId?: number) => call(() => apiClient.get<Reconciliation>(`${BASE}/credits/reconciliation`, { params: userId ? { userId } : undefined, ...quiet })),
 };

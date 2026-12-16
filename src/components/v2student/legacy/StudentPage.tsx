@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import PublicShell from '@/components/v2/PublicShell';
 import V2First from '@/components/v2/V2First';
+import ProfileGate from '@/components/profile/ProfileGate';
 import CreditChip from '@/components/credits/CreditChip';
 import { useBrand } from '@/config/brand';
 import { useAuth } from '@/context/AuthContext';
@@ -72,6 +73,7 @@ export default function StudentPage({ access = 'student', width = 'wide', roles,
           </div>
         }
       >
+        <ProfileGate />
         {body}
         <StudentFooter role={user?.role} />
       </AppShell>

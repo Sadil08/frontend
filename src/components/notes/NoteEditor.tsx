@@ -263,7 +263,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
       {cropping ? <AddCrop onAdd={addImage} onClose={() => setCropping(false)} /> : null}
       {picking ? <QuestionPicker onPick={addQuestion} onClose={() => setPicking(false)} /> : null}
       {explanationsOn() ? (
-        <NoteVideo noteId={note.id} saved={state === 'saved'} hasText={draft.blocks.some((b) => (b.type === 'TEXT' && !!b.text?.trim()) || (b.type === 'QUESTION' && !b.gone))} />
+        <NoteVideo noteId={note.id} saved={state === 'saved'} hasText={draft.blocks.some((b) => (b.type === 'TEXT' && !!b.text?.trim()) || (b.type === 'QUESTION' && !b.gone) || b.type === 'IMAGE' || (b.type === 'INK' && b.strokesJson.includes('"pts"')))} />
       ) : null}
 
       <div className="mt-4 border-t border-line pt-3">
@@ -279,7 +279,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         {deleteFailed ? <p role="alert" className="mt-2 text-step-0 text-negative">{t('notes.loadFailed')}</p> : null}
       </div>
     </div>
-    {chat ? <NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} /> : null}
+    {chat ? <NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} results={results} /> : null}
     </div>
   );
 }
