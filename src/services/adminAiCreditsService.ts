@@ -19,6 +19,8 @@ export interface AiCreditSettings {
   creditValueMicros: number;
   history: MarginChange[];
   spend: AiSpendStatus;
+  /** the owner's switch over every AI call */
+  aiEnabled: boolean;
 }
 export interface Adjustment {
   email: string;
@@ -42,6 +44,7 @@ export const newRequestId = (): string => crypto.randomUUID();
 
 export const adminAiCreditsService = {
   settings: () => call(() => apiClient.get<AiCreditSettings>(BASE, quiet)),
+  setEnabled: (enabled: boolean) => call(() => apiClient.put<AiCreditSettings>(`${BASE}/switch`, { enabled }, quiet)),
   setMargin: (marginPercent: number) => call(() => apiClient.put<AiCreditSettings>(`${BASE}/margin`, { marginPercent }, quiet)),
   grant: (a: Adjustment, requestId: string) =>
     call(() => apiClient.post<{ added: boolean; balance: number }>(`${BASE}/grant`, { ...a, requestId }, quiet)),

@@ -17,7 +17,7 @@ vi.mock('@/services/adminOpsService', async (orig) => {
 });
 vi.mock('@/services/adminAiCreditsService', async (orig) => {
   const real = await orig<typeof import('@/services/adminAiCreditsService')>();
-  return { ...real, adminAiCreditsService: { settings: vi.fn(), setMargin: vi.fn(), grant: vi.fn(), refund: vi.fn() } };
+  return { ...real, adminAiCreditsService: { settings: vi.fn(), setEnabled: vi.fn(), setMargin: vi.fn(), grant: vi.fn(), refund: vi.fn() } };
 });
 const ops = vi.mocked(adminOpsService);
 const ai = vi.mocked(adminAiCreditsService);
@@ -25,6 +25,7 @@ const ai = vi.mocked(adminAiCreditsService);
 const SETTINGS: AiCreditSettings = {
   marginPercent: 100,
   feePercent: 0,
+  aiEnabled: true,
   creditValueMicros: 10_000,
   history: [{ marginPercent: 100, changedBy: 1, changedAt: '2026-12-10T09:00:00' }],
   spend: { todayMicros: 1_500_000, dailyLimitMicros: 3_000_000, monthMicros: 6_000_000, monthlyLimitMicros: 30_000_000 },
@@ -52,6 +53,14 @@ describe('input rules match the server', () => {
 });
 
 describe('AI credits screen', () => {
+  it('switches AI off only after asking', async () => {
+    ai.setEnabled.mockResolvedValue({ ...SETTINGS, aiEnabled: false });
+    withToasts(<AiCreditsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Switch AI off' }));
+    expect(ai.setEnabled).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Switch off' }));
+    await waitFor(() => expect(ai.setEnabled).toHaveBeenCalledWith(false));
+  });
   it('shows the spend against both limits and the margin history', async () => {
     withToasts(<AiCreditsScreen />);
     expect(await screen.findByText(/100%/, { selector: 'strong' })).toBeTruthy();

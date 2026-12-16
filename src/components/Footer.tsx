@@ -1,6 +1,7 @@
 'use client';
 
 import { useBrand } from '@/config/brand';
+import { BUSINESS } from '@/config/brandDefaults';
 import Link from 'next/link';
 
 const Footer = () => {
@@ -30,6 +31,8 @@ const Footer = () => {
                             <li><Link href="/about" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">About Us</Link></li>
                             <li><Link href="/privacy" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">Privacy Policy</Link></li>
                             <li><Link href="/terms" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">Terms of Service</Link></li>
+                            <li><Link href="/refunds" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">Refund Policy</Link></li>
+                            <li><Link href="/contact" className="v2-focus inline-flex min-h-[44px] items-center text-ink-soft hover:text-ink">Contact Us</Link></li>
                         </ul>
                     </div>
 
@@ -41,7 +44,7 @@ const Footer = () => {
                     </div>
                 </div>
                 <div className="mt-12 border-t border-line pt-8 text-sm text-center">
-                    &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.
+                    &copy; {new Date().getFullYear()} {BUSINESS.legalName}. All rights reserved.
                 </div>
             </div>
         </footer>

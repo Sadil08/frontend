@@ -117,6 +117,54 @@ function Adjust({ mode, onDone }: { mode: 'grant' | 'refund'; onDone: () => void
   );
 }
 
+/** Stops or allows every AI call, for everyone. Asked twice, because students notice. */
+function PowerSwitch({ on, onDone }: { on: boolean; onDone: () => void }) {
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string>();
+
+  const flip = async () => {
+    setBusy(true);
+    setFailed(undefined);
+    try {
+      await adminAiCreditsService.setEnabled(!on);
+      toast.push({ tone: 'positive', title: on ? 'AI is off' : 'AI is on', body: on ? 'No AI call can start until you switch it on.' : 'Marking, reading and chat can use AI again.' });
+      setAsking(false);
+      onDone();
+    } catch (err) {
+      setFailed(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel title="AI switch">
+      <p className="mb-3">
+        <strong>{on ? 'AI is on.' : 'AI is off.'}</strong> {on ? 'Students can use it, within the limits below.' : 'Nothing is sent to AI and nothing is spent. Students are told AI is switched off and are not charged.'}
+      </p>
+      {asking ? (
+        <ConfirmPanel
+          title={on ? 'Switch AI off for everyone?' : 'Switch AI on?'}
+          consequence={<p>{on ? 'Reading papers, marking, note chat and videos stop for every student and school. This is written to the audit log.' : 'Anyone who can sign in may start using AI, and it costs you money up to the limits below. This is written to the audit log.'}</p>}
+          confirmLabel={on ? 'Switch off' : 'Switch on'}
+          danger
+          busy={busy}
+          error={failed}
+          onConfirm={flip}
+          onBack={() => setAsking(false)}
+          backLabel="Cancel"
+        />
+      ) : (
+        <Button variant={on ? 'secondary' : 'primary'} onClick={() => setAsking(true)}>
+          {on ? 'Switch AI off' : 'Switch AI on'}
+        </Button>
+      )}
+    </Panel>
+  );
+}
+
 export function AiCreditsScreen() {
   const toast = useToast();
   const data = useLoad(() => adminAiCreditsService.settings(), 'ai-settings');
@@ -154,6 +202,7 @@ export function AiCreditsScreen() {
       {data.loading && !s ? <Loading what="the AI credit settings" /> : null}
       {s ? (
         <>
+          <PowerSwitch on={s.aiEnabled} onDone={data.reload} />
           <Panel title="What AI may cost" aside={<span className="text-step--1 text-ink-soft">Hard limits, set on the server</span>}>
             <div className="flex flex-col gap-3">
               <Meter label="today" used={s.spend.todayMicros} limit={s.spend.dailyLimitMicros} />

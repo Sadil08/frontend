@@ -15,3 +15,17 @@ export const DEFAULT_BRAND: Brand = {
   supportEmail: 'support@edifylabs.app',
   domain: 'edifylabs.app',
 };
+
+/**
+ * The company that sells the service, shown on the contact page, footers and legal pages (payment providers
+ * require it). The name and number are from the certificate of incorporation. A line left empty is not shown.
+ */
+export const BUSINESS = {
+  legalName: 'BlackSeed Venture Lab (Pvt) Ltd',
+  companyNumber: 'PV 00358447',
+  country: 'Sri Lanka',
+  phone: '',
+  postalAddress: '',
+};
+
+export const companyLine = `${BUSINESS.legalName}, company number ${BUSINESS.companyNumber}, ${BUSINESS.country}`;

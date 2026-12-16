@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { DEFAULT_BRAND } from '@/config/brandDefaults';
+import { DEFAULT_BRAND, companyLine } from '@/config/brandDefaults';
 import { boardDisclaimer } from '@/content/marketing';
 import { Wordmark } from '@/ui/v2/AppShell';
 import { ThemeSwitch } from '@/ui/v2/AccountMenu';
@@ -50,6 +50,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
             <p className="max-w-prose text-step--1 text-ink-soft">
               Questions? <a data-inline-link className="v2-focus rounded-t-sm text-accent underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
             </p>
+            <p className="max-w-prose text-step--1 text-ink-soft">{brand.name} is a product of {companyLine}.</p>
           </div>
           <div className="flex flex-col gap-3 md:items-end">
             <nav aria-label="Footer" className="flex flex-wrap md:justify-end">
@@ -59,6 +60,8 @@ export default function PublicShell({ children, compact }: { children: ReactNode
               <Link href="/about" className={LINK}>About</Link>
               <Link href="/privacy" className={LINK}>Privacy</Link>
               <Link href="/terms" className={LINK}>Terms</Link>
+              <Link href="/refunds" className={LINK}>Refunds</Link>
+              <Link href="/contact" className={LINK}>Contact</Link>
             </nav>
             <ThemeSwitch />
           </div>
