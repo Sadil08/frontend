@@ -73,6 +73,11 @@ export default function MyPapersList() {
                     {inMarking ? 'This paper is being marked, and deleting it throws that marking away.' : 'Its marked result will be deleted too.'}
                   </p>
                 )}
+                {inMarking && (
+                  <p className="mt-t-2xs">
+                    If marking has started, only the work already done is charged: a paper credit stays used, and the rest of the held AI credits comes back.
+                  </p>
+                )}
                 <div className="mt-t-xs flex gap-t-xs">
                   <button type="button" className={ui.btnDanger} disabled={deleting === p.id} onClick={() => remove(p.id)}>
                     {deleting === p.id ? 'Deleting...' : 'Yes, delete'}
