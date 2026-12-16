@@ -121,6 +121,9 @@ export interface Credits {
   paperCredits: number;
   videoCredits: number;
   aiCredits?: number;
+  /** The part of aiCredits that is the free trial, and when it lapses. */
+  trialCredits?: number;
+  trialEndsAt?: string | null;
 }
 
 export type AnswerMode = 'TYPED' | 'STYLUS' | 'PHOTO';
