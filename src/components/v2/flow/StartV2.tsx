@@ -11,6 +11,7 @@ import type { MyPaperSummary } from '@/types/marking';
 import { ButtonLink } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Card } from '@/ui/v2/Card';
+import BundlesCard from './BundlesCard';
 import StatusChipV2, { displayStatus, nextAction } from './status';
 import StudentShell from '../StudentShell';
 
@@ -127,6 +128,8 @@ function StartBody() {
             <ButtonLink href="/notebook" variant="secondary">Open notebook</ButtonLink>
           </div>
         </Card>
+
+        <BundlesCard />
       </div>
 
       {balance !== undefined && balance <= 0 && owned <= 0 ? (
