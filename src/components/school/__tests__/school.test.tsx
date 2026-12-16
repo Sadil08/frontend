@@ -14,7 +14,7 @@ vi.mock('@/services/schoolService', () => ({
   enrolmentReviewService: { list: vi.fn(), accept: vi.fn(), reject: vi.fn(), directEnrol: vi.fn(), invitations: vi.fn(), cancelInvitation: vi.fn() },
   schoolStudentService: { remove: vi.fn() },
   schoolInviteService: { list: vi.fn(), create: vi.fn(), resend: vi.fn(), revoke: vi.fn() },
-  schoolTeacherService: { list: vi.fn() },
+  schoolTeacherService: { list: vi.fn(), remove: vi.fn() },
 }));
 vi.mock('@/services/schoolPaperService', () => ({
   schoolPaperService: { get: vi.fn(), questions: vi.fn(), addQuestion: vi.fn(), updateQuestion: vi.fn(), deleteQuestion: vi.fn(), extract: vi.fn(), approve: vi.fn(), assign: vi.fn(), releaseResults: vi.fn(), update: vi.fn() },
@@ -32,6 +32,7 @@ const PAPER = { id: 3, schoolId: 1, classId: null, name: 'Mid-term', type: 'MIXE
 beforeEach(() => {
   vi.clearAllMocks();
   enrol.invitations.mockResolvedValue([]);
+  vi.mocked(schoolTeacherService.list).mockResolvedValue([]);
   classes.get.mockResolvedValue({ id: 2, schoolId: 1, teacherId: null, teacherIds: [7], name: 'G10', classCode: 'ABC123' });
   classes.list.mockResolvedValue([{ id: 2, schoolId: 1, teacherId: null, teacherIds: [], name: 'G10', classCode: 'ABC123' }]);
   enrol.list.mockResolvedValue([{ id: 4, classId: 2, studentId: 9, studentName: 'Sam', status: 'PENDING' }]);
@@ -192,5 +193,18 @@ describe('teacher invites', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Withdraw invitation to t@s.test' }));
     expect(schoolInviteService.revoke).toHaveBeenCalledWith(1);
     expect(screen.queryByRole('button', { name: 'Send again to done@s.test' })).toBeNull();
+  });
+});
+
+describe('teachers in the school', () => {
+  it('removes a teacher only after confirming', async () => {
+    vi.mocked(schoolInviteService.list).mockResolvedValue([]);
+    vi.mocked(schoolTeacherService.list).mockResolvedValue([{ id: 7, name: 'Ms Perera', email: 'p@s.test', role: 'TEACHER' }]);
+    vi.mocked(schoolTeacherService.remove).mockResolvedValue(undefined);
+    show(<TeachersPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Ms Perera' }));
+    expect(schoolTeacherService.remove).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Remove teacher' }));
+    await waitFor(() => expect(schoolTeacherService.remove).toHaveBeenCalledWith(7));
   });
 });

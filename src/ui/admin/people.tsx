@@ -113,6 +113,8 @@ export function SchoolsScreen() {
   const [serverError, setServerError] = useState<string>();
   const [resend, setResend] = useState<SchoolDto | null>(null);
   const [resendError, setResendError] = useState<string>();
+  const [switching, setSwitching] = useState<SchoolDto | null>(null);
+  const [switchError, setSwitchError] = useState<string>();
   const toast = useToast();
   const d = list.data;
 
@@ -150,6 +152,22 @@ export function SchoolsScreen() {
       setBusy(false);
     }
   };
+  const doSwitch = async (reason: string) => {
+    if (!switching) return;
+    const suspending = switching.status === 'ACTIVE';
+    setBusy(true);
+    setSwitchError(undefined);
+    try {
+      await (suspending ? schoolAdminService.suspend : schoolAdminService.reactivate)(switching.id, reason.trim() || 'No reason given');
+      toast.push({ tone: 'positive', title: suspending ? 'School suspended' : 'School reactivated' });
+      setSwitching(null);
+      list.reload();
+    } catch (err) {
+      setSwitchError(errText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
   const field = (k: keyof SchoolCreateRequest) => ({ value: form[k], error: errors[k], onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value })) });
 
   const columns: Column<SchoolDto>[] = [
@@ -171,6 +189,22 @@ export function SchoolsScreen() {
           }}
         >
           Resend invite
+        </Button>
+      ),
+    },
+    {
+      key: 'access',
+      header: 'Access',
+      cell: (s) => (
+        <Button
+          variant="quiet"
+          aria-label={`${s.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'} ${s.name}`}
+          onClick={() => {
+            setSwitchError(undefined);
+            setSwitching(s);
+          }}
+        >
+          {s.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'}
         </Button>
       ),
     },
@@ -210,6 +244,22 @@ export function SchoolsScreen() {
             </Button>
           </div>
         </form>
+      </Sheet>
+      <Sheet open={switching !== null} onClose={() => setSwitching(null)} title={switching?.status === 'ACTIVE' ? 'Suspend school' : 'Reactivate school'}>
+        {switching ? (
+          <ConfirmPanel
+            title={`${switching.status === 'ACTIVE' ? 'Suspend' : 'Reactivate'} ${switching.name}?`}
+            consequence={<p>{switching.status === 'ACTIVE' ? 'Its administrators, teachers and students are signed out and cannot sign in until you reactivate it. Nothing is deleted.' : 'Its administrators, teachers and students can sign in again.'}</p>}
+            confirmLabel={switching.status === 'ACTIVE' ? 'Suspend school' : 'Reactivate school'}
+            danger={switching.status === 'ACTIVE'}
+            reasonMax={200}
+            busy={busy}
+            error={switchError}
+            onConfirm={doSwitch}
+            onBack={() => setSwitching(null)}
+            backLabel="Cancel"
+          />
+        ) : null}
       </Sheet>
       <Sheet open={resend !== null} onClose={() => setResend(null)} title="Resend invite">
         {resend ? <ConfirmPanel title={`Resend the set-password link for ${resend.name}?`} consequence={<p>This sends a fresh one-time code to the school&apos;s administrator(s). Any earlier code stops working.</p>} confirmLabel="Resend invite" busy={busy} error={resendError} onConfirm={doResend} onBack={() => setResend(null)} backLabel="Cancel" /> : null}

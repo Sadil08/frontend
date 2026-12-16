@@ -11,6 +11,10 @@ import {
 export const schoolTeacherService = {
   list: async (): Promise<SchoolTeacherDto[]> =>
     (await apiClient.get<SchoolTeacherDto[]>('/api/school/teachers')).data,
+  /** SCHOOL_ADMIN only: takes a teacher out of the school. */
+  remove: async (teacherId: number): Promise<void> => {
+    await apiClient.delete(`/api/school/teachers/${teacherId}`);
+  },
 };
 
 /** B1: SCHOOL_ADMIN / TEACHER operations against /api/school/*. */
