@@ -22,7 +22,7 @@ export function landingFaq(brand: Brand): Faq[] {
       q: 'Do you use the official mark scheme?',
       a: 'If you upload it, yes, and we label it "official scheme (uploaded)". If not, the AI writes a scheme from the questions and we label every result "AI-written scheme, check against the official one".',
     },
-    { q: 'How long do you keep photos?', a: 'Images are deleted after 90 days. Marks and feedback text stay in your account so you can keep your notebook. You can delete a paper and its data at any time.' },
+    { q: 'How long do you keep photos?', a: 'Images of your papers and answers are deleted after 90 days; pictures you save inside a note stay until you remove them. Marks and feedback text stay in your account so you can keep your notebook. You can delete a paper and its data at any time.' },
     { q: 'Which boards and subjects?', a: 'Maths (Pure, Mechanics, Statistics) for Cambridge and Edexcel, in English. Physics and other boards later.' },
     { q: 'Do you replace a teacher?', a: 'No. It gives fast practice feedback between lessons.' },
     { q: 'Is it affiliated with exam boards?', a: `No. Cambridge and Pearson Edexcel are not involved and do not endorse ${brand.name}.` },
