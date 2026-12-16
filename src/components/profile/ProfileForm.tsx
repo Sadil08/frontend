@@ -10,7 +10,7 @@ import { Callout } from '@/ui/v2/Callout';
 import { Card } from '@/ui/v2/Card';
 import { Input } from '@/ui/v2/Input';
 
-const SELECT = 'v2-focus v2-state min-h-[44px] w-full min-w-0 rounded-t-sm border border-line-strong bg-surface-sunken px-3 text-[16px] text-ink';
+const SELECT = 'v2-focus v2-state disabled:cursor-not-allowed disabled:opacity-60 min-h-[44px] w-full min-w-0 rounded-t-sm border border-line-strong bg-surface-sunken px-3 text-[16px] text-ink';
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
@@ -70,7 +70,12 @@ export default function ProfileForm() {
   const thisYear = new Date().getFullYear();
   const years = useMemo(() => Array.from({ length: 80 }, (_, i) => thisYear - i), [thisYear]);
 
-  const fail = (e: unknown) => setError(e instanceof ApiError && e.status === 429 ? t('profile.wait') : (e as Error).message || t('profile.failed'));
+  const fail = (e: unknown) => {
+    const status = e instanceof ApiError ? e.status : 0;
+    // with the date fields locked, the only save the server refuses is a country with a lower consent age
+    if (status === 403 && profile?.birthLocked) setError(t('profile.countryLocked'));
+    else setError(status === 429 ? t('profile.wait') : (e as Error).message || t('profile.failed'));
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,19 +140,19 @@ export default function ProfileForm() {
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field id="profile-month" label={t('profile.month')}>
-              <select id="profile-month" className={SELECT} value={month} onChange={(e) => setMonth(e.target.value)}>
+              <select id="profile-month" className={SELECT} disabled={profile.birthLocked} value={month} onChange={(e) => setMonth(e.target.value)}>
                 <option value="">{t('profile.choose')}</option>
                 {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
               </select>
             </Field>
             <Field id="profile-year" label={t('profile.year')}>
-              <select id="profile-year" className={SELECT} value={year} onChange={(e) => setYear(e.target.value)}>
+              <select id="profile-year" className={SELECT} disabled={profile.birthLocked} value={year} onChange={(e) => setYear(e.target.value)}>
                 <option value="">{t('profile.choose')}</option>
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
             </Field>
           </div>
-          <p className="m-0 text-step--1 text-ink-soft">{t('profile.keep')}</p>
+          <p className="m-0 text-step--1 text-ink-soft">{t('profile.keep')} {t(profile.birthLocked ? 'profile.locked' : 'profile.once')}</p>
           <Button type="submit" size="lg" loading={busy} loadingLabel={t('profile.saving')}>{t('profile.save')}</Button>
         </form>
       </Card>
