@@ -39,6 +39,16 @@ export default function ReviewV2({ jobId, onSubmitted }: Props) {
   return <Form jobId={jobId} review={data} onSubmitted={onSubmitted} />;
 }
 
+function deadlineLine({ ifNotConfirmed, aiCredits }: JobReview): string {
+  const lost = {
+    PAPER_CREDIT: 'your paper credit stays used',
+    AI_CREDITS: `you pay ${aiCredits} AI credits for reading them, and the rest of what was held comes back`,
+    BUNDLE_ATTEMPT: 'this marking attempt stays used',
+    NOTHING: 'you will need to start marking again',
+  }[ifNotConfirmed ?? 'NOTHING'];
+  return `We have read your answers. Check them and send them to get your marks. If you do not, ${lost}.`;
+}
+
 function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview; onSubmitted: () => void }) {
   // order is fixed on load (doubts first) so cards do not jump around while the student resolves them
   const ordered = useMemo(() => sortDoubtsFirst(review.items), [review.items]);
@@ -93,6 +103,12 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
         <h1 className="font-serif text-step-4 font-bold text-ink">Check what we read</h1>
         <p className="mt-1 max-w-prose text-step-0 text-ink-soft">{REVIEW_STEP_COPY}</p>
       </div>
+
+      {review.deadline ? (
+        <Callout tone="info" title={`Confirm by ${new Date(review.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`}>
+          <span data-testid="review-deadline">{deadlineLine(review)}</span>
+        </Callout>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
         <p role="status" aria-live="polite" className="font-serif text-step-2 font-semibold text-ink" data-testid="doubts-left">{doubtsLeftLabel(left)}</p>

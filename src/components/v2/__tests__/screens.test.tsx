@@ -44,6 +44,21 @@ describe('ReviewV2', () => {
     expect(screen.getByTestId('doubts-left').textContent).toBe('1 doubt left');
   });
 
+  it('says by when to confirm, and what is lost if not', async () => {
+    fn(jobService.getReview).mockResolvedValue({ ...review, deadline: '2026-12-23T12:00:00Z', ifNotConfirmed: 'PAPER_CREDIT', aiCredits: 0 });
+    render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
+    expect((await screen.findByTestId('review-deadline')).textContent).toBe(
+      'We have read your answers. Check them and send them to get your marks. If you do not, your paper credit stays used.',
+    );
+    expect(screen.getByText('Confirm by 23 December')).toBeTruthy();
+  });
+
+  it('names the AI credits the reading cost', async () => {
+    fn(jobService.getReview).mockResolvedValue({ ...review, deadline: '2026-12-23T12:00:00Z', ifNotConfirmed: 'AI_CREDITS', aiCredits: 2.4 });
+    render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
+    expect((await screen.findByTestId('review-deadline')).textContent).toContain('you pay 2.4 AI credits for reading them');
+  });
+
   it('shows a typed answer once, ready to edit, without an empty picture box', async () => {
     fn(jobService.getReview).mockResolvedValue(review);
     render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);

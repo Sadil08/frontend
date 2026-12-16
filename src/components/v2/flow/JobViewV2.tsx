@@ -75,7 +75,7 @@ function Body({ jobId }: { jobId: string }) {
       ) : job.state === 'DONE' ? (
         <ResultV2 jobId={jobId} />
       ) : job.state === 'FAILED' ? (
-        <FailedJob paperId={job.paperId} />
+        <FailedJob paperId={job.paperId} errorCode={job.errorCode} />
       ) : (
         <ProgressV2 job={job} />
       )}

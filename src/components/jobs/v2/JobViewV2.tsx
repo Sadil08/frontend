@@ -10,13 +10,16 @@ import ProgressView from '../ProgressView';
 import ReviewView from '../ReviewView';
 import ResultV2 from './ResultV2';
 
-/** A failed marking job: calm wording, never the raw error, and the credit is back. */
-export function FailedJob({ paperId }: { paperId?: string }) {
+/** A marking with no result: calm wording, never the raw error. The credit is back unless the student left it (FLOW-5). */
+export function FailedJob({ paperId, errorCode }: { paperId?: string; errorCode?: string | null }) {
+  const expired = errorCode === 'REVIEW_EXPIRED';
   return (
     <div className="flex flex-col gap-4" data-testid="job-failed">
       <h1 className="font-serif text-step-3 font-bold">Your result</h1>
       <Callout tone="pen" title="Marking did not finish">
-        Something went wrong on our side while marking this paper, and nothing was scored. Your credit has been returned, so you can try again.
+        {expired
+          ? 'Your answers were not confirmed in time, so nothing was scored. If we had already read them, that part stays paid for. You can start marking again.'
+          : 'Something went wrong on our side while marking this paper, and nothing was scored. Your credit has been returned, so you can try again.'}
       </Callout>
       <div className="flex flex-wrap gap-3">
         {paperId ? <ButtonLink href={`/my-papers/${paperId}?step=mark`}>Try marking again</ButtonLink> : null}
@@ -69,7 +72,7 @@ export default function JobViewV2({ jobId }: { jobId: string }) {
       </p>
     );
   } else if (job.state === 'FAILED') {
-    body = <FailedJob paperId={job.paperId} />;
+    body = <FailedJob paperId={job.paperId} errorCode={job.errorCode} />;
   } else if (job.state === 'DONE') {
     body = <ResultV2 jobId={jobId} />;
   } else if (job.state === 'AWAITING_REVIEW') {
