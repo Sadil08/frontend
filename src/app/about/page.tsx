@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DEFAULT_BRAND } from '@/config/brandDefaults';
+import { companyLine, DEFAULT_BRAND } from '@/config/brandDefaults';
 import { LIMITS_COPY, PRIVACY_PROMISE, REVIEW_STEP_COPY } from '@/content/marketing';
 import { breadcrumbLd, pageMetadata } from '@/content/seo';
 import JsonLd from '@/components/v2/JsonLd';
@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata(brand, {
   description: `What ${brand.name} is, how it marks a maths past paper against a scheme, and what it cannot do.`,
 });
 
-/** About: only what is true and checkable today. No founding story, team, user counts or results are claimed. */
+/** About: only what is true and checkable today. No founding story, user counts or results are claimed. */
 export default function AboutPage() {
   return (
     <ProsePage
@@ -37,6 +37,13 @@ export default function AboutPage() {
         },
         { heading: 'What it cannot do', body: [LIMITS_COPY, 'We have not published accuracy figures yet, and we will not claim any until we have measured them.'] },
         { heading: 'Your data', body: [PRIVACY_PROMISE] },
+        {
+          heading: 'Who builds it',
+          body: [
+            `${brand.name} is built by Sadil Ephraims, founder, an undergraduate computer science and engineering student at the University of Moratuwa, Sri Lanka.`,
+            `It is run by ${companyLine}.`,
+          ],
+        },
         {
           heading: 'Not affiliated with exam boards',
           body: [`Cambridge and Pearson Edexcel are not involved with ${brand.name} and do not endorse it.`],
