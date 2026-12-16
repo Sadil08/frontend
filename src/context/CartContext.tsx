@@ -1,5 +1,6 @@
 "use client";
 
+import { isSignedIn } from '@/utils/session';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { message } from 'antd';
 import apiClient from '@/utils/apiClient';
@@ -29,8 +30,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const fetchCart = async () => {
         try {
-            const token = localStorage.getItem('token')?.trim();
-            if (!token) {
+            if (!isSignedIn()) {
                 setLoading(false);
                 return;
             }
@@ -53,8 +53,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const addToCart = async (bundle: Bundle) => {
         try {
-            const token = localStorage.getItem('token')?.trim();
-            if (!token) {
+            if (!isSignedIn()) {
                 message.error("Please login to add to cart");
                 return;
             }
@@ -74,8 +73,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const removeFromCart = async (id: number) => {
         try {
-            const token = localStorage.getItem('token')?.trim();
-            if (!token) return;
+            if (!isSignedIn()) return;
 
             await apiClient.delete(`/api/carts/my-cart/items/${id}`);
 

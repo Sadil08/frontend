@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   description: DEFAULT_BRAND.tagline,
 };
 
+/** Every page is made per request: each gets its own script nonce (see middleware). */
+export const dynamic = 'force-dynamic';
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>

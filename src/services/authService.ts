@@ -1,9 +1,17 @@
 import apiClient from '@/utils/apiClient';
+import { API_URL } from '@/utils/apiUrl';
+import { CLIENT_HEADERS } from '@/utils/session';
 import { JwtResponse, UserResponse, MeResponse } from '@/types';
 
 export const login = async (email: string, password: string): Promise<JwtResponse> => {
   const response = await apiClient.post<JwtResponse>('/api/auth/login', { email, password });
   return response.data;
+};
+
+/** AUTH-1: asks the server to drop the session cookie. Kept alive so that leaving the page does not cancel it. */
+export const logout = async (): Promise<void> => {
+  await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', keepalive: true, credentials: 'include', headers: CLIENT_HEADERS })
+    .catch(() => undefined);
 };
 
 /** ADM-1: the second step of an admin's sign-in, with a code from the authenticator app or a backup code. */

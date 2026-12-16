@@ -3,6 +3,7 @@ import axios from 'axios';
 import { message } from 'antd';
 import { API_URL } from '@/utils/apiUrl';
 import { isSessionHeld } from '@/utils/sessionHold';
+import { CLIENT_HEADERS, markSignedOut } from '@/utils/session';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -13,6 +14,8 @@ declare module 'axios' {
 
 const apiClient = axios.create({
   baseURL: API_URL,
+  withCredentials: true, // AUTH-1: the session is a cookie
+  headers: CLIENT_HEADERS,
 });
 
 const isBrowser = () => typeof window !== 'undefined';
@@ -39,20 +42,6 @@ function friendlyMessage(status?: number): string {
   }
 }
 
-// Attach the bearer token (SSR-safe: localStorage only exists in the browser).
-apiClient.interceptors.request.use(
-  (config) => {
-    if (isBrowser()) {
-      const token = localStorage.getItem('token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
 // FE-A3.6: retry transient failures on idempotent GETs only, with backoff + jitter.
 const RETRYABLE = new Set([429, 502, 503, 504]);
 const MAX_RETRIES = 2;
@@ -75,10 +64,10 @@ apiClient.interceptors.response.use(
     }
 
     if (status === 401) {
-      // Expired/invalid token → drop it and bounce to login (but don't loop on the /me probe),
+      // The session has ended → forget it and bounce to login (but don't loop on the /me probe),
       // unless a screen holds unsaved work: it keeps the page and asks the student to sign in again.
       if (isBrowser() && !isSessionHeld()) {
-        localStorage.removeItem('token');
+        markSignedOut();
         const onAuthProbe = url?.includes('/api/auth/me');
         const onLogin = window.location.pathname.startsWith('/login');
         if (!onAuthProbe && !onLogin) {

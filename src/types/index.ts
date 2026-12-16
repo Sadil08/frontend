@@ -38,7 +38,7 @@ export interface MeResponse {
 
 /** JWT authentication response */
 export interface JwtResponse {
-  /** the session; absent while an admin still has the second step to do */
+  /** only for callers that are not a browser: the web app's session arrives as a cookie (AUTH-1) */
   token?: string;
   mfaRequired?: boolean;
   challenge?: string;

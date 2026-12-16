@@ -65,8 +65,8 @@ const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({ variant = 'lega
           callback: async (resp) => {
             if (!resp.credential) return;
             try {
-              const { token } = await googleLogin(resp.credential);
-              const user = await setAuth(token!); // Google sign-in never gives an admin
+              await googleLogin(resp.credential);
+              const user = await setAuth();
               if (!onErrorRef.current) message.success('Welcome!');
               router.push(redirectFor(user?.role));
             } catch {

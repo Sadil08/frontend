@@ -1,3 +1,4 @@
+import { CLIENT_HEADERS } from '@/utils/session';
 import apiClient from '@/utils/apiClient';
 import { Page } from '@/types';
 import {
@@ -404,13 +405,10 @@ export const adminService = {
         if (data.paperType) formData.append('paperType', data.paperType);
         if (data.defaultMarks) formData.append('defaultMarks', data.defaultMarks.toString());
 
-        const token = localStorage.getItem('token');
-
         const response = await fetch(`${API_URL}/api/questions/import-from-pdf`, {
             method: 'POST',
-            headers: {
-                ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-            },
+            credentials: 'include',
+            headers: CLIENT_HEADERS,
             body: formData,
         });
 

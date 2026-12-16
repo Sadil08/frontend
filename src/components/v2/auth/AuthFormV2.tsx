@@ -54,8 +54,8 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
 
   const set = (k: keyof Fields) => (e: { target: { value: string } }) => setV((p) => ({ ...p, [k]: e.target.value }));
 
-  async function finish(token: string) {
-    const user = await setAuth(token);
+  async function finish() {
+    const user = await setAuth();
     router.push(homeFor(user?.role));
   }
 
@@ -81,7 +81,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
         setBusy(false);
         return;
       }
-      await finish(jwt.token!);
+      await finish();
     } catch (err) {
       setFormError(authErrorMessage(err));
       setBusy(false);

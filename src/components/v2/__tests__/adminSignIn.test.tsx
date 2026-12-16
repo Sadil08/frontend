@@ -35,7 +35,7 @@ describe('an admin signing in', () => {
       challenge: 'c1',
       setup: { secret: 'ABCDEFGHIJKLMNOP', uri: 'otpauth://totp/Edify:boss?secret=ABCDEFGHIJKLMNOP' },
     });
-    const verify = vi.spyOn(auth, 'verifyMfa').mockResolvedValue({ token: 't1', recoveryCodes: ['AAAAA-BBBBB', 'CCCCC-DDDDD'] });
+    const verify = vi.spyOn(auth, 'verifyMfa').mockResolvedValue({ recoveryCodes: ['AAAAA-BBBBB', 'CCCCC-DDDDD'] });
     signIn();
 
     await screen.findByText('ABCD EFGH IJKL MNOP');
@@ -47,13 +47,13 @@ describe('an admin signing in', () => {
     expect(verify).toHaveBeenCalledWith('c1', '123456');
     expect(setAuth).not.toHaveBeenCalled();
     click('I have saved these codes');
-    await waitFor(() => expect(setAuth).toHaveBeenCalledWith('t1'));
+    await waitFor(() => expect(setAuth).toHaveBeenCalled());
     await waitFor(() => expect(push).toHaveBeenCalled());
   });
 
   it('asks only for a code afterwards, and says when it is wrong', async () => {
     vi.spyOn(auth, 'login').mockResolvedValue({ mfaRequired: true, challenge: 'c2' });
-    vi.spyOn(auth, 'verifyMfa').mockRejectedValueOnce(wrong(400, 'That code is not right.')).mockResolvedValue({ token: 't2' });
+    vi.spyOn(auth, 'verifyMfa').mockRejectedValueOnce(wrong(400, 'That code is not right.')).mockResolvedValue({});
     signIn();
 
     await screen.findByLabelText(/code from the app/i);
@@ -63,7 +63,7 @@ describe('an admin signing in', () => {
     await screen.findByText(/that code is not right/i);
     type(/code from the app/i, '111111');
     click('Confirm');
-    await waitFor(() => expect(setAuth).toHaveBeenCalledWith('t2'));
+    await waitFor(() => expect(setAuth).toHaveBeenCalled());
   });
 
   it('goes back to the password when the sign-in has expired', async () => {

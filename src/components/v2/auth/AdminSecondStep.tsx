@@ -11,7 +11,7 @@ interface Props {
   challenge: string;
   /** present when there is no authenticator yet */
   setup?: JwtResponse['setup'];
-  onSignedIn: (token: string) => Promise<void>;
+  onSignedIn: () => Promise<void>;
   onStartAgain: (reason?: string) => void;
 }
 
@@ -34,7 +34,7 @@ export default function AdminSecondStep({ challenge, setup, onSignedIn, onStartA
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [codes, setCodes] = useState<{ list: string[]; token: string } | null>(null);
+  const [codes, setCodes] = useState<string[] | null>(null);
 
   async function confirm(e: FormEvent) {
     e.preventDefault();
@@ -48,11 +48,11 @@ export default function AdminSecondStep({ challenge, setup, onSignedIn, onStartA
     try {
       const done = await verifyMfa(challenge, given);
       if (done.recoveryCodes?.length) {
-        setCodes({ list: done.recoveryCodes, token: done.token! });
+        setCodes(done.recoveryCodes);
         setBusy(false);
         return;
       }
-      await onSignedIn(done.token!);
+      await onSignedIn();
     } catch (err) {
       const res = (err as { response?: { status?: number; data?: { error?: string } } }).response;
       if (res?.data?.error?.includes('expired')) {
@@ -78,12 +78,12 @@ export default function AdminSecondStep({ challenge, setup, onSignedIn, onStartA
           Each one signs you in once if you lose your phone. Keep them somewhere safe: they are not shown again.
         </p>
         <ul className="grid grid-cols-2 gap-2 rounded-t-md border border-line bg-surface-sunken p-3 font-mono text-step-0 text-ink">
-          {codes.list.map((c) => (
+          {codes.map((c) => (
             <li key={c}>{c}</li>
           ))}
         </ul>
-        <CopyButton text={codes.list.join('\n')} label="Copy all codes" />
-        <Button size="lg" loading={busy} loadingLabel="Signing in" onClick={() => { setBusy(true); void onSignedIn(codes.token); }}>
+        <CopyButton text={codes.join('\n')} label="Copy all codes" />
+        <Button size="lg" loading={busy} loadingLabel="Signing in" onClick={() => { setBusy(true); void onSignedIn(); }}>
           I have saved these codes
         </Button>
       </div>

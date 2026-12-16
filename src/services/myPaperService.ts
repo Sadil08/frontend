@@ -1,3 +1,4 @@
+import { CLIENT_HEADERS } from '@/utils/session';
 import apiClient from '@/utils/apiClient';
 import {
   Answer,
@@ -49,11 +50,11 @@ export const myPaperService = {
     if (typeof fetch === 'undefined') return false;
     const json = JSON.stringify(body);
     if (json.length > KEEPALIVE_MAX_BYTES) return false;
-    const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
     void fetch(`${API_URL}/api/my-papers/${id}/answers/${questionId}`, {
       method: 'PUT',
       keepalive: true,
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...CLIENT_HEADERS },
       body: json,
     }).catch(() => undefined);
     return true;

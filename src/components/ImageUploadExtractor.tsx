@@ -1,3 +1,4 @@
+import { CLIENT_HEADERS } from '@/utils/session';
 import React, { useState } from 'react';
 import { Upload, Button, message, Spin, Badge, Alert, Progress, Space } from 'antd';
 import { UploadOutlined, DatabaseOutlined, SyncOutlined } from '@ant-design/icons';
@@ -158,12 +159,10 @@ export const ImageUploadExtractor: React.FC<ImageUploadExtractorProps> = ({
                 }
             });
 
-            const token = localStorage.getItem('token');
             const response = await fetch(`${API_URL}${endpoint}`, {
                 method: 'POST',
-                headers: {
-                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-                },
+                credentials: 'include',
+                headers: CLIENT_HEADERS,
                 body: formData,
             });
 

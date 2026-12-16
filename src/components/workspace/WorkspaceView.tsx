@@ -1,5 +1,6 @@
 'use client';
 
+import { SESSION_KEY } from '@/utils/session';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { myPaperService } from '@/services/myPaperService';
@@ -277,11 +278,11 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
     return () => document.removeEventListener('visibilitychange', onHide);
   }, [activeId, commitPng]);
 
-  // The session ended while working: keep everything, retry as soon as a token shows up from another tab.
+  // The session ended while working: keep everything, retry as soon as another tab signs in.
   useEffect(() => {
     if (!autosave.sessionExpired) return;
     const onStorage = (e: StorageEvent) => {
-      if (e.key === 'token' && e.newValue) void autosave.retry();
+      if (e.key === SESSION_KEY && e.newValue) void autosave.retry();
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
