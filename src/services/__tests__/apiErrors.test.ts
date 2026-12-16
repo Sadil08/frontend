@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConflictError, JobNotWaitingError, PaperLockedError, SessionExpiredError, mapApiError } from '../apiErrors';
+import { ConflictError, JobNotWaitingError, PaperLockedError, RateLimitedError, SessionExpiredError, mapApiError } from '../apiErrors';
 
 const http = (status: number, error?: string) => ({ response: { status, data: error ? { error, code: status } : {} } });
 
@@ -24,5 +24,17 @@ describe('M7 409 variants', () => {
   });
   it('401 is a session error callers can recognise', () => {
     expect(mapApiError(http(401))).toBeInstanceOf(SessionExpiredError);
+  });
+});
+
+describe('429', () => {
+  it('a daily limit says so, in the words of the server, and can still be caught as a rate limit', () => {
+    const e = mapApiError(http(429, "You have used today's free AI allowance. Try again tomorrow."));
+    expect(e).toBeInstanceOf(RateLimitedError);
+    expect(e.message).toBe("You have used today's free AI allowance. Try again tomorrow.");
+  });
+  it('a short rate limit keeps the plain wait message', () => {
+    expect(mapApiError(http(429, 'Too many requests, slow down')).message).toBe('Too many requests. Please wait a moment and try again.');
+    expect(mapApiError(http(429)).message).toBe('Too many requests. Please wait a moment and try again.');
   });
 });

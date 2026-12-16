@@ -47,9 +47,14 @@ export class ValidationError extends ApiError {
   }
 }
 export class RateLimitedError extends ApiError {
-  constructor() {
-    super('Too many requests. Please wait a moment and try again.', 429);
+  constructor(message = 'Too many requests. Please wait a moment and try again.') {
+    super(message, 429);
   }
+}
+
+/** A daily limit is worth repeating to the student ("try again tomorrow"); "wait a moment" would be wrong for it. */
+export function dailyLimitReason(reason: unknown): string | undefined {
+  return typeof reason === 'string' && /tomorrow/i.test(reason) ? reason : undefined;
 }
 
 /**
@@ -82,7 +87,7 @@ export function mapApiError(error: unknown): ApiError {
     case 409:
       return classifyConflict(typeof res?.data?.error === 'string' ? res.data.error : undefined);
     case 429:
-      return new RateLimitedError();
+      return new RateLimitedError(dailyLimitReason(res?.data?.error));
     default:
       return new ApiError('Something went wrong. Please try again.', status);
   }
