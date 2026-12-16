@@ -56,6 +56,10 @@ describe('ask about this note', () => {
     expect((screen.getByLabelText('Your question') as HTMLTextAreaElement).value).toBe('');
   });
 
+  it('keeps the conversation inside its own scrolling box', () => {
+    const view = render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
+    expect(view.container.querySelector('ol')!.className).toMatch(/max-h-\S+.*overflow-y-auto/);
+  });
   it('sends only the ticked parts, and keeps the question when it fails', async () => {
     ask.mockRejectedValue(new Error('The answer could not be made, so nothing was charged. Try again.'));
     render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);

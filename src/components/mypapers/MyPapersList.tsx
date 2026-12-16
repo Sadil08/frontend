@@ -68,6 +68,9 @@ export default function MyPapersList() {
             {confirming === p.id ? (
               <div role="alertdialog" aria-label={`Delete ${p.title}?`} className={`${ui.alertWarn} mt-t-sm`}>
                 <p>Delete &ldquo;{p.title}&rdquo; and its files? This cannot be undone.</p>
+                <p className="mt-t-2xs">
+                  Mistakes you saved in your notebook from this paper, and its questions inside your notes, will be removed too.
+                </p>
                 {(inMarking || p.status === 'MARKED') && (
                   <p className="mt-t-2xs">
                     {inMarking ? 'This paper is being marked, and deleting it throws that marking away.' : 'Its marked result will be deleted too.'}
