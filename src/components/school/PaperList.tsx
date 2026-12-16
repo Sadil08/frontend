@@ -1,103 +1,95 @@
-"use client";
+'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Card, Typography, Table, Button, Tag, Modal, Form, Input, Select, message } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Button, Chip, Input, Sheet } from '@/ui/v2';
+import { ActionError, DataTable, Empty, ErrorBox, Loading, PageHeader, Panel, SelectField, TextAreaField, useAction, useLoad, type Column } from '@/ui/admin/kit';
 import { schoolPaperService } from '@/services/schoolPaperService';
-import { SchoolPaperDto, PaperType } from '@/types/school';
+import type { PaperType, SchoolPaperDto } from '@/types/school';
 
-const { Title } = Typography;
-
-const statusColor: Record<string, string> = { DRAFT: 'default', APPROVED: 'blue', ASSIGNED: 'green' };
+export const PAPER_TONE = { DRAFT: 'neutral', APPROVED: 'accent', ASSIGNED: 'positive' } as const;
+const BLANK = { name: '', description: '', type: 'ESSAY' as PaperType };
 
 /** Shared paper list + create, used by the SCHOOL_ADMIN and TEACHER consoles. */
 export default function PaperList({ basePath }: { basePath: string }) {
   const router = useRouter();
-  const [papers, setPapers] = useState<SchoolPaperDto[]>([]);
-  const [loading, setLoading] = useState(false);
+  const list = useLoad(() => schoolPaperService.list(), 'papers');
   const [open, setOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [form] = Form.useForm<{ name: string; description?: string; type: PaperType }>();
+  const [form, setForm] = useState(BLANK);
+  const [nameError, setNameError] = useState<string>();
+  const action = useAction();
 
-  const fetchPapers = useCallback(async () => {
-    setLoading(true);
-    try {
-      setPapers(await schoolPaperService.list());
-    } catch {
-      /* toast handled by apiClient */
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchPapers();
-  }, [fetchPapers]);
-
-  const handleCreate = async () => {
-    try {
-      const v = await form.validateFields();
-      setSubmitting(true);
-      const created = await schoolPaperService.create({ name: v.name, description: v.description, type: v.type });
-      message.success('Paper created — now add your questions');
-      setOpen(false);
-      form.resetFields();
-      // Drop the teacher straight onto the paper so it's obvious where questions are added.
-      router.push(`${basePath}/${created.id}`);
-    } catch (e: any) {
-      if (e?.errorFields) return;
-    } finally {
-      setSubmitting(false);
-    }
+  const create = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim()) return setNameError('Give the paper a name');
+    setNameError(undefined);
+    let created: SchoolPaperDto | undefined;
+    const ok = await action.run(
+      async () => (created = await schoolPaperService.create({ name: form.name.trim(), description: form.description.trim() || undefined, type: form.type })),
+      'Paper created. Now add your questions',
+    );
+    // Drop the teacher straight onto the paper so it is obvious where questions are added.
+    if (ok && created) router.push(`${basePath}/${created.id}`);
   };
 
-  const columns = [
+  const columns: Column<SchoolPaperDto>[] = [
     {
-      title: 'Name', dataIndex: 'name', key: 'name',
-      render: (name: string) => <span className="text-accent font-medium">{name}</span>,
+      key: 'name',
+      header: 'Name',
+      primary: true,
+      cell: (p) => (
+        <Link href={`${basePath}/${p.id}`} className="v2-focus font-semibold">
+          {p.name}
+        </Link>
+      ),
     },
-    { title: 'Type', dataIndex: 'type', key: 'type', width: 100 },
-    {
-      title: 'Status', dataIndex: 'status', key: 'status', width: 130,
-      render: (s: string) => <Tag color={statusColor[s]}>{s}</Tag>,
-    },
-    {
-      title: 'Results', dataIndex: 'resultsReleased', key: 'rr', width: 110,
-      render: (r: boolean) => (r ? <Tag color="green">Released</Tag> : <Tag>Hidden</Tag>),
-    },
+    { key: 'type', header: 'Type', cell: (p) => p.type },
+    { key: 'status', header: 'Status', cell: (p) => <Chip tone={PAPER_TONE[p.status]}>{p.status}</Chip> },
+    { key: 'results', header: 'Results', cell: (p) => <Chip tone={p.resultsReleased ? 'positive' : 'neutral'}>{p.resultsReleased ? 'Released' : 'Hidden'}</Chip> },
   ];
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-4">
-        <Title level={1} className="!mb-0 !text-2xl">Papers</Title>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New paper</Button>
-      </div>
-      <Card>
-        <Table rowKey="id" loading={loading} columns={columns} dataSource={papers} pagination={{ pageSize: 20 }}
-          rowClassName={() => 'cursor-pointer'}
-          onRow={(r) => ({ onClick: () => router.push(`${basePath}/${r.id}`) })} />
-      </Card>
-
-      <Modal title="New paper" open={open} onOk={handleCreate} confirmLoading={submitting}
-        onCancel={() => setOpen(false)} okText="Create" destroyOnClose>
-        <Form form={form} layout="vertical" initialValues={{ type: 'ESSAY' }}>
-          <Form.Item name="name" label="Paper name" rules={[{ required: true, message: 'Required' }]}>
-            <Input placeholder="End-of-term Physics test" />
-          </Form.Item>
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={2} />
-          </Form.Item>
-          <Form.Item name="type" label="Type" rules={[{ required: true }]}>
-            <Select options={[
+    <>
+      <PageHeader eyebrow="Teaching" title="Papers" area="">
+        <Button
+          onClick={() => {
+            action.reset();
+            setNameError(undefined);
+            setOpen(true);
+          }}
+        >
+          New paper
+        </Button>
+      </PageHeader>
+      <Panel title="All papers">
+        {list.error && !list.data ? <ErrorBox error={list.error} what="papers" onRetry={list.reload} /> : null}
+        {list.loading && !list.data ? <Loading what="papers" /> : null}
+        {list.data && list.data.length === 0 ? <Empty title="No papers yet">Create your first paper.</Empty> : null}
+        {list.data && list.data.length > 0 ? <DataTable caption="Papers" columns={columns} rows={list.data} rowKey={(p) => p.id} /> : null}
+      </Panel>
+      <Sheet open={open} onClose={() => setOpen(false)} title="New paper">
+        <form onSubmit={create} noValidate className="flex flex-col gap-3" aria-label="New paper">
+          <Input label="Paper name" placeholder="End-of-term Physics test" autoComplete="off" value={form.name} error={nameError} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+          <TextAreaField label="Description" rows={2} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+          <SelectField
+            label="Type"
+            value={form.type}
+            onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as PaperType }))}
+            options={[
               { value: 'ESSAY', label: 'Essay / written' },
               { value: 'MCQ', label: 'MCQ' },
               { value: 'MIXED', label: 'Mixed' },
-            ]} />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </div>
+            ]}
+          />
+          <ActionError>{action.error}</ActionError>
+          <div className="adm-actions">
+            <Button type="submit" loading={action.busy} loadingLabel="Creating">
+              Create
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+    </>
   );
 }

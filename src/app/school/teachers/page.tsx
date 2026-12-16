@@ -1,97 +1,100 @@
-"use client";
+'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Card, Typography, Table, Button, Modal, Form, Input, message, Tag, Space } from 'antd';
-import { MailOutlined, CopyOutlined } from '@ant-design/icons';
+import { useState, type FormEvent } from 'react';
+import { Button, Chip, Input, Sheet, useToast } from '@/ui/v2';
+import { ActionError, DataTable, Empty, ErrorBox, Loading, PageHeader, Panel, useAction, useLoad, type Column } from '@/ui/admin/kit';
 import { schoolInviteService } from '@/services/schoolService';
-import { SchoolInviteDto } from '@/types/school';
+import type { SchoolInviteDto } from '@/types/school';
 
-const { Title, Paragraph } = Typography;
+const linkOf = (token: string) => `${window.location.origin}/invite/accept?token=${token}`;
 
 export default function SchoolTeachersPage() {
-  const [invites, setInvites] = useState<SchoolInviteDto[]>([]);
-  const [loading, setLoading] = useState(false);
+  const list = useLoad(() => schoolInviteService.list(), 'invites');
   const [open, setOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [form] = Form.useForm<{ email: string }>();
+  const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState<string>();
+  const [created, setCreated] = useState<SchoolInviteDto | null>(null);
+  const action = useAction();
+  const toast = useToast();
 
-  const fetchInvites = useCallback(async () => {
-    setLoading(true);
-    try {
-      setInvites(await schoolInviteService.list());
-    } catch {
-      /* toast handled by apiClient */
-    } finally {
-      setLoading(false);
+  const copy = (token: string) => {
+    void navigator.clipboard?.writeText(linkOf(token));
+    toast.push({ tone: 'positive', title: 'Invite link copied' });
+  };
+  const invite = async (e: FormEvent) => {
+    e.preventDefault();
+    const value = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setEmailError('Enter a valid email address');
+      return;
     }
-  }, []);
-
-  useEffect(() => {
-    fetchInvites();
-  }, [fetchInvites]);
-
-  const handleInvite = async () => {
-    try {
-      const v = await form.validateFields();
-      setSubmitting(true);
-      const invite = await schoolInviteService.create(v.email);
-      message.success('Teacher invited');
-      // Surface the acceptance link so the admin can deliver it (also emailed by the backend).
-      Modal.info({
-        title: 'Invite created',
-        content: `Share this acceptance link with ${invite.email}: ${window.location.origin}/invite/accept?token=${invite.token}`,
-      });
+    setEmailError(undefined);
+    let made: SchoolInviteDto | undefined;
+    if (await action.run(async () => (made = await schoolInviteService.create(value)), 'Teacher invited')) {
       setOpen(false);
-      form.resetFields();
-      fetchInvites();
-    } catch (e: any) {
-      if (e?.errorFields) return;
-    } finally {
-      setSubmitting(false);
+      setEmail('');
+      setCreated(made ?? null);
+      list.reload();
     }
   };
 
-  const columns = [
-    { title: 'Email', dataIndex: 'email', key: 'email' },
-    { title: 'Role', dataIndex: 'role', key: 'role', width: 110 },
+  const columns: Column<SchoolInviteDto>[] = [
+    { key: 'email', header: 'Email', primary: true, cell: (r) => <span className="font-semibold">{r.email}</span> },
+    { key: 'role', header: 'Role', cell: (r) => r.role },
+    { key: 'status', header: 'Status', cell: (r) => <Chip tone={r.status === 'ACCEPTED' ? 'positive' : r.status === 'EXPIRED' ? 'pen' : 'neutral'}>{r.status}</Chip> },
+    { key: 'expires', header: 'Expires', cell: (r) => new Date(r.expiresAt).toLocaleDateString() },
     {
-      title: 'Status', dataIndex: 'status', key: 'status', width: 130,
-      render: (s: string) => <Tag color={s === 'ACCEPTED' ? 'green' : s === 'EXPIRED' ? 'red' : 'orange'}>{s}</Tag>,
-    },
-    { title: 'Expires', dataIndex: 'expiresAt', key: 'expiresAt' },
-    {
-      title: 'Link', key: 'link',
-      render: (_: unknown, r: SchoolInviteDto) => (
-        <Button size="small" icon={<CopyOutlined />} onClick={() => {
-          navigator.clipboard?.writeText(`${window.location.origin}/invite/accept?token=${r.token}`);
-          message.success('Invite link copied');
-        }}>Copy link</Button>
+      key: 'link',
+      header: 'Link',
+      cell: (r) => (
+        <Button variant="secondary" aria-label={`Copy invite link for ${r.email}`} onClick={() => copy(r.token)}>
+          Copy link
+        </Button>
       ),
     },
   ];
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-4">
-        <Title level={1} className="!mb-0 !text-2xl">Teachers</Title>
-        <Button type="primary" icon={<MailOutlined />} onClick={() => setOpen(true)}>Invite teacher</Button>
-      </div>
-      <Paragraph type="secondary">
-        Invite teachers by email. They receive a link to set their password and join your school.
-      </Paragraph>
-      <Card>
-        <Table rowKey="id" loading={loading} columns={columns} dataSource={invites} pagination={{ pageSize: 20 }} />
-      </Card>
-
-      <Modal title="Invite teacher" open={open} onOk={handleInvite} confirmLoading={submitting}
-        onCancel={() => setOpen(false)} okText="Send invite" destroyOnClose>
-        <Form form={form} layout="vertical">
-          <Form.Item name="email" label="Teacher email"
-            rules={[{ required: true, type: 'email', message: 'Valid email required' }]}>
-            <Input placeholder="teacher@school.edu" />
-          </Form.Item>
-        </Form>
-      </Modal>
-    </div>
+    <>
+      <PageHeader eyebrow="School" title="Teachers" area="">
+        <Button
+          onClick={() => {
+            action.reset();
+            setOpen(true);
+          }}
+        >
+          Invite teacher
+        </Button>
+      </PageHeader>
+      <p className="max-w-prose text-ink-soft">Invite teachers by email. They get a link to set a password and join your school.</p>
+      <Panel title="Invites">
+        {list.error && !list.data ? <ErrorBox error={list.error} what="invites" onRetry={list.reload} /> : null}
+        {list.loading && !list.data ? <Loading what="invites" /> : null}
+        {list.data && list.data.length === 0 ? <Empty title="No invites yet">Invite your first teacher.</Empty> : null}
+        {list.data && list.data.length > 0 ? <DataTable caption="Teacher invites" columns={columns} rows={list.data} rowKey={(r) => r.id} /> : null}
+      </Panel>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Invite teacher">
+        <form onSubmit={invite} noValidate className="flex flex-col gap-3" aria-label="Invite teacher">
+          <Input label="Teacher email" type="email" placeholder="teacher@school.edu" autoComplete="off" value={email} error={emailError} onChange={(e) => setEmail(e.target.value)} />
+          <ActionError>{action.error}</ActionError>
+          <div className="adm-actions">
+            <Button type="submit" loading={action.busy} loadingLabel="Sending">
+              Send invite
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+      <Sheet open={!!created} onClose={() => setCreated(null)} title="Invite created">
+        {created ? (
+          <div className="flex flex-col gap-3">
+            <p>Share this link with {created.email}. It was also sent by email.</p>
+            <p className="break-all rounded-t-sm bg-surface-sunken p-2 text-step--1">{linkOf(created.token)}</p>
+            <div className="adm-actions">
+              <Button onClick={() => copy(created.token)}>Copy link</Button>
+            </div>
+          </div>
+        ) : null}
+      </Sheet>
+    </>
   );
 }

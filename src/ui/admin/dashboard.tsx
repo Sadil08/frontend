@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Button, Card, ButtonLink } from '@/ui/v2';
+import { adminService } from '@/services/adminService';
 import { adminOpsService, type AiCost, type OpsJobSummary, type QueueHealth } from '@/services/adminOpsService';
 import { costPerJob, formatMicros, formatDuration } from './format';
 import { AlertStrip, CostPanel, QueuePanel } from './panels';
@@ -45,6 +46,27 @@ export function Kpis({ queue, cost }: { queue?: QueueHealth; cost?: AiCost }) {
   );
 }
 
+/** Everything since launch. */
+function Totals() {
+  const stats = useLoad(() => adminService.getSystemStats(), 'stats');
+  const s = stats.data;
+  return (
+    <Panel title="Totals">
+      {stats.error && !s ? <ErrorBox error={stats.error} what="totals" onRetry={stats.reload} /> : null}
+      {stats.loading && !s ? <Loading what="totals" /> : null}
+      {s ? (
+        <div className="adm-kpis" aria-label="Totals" role="group">
+          <Kpi label="Users" value={String(s.totalUsers)} href="/admin/users" />
+          <Kpi label="Papers" value={String(s.totalPapers)} href="/admin/papers" />
+          <Kpi label="Bundles" value={String(s.totalBundles)} href="/admin/bundles" />
+          <Kpi label="Attempts" value={String(s.totalAttempts)} />
+          <Kpi label="Revenue" value={`$${Number(s.totalRevenue ?? 0).toFixed(2)}`} />
+        </div>
+      ) : null}
+    </Panel>
+  );
+}
+
 export function DashboardScreen() {
   const queue = useLoad(() => adminOpsService.queueHealth(), 'queue');
   const cost = useLoad(() => adminOpsService.aiCost(), 'cost');
@@ -83,6 +105,7 @@ export function DashboardScreen() {
         {recent.data && rows.length === 0 ? <Empty title="No jobs yet" /> : null}
         {rows.length ? <DataTable caption="Recent jobs" columns={jobColumns((j) => setOpen(j.id), true)} rows={rows} rowKey={(j) => j.id} /> : null}
       </Panel>
+      <Totals />
       <JobDrawer jobId={open} onClose={() => setOpen(null)} onChanged={reloadAll} />
     </>
   );
