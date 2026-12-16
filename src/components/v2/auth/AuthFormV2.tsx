@@ -74,7 +74,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
       <RedirectIfSignedIn />
       <h1 className="font-serif text-step-3 font-bold text-ink">{isRegister ? 'Create your account' : 'Sign in'}</h1>
       <p className="mt-1 text-step-0 text-ink-soft">
-        {isRegister ? 'Your first paper is free. No card needed.' : 'Welcome back. Pick up where you left off.'}
+        {isRegister ? 'Sign in with Google and your first paper is free. No card needed.' : 'Welcome back. Pick up where you left off.'}
       </p>
 
       <div className="mt-4">

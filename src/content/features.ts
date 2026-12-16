@@ -48,7 +48,7 @@ export function featurePages(brand: Brand): FeaturePage[] {
       faq: [
         { q: 'Which papers can be marked?', a: 'Cambridge and Edexcel Maths past papers.' },
         { q: 'Can I answer in my own handwriting?', a: 'Yes. Use a stylus, or take a photo of the page. You check what was read before it is marked.' },
-        { q: 'Is the first paper free?', a: 'Yes, your first paper is free.' },
+        { q: 'Is the first paper free?', a: 'Yes, when you sign in with Google. Accounts made with an email and password do not get the free paper.' },
       ],
     },
     {

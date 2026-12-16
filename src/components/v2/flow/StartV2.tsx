@@ -70,7 +70,7 @@ function StartBody() {
               <h2 id="resume-h" className="font-serif text-step-2 font-semibold text-ink">{isNew ? 'Mark your first paper' : 'Mark a paper'}</h2>
               <p className="text-step-0 text-ink-soft">
                 Upload a past paper as photos or a PDF, answer it, check what we read, and see every mark explained against the scheme.
-                {balance && balance > 0 ? ' Your first paper is free.' : ''}
+                {balance && balance > 0 ? ' You have a free paper to use.' : ''}
               </p>
               <div>
                 <ButtonLink href="/my-papers/new" size="lg">Upload a paper</ButtonLink>

@@ -72,7 +72,7 @@ function Body() {
       {data && data.length === 0 ? (
         <Card className="flex flex-col items-start gap-2" data-testid="empty">
           <h2 className="font-serif text-step-2 font-semibold text-ink">No papers yet</h2>
-          <p className="text-step-0 text-ink-soft">Upload a past paper and get it marked. Your first paper is free.</p>
+          <p className="text-step-0 text-ink-soft">Upload a past paper and get it marked.</p>
           <ButtonLink href="/my-papers/new" size="lg">Upload a paper</ButtonLink>
         </Card>
       ) : null}

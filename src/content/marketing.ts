@@ -86,10 +86,10 @@ export const boardDisclaimer = (brand: Brand) => `Cambridge and Pearson Edexcel 
 /** Hero sets from positioning.md: A on the home page, C for students, D for parents. */
 export const HERO_A = {
   h1: 'Get your own maths paper marked, line by line.',
-  sub: 'Upload a Cambridge or Edexcel past paper, write your answers on screen or photograph them, and see every mark explained against the scheme. Your first paper is free.',
+  sub: 'Upload a Cambridge or Edexcel past paper, write your answers on screen or photograph them, and see every mark explained against the scheme. Your first paper is free when you sign in with Google.',
   cta: 'Mark my first paper free',
   secondary: 'See a marked example',
-  small: 'No card needed.',
+  small: 'Free with Google sign-in. No card needed.',
 };
 
 export interface AudiencePage {
@@ -110,7 +110,7 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
       return {
         slug,
         title: `Find the marks you lost and fix them for next time | ${brand.name}`,
-        description: 'See where each mark went on your own maths paper, tag the mistake, and build a notebook of what to practise. Your first paper is free.',
+        description: 'See where each mark went on your own maths paper, tag the mistake, and build a notebook of what to practise. Your first paper is free when you sign in with Google.',
         h1: 'Find the marks you lost. Fix them for next time.',
         sub: 'See where each mark went, tag the mistake, and build a notebook that shows what to practise before the real exam.',
         cta: 'Find my lost marks (free first paper)',
@@ -136,7 +136,7 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
           { heading: 'What your child does and sees', body: ['They upload a past paper, answer it, check what the AI read from their handwriting, and then see each mark explained against a scheme line.'] },
           { heading: 'How marking works, and what a human can check', body: [REVIEW_STEP_COPY, LIMITS_COPY] },
           { heading: 'Privacy and data, in plain English', body: [PRIVACY_PROMISE, 'Only the signed-in account sees the work. Staff access for support is limited and logged.'] },
-          { heading: 'Prices', body: ['The first paper is free. Plans are not live yet. We will show prices before you pay and never renew silently.'] },
+          { heading: 'Prices', body: ['Signing in with Google gives one free paper. Plans are not live yet. We will show prices before you pay and never renew silently.'] },
           { heading: 'Is it a replacement for a tutor?', body: ['No. It gives fast practice feedback between lessons. Your child’s teacher and the exam board decide real grades.'] },
         ],
         faq: landingFaq(brand).filter((f) => ['Is the first paper really free?', 'How long do you keep photos?', 'Is it affiliated with exam boards?', 'What does it cost after the first paper?'].includes(f.q)),
@@ -164,7 +164,7 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
 
 /** The two ways in, shown right under the hero. Only things the product does today. */
 export const WAYS_IN = [
-  { title: 'Get your own paper marked', body: 'Add a past paper as photos or a PDF, answer it, and see every mark explained. Your first paper is free.', href: '/register', cta: 'Upload my paper' },
+  { title: 'Get your own paper marked', body: 'Add a past paper as photos or a PDF, answer it, and see every mark explained. Your first paper is free when you sign in with Google.', href: '/register', cta: 'Upload my paper' },
   { title: 'Practise past paper bundles', body: 'Browse bundles of papers by exam type and subject, attempt them online and get them marked.', href: '/bundles', cta: 'Browse bundles' },
 ];
 

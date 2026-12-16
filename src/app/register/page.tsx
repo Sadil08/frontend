@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = pageMetadata(DEFAULT_BRAND, {
   path: '/register',
   title: `Create your account | ${DEFAULT_BRAND.name}`,
-  description: `Create a ${DEFAULT_BRAND.name} account. Your first maths paper is free, no card needed.`,
+  description: `Create a ${DEFAULT_BRAND.name} account. Sign in with Google and your first maths paper is free, no card needed.`,
   index: false,
 });
 

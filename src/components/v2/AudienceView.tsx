@@ -28,7 +28,7 @@ export default function AudienceView({ slug }: { slug: AudiencePage['slug'] }) {
           <ButtonLink href="/register" size="lg">{slug === 'parents' ? 'Try the free first paper' : p.cta}</ButtonLink>
           <ButtonLink href={p.secondary.href} variant="secondary" size="lg">{p.secondary.label}</ButtonLink>
         </div>
-        <p className="mt-2 text-step--1 text-ink-soft">No card needed.</p>
+        <p className="mt-2 text-step--1 text-ink-soft">Free with Google sign-in. No card needed.</p>
       </section>
       {p.sections.map((s) => (
         <section key={s.heading} className={`${WRAP} py-4 md:py-6`}>
