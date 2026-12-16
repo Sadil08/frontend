@@ -85,6 +85,13 @@ describe('handwriting changes', () => {
 });
 
 describe('question-centred layout', () => {
+  it('keeps a long part inside its own scrolling box, with the tools outside it', async () => {
+    await open();
+    const box = screen.getAllByTestId('note-part-body')[0];
+    expect(box.className).toMatch(/overflow-y-auto/);
+    expect(box.className).toMatch(/max-h-/);
+    expect(box.textContent).not.toMatch(/Move up/);
+  });
   it('lists each part with its marks, shows one at a time, and shows what marking found beside the question', async () => {
     const withQ: Note = { ...NOTE, blocks: [
       { id: 'a', type: 'TEXT', text: 'first' },

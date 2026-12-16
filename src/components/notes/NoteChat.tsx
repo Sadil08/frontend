@@ -59,6 +59,13 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
   /** the typed text each part had when "check as I write" was last up to date */
   const baseline = useRef<Record<string, string>>({});
   const busyRef = useRef(false);
+  const thread = useRef<HTMLOListElement>(null);
+  // The conversation scrolls in its own box; show the newest answer.
+  useEffect(() => {
+    const el = thread.current;
+    const last = el?.lastElementChild as HTMLElement | null;
+    if (el && last) el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top;
+  }, [messages.length]);
 
   const load = useCallback(() => {
     setLoadFailed(false);
@@ -189,7 +196,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
         </div>
       ) : null}
       {messages.length === 0 ? <p className="m-0 text-step-0 text-ink-soft">{t('chat.intro')}</p> : null}
-      <ol aria-live="polite" className="m-0 flex list-none flex-col gap-4 p-0">
+      <ol ref={thread} aria-live="polite" aria-label={t('chat.title')} tabIndex={messages.length ? 0 : undefined} className="v2-focus m-0 flex max-h-[50dvh] list-none flex-col gap-4 overflow-y-auto p-0">
         {messages.map((m) => (
           <li key={m.id} className="flex flex-col gap-2">
             <p className="m-0 break-words rounded-t-md bg-accent-soft p-2 text-step-0 font-semibold text-ink">{m.question}</p>

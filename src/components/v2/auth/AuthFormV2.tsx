@@ -14,6 +14,7 @@ import { Callout } from '@/ui/v2/Callout';
 import { Input } from '@/ui/v2/Input';
 import { homeFor } from '../home';
 import RedirectIfSignedIn from '../landing/RedirectIfSignedIn';
+import BirthFields, { underAge, type Birth } from '@/components/profile/BirthFields';
 
 /** Words for a failed sign-in. Fixed texts, never raw backend bodies. */
 export function authErrorMessage(err: unknown): string {
@@ -34,10 +35,14 @@ interface Fields {
   email: string;
   password: string;
 }
-type FieldErrors = Partial<Record<keyof Fields, string>>;
+type FieldErrors = Partial<Record<keyof Fields | 'age', string>>;
 
-export function validate(v: Fields, isRegister: boolean): FieldErrors {
+export function validate(v: Fields, isRegister: boolean, born?: Birth): FieldErrors {
   const e: FieldErrors = {};
+  if (isRegister && born) {
+    if (!born.country || !born.month || !born.year) e.age = 'Choose your country and the month and year you were born.';
+    else if (underAge(born) && !born.guardian) e.age = 'Ask your parent or guardian, then tick the box.';
+  }
   if (isRegister && !v.name.trim()) e.name = 'Please enter your name.';
   if (!v.email.trim()) e.email = 'Please enter your email address.';
   else if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = 'That does not look like an email address.';
@@ -51,6 +56,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
   const { login: setAuth } = useAuth();
   const router = useRouter();
   const [v, setV] = useState<Fields>({ name: '', email: '', password: '' });
+  const [born, setBorn] = useState<Birth>({ country: '', month: '', year: '', guardian: false });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,13 +78,20 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const fe = validate(v, isRegister);
+    const fe = validate(v, isRegister, born);
     setErrors(fe);
     setFormError(null);
     if (Object.keys(fe).length) return;
     setBusy(true);
     try {
-      if (isRegister) await register(v.email.trim(), v.password, v.name.trim());
+      if (isRegister) {
+        await register(v.email.trim(), v.password, v.name.trim(), undefined, {
+          country: born.country,
+          birthYear: Number(born.year),
+          birthMonth: Number(born.month),
+          guardianAgreed: born.guardian,
+        });
+      }
       const jwt = await login(v.email.trim(), v.password);
       if (jwt.mfaRequired) {
         setSecond(jwt);
@@ -125,6 +138,12 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
           error={errors.password}
           hint={isRegister ? 'At least 8 characters. Avoid common words.' : undefined}
         />
+        {isRegister ? (
+          <>
+            <BirthFields value={born} onChange={(p) => setBorn((b) => ({ ...b, ...p }))} />
+            {errors.age ? <p role="alert" className="m-0 text-step--1 font-semibold text-negative">{errors.age}</p> : null}
+          </>
+        ) : null}
         {formError ? (
           <div id="auth-error">
             <Callout tone="pen" title={isRegister ? 'We could not create your account' : 'We could not sign you in'}>{formError}</Callout>

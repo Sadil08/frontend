@@ -96,6 +96,14 @@ describe('MyPapersList', () => {
     fireEvent.click(screen.getByRole('button', { name: /Delete Waiting/ }));
     expect(screen.getByRole('alertdialog').textContent).toMatch(/only the work already done is charged.*rest of the held AI credits comes back/i);
   });
+  it('warns that the notebook entries and note questions go with the paper', async () => {
+    m(myPaperService.list).mockResolvedValue(rows);
+    render(<MyPapersList />);
+    await screen.findByRole('link', { name: 'Alpha' });
+    fireEvent.click(screen.getByRole('button', { name: /Delete Alpha/ }));
+    expect(screen.getByRole('alertdialog').textContent).toMatch(/notebook.*will be removed too/i);
+    expect(myPaperService.remove).not.toHaveBeenCalled();
+  });
   it('deletes after confirming', async () => {
     m(myPaperService.list).mockResolvedValue(rows);
     m(myPaperService.remove).mockResolvedValue(undefined);

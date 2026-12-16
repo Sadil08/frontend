@@ -83,6 +83,8 @@ export const it: Messages = {
   'profile.month': 'Mese di nascita',
   'profile.year': 'Anno di nascita',
   'profile.choose': 'Scegli…',
+  'profile.guardian': 'Il mio genitore o tutore è d’accordo che io usi Edify.',
+  'profile.guardianAsk': 'Chiedi a un genitore o tutore, poi spunta la casella.',
   'profile.other': 'Altrove',
   'profile.keep': 'Conserviamo solo mese e anno, non il giorno.',
   'profile.once': 'Controlla prima di salvare: non potrai cambiare la data di nascita in seguito.',

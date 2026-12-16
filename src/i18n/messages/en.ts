@@ -81,6 +81,8 @@ export const en = {
   'profile.month': 'Month you were born',
   'profile.year': 'Year you were born',
   'profile.choose': 'Choose…',
+  'profile.guardian': 'My parent or guardian agrees that I can use Edify.',
+  'profile.guardianAsk': 'Ask your parent or guardian, then tick the box.',
   'profile.other': 'Somewhere else',
   'profile.keep': 'We keep only the month and year, not the day.',
   'profile.once': 'Check it before you save: you can\'t change your birth date later.',

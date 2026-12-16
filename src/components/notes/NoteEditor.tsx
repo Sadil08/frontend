@@ -179,6 +179,8 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         {draft.blocks.map((b, i) => (
           <li key={b.id} hidden={b.id !== current} className={`flex-col gap-2 rounded-t-lg border border-line bg-paper p-3 ${b.id === current ? 'flex' : 'hidden'}`}>
             {chat ? <p className="m-0 text-step--1 text-ink-soft">{t('chat.part', { n: i + 1 })}</p> : null}
+            {/* A long part scrolls inside its own box, so the tools around it stay where they are. */}
+            <div data-testid="note-part-body" tabIndex={0} className="v2-focus max-h-[70dvh] min-w-0 overflow-y-auto">
             {b.type === 'TEXT' ? (
               <textarea aria-label={t('notes.textLabel')} placeholder={t('notes.textPlaceholder')} value={b.text} maxLength={10000} rows={Math.min(14, Math.max(3, b.text.split('\n').length + 1))} onChange={(e) => patch(b.id, { ...b, text: e.target.value })} className="v2-focus w-full resize-y rounded-t-md border border-line bg-surface-raised p-3 text-step-0 text-ink" />
             ) : b.type === 'INK' ? (
@@ -236,6 +238,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
                 ) : null}
               </div>
             )}
+            </div>
             {removing === b.id ? (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-step-0 text-ink">{t('notes.confirmRemove')}</span>

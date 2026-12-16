@@ -1,34 +1,25 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { ApiError } from '@/services/apiErrors';
-import { COUNTRIES, profileService, type Profile } from '@/services/profileService';
+import { profileService, type Profile } from '@/services/profileService';
 import { Button } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Card } from '@/ui/v2/Card';
 import { Input } from '@/ui/v2/Input';
-
-const SELECT = 'v2-focus v2-state disabled:cursor-not-allowed disabled:opacity-60 min-h-[44px] w-full min-w-0 rounded-t-sm border border-line-strong bg-surface-sunken px-3 text-[16px] text-ink';
-
-function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={id} className="text-step-0 font-semibold text-ink">{label}</label>
-      {children}
-    </div>
-  );
-}
+import BirthFields, { underAge } from './BirthFields';
 
 /** Country and age, and (where the law asks for it) a parent's agreement. Used on first sign-in and from the account menu. */
 export default function ProfileForm() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [country, setCountry] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
+  const [guardian, setGuardian] = useState(false);
   const [parent, setParent] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -57,19 +48,6 @@ export default function ProfileForm() {
     };
   }, []);
 
-  const names = useMemo(() => {
-    let regions: Intl.DisplayNames | null = null;
-    try {
-      regions = new Intl.DisplayNames([locale], { type: 'region' });
-    } catch {
-      regions = null;
-    }
-    return (code: string) => (code === 'XX' ? t('profile.other') : regions?.of(code) ?? code);
-  }, [locale, t]);
-  const months = useMemo(() => Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(locale, { month: 'long' })), [locale]);
-  const thisYear = new Date().getFullYear();
-  const years = useMemo(() => Array.from({ length: 80 }, (_, i) => thisYear - i), [thisYear]);
-
   const fail = (e: unknown) => {
     const status = e instanceof ApiError ? e.status : 0;
     // with the date fields locked, the only save the server refuses is a country with a lower consent age
@@ -83,11 +61,15 @@ export default function ProfileForm() {
       setError(t('profile.fill'));
       return;
     }
+    if (!profile?.birthLocked && underAge({ country, month, year, guardian }) && !guardian) {
+      setError(t('profile.guardianAsk'));
+      return;
+    }
     setBusy(true);
     setError('');
     setSaved(false);
     try {
-      setProfile(await profileService.save({ country, birthYear: Number(year), birthMonth: Number(month) }));
+      setProfile(await profileService.save({ country, birthYear: Number(year), birthMonth: Number(month), ...(guardian ? { guardianAgreed: true } : {}) }));
       setSaved(true);
     } catch (err) {
       fail(err);
@@ -132,26 +114,16 @@ export default function ProfileForm() {
       <p className="m-0 text-step-0 text-ink-soft">{t('profile.why')}</p>
       <Card>
         <form onSubmit={save} className="flex flex-col gap-4">
-          <Field id="profile-country" label={t('profile.country')}>
-            <select id="profile-country" className={SELECT} value={country} onChange={(e) => setCountry(e.target.value)}>
-              <option value="">{t('profile.choose')}</option>
-              {COUNTRIES.map((c) => <option key={c} value={c}>{names(c)}</option>)}
-            </select>
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field id="profile-month" label={t('profile.month')}>
-              <select id="profile-month" className={SELECT} disabled={profile.birthLocked} value={month} onChange={(e) => setMonth(e.target.value)}>
-                <option value="">{t('profile.choose')}</option>
-                {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-              </select>
-            </Field>
-            <Field id="profile-year" label={t('profile.year')}>
-              <select id="profile-year" className={SELECT} disabled={profile.birthLocked} value={year} onChange={(e) => setYear(e.target.value)}>
-                <option value="">{t('profile.choose')}</option>
-                {years.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-            </Field>
-          </div>
+          <BirthFields
+            value={{ country, month, year, guardian }}
+            locked={profile.birthLocked}
+            onChange={(p) => {
+              if (p.country !== undefined) setCountry(p.country);
+              if (p.month !== undefined) setMonth(p.month);
+              if (p.year !== undefined) setYear(p.year);
+              if (p.guardian !== undefined) setGuardian(p.guardian);
+            }}
+          />
           <p className="m-0 text-step--1 text-ink-soft">{t('profile.keep')} {t(profile.birthLocked ? 'profile.locked' : 'profile.once')}</p>
           <Button type="submit" size="lg" loading={busy} loadingLabel={t('profile.saving')}>{t('profile.save')}</Button>
         </form>
