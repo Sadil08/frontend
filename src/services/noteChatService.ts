@@ -39,4 +39,8 @@ export const noteChatService = {
   estimate: (noteId: string, body: Ask) => request<ChatEstimate>(() => apiClient.post(`/api/notes/${noteId}/chat/estimate`, body, { silent: true })),
   ask: (noteId: string, body: Ask) =>
     request<{ message: ChatMessage; balance: number }>(() => apiClient.post(`/api/notes/${noteId}/chat`, body, { silent: true, timeout: 180_000 })),
+  /** "Report this answer": an admin reads a copy. Reporting twice changes nothing. */
+  report: async (noteId: string, messageId: string, reason: string): Promise<void> => {
+    await request(() => apiClient.post(`/api/notes/${noteId}/chat/${messageId}/report`, { reason }, { silent: true }));
+  },
 };

@@ -48,6 +48,7 @@ export function adminGroups(pathname: string): AdminGroup[] {
     ]),
     g('System', [
       { href: '/admin/audit', label: 'Audit log', icon: 'doc' },
+      { href: '/admin/chat-reports', label: 'Reported answers', icon: 'alert' },
       { href: '/admin/settings', label: 'Settings', icon: 'settings' },
     ]),
   ];

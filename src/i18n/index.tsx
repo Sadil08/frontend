@@ -4,12 +4,15 @@ import { useSyncExternalStore } from 'react';
 import { en, type MessageKey, type Messages } from './messages/en';
 import { es } from './messages/es';
 import { ptBR } from './messages/pt-BR';
+import { fr } from './messages/fr';
+import { it } from './messages/it';
+import { ms } from './messages/ms';
 
 export type { MessageKey } from './messages/en';
 
-export const LOCALES = { en: 'English', es: 'Español', 'pt-BR': 'Português (Brasil)' } as const;
+export const LOCALES = { en: 'English', es: 'Español', 'pt-BR': 'Português (Brasil)', fr: 'Français', it: 'Italiano', ms: 'Bahasa Melayu' } as const;
 export type Locale = keyof typeof LOCALES;
-export const MESSAGES: Record<Locale, Messages> = { en, es, 'pt-BR': ptBR };
+export const MESSAGES: Record<Locale, Messages> = { en, es, 'pt-BR': ptBR, fr, it, ms };
 const KEY = 'locale';
 
 /** The switch stays hidden until the translations are checked and the other screens are translated. */

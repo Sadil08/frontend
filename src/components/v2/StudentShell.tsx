@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
+import ProfileGate from '@/components/profile/ProfileGate';
 import CreditChip from '@/components/credits/CreditChip';
 import { useBrand } from '@/config/brand';
 import { useAuth } from '@/context/AuthContext';
@@ -64,6 +65,7 @@ export default function StudentShell({ children }: { children: ReactNode }) {
         </div>
       }
     >
+      <ProfileGate />
       {children}
       <StudentFooter role={user?.role} />
     </AppShell>

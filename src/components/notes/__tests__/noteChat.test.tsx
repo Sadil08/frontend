@@ -2,16 +2,17 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/services/noteChatService', () => ({ noteChatService: { list: vi.fn(), estimate: vi.fn(), ask: vi.fn() } }));
+vi.mock('@/services/noteChatService', () => ({ noteChatService: { list: vi.fn(), estimate: vi.fn(), ask: vi.fn(), report: vi.fn() } }));
 
 import { noteChatService, type ChatEstimate } from '@/services/noteChatService';
 import type { NoteBlock } from '@/services/noteService';
 import { NotFoundError } from '@/services/apiErrors';
-import NoteChat from '../NoteChat';
+import NoteChat, { AUTO_DELAY_MS, AUTO_MAX } from '../NoteChat';
 
 const list = vi.mocked(noteChatService.list);
 const estimate = vi.mocked(noteChatService.estimate);
 const ask = vi.mocked(noteChatService.ask);
+const report = vi.mocked(noteChatService.report);
 const BLOCKS: NoteBlock[] = [{ id: 'a', type: 'TEXT', text: 'cos x = -0.5' }, { id: 'b', type: 'INK', strokesJson: '' }];
 const PRICE: ChatEstimate = { credits: 2, holdCredits: 4, balance: 20, parts: 2, pictures: 1 };
 const settle = () => act(async () => {});
@@ -22,6 +23,7 @@ beforeEach(() => {
   list.mockReset().mockResolvedValue({ messages: [], balance: 20 });
   estimate.mockReset().mockResolvedValue(PRICE);
   ask.mockReset();
+  report.mockReset();
 });
 afterEach(cleanup);
 
@@ -80,5 +82,115 @@ describe('ask about this note', () => {
     await settle();
     expect(screen.getByText(/You need 4 AI credits free/)).toBeTruthy();
     expect(button('Ask').disabled).toBe(true);
+  });
+});
+
+const MSG = (id: string, part: number | null = 1) => ({
+  balance: 18,
+  message: { id, question: 'Is this right?', answer: 'Not quite.', mistakes: [{ part, quote: 'x = 60', why: 'Cosine is negative there.' }], followUp: '', creditsCharged: 1 },
+});
+
+describe('report this answer', () => {
+  it('asks what was wrong, sends it, and then says thank you instead of offering it again', async () => {
+    list.mockReset().mockResolvedValue({ messages: [MSG('m1').message], balance: 20 });
+    report.mockResolvedValue(undefined);
+    render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
+    await settle();
+    fireEvent.click(button('Report this answer'));
+    fireEvent.change(screen.getByLabelText(/What was wrong/), { target: { value: 'wrong sign' } });
+    fireEvent.click(button('Send report'));
+    await settle();
+    expect(report).toHaveBeenCalledWith('n1', 'm1', 'wrong sign');
+    expect(screen.getByText(/We will look at this answer/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Report this answer' })).toBeNull();
+  });
+
+  it('can be cancelled, and a failed report keeps the form open with the error', async () => {
+    list.mockReset().mockResolvedValue({ messages: [MSG('m1').message], balance: 20 });
+    report.mockRejectedValue(new Error('Please try again.'));
+    render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
+    await settle();
+    fireEvent.click(button('Report this answer'));
+    fireEvent.click(button('Send report'));
+    await settle();
+    expect(screen.getByRole('alert').textContent).toContain('Please try again.');
+    fireEvent.click(button('Cancel'));
+    expect(screen.getByRole('button', { name: 'Report this answer' })).toBeTruthy();
+  });
+});
+
+describe('the mark scheme under a mistake', () => {
+  const QUESTION_BLOCKS: NoteBlock[] = [{ id: 'q', type: 'QUESTION', paperId: 1, questionId: 2, label: '2(a)' }];
+  const RESULT = { awarded: 0, max: 2, jobId: 'job9', reasons: ['M1 for substituting x = 7'], feedback: '', answer: '' };
+
+  it('shows the lost-mark lines and a link to the marked paper for a marked question', async () => {
+    list.mockReset().mockResolvedValue({ messages: [MSG('m1').message], balance: 20 });
+    render(<NoteChat noteId="n1" blocks={QUESTION_BLOCKS} saved results={{ q: RESULT }} />);
+    await settle();
+    expect(screen.getByText('Marked 0 of 2')).toBeTruthy();
+    expect(screen.getByText('M1 for substituting x = 7')).toBeTruthy();
+    expect((screen.getByText(/See the mark scheme lines/) as HTMLAnchorElement).getAttribute('href')).toBe('/jobs/job9');
+  });
+
+  it('shows nothing extra for a part that has no marked result', async () => {
+    list.mockReset().mockResolvedValue({ messages: [MSG('m1').message], balance: 20 });
+    render(<NoteChat noteId="n1" blocks={BLOCKS} saved results={{ q: RESULT }} />);
+    await settle();
+    expect(screen.queryByText(/Marked 0 of 2/)).toBeNull();
+  });
+});
+
+describe('check as I write', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+  const typed = (text: string): NoteBlock[] => [{ id: 'a', type: 'TEXT', text }];
+
+  it('is off until chosen, then checks only what changed, after the note saved and went quiet', async () => {
+    ask.mockResolvedValue(MSG('m2'));
+    const { rerender } = render(<NoteChat noteId="n1" blocks={typed('x = 4')} saved />);
+    await settle();
+    await wait(AUTO_DELAY_MS + 100);
+    expect(ask).not.toHaveBeenCalled(); // off
+    fireEvent.click(screen.getByLabelText(/Check my typing as I write/));
+    await wait(AUTO_DELAY_MS + 100);
+    expect(ask).not.toHaveBeenCalled(); // nothing changed since it was switched on
+    rerender(<NoteChat noteId="n1" blocks={typed('x = 4, so y = 9')} saved={false} />);
+    await wait(AUTO_DELAY_MS + 100);
+    expect(ask).not.toHaveBeenCalled(); // not saved yet
+    rerender(<NoteChat noteId="n1" blocks={typed('x = 4, so y = 9')} saved />);
+    await wait(AUTO_DELAY_MS - 100);
+    expect(ask).not.toHaveBeenCalled(); // still inside the pause
+    await wait(300);
+    expect(estimate).toHaveBeenCalledWith('n1', expect.objectContaining({ blockIds: ['a'], question: expect.stringContaining('only this new working') }));
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Not quite.')).toBeTruthy();
+    await wait(AUTO_DELAY_MS * 2);
+    expect(ask).toHaveBeenCalledTimes(1); // same text: not asked again
+  });
+
+  it('stops by itself when credits run short, and never goes beyond its limit', async () => {
+    estimate.mockReset().mockResolvedValue({ ...PRICE, balance: 1 });
+    const { rerender } = render(<NoteChat noteId="n1" blocks={typed('a')} saved />);
+    await settle();
+    fireEvent.click(screen.getByLabelText(/Check my typing as I write/));
+    rerender(<NoteChat noteId="n1" blocks={typed('ab')} saved />);
+    await wait(AUTO_DELAY_MS + 100);
+    expect(ask).not.toHaveBeenCalled();
+    expect(screen.getByText(/Automatic checking stopped: you do not have enough/)).toBeTruthy();
+    expect((screen.getByLabelText(/Check my typing as I write/) as HTMLInputElement).checked).toBe(false);
+
+    estimate.mockReset().mockResolvedValue(PRICE);
+    ask.mockResolvedValue(MSG('m3'));
+    fireEvent.click(screen.getByLabelText(/Check my typing as I write/));
+    for (let i = 0; i < AUTO_MAX + 2; i++) {
+      rerender(<NoteChat noteId="n1" blocks={typed('ab' + 'c'.repeat(i + 1))} saved />);
+      await wait(AUTO_DELAY_MS + 100);
+    }
+    expect(ask).toHaveBeenCalledTimes(AUTO_MAX);
   });
 });

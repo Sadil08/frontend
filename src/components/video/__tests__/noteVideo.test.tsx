@@ -28,7 +28,7 @@ describe('a video from a note', () => {
   it('is off, with the reason, when the note has no typed text or is not saved yet', () => {
     const { rerender } = render(<NoteVideo noteId="abc" saved hasText={false} />);
     expect((screen.getByRole('button', { name: 'Make a video of this note' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/handwriting is not used for videos yet/)).toBeTruthy();
+    expect(screen.getByText(/write by hand, add a picture or add a question first/)).toBeTruthy();
     rerender(<NoteVideo noteId="abc" saved={false} hasText />);
     expect(screen.getByText(/saving/)).toBeTruthy();
   });
