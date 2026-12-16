@@ -17,6 +17,7 @@ export const es: Messages = {
   'menu.reduceMotion': 'Reducir movimiento',
   'header.credit': '{n} crédito',
   'header.credits': '{n} créditos',
+  'header.aiCredits': '{n} IA',
   'menu.bundles': 'Paquetes',
   'menu.myBundles': 'Mis paquetes',
   'menu.buildBundle': 'Crear un paquete',

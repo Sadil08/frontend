@@ -17,6 +17,7 @@ export const ms: Messages = {
   'menu.reduceMotion': 'Kurangkan gerakan',
   'header.credit': '{n} kredit',
   'header.credits': '{n} kredit',
+  'header.aiCredits': '{n} AI',
   'menu.bundles': 'Bundle',
   'menu.myBundles': 'Bundle saya',
   'menu.buildBundle': 'Bina bundle',

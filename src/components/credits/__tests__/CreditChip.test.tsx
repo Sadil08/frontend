@@ -23,6 +23,12 @@ describe('CreditChip', () => {
     expect((await screen.findByText('0 credits'))).toBeTruthy();
   });
 
+  it('shows the AI balance too, so money left is never shown as nothing', async () => {
+    getCredits.mockResolvedValue({ paperCredits: 0, videoCredits: 0, aiCredits: 41.8 });
+    render(<CreditChip />);
+    expect((await screen.findByTestId('credit-chip')).textContent).toBe('0 credits · 41 AI');
+  });
+
   it('renders nothing for non-students and when logged out, and without calling the API', async () => {
     for (const r of ['ADMIN', 'TEACHER', null]) {
       role = r;

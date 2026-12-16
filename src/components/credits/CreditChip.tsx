@@ -8,12 +8,12 @@ import { useI18n } from '@/i18n';
 import { creditService } from '@/services/creditService';
 import { CREDITS_CHANGED } from './events';
 
-/** Small header chip with the PAPER credit balance. Students only; hides itself if the balance cannot load. */
+/** Small header chip with the paper credit balance, and the AI balance when there is any. Students only; hides itself if the balance cannot load. */
 export default function CreditChip() {
   const { user } = useAuth();
   const pathname = usePathname();
   const { t } = useI18n();
-  const [credits, setCredits] = useState<number | null>(null);
+  const [credits, setCredits] = useState<{ paper: number; ai: number } | null>(null);
   const isStudent = user?.role === 'STUDENT' || user?.role === 'SCHOOL_STUDENT';
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function CreditChip() {
     }
     let live = true;
     const load = () =>
-      creditService.getCredits().then((c) => live && setCredits(c.paperCredits)).catch(() => live && setCredits(null));
+      creditService.getCredits().then((c) => live && setCredits({ paper: c.paperCredits, ai: Math.floor(c.aiCredits ?? 0) })).catch(() => live && setCredits(null));
     void load();
     window.addEventListener(CREDITS_CHANGED, load);
     return () => {
@@ -38,10 +38,11 @@ export default function CreditChip() {
       href="/wallet"
       data-testid="credit-chip"
       className={`inline-flex min-h-[2.75rem] items-center rounded-t-pill border px-t-xs text-step--1 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
-        credits > 0 ? 'border-line-strong bg-surface-sunken text-ink' : 'border-caution bg-caution-soft text-ink'
+        credits.paper > 0 || credits.ai > 0 ? 'border-line-strong bg-surface-sunken text-ink' : 'border-caution bg-caution-soft text-ink'
       }`}
     >
-      {t(credits === 1 ? 'header.credit' : 'header.credits', { n: credits })}
+      {t(credits.paper === 1 ? 'header.credit' : 'header.credits', { n: credits.paper })}
+      {credits.ai > 0 ? ` · ${t('header.aiCredits', { n: credits.ai })}` : ''}
     </Link>
   );
 }

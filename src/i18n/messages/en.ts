@@ -15,6 +15,7 @@ export const en = {
   'menu.reduceMotion': 'Reduce motion',
   'header.credit': '{n} credit',
   'header.credits': '{n} credits',
+  'header.aiCredits': '{n} AI',
   'menu.bundles': 'Bundles',
   'menu.myBundles': 'My bundles',
   'menu.buildBundle': 'Build a bundle',

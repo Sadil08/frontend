@@ -17,6 +17,7 @@ export const ptBR: Messages = {
   'menu.reduceMotion': 'Reduzir movimento',
   'header.credit': '{n} crédito',
   'header.credits': '{n} créditos',
+  'header.aiCredits': '{n} IA',
   'menu.bundles': 'Pacotes',
   'menu.myBundles': 'Meus pacotes',
   'menu.buildBundle': 'Montar um pacote',

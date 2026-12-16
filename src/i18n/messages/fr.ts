@@ -17,6 +17,7 @@ export const fr: Messages = {
   'menu.reduceMotion': 'Réduire les animations',
   'header.credit': '{n} crédit',
   'header.credits': '{n} crédits',
+  'header.aiCredits': '{n} IA',
   'menu.bundles': 'Lots',
   'menu.myBundles': 'Mes lots',
   'menu.buildBundle': 'Créer un lot',
