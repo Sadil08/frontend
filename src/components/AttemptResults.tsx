@@ -127,6 +127,7 @@ export const AttemptResults: React.FC<AttemptResultsProps> = ({ attemptId }) => 
                 <p className="text-step-0 text-ink-soft">Time taken: <span className="font-semibold text-ink">{attempt.timeTakenMinutes} minutes</span></p>
                 <p className="text-step-0 text-ink-soft">Attempt #{attempt.attemptNumber}</p>
             </Card>
+            <p className="text-step--1 text-ink-soft">AI marking can be wrong. If a mark looks off, compare it with the reasons under the question and ask your teacher.</p>
         </div>
     );
 };

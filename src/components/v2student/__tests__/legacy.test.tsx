@@ -207,3 +207,11 @@ describe('restyled student pages', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('marks are said to be AI-made (audit AIG-8)', () => {
+  it('both result screens say AI marking can be wrong', () => {
+    for (const f of ['src/components/AttemptResults.tsx', 'src/components/jobs/v2/ResultV2.tsx']) {
+      expect(readFileSync(join(process.cwd(), f), 'utf8')).toContain('AI marking can be wrong');
+    }
+  });
+});
