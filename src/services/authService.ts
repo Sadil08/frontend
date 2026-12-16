@@ -32,8 +32,15 @@ export const acceptInvite = async (token: string, name: string, password: string
   return response.data;
 };
 
-export const register = async (email: string, password: string, name: string, referralCode?: string): Promise<UserResponse> => {
-  const response = await apiClient.post<UserResponse>('/api/auth/register', { email, password, name, referralCode });
+export interface SignUpAge {
+  country: string;
+  birthYear: number;
+  birthMonth: number;
+  guardianAgreed: boolean;
+}
+
+export const register = async (email: string, password: string, name: string, referralCode?: string, age?: SignUpAge): Promise<UserResponse> => {
+  const response = await apiClient.post<UserResponse>('/api/auth/register', { email, password, name, referralCode, ...age });
   return response.data;
 };
 

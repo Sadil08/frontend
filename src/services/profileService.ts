@@ -25,7 +25,7 @@ export const COUNTRIES = ['GB', 'US', 'BR', 'ES', 'FR', 'IT', 'DE', 'MY', 'LK', 
 
 export const profileService = {
   get: (silent = false) => request<Profile>(() => apiClient.get('/api/profile', { silent })),
-  save: (body: { country: string; birthYear: number; birthMonth: number }) =>
+  save: (body: { country: string; birthYear: number; birthMonth: number; guardianAgreed?: boolean }) =>
     request<Profile>(() => apiClient.put('/api/profile', body, { silent: true })),
   askParent: (parentEmail: string) =>
     request<Profile>(() => apiClient.post('/api/profile/consent/request', { parentEmail }, { silent: true })),

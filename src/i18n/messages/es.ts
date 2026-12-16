@@ -83,6 +83,8 @@ export const es: Messages = {
   'profile.month': 'Mes de nacimiento',
   'profile.year': 'Año de nacimiento',
   'profile.choose': 'Elige…',
+  'profile.guardian': 'Mi padre, madre o tutor está de acuerdo en que use Edify.',
+  'profile.guardianAsk': 'Pregunta a tu padre, madre o tutor y marca la casilla.',
   'profile.other': 'Otro lugar',
   'profile.keep': 'Solo guardamos el mes y el año, no el día.',
   'profile.once': 'Revísalo antes de guardar: no podrás cambiar tu fecha de nacimiento después.',
