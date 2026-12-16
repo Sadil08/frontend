@@ -68,9 +68,9 @@ describe('legacy student routes', () => {
 });
 
 describe('navigation by role', () => {
-  it('keeps the main navigation to Start, My uploads and Notes', () => {
+  it('has Start, My uploads, Notes and Bundles in the main navigation', () => {
     const items = mainNav('/my-papers/4');
-    expect(items.map((i) => i.label)).toEqual(['Start', 'My uploads', 'Notes']);
+    expect(items.map((i) => i.label)).toEqual(['Start', 'My uploads', 'Notes', 'Bundles']);
     expect(items.filter((i) => i.current).map((i) => i.label)).toEqual(['My uploads']);
   });
   it('offers Bundles to all, and classes, dashboard and feedback to students only', () => {
@@ -91,7 +91,7 @@ describe('navigation by role', () => {
 describe('StudentPage', () => {
   const page = (props: Partial<React.ComponentProps<typeof StudentPage>> = {}) => render(<StudentPage {...props}><h1>Inside</h1></StudentPage>);
 
-  it('gives a student the shell, the three destinations and a footer', () => {
+  it('gives a student the shell, the main destinations and a footer', () => {
     page();
     expect(screen.getByRole('heading', { level: 1, name: 'Inside' })).toBeTruthy();
     expect(screen.getAllByRole('link', { name: /My uploads/ }).length).toBeGreaterThan(0);
