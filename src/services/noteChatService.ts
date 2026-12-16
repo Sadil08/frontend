@@ -29,6 +29,8 @@ export interface Ask {
   question: string;
   /** Left out: the whole note. */
   blockIds?: string[];
+  /** The maximum that was on screen: nothing dearer is started. */
+  maxCredits?: number;
 }
 
 /** The panel shows only where the backend has the chat switched on too. */

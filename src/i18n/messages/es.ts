@@ -211,7 +211,7 @@ export const es: Messages = {
   'video.level': 'Nivelada quiere decir que los dos lados son iguales',
   'video.tipping': '¡Ay, se inclina!',
   'video.sameBoth': 'Haz lo mismo en los dos lados',
-  'video.cost': 'Unos {n} créditos de IA. Tienes {balance}.',
+  'video.cost': 'Unos {n} créditos de IA, nunca más de {max}. Tienes {balance}.',
   'video.notEnough': 'Necesitas {hold} créditos de IA libres para empezar y tienes {balance}. Todavía no se pueden comprar más.',
   'video.used': 'Se usaron {n} créditos de IA.',
 };

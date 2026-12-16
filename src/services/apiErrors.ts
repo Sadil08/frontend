@@ -71,6 +71,7 @@ export function classifyConflict(reason: string | undefined | null): ApiError {
   const r = reason ?? '';
   if (/no longer be changed|already being marked|before marking starts|has been marked/i.test(r)) return new PaperLockedError();
   if (/not waiting for review/i.test(r)) return new JobNotWaitingError();
+  if (/price has changed/i.test(r)) return new ConflictError(r); // says the new maximum, so it is repeated
   if (/read the questions/i.test(r)) return new ConflictError('Read the questions of this paper first.');
   return new ConflictError();
 }

@@ -44,11 +44,12 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
     setBusy(true);
     setError('');
     try {
-      setMade(await explanationService.create({ ...body(), voice }));
+      setMade(await explanationService.create({ ...body(), voice, maxCredits: price?.holdCredits }));
       setFresh(true);
       void ask();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
+      void ask(); // the price on screen may be the thing that was wrong
     } finally {
       setBusy(false);
     }
@@ -71,7 +72,7 @@ export default function ExplainQuestion({ paperId, questionId, notes, jobId }: {
         <p className="m-0 text-step--1 text-ink-soft">
           {short
             ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance })
-            : t('video.cost', { n: price.credits, balance: price.balance })}
+            : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })}
         </p>
       ) : null}
       {fresh && made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}

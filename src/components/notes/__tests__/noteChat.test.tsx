@@ -44,12 +44,12 @@ describe('ask about this note', () => {
     });
     render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
     await settle();
-    expect(screen.getByText('About 2 AI credits. You have 20.')).toBeTruthy();
+    expect(screen.getByText('About 2 AI credits, never more than 4. You have 20.')).toBeTruthy();
     expect(button('Ask').disabled).toBe(true);
     write('Is this right?');
     fireEvent.click(button('Ask'));
     await settle();
-    expect(ask).toHaveBeenCalledWith('n1', { question: 'Is this right?', blockIds: undefined });
+    expect(ask).toHaveBeenCalledWith('n1', { question: 'Is this right?', blockIds: undefined, maxCredits: 4 });
     expect(screen.getByText('Not quite.')).toBeTruthy();
     expect(screen.getByText('Check part 1:')).toBeTruthy();
     expect(screen.getByText('Which quadrant?')).toBeTruthy();
@@ -66,7 +66,7 @@ describe('ask about this note', () => {
     write('why?');
     fireEvent.click(button('Ask'));
     await settle();
-    expect(ask).toHaveBeenCalledWith('n1', { question: 'why?', blockIds: ['a'] });
+    expect(ask).toHaveBeenCalledWith('n1', { question: 'why?', blockIds: ['a'], maxCredits: 4 });
     expect(screen.getByRole('alert').textContent).toContain('nothing was charged');
     expect((screen.getByLabelText('Your question') as HTMLTextAreaElement).value).toBe('why?');
   });

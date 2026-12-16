@@ -211,7 +211,7 @@ export const ptBR: Messages = {
   'video.level': 'Equilibrada quer dizer que os dois lados são iguais',
   'video.tipping': 'Opa, está tombando!',
   'video.sameBoth': 'Faça o mesmo nos dois lados',
-  'video.cost': 'Cerca de {n} créditos de IA. Você tem {balance}.',
+  'video.cost': 'Cerca de {n} créditos de IA, nunca mais que {max}. Você tem {balance}.',
   'video.notEnough': 'Você precisa de {hold} créditos de IA livres para começar e tem {balance}. Ainda não é possível comprar mais.',
   'video.used': '{n} créditos de IA usados.',
 };

@@ -18,7 +18,7 @@ describe('scriptSummary', () => {
 describe('aiMarkCostLine', () => {
   const price = { mode: 'AI_CREDITS' as const, estimateCredits: 6, holdCredits: 14, aiBalance: 20, paperCredits: 0 };
   it('shows the estimate, the hold and the balance', () => {
-    expect(aiMarkCostLine(price)).toMatch(/about 6.0.*up to 14.0.*You have 20.0/);
+    expect(aiMarkCostLine(price)).toMatch(/about 6.0.*never more than 14.0.*You have 20.0/);
   });
   it('warns when the balance does not cover the hold', () => {
     expect(aiMarkCostLine({ ...price, aiBalance: 3 })).toMatch(/not enough/);

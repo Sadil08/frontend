@@ -20,10 +20,12 @@ describe('AI credit price', () => {
     vi.spyOn(explanationService, 'estimate').mockResolvedValue({ credits: 4.61, holdCredits: 8.17, balance: 20 });
     const create = vi.spyOn(explanationService, 'create').mockResolvedValue(MADE);
     render(<ExplainQuestion paperId={1} questionId={2} notes="" />);
-    expect(await screen.findByText('About 4.61 AI credits. You have 20.')).toBeTruthy();
+    expect(await screen.findByText('About 4.61 AI credits, never more than 8.17. You have 20.')).toBeTruthy();
     expect(create).not.toHaveBeenCalled(); // nothing is spent until the student asks
     fireEvent.click(button());
     expect(await screen.findByText('Used 4.4 AI credits.')).toBeTruthy();
+    // the maximum that was on screen goes with the order, so the server cannot start anything dearer
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ maxCredits: 8.17 }));
   });
 
   it('will not start when the balance does not cover it', async () => {

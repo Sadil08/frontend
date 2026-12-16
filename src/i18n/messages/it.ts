@@ -211,7 +211,7 @@ export const it: Messages = {
   'video.level': 'In equilibrio significa che i due lati sono uguali',
   'video.tipping': 'Oh no, pende da una parte!',
   'video.sameBoth': 'Fai la stessa cosa da entrambi i lati',
-  'video.cost': 'Circa {n} crediti IA. Ne hai {balance}.',
+  'video.cost': 'Circa {n} crediti IA, mai più di {max}. Ne hai {balance}.',
   'video.notEnough': 'Servono {hold} crediti IA liberi per iniziare e ne hai {balance}. Per ora non è possibile acquistarne altri.',
   'video.used': 'Usati {n} crediti IA.',
 };

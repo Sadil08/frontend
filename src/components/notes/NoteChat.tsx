@@ -106,12 +106,13 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
     busyRef.current = true;
     setError('');
     try {
-      const made = await noteChatService.ask(noteId, { question: question.trim(), blockIds: everything ? undefined : chosen });
+      const made = await noteChatService.ask(noteId, { question: question.trim(), blockIds: everything ? undefined : chosen, maxCredits: price?.holdCredits });
       setMessages((m) => [...m, made.message]);
       setQuestion('');
       priceNow();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
+      priceNow();
     } finally {
       setBusy(false);
       busyRef.current = false;
@@ -152,7 +153,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
           setAutoNote(t('chat.autoLow'));
           return;
         }
-        const made = await noteChatService.ask(noteId, body);
+        const made = await noteChatService.ask(noteId, { ...body, maxCredits: p.holdCredits });
         baseline.current = Object.fromEntries(typed.map((b) => [b.id, b.text]));
         setMessages((m) => [...m, made.message]);
         setAutoUsed((n) => n + 1);
@@ -270,7 +271,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
             : price
               ? short
                 ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance })
-                : t('video.cost', { n: price.credits, balance: price.balance })
+                : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })
               : ''}
       </p>
       {error ? <p role="alert" className="m-0 text-step-0 text-negative">{error}</p> : null}

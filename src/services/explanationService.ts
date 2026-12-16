@@ -103,8 +103,8 @@ export const explanationService = {
   noteLatest: (noteId: string) =>
     request<Explanation | ''>(() => apiClient.get(`/api/explanations/note/${noteId}`, { silent: true })).then((e) => e || null),
   /** A video teaching the typed text and questions of the saved note. */
-  noteCreate: (noteId: string, voice?: string) =>
-    request<Explanation>(() => apiClient.post('/api/explanations/note', { noteId, voice }, { silent: true, timeout: 200_000 })),
-  create: (body: { paperId: number; questionId: number; notes?: string; jobId?: string; voice?: string }) =>
+  noteCreate: (noteId: string, voice?: string, maxCredits?: number) =>
+    request<Explanation>(() => apiClient.post('/api/explanations/note', { noteId, voice, maxCredits }, { silent: true, timeout: 200_000 })),
+  create: (body: { paperId: number; questionId: number; notes?: string; jobId?: string; voice?: string; maxCredits?: number }) =>
     request<Explanation>(() => apiClient.post('/api/explanations', body, { silent: true, timeout: 200_000 })),
 };

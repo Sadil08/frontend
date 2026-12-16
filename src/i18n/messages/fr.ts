@@ -211,7 +211,7 @@ export const fr: Messages = {
   'video.level': 'Équilibre signifie que les deux côtés sont égaux',
   'video.tipping': 'Oh là là, ça penche !',
   'video.sameBoth': 'Faites la même chose des deux côtés',
-  'video.cost': 'Environ {n} crédits d\'IA. Vous avez {balance}.',
+  'video.cost': 'Environ {n} crédits d\'IA, jamais plus de {max}. Vous avez {balance}.',
   'video.notEnough': 'Il vous faut {hold} crédits d\'IA disponibles pour commencer, et vous avez {balance}. L\'achat de crédits n\'est pas encore disponible.',
   'video.used': '{n} crédits d\'IA utilisés.',
 };

@@ -22,7 +22,7 @@ describe('a video from a note', () => {
     await screen.findByText(/7/);
     fireEvent.click(screen.getByRole('button', { name: 'Make a video of this note' }));
     expect(await screen.findByText('Used 6 AI credits.')).toBeTruthy();
-    expect(create).toHaveBeenCalledWith('abc', 'Sulafat');
+    expect(create).toHaveBeenCalledWith('abc', 'Sulafat', 12);
     expect(screen.getByRole('dialog').textContent).toContain('Let us begin.');
   });
 

@@ -211,7 +211,7 @@ export const ms: Messages = {
   'video.level': 'Seimbang bermaksud kedua-dua belah sama',
   'video.tipping': 'Alamak, ia senget!',
   'video.sameBoth': 'Buat perkara yang sama pada kedua-dua belah',
-  'video.cost': 'Kira-kira {n} kredit AI. Anda ada {balance}.',
+  'video.cost': 'Kira-kira {n} kredit AI, tidak lebih daripada {max}. Anda ada {balance}.',
   'video.notEnough': 'Anda perlukan {hold} kredit AI yang bebas untuk bermula dan anda ada {balance}. Pembelian kredit belum tersedia.',
   'video.used': '{n} kredit AI digunakan.',
 };

@@ -61,6 +61,6 @@ export const myPaperService = {
   /** 202 {jobId}; 402 NoCreditError; 409 ConflictError; 400 ValidationError. */
   markPrice: (id: string) =>
     request<MarkPrice>(() => apiClient.get(`/api/my-papers/${id}/mark-price`)),
-  mark: (id: string, schemeSource: SchemeSource) =>
-    request<{ jobId: string }>(() => apiClient.post(`/api/my-papers/${id}/mark`, { schemeSource })),
+  mark: (id: string, schemeSource: SchemeSource, maxCredits?: number) =>
+    request<{ jobId: string }>(() => apiClient.post(`/api/my-papers/${id}/mark`, { schemeSource, maxCredits })),
 };

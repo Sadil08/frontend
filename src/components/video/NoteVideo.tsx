@@ -33,11 +33,12 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
     setBusy(true);
     setError('');
     try {
-      setMade(await explanationService.noteCreate(noteId, voice));
+      setMade(await explanationService.noteCreate(noteId, voice, price?.holdCredits));
       setFresh(true);
       void ask();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
+      void ask();
     } finally {
       setBusy(false);
     }
@@ -55,7 +56,7 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
       {!hasText ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteNeedsText')}</p> : !saved ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteSaveFirst')}</p> : null}
       {price && saved && hasText ? (
         <p className="m-0 text-step--1 text-ink-soft">
-          {short ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance }) : t('video.cost', { n: price.credits, balance: price.balance })}
+          {short ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance }) : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })}
         </p>
       ) : null}
       {fresh && made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}

@@ -209,7 +209,7 @@ export const en = {
   'video.level': 'Level means both sides are equal',
   'video.tipping': 'Uh oh, it’s tipping!',
   'video.sameBoth': 'Do the same to both sides',
-  'video.cost': 'About {n} AI credits. You have {balance}.',
+  'video.cost': 'About {n} AI credits, never more than {max}. You have {balance}.',
   'video.notEnough': 'You need {hold} AI credits free to start this and have {balance}. Buying more is not available yet.',
   'video.used': 'Used {n} AI credits.',
 } as const;
