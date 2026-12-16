@@ -128,6 +128,21 @@ describe('audit log screen', () => {
   });
 });
 
+describe('audit log lines for every admin action', () => {
+  it('shows where it came from, names the common ones, and folds a long detail away', async () => {
+    const long = `POST /api/admin/papers {"name":"${'x'.repeat(300)}"}`;
+    ops.auditLog.mockResolvedValue({
+      content: [{ id: 2, adminUserId: 1, adminEmail: 'boss@edify.test', action: 'CREATE_ADMIN', targetType: 'ADMIN', targetId: '-', detail: long, ip: '203.0.113.9', createdAt: '2026-12-16T10:00:00' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1,
+    });
+    render(<AuditScreen />);
+    expect((await screen.findAllByText('203.0.113.9')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Admin account created').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Show all')[0].closest('details')?.textContent).toContain(long);
+    await userEvent.selectOptions(screen.getByLabelText('Action'), 'VIEW_USERS');
+  });
+});
+
 describe('cost by model and the full ledger export', () => {
   it('the cost panel lists each model, and copes with an older server without the split', () => {
     const { rerender } = render(<CostPanel cost={{ ...calmCost, perModel: [{ model: 'gemini-big', costMicros: 3_000_000, calls: 12 }, { model: 'tts-model', costMicros: 90_000, calls: 1 }] }} />);

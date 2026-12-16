@@ -121,6 +121,8 @@ export interface AuditLine {
   targetType: string;
   targetId: string;
   detail: string | null;
+  /** the address the action came from; lines written before this was recorded have none */
+  ip?: string | null;
   createdAt: string;
 }
 export interface AuditQuery {

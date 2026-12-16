@@ -1,6 +1,6 @@
 'use client';
 
-/** The admin audit log: who changed what, newest first. Read-only; the server refuses any change to it. */
+/** The admin audit log: who changed or looked at what, newest first. Read-only; the server refuses any change to it. */
 import { useState, type FormEvent } from 'react';
 import { Button, Input } from '@/ui/v2';
 import { adminOpsService, type AuditLine, type AuditQuery } from '@/services/adminOpsService';
@@ -15,15 +15,37 @@ const ACTIONS = [
   { value: 'JOB_RETRY', label: 'Job retried' },
   { value: 'JOB_CANCEL', label: 'Job cancelled' },
   { value: 'LEDGER_EXPORT', label: 'Ledger exported' },
+  { value: 'CREATE_ADMIN', label: 'Admin account created' },
+  { value: 'UPDATE_PRICE_PER_PAPER', label: 'Price per paper changed' },
+  { value: 'GRANT_BUNDLE_ACCESS', label: 'Bundle given to a user' },
+  { value: 'REVOKE_BUNDLE_ACCESS', label: 'Bundle taken from a user' },
+  { value: 'VIEW_USERS', label: 'User list viewed' },
+  { value: 'VIEW_LEDGER', label: 'Ledger viewed' },
 ];
 export const actionLabel = (a: string): string => ACTIONS.find((x) => x.value === a)?.label ?? humanise(a);
+
+/** Short details are shown whole; a long one (what was sent) is folded away so rows stay readable. */
+function Detail({ text }: { text: string | null }) {
+  if (!text) return <>–</>;
+  if (text.length <= 120) return <span className="break-words">{text}</span>;
+  return (
+    <details className="min-w-0">
+      <summary className="v2-focus flex min-h-[44px] cursor-pointer flex-wrap items-center gap-x-2 rounded-t-sm">
+        <span className="break-all">{text.slice(0, 80)}…</span>
+        <span className="font-semibold text-accent">Show all</span>
+      </summary>
+      <p className="break-all">{text}</p>
+    </details>
+  );
+}
 
 const columns: Column<AuditLine>[] = [
   { key: 'time', header: 'Time', primary: true, cell: (l) => formatDateTime(l.createdAt) },
   { key: 'admin', header: 'Admin', cell: (l) => l.adminEmail ?? `user ${l.adminUserId}`, wide: true },
   { key: 'action', header: 'Action', cell: (l) => actionLabel(l.action) },
-  { key: 'target', header: 'Target', cell: (l) => <span className="adm-mono break-all">{l.targetType} {l.targetId}</span> },
-  { key: 'detail', header: 'Detail', cell: (l) => l.detail ?? '–', wide: true },
+  { key: 'target', header: 'Target', cell: (l) => <span className="adm-mono break-all">{l.targetId === '-' ? l.targetType : `${l.targetType} ${l.targetId}`}</span> },
+  { key: 'from', header: 'From', cell: (l) => <span className={l.ip && l.ip.length <= 15 ? 'adm-mono whitespace-nowrap' : 'adm-mono break-all'}>{l.ip ?? '–'}</span> },
+  { key: 'detail', header: 'Detail', cell: (l) => <Detail text={l.detail} />, wide: true },
 ];
 
 export function AuditScreen() {
@@ -66,7 +88,7 @@ export function AuditScreen() {
       <Panel title="Actions" aside={<span className="text-step--1 text-ink-soft">Append-only, newest first</span>}>
         {list.error && !data ? <ErrorBox error={list.error} what="the audit log" onRetry={list.reload} /> : null}
         {list.loading && !data ? <Loading what="the audit log" /> : null}
-        {data && data.content.length === 0 ? <Empty title="Nothing logged yet">Admin actions that change something appear here.</Empty> : null}
+        {data && data.content.length === 0 ? <Empty title="Nothing logged yet">Admin changes, and looks at people&apos;s data, appear here.</Empty> : null}
         {data && data.content.length > 0 ? (
           <>
             <DataTable caption="Admin audit log" columns={columns} rows={data.content} rowKey={(l) => l.id} />
