@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       title="Privacy promise"
       intro={PRIVACY_PROMISE}
       sections={[
-        { heading: 'What we keep, and for how long', body: ['Images (photos and scans of your papers and answers) are deleted after 90 days. Pictures you save inside a note are kept until you remove the picture or delete the note. Marks and feedback text stay in your account so you can keep your notebook.', 'You can delete a paper and its data at any time, and its files go with it.'] },
+        { heading: 'What we keep, and for how long', body: ['Images (photos and scans of your papers and answers) are deleted after 90 days. Pictures you save inside a note are kept until you remove the picture or delete the note. Marks and feedback text stay in your account so you can keep your notebook. If you report an AI reply to us, the text you report is kept for 90 days.', 'You can delete a paper and its data at any time, and its files go with it.'] },
         { heading: 'Who can see your work', body: ['Only the signed-in account sees its own papers and answers. Our staff do not browse student work. Access for support is limited and logged.'] },
         { heading: 'What we do not do', body: ['We do not sell your data and we do not show ads.'] },
         { heading: 'Signing in', body: ['You can sign in with Google or with an email address and password. With Google sign-in we receive the name and email address Google shares for that purpose.'] },
