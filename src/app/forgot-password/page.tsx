@@ -7,6 +7,7 @@ import { forgotPassword, resetPassword } from '@/services/authService';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Button, Callout, Card, useToast } from '@/ui/v2';
 import { Input } from '@/ui/v2/Input';
+import { signInReason } from '@/services/apiErrors';
 
 function ForgotPasswordContent() {
     const router = useRouter();
@@ -52,7 +53,7 @@ function ForgotPasswordContent() {
         e.preventDefault();
         const errs: typeof fieldErr = {};
         if (otp.length !== 6) errs.otp = 'The code must be 6 digits.';
-        if (newPassword.length < 6) errs.pw = 'Password must be at least 6 characters.';
+        if (newPassword.length < 8) errs.pw = 'At least 8 characters.';
         setFieldErr(errs);
         if (errs.otp || errs.pw) return;
         setError(null);
@@ -61,8 +62,8 @@ function ForgotPasswordContent() {
             await resetPassword(email, otp, newPassword);
             toast.push({ tone: 'positive', title: 'Password reset', body: 'Please sign in.' });
             router.push('/login');
-        } catch {
-            setError('Failed to reset the password. The code is invalid or has expired.');
+        } catch (err) {
+            setError(signInReason(err) ?? 'Failed to reset the password. The code is invalid or has expired.');
         } finally {
             setLoading(false);
         }
@@ -102,7 +103,7 @@ function ForgotPasswordContent() {
                 ) : (
                     <form onSubmit={onResetFinish} noValidate className="flex flex-col gap-4">
                         <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} error={fieldErr.otp} className="text-center font-mono tracking-widest" />
-                        <Input label="New password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={fieldErr.pw} hint="At least 6 characters." />
+                        <Input label="New password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={fieldErr.pw} hint="At least 8 characters (10 for school staff). Avoid common words." />
                         <Button type="submit" size="lg" loading={loading} loadingLabel="Resetting">Reset password</Button>
                         <Button variant="quiet" onClick={handleResendOtp} disabled={timer > 0 || loading}>
                             {timer > 0 ? `Resend code in ${timer}s` : 'Resend code'}

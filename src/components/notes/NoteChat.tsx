@@ -106,12 +106,13 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
     busyRef.current = true;
     setError('');
     try {
-      const made = await noteChatService.ask(noteId, { question: question.trim(), blockIds: everything ? undefined : chosen });
+      const made = await noteChatService.ask(noteId, { question: question.trim(), blockIds: everything ? undefined : chosen, maxCredits: price?.holdCredits });
       setMessages((m) => [...m, made.message]);
       setQuestion('');
       priceNow();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
+      priceNow();
     } finally {
       setBusy(false);
       busyRef.current = false;
@@ -152,7 +153,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
           setAutoNote(t('chat.autoLow'));
           return;
         }
-        const made = await noteChatService.ask(noteId, body);
+        const made = await noteChatService.ask(noteId, { ...body, maxCredits: p.holdCredits });
         baseline.current = Object.fromEntries(typed.map((b) => [b.id, b.text]));
         setMessages((m) => [...m, made.message]);
         setAutoUsed((n) => n + 1);
@@ -211,6 +212,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
               <p role="status" className="m-0 text-step--1 text-ink-soft">{t('chat.reported')}</p>
             ) : reporting === m.id ? (
               <div className="flex flex-col gap-2">
+                <p className="m-0 text-step--1 text-ink-soft">{t('chat.reportKept')}</p>
                 <label className="flex flex-col gap-1 text-step--1 font-semibold text-ink">
                   {t('chat.reportWhy')}
                   <textarea value={reason} maxLength={500} rows={2} onChange={(e) => setReason(e.target.value)} className="v2-focus w-full resize-y rounded-t-md border border-line bg-paper p-2 text-step-0 font-normal text-ink" />
@@ -270,7 +272,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
             : price
               ? short
                 ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance })
-                : t('video.cost', { n: price.credits, balance: price.balance })
+                : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })
               : ''}
       </p>
       {error ? <p role="alert" className="m-0 text-step-0 text-negative">{error}</p> : null}

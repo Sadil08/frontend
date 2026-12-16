@@ -239,7 +239,7 @@ describe('M5/M13 save failures say why and keep the work', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect((screen.getByLabelText(/Your answer/) as HTMLTextAreaElement).value).toBe('my work');
     act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: 'token', newValue: 'fresh' }));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'edify-session', newValue: 'fresh' }));
     });
     await waitFor(() => expect(saveAnswer).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByRole('link', { name: /Sign in/ })).toBeNull());

@@ -30,6 +30,26 @@ export interface SchoolEnrolmentDto {
   status: EnrolmentStatus;
 }
 
+/** An invitation as the student sees it. */
+export interface SchoolInvitation {
+  id: number;
+  schoolName: string;
+  className: string;
+}
+
+/** An invitation still waiting, as the school sees it. */
+export interface SentInvitation {
+  id: number;
+  email: string;
+  sentAt: string;
+}
+
+/** ENROLLED: already a student of this school. INVITED: anyone else, account or not. */
+export interface DirectEnrolResult {
+  result: 'ENROLLED' | 'INVITED';
+  email: string;
+}
+
 export interface SchoolTeacherDto {
   id: number;
   name: string;
@@ -42,7 +62,6 @@ export interface SchoolInviteDto {
   email: string;
   role: string;
   status: string;
-  token: string;
   expiresAt: string;
 }
 
@@ -91,6 +110,8 @@ export interface SchoolAttemptDto {
   status: string;
   effectiveMark?: number | null;
   startedAt?: string | null;
+  /** Time left, from the server. Only on the student's own start/resume. */
+  secondsLeft?: number | null;
 }
 
 export interface StudentResultOption {
@@ -138,6 +159,15 @@ export interface AttemptAnswerReviewDto {
   imageUrl?: string | null;
   aiMark?: number | null;
   aiFeedback?: string | null;
+}
+
+/** One change a member of staff made to an attempt's mark. */
+export interface MarkChangeDto {
+  oldMark?: number | null;
+  newMark: number;
+  note: string;
+  changedBy: string;
+  changedAt: string;
 }
 
 /** Teacher-facing attempt review row (enriched with student identity). */

@@ -47,9 +47,26 @@ export class ValidationError extends ApiError {
   }
 }
 export class RateLimitedError extends ApiError {
-  constructor() {
-    super('Too many requests. Please wait a moment and try again.', 429);
+  constructor(message = 'Too many requests. Please wait a moment and try again.') {
+    super(message, 429);
   }
+}
+
+/** A daily limit is worth repeating to the student ("try again tomorrow"); "wait a moment" would be wrong for it. */
+export function dailyLimitReason(reason: unknown): string | undefined {
+  return typeof reason === 'string' && /tomorrow/i.test(reason) ? reason : undefined;
+}
+
+/** Why a PDF was refused (too many pages, locked) is something the user can fix, so it is repeated to them. */
+export function fileProblemReason(reason: unknown): string | undefined {
+  return typeof reason === 'string' && reason.startsWith('This PDF ') ? reason : undefined;
+}
+
+/** A refused password or a sign-in delay: the server's words say what to do next, so they are repeated. */
+export function signInReason(error: unknown): string | undefined {
+  const data = (error as { response?: { data?: { error?: unknown } } })?.response?.data;
+  const reason = data?.error;
+  return typeof reason === 'string' && /^(Choose a |Too many tries for this account)/.test(reason) ? reason : undefined;
 }
 
 /**
@@ -61,6 +78,7 @@ export function classifyConflict(reason: string | undefined | null): ApiError {
   const r = reason ?? '';
   if (/no longer be changed|already being marked|before marking starts|has been marked/i.test(r)) return new PaperLockedError();
   if (/not waiting for review/i.test(r)) return new JobNotWaitingError();
+  if (/price has changed/i.test(r)) return new ConflictError(r); // says the new maximum, so it is repeated
   if (/read the questions/i.test(r)) return new ConflictError('Read the questions of this paper first.');
   return new ConflictError();
 }
@@ -74,7 +92,7 @@ export function mapApiError(error: unknown): ApiError {
     case 401:
       return new SessionExpiredError();
     case 400:
-      return new ValidationError();
+      return new ValidationError(fileProblemReason(res?.data?.error));
     case 402:
       return new NoCreditError();
     case 404:
@@ -82,7 +100,7 @@ export function mapApiError(error: unknown): ApiError {
     case 409:
       return classifyConflict(typeof res?.data?.error === 'string' ? res.data.error : undefined);
     case 429:
-      return new RateLimitedError();
+      return new RateLimitedError(dailyLimitReason(res?.data?.error));
     default:
       return new ApiError('Something went wrong. Please try again.', status);
   }

@@ -157,6 +157,9 @@ export interface AdminUserDto {
     createdAt: string;
     totalBundlesPurchased: number;
     totalAttempts: number;
+    /** set while an admin has suspended the account */
+    suspendedAt?: string | null;
+    suspendedReason?: string | null;
 }
 
 /** User bundle access record with admin grant tracking */

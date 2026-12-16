@@ -22,8 +22,14 @@ describe('the mistake video on a marked result', () => {
     expect(screen.queryByText('Let the AI read my typed notes')).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: 'Show me where I went wrong, with a video' }));
     expect(await screen.findByText('Used 8 AI credits.')).toBeTruthy();
-    expect(create).toHaveBeenCalledWith({ paperId: 1, questionId: 2, notes: undefined, jobId: 'job-9', voice: 'Sulafat' });
+    expect(create).toHaveBeenCalledWith({ paperId: 1, questionId: 2, notes: undefined, jobId: 'job-9', voice: 'Sulafat', maxCredits: 12 });
     expect(explanationService.estimate).toHaveBeenCalledWith({ paperId: 1, questionId: 2, notes: undefined, jobId: 'job-9' });
     expect(explanationService.latest).toHaveBeenCalledWith(1, 2, 'job-9');
+    // The new video opens in its own dialog, not squeezed into the side panel, and can be opened again.
+    expect(screen.getByRole('dialog').textContent).toContain('You did well here.');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Watch the video' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 });

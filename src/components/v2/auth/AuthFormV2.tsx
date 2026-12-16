@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { useAuth } from '@/context/AuthContext';
+import { signInReason } from '@/services/apiErrors';
 import { login, register } from '@/services/authService';
+import type { JwtResponse } from '@/types';
+import AdminSecondStep from './AdminSecondStep';
 import { Button } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Input } from '@/ui/v2/Input';
@@ -16,6 +19,8 @@ import RedirectIfSignedIn from '../landing/RedirectIfSignedIn';
 export function authErrorMessage(err: unknown): string {
   const status = (err as { response?: { status?: number } })?.response?.status;
   const hasResponse = !!(err as { response?: unknown })?.response;
+  const reason = signInReason(err);
+  if (reason) return reason;
   if (status === 401 || status === 403) return 'That email and password do not match. Please check them and try again.';
   if (status === 404) return 'We could not find an account with that email. You can create one instead.';
   if (status === 409) return 'An account with that email already exists. Try signing in instead.';
@@ -37,6 +42,7 @@ export function validate(v: Fields, isRegister: boolean): FieldErrors {
   if (!v.email.trim()) e.email = 'Please enter your email address.';
   else if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = 'That does not look like an email address.';
   if (!v.password) e.password = 'Please enter your password.';
+  else if (isRegister && v.password.length < 8) e.password = 'At least 8 characters.';
   return e;
 }
 
@@ -48,8 +54,21 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [second, setSecond] = useState<JwtResponse | null>(null);
 
   const set = (k: keyof Fields) => (e: { target: { value: string } }) => setV((p) => ({ ...p, [k]: e.target.value }));
+
+  async function finish() {
+    const user = await setAuth();
+    router.push(homeFor(user?.role));
+  }
+
+  /** Back to the password, which is typed again. */
+  function startAgain(reason?: string) {
+    setSecond(null);
+    setV((p) => ({ ...p, password: '' }));
+    setFormError(reason ?? null);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -61,12 +80,24 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
     try {
       if (isRegister) await register(v.email.trim(), v.password, v.name.trim());
       const jwt = await login(v.email.trim(), v.password);
-      const user = await setAuth(jwt.token);
-      router.push(homeFor(user?.role));
+      if (jwt.mfaRequired) {
+        setSecond(jwt);
+        setBusy(false);
+        return;
+      }
+      await finish();
     } catch (err) {
       setFormError(authErrorMessage(err));
       setBusy(false);
     }
+  }
+
+  if (second) {
+    return (
+      <div className="w-full max-w-[420px] rounded-t-lg border border-line bg-surface-raised p-5 shadow-t-1">
+        <AdminSecondStep challenge={second.challenge!} setup={second.setup} onSignedIn={finish} onStartAgain={startAgain} />
+      </div>
+    );
   }
 
   return (
@@ -74,7 +105,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
       <RedirectIfSignedIn />
       <h1 className="font-serif text-step-3 font-bold text-ink">{isRegister ? 'Create your account' : 'Sign in'}</h1>
       <p className="mt-1 text-step-0 text-ink-soft">
-        {isRegister ? 'Your first paper is free. No card needed.' : 'Welcome back. Pick up where you left off.'}
+        {isRegister ? 'Sign in with Google and your first paper is free. No card needed.' : 'Welcome back. Pick up where you left off.'}
       </p>
 
       <div className="mt-4">
@@ -92,6 +123,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
           value={v.password}
           onChange={set('password')}
           error={errors.password}
+          hint={isRegister ? 'At least 8 characters. Avoid common words.' : undefined}
         />
         {formError ? (
           <div id="auth-error">

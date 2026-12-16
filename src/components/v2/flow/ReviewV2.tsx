@@ -39,6 +39,16 @@ export default function ReviewV2({ jobId, onSubmitted }: Props) {
   return <Form jobId={jobId} review={data} onSubmitted={onSubmitted} />;
 }
 
+function deadlineLine({ ifNotConfirmed, aiCredits }: JobReview): string {
+  const lost = {
+    PAPER_CREDIT: 'your paper credit stays used',
+    AI_CREDITS: `you pay ${aiCredits} AI credits for reading them, and the rest of what was held comes back`,
+    BUNDLE_ATTEMPT: 'this marking attempt stays used',
+    NOTHING: 'you will need to start marking again',
+  }[ifNotConfirmed ?? 'NOTHING'];
+  return `We have read your answers. Check them and send them to get your marks. If you do not, ${lost}.`;
+}
+
 function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview; onSubmitted: () => void }) {
   // order is fixed on load (doubts first) so cards do not jump around while the student resolves them
   const ordered = useMemo(() => sortDoubtsFirst(review.items), [review.items]);
@@ -94,6 +104,12 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
         <p className="mt-1 max-w-prose text-step-0 text-ink-soft">{REVIEW_STEP_COPY}</p>
       </div>
 
+      {review.deadline ? (
+        <Callout tone="info" title={`Confirm by ${new Date(review.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`}>
+          <span data-testid="review-deadline">{deadlineLine(review)}</span>
+        </Callout>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-3">
         <p role="status" aria-live="polite" className="font-serif text-step-2 font-semibold text-ink" data-testid="doubts-left">{doubtsLeftLabel(left)}</p>
         {total === 0 ? (
@@ -110,6 +126,7 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
           const text = transcripts[item.questionId] ?? '';
           const open = item.doubts.filter((d) => !resolvedIds.has(d.id)).length;
           const images = reviewImages(item);
+          const typed = images.length === 0; // nothing to compare the text with, so it is shown once, in the box
           return (
             <li key={item.questionId} className="fl-rv-item" data-active={idx === active} data-testid="review-item">
               <Card className="flex flex-col gap-4">
@@ -124,10 +141,10 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
                   )}
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <p className="mb-1 text-step--1 font-semibold text-ink-soft">Your answer</p>
-                    {images.length > 0 ? (
+                <div className={typed ? 'flex flex-col gap-4' : 'grid gap-4 md:grid-cols-2'}>
+                  {typed ? null : (
+                    <div>
+                      <p className="mb-1 text-step--1 font-semibold text-ink-soft">Your answer</p>
                       <div className="flex flex-col gap-2">
                         {images.map((u, n, all) => (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -139,25 +156,27 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
                           />
                         ))}
                       </div>
-                    ) : (
-                      <p className="rounded-t-md border border-line bg-surface-sunken p-3 text-step-0 text-ink-soft">This answer was typed, so there is no image.</p>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div className="flex flex-col gap-2">
-                    <p className="text-step--1 font-semibold text-ink-soft">What we read</p>
-                    <p className="min-h-[3rem] whitespace-pre-wrap break-words rounded-t-md border border-line bg-surface-sunken p-3 font-mono text-step-0 text-ink" data-testid="reading-preview">
-                      {segments(text, spans.current[item.questionId] ?? {}, resolvedIds).map((s, i) =>
-                        s.doubtId ? (
-                          <span key={i} className="fl-doubt" data-resolved={!!s.resolved}>
-                            {s.text}
-                            <span className="v2-sr-only">{s.resolved ? ' (resolved)' : ' (doubtful reading)'}</span>
-                          </span>
-                        ) : (
-                          <span key={i}>{s.text}</span>
-                        ),
-                      )}
-                    </p>
-                    <label htmlFor={`tr-${item.questionId}`} className="text-step-0 font-semibold text-ink">Fix it here if it is wrong</label>
+                    {typed && item.doubts.length === 0 ? null : (
+                      <>
+                        <p className="text-step--1 font-semibold text-ink-soft">What we read</p>
+                        <p className="min-h-[3rem] whitespace-pre-wrap break-words rounded-t-md border border-line bg-surface-sunken p-3 font-mono text-step-0 text-ink" data-testid="reading-preview">
+                          {segments(text, spans.current[item.questionId] ?? {}, resolvedIds).map((s, i) =>
+                            s.doubtId ? (
+                              <span key={i} className="fl-doubt" data-resolved={!!s.resolved}>
+                                {s.text}
+                                <span className="v2-sr-only">{s.resolved ? ' (resolved)' : ' (doubtful reading)'}</span>
+                              </span>
+                            ) : (
+                              <span key={i}>{s.text}</span>
+                            ),
+                          )}
+                        </p>
+                      </>
+                    )}
+                    <label htmlFor={`tr-${item.questionId}`} className="text-step-0 font-semibold text-ink">{typed ? 'Your typed answer' : 'Fix it here if it is wrong'}</label>
                     <textarea
                       id={`tr-${item.questionId}`}
                       className="v2-focus min-h-[8rem] w-full rounded-t-sm border border-line-strong bg-surface-sunken p-3 font-mono text-[16px] text-ink"
@@ -182,9 +201,9 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
 
       {/* phone-width shells: previous / next, one reading per screen */}
       <div className="fl-rv-nav items-center justify-between gap-2" data-testid="rv-nav">
-        <Button variant="secondary" disabled={active === 0} onClick={() => setActive((a) => Math.max(0, a - 1))}>Previous reading</Button>
-        <p className="text-step--1 text-ink-soft" aria-live="polite">Reading {active + 1} of {ordered.length}</p>
-        <Button variant="secondary" disabled={active >= ordered.length - 1} onClick={() => setActive((a) => Math.min(ordered.length - 1, a + 1))}>Next reading</Button>
+        <Button variant="secondary" disabled={active === 0} onClick={() => setActive((a) => Math.max(0, a - 1))} aria-label="Previous reading">Previous</Button>
+        <p className="m-0 text-center text-step--1 text-ink-soft" aria-live="polite">Reading {active + 1} of {ordered.length}</p>
+        <Button variant="secondary" disabled={active >= ordered.length - 1} onClick={() => setActive((a) => Math.min(ordered.length - 1, a + 1))} aria-label="Next reading">Next</Button>
       </div>
 
       {left > 0 ? (

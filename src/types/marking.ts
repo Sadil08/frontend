@@ -81,6 +81,7 @@ export interface Job {
   stepIndex?: number | null;
   totalSteps?: number;
   error?: string | null;
+  errorCode?: string | null;
   paperId: string;
   createdAt: string;
   updatedAt: string;
@@ -121,6 +122,9 @@ export interface Credits {
   paperCredits: number;
   videoCredits: number;
   aiCredits?: number;
+  /** The part of aiCredits that is the free trial, and when it lapses. */
+  trialCredits?: number;
+  trialEndsAt?: string | null;
 }
 
 export type AnswerMode = 'TYPED' | 'STYLUS' | 'PHOTO';
@@ -180,6 +184,10 @@ export interface ReviewItem {
 
 export interface JobReview {
   items: ReviewItem[];
+  /** Not confirmed by then, `ifNotConfirmed` is lost. */
+  deadline?: string;
+  ifNotConfirmed?: 'PAPER_CREDIT' | 'AI_CREDITS' | 'BUNDLE_ATTEMPT' | 'NOTHING';
+  aiCredits?: number;
 }
 
 export interface ReviewSubmitItem {

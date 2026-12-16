@@ -41,6 +41,7 @@ describe('input rules match the server', () => {
   it('credits: 0.01 to 10,000 with at most two decimals', () => {
     expect(parseCredits('4.5').value).toBe(4.5);
     expect(parseCredits('10000').value).toBe(10000);
+    expect(parseCredits('2001', 2000).error).toMatch(/2,000/); // the limit for a gift
     for (const bad of ['', '0', '0.001', '-3', '10001', 'abc', '1,5']) expect(parseCredits(bad).error).toBeTruthy();
   });
   it('margin: 0 to 500', () => {
@@ -125,6 +126,21 @@ describe('audit log screen', () => {
     await userEvent.selectOptions(screen.getByLabelText('Action'), 'AI_GRANT');
     await userEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
     await waitFor(() => expect(ops.auditLog).toHaveBeenLastCalledWith(expect.objectContaining({ action: 'AI_GRANT', page: 0 })));
+  });
+});
+
+describe('audit log lines for every admin action', () => {
+  it('shows where it came from, names the common ones, and folds a long detail away', async () => {
+    const long = `POST /api/admin/papers {"name":"${'x'.repeat(300)}"}`;
+    ops.auditLog.mockResolvedValue({
+      content: [{ id: 2, adminUserId: 1, adminEmail: 'boss@edify.test', action: 'CREATE_ADMIN', targetType: 'ADMIN', targetId: '-', detail: long, ip: '203.0.113.9', createdAt: '2026-12-16T10:00:00' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1,
+    });
+    render(<AuditScreen />);
+    expect((await screen.findAllByText('203.0.113.9')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Admin account created').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Show all')[0].closest('details')?.textContent).toContain(long);
+    await userEvent.selectOptions(screen.getByLabelText('Action'), 'VIEW_USERS');
   });
 });
 

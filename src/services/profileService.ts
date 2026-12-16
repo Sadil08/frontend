@@ -16,6 +16,8 @@ export interface Profile {
   /** true until country and age (and a parent's yes, if needed) are in */
   mustAct: boolean;
   reason: 'PROFILE_NEEDED' | 'CONSENT_NEEDED' | null;
+  /** a student says when they were born once; only support can correct it */
+  birthLocked: boolean;
 }
 
 /** Country codes the picker offers; "XX" is somewhere else. Mirrors the backend list. */

@@ -80,6 +80,12 @@ function Balance({ credits }: { credits: Credits }) {
       ) : null}
       {credits.videoCredits > 0 ? <p className="v2s-tabular">Video credits: {credits.videoCredits}</p> : null}
       {credits.aiCredits ? <p className="v2s-tabular">AI credits: {credits.aiCredits}</p> : null}
+      {credits.trialCredits && credits.trialEndsAt ? (
+        <p className="text-step--1 text-ink-soft" data-testid="trial-note">
+          {credits.trialCredits} of these are your free trial, for videos and note questions. Use them by{' '}
+          {new Date(credits.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.
+        </p>
+      ) : null}
       {level !== 'zero' ? (
         <div>
           <ButtonLink href="/start">Mark a paper</ButtonLink>

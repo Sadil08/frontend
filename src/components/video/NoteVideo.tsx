@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
 import { explanationService, saveVoice, savedVoice, type Estimate, type Explanation } from '@/services/explanationService';
 import { Button } from '@/ui/v2/Button';
-import ExplanationPlayer from './ExplanationPlayer';
 import VoicePicker from './VoicePicker';
+import WatchVideo from './WatchVideo';
 
 /** Turns the saved note (its typed text and questions) into a narrated video, paid in AI credits. */
 export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; saved: boolean; hasText: boolean }) {
@@ -33,11 +33,12 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
     setBusy(true);
     setError('');
     try {
-      setMade(await explanationService.noteCreate(noteId, voice));
+      setMade(await explanationService.noteCreate(noteId, voice, price?.holdCredits));
       setFresh(true);
       void ask();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
+      void ask();
     } finally {
       setBusy(false);
     }
@@ -45,6 +46,7 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
 
   return (
     <section className="mt-4 flex flex-col gap-2 border-t border-line pt-3" aria-label={t('video.fromNote')}>
+      {made ? <WatchVideo key={made.id} explanation={made} fresh={fresh} /> : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={make} disabled={busy || short || !saved || !hasText}>
           {busy ? t('video.making') : made ? t('video.again') : t('video.fromNote')}
@@ -54,12 +56,11 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
       {!hasText ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteNeedsText')}</p> : !saved ? <p className="m-0 text-step--1 text-ink-soft">{t('video.noteSaveFirst')}</p> : null}
       {price && saved && hasText ? (
         <p className="m-0 text-step--1 text-ink-soft">
-          {short ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance }) : t('video.cost', { n: price.credits, balance: price.balance })}
+          {short ? t('video.notEnough', { hold: price.holdCredits, balance: price.balance }) : t('video.cost', { n: price.credits, max: price.holdCredits, balance: price.balance })}
         </p>
       ) : null}
       {fresh && made?.creditsCharged !== undefined ? <p className="m-0 text-step--1 text-ink-soft" role="status">{t('video.used', { n: made.creditsCharged })}</p> : null}
       {error ? <p role="alert" className="m-0 text-step-0 text-negative">{t('video.failed', { reason: error })}</p> : null}
-      {made ? <ExplanationPlayer key={made.id} explanation={made} /> : null}
     </section>
   );
 }

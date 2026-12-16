@@ -9,16 +9,17 @@ import type { SchoolAttemptReviewDto } from '@/types/school';
 /** One submission: every answer with the AI's marks and feedback, and the teacher's override (a note is required). */
 export default function ReviewPanel({ attempt, totalMarks, busy, error, onOverride }: { attempt: SchoolAttemptReviewDto; totalMarks: number; busy: boolean; error?: string; onOverride: (mark: number, note: string) => void }) {
   const answers = useLoad(() => attemptReviewService.answers(attempt.id), `answers-${attempt.id}`);
+  const history = useLoad(() => attemptReviewService.history(attempt.id), `history-${attempt.id}`);
   const [mark, setMark] = useState(String(attempt.effectiveMark ?? attempt.aiMark ?? 0));
   const [note, setNote] = useState('');
   const [problems, setProblems] = useState<{ mark?: string; note?: string }>({});
-  const max = totalMarks || 1000;
+  const max = totalMarks;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const n = Number(mark);
     const v = {
-      mark: mark.trim() === '' || !(n >= 0 && n <= max) ? `Enter a mark from 0 to ${max}` : undefined,
+      mark: mark.trim() === '' || !Number.isInteger(n) || n < 0 || n > max ? `Enter a whole mark from 0 to ${max}` : undefined,
       note: note.trim() ? undefined : 'A note is required',
     };
     setProblems(v);
@@ -61,10 +62,25 @@ export default function ReviewPanel({ attempt, totalMarks, busy, error, onOverri
           ) : null}
         </Card>
       ))}
+      {history.data?.length ? (
+        <section aria-label="Mark history" className="flex min-w-0 flex-col gap-2 border-t border-line pt-3">
+          <h3 className="font-serif text-step-1 font-semibold">Mark history</h3>
+          <ul className="flex flex-col gap-2">
+            {history.data.map((c) => (
+              <li key={c.changedAt} className="flex flex-wrap items-baseline gap-x-2 break-words">
+                <strong>{`${c.oldMark ?? '—'} → ${c.newMark}`}</strong>
+                <span className="text-ink-soft">
+                  {c.changedBy}, {new Date(c.changedAt).toLocaleString()}: {c.note}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <form onSubmit={submit} noValidate className="flex flex-col gap-3 border-t border-line pt-3" aria-label="Override total mark">
         <h3 className="font-serif text-step-1 font-semibold">Override total mark</h3>
         <Input label={`Mark (out of ${totalMarks || '?'})`} type="number" min={0} max={max} value={mark} error={problems.mark} onChange={(e) => setMark(e.target.value)} />
-        <TextAreaField label="Why (required, kept in the audit trail)" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+        <TextAreaField label="Why (required, kept in the audit trail)" rows={3} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} />
         <ActionError>{problems.note ?? error}</ActionError>
         <div className="adm-actions">
           <Button type="submit" loading={busy} loadingLabel="Saving">

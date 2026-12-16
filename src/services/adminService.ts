@@ -1,3 +1,4 @@
+import { CLIENT_HEADERS } from '@/utils/session';
 import apiClient from '@/utils/apiClient';
 import { Page } from '@/types';
 import {
@@ -210,6 +211,20 @@ export const adminService = {
         return response.data;
     },
 
+    /** End the account's sessions and refuse new ones until reactivated. */
+    suspendUser: async (id: number, reason: string): Promise<void> => {
+        await apiClient.post(`/api/admin/users/${id}/suspend`, { reason });
+    },
+
+    reactivateUser: async (id: number, reason: string): Promise<void> => {
+        await apiClient.post(`/api/admin/users/${id}/reactivate`, { reason });
+    },
+
+    /** Sign the account out on every device; it can sign in again. */
+    signOutUser: async (id: number, reason: string): Promise<void> => {
+        await apiClient.post(`/api/admin/users/${id}/sign-out`, { reason });
+    },
+
     /**
      * Get all bundles a user has access to
      * GET /api/admin/users/{userId}/bundles
@@ -404,13 +419,10 @@ export const adminService = {
         if (data.paperType) formData.append('paperType', data.paperType);
         if (data.defaultMarks) formData.append('defaultMarks', data.defaultMarks.toString());
 
-        const token = localStorage.getItem('token');
-
         const response = await fetch(`${API_URL}/api/questions/import-from-pdf`, {
             method: 'POST',
-            headers: {
-                ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-            },
+            credentials: 'include',
+            headers: CLIENT_HEADERS,
             body: formData,
         });
 

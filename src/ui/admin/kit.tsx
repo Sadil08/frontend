@@ -46,12 +46,12 @@ export function useAction() {
   const [error, setError] = useState<string>();
   const toast = useToast();
   const run = useCallback(
-    async (fn: () => Promise<unknown>, done: string): Promise<boolean> => {
+    async (fn: () => Promise<unknown>, done: string | (() => string)): Promise<boolean> => {
       setBusy(true);
       setError(undefined);
       try {
         await fn();
-        toast.push({ tone: 'positive', title: done });
+        toast.push({ tone: 'positive', title: typeof done === 'function' ? done() : done }); // a function: the wording depends on the answer
         return true;
       } catch (e) {
         setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');

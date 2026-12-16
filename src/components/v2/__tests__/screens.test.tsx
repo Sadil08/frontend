@@ -12,6 +12,7 @@ vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ login, user: null, l
 vi.mock('@/services/authService', () => ({ getGoogleConfig: vi.fn(), googleLogin: vi.fn() }));
 vi.mock('antd', () => ({ message: { success: vi.fn(), error: vi.fn() } }));
 
+import { classifyConflict } from '@/services/apiErrors';
 import ReviewV2 from '../flow/ReviewV2';
 import MarkPanelV2 from '../flow/MarkPanelV2';
 import ProgressV2 from '../flow/ProgressV2';
@@ -44,6 +45,31 @@ describe('ReviewV2', () => {
     expect(screen.getByTestId('doubts-left').textContent).toBe('1 doubt left');
   });
 
+  it('says by when to confirm, and what is lost if not', async () => {
+    fn(jobService.getReview).mockResolvedValue({ ...review, deadline: '2026-12-23T12:00:00Z', ifNotConfirmed: 'PAPER_CREDIT', aiCredits: 0 });
+    render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
+    expect((await screen.findByTestId('review-deadline')).textContent).toBe(
+      'We have read your answers. Check them and send them to get your marks. If you do not, your paper credit stays used.',
+    );
+    expect(screen.getByText('Confirm by 23 December')).toBeTruthy();
+  });
+
+  it('names the AI credits the reading cost', async () => {
+    fn(jobService.getReview).mockResolvedValue({ ...review, deadline: '2026-12-23T12:00:00Z', ifNotConfirmed: 'AI_CREDITS', aiCredits: 2.4 });
+    render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
+    expect((await screen.findByTestId('review-deadline')).textContent).toContain('you pay 2.4 AI credits for reading them');
+  });
+
+  it('shows a typed answer once, ready to edit, without an empty picture box', async () => {
+    fn(jobService.getReview).mockResolvedValue(review);
+    render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
+    const [photographed, typed] = await screen.findAllByTestId('review-item');
+    expect(within(typed).queryByText(/no image/)).toBeNull();
+    expect(within(typed).queryByTestId('reading-preview')).toBeNull();
+    expect((within(typed).getByLabelText('Your typed answer') as HTMLTextAreaElement).value).toBe('y = 2x');
+    expect(within(photographed).getByTestId('reading-preview')).toBeTruthy();
+  });
+
   it('resolving a doubt updates the transcript, the counter and the button, then submits what was confirmed', async () => {
     fn(jobService.getReview).mockResolvedValue(review);
     fn(jobService.submitReview).mockResolvedValue(undefined);
@@ -74,6 +100,18 @@ describe('MarkPanelV2', () => {
     render(<MarkPanelV2 paperId="p1" hasSchemeFiles={false} />);
     await screen.findByText(/paid in AI credits at its real cost: about 6.0/);
     expect((screen.getByRole('button', { name: 'Mark my paper' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('sends the maximum it showed, and says so when the price moved', async () => {
+    fn(creditService.getCredits).mockResolvedValue({ paperCredits: 0, videoCredits: 0 });
+    fn(myPaperService.markPrice).mockResolvedValue({ mode: 'AI_CREDITS', estimateCredits: 6, holdCredits: 14, aiBalance: 30, paperCredits: 0 });
+    fn(myPaperService.mark).mockRejectedValue(classifyConflict('The price has changed: it could now be up to 18 AI credits. Nothing was charged. Check it and try again.'));
+    render(<MarkPanelV2 paperId="p1" hasSchemeFiles={false} />);
+    await screen.findByText(/never more than 14.0/);
+    fireEvent.click(screen.getByRole('button', { name: 'Mark my paper' }));
+    await screen.findByText(/could now be up to 18 AI credits/);
+    expect(myPaperService.mark).toHaveBeenCalledWith('p1', 'AI', 14);
+    expect(fn(myPaperService.markPrice).mock.calls.length).toBeGreaterThan(1); // the new price is fetched
   });
 
   it('shows the cost and balance before the button, and starts marking only on confirm', async () => {

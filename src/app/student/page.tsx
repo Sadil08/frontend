@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { Invitations, LeaveSchool } from '@/components/school/Membership';
 import { enrolmentService } from '@/services/enrolmentService';
 import { SchoolEnrolmentDto } from '@/types/school';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
@@ -75,6 +76,7 @@ function StudentHome() {
         lead="Your classes and their papers. Pending requests appear here until a teacher approves them."
         actions={<ButtonLink href="/student/join">Join a class</ButtonLink>}
       />
+      <Invitations onChange={fetchEnrolments} />
       {loading ? (
         <Busy label="Loading your classes" />
       ) : visible.length === 0 ? (
@@ -86,6 +88,7 @@ function StudentHome() {
           ))}
         </ul>
       )}
+      <LeaveSchool onChange={fetchEnrolments} />
     </>
   );
 }

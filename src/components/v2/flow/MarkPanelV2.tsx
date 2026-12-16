@@ -26,7 +26,7 @@ export function markCostLine(credits: number | null): string {
 export function aiMarkCostLine(price: MarkPrice): string {
   const short = price.aiBalance < price.holdCredits;
   return `Your free paper is used, so marking is paid in AI credits at its real cost: about ${price.estimateCredits.toFixed(1)} for this paper. `
-    + `We set aside up to ${price.holdCredits.toFixed(1)} while it runs and give back what is not used. You have ${price.aiBalance.toFixed(1)}.`
+    + `It is never more than ${price.holdCredits.toFixed(1)}: that is set aside while it runs and what is not used comes back. You have ${price.aiBalance.toFixed(1)}.`
     + (short ? ' That is not enough yet.' : ' If marking fails, nothing is charged.');
 }
 
@@ -46,13 +46,17 @@ export default function MarkPanelV2({ paperId, hasSchemeFiles, summary, secondar
     setBusy(true);
     setError(null);
     try {
-      const { jobId } = await myPaperService.mark(paperId, bundlePaper ? 'OFFICIAL' : source);
+      const scheme = bundlePaper ? 'OFFICIAL' : source;
+      const { jobId } = await (aiMode ? myPaperService.mark(paperId, scheme, price.data!.holdCredits) : myPaperService.mark(paperId, scheme));
       notifyCreditsChanged();
       router.push(`/jobs/${jobId}`);
     } catch (e) {
       if (e instanceof NoCreditError) setError({ kind: 'credit', message: aiMode ? 'You do not have enough AI credits to mark this paper yet.' : 'You have no paper credits left, so we cannot mark this paper yet.' });
       else if (e instanceof PaperLockedError) setError({ kind: 'conflict', message: 'This paper is already being marked, or has been marked.' });
-      else if (e instanceof ConflictError) setError({ kind: 'conflict', message: e.message.startsWith('Read the questions') ? e.message : 'This paper is already being marked, or has been marked.' });
+      else if (e instanceof ConflictError && e.message.startsWith('The price has changed')) {
+        setError({ kind: 'other', message: e.message });
+        price.reload();
+      } else if (e instanceof ConflictError) setError({ kind: 'conflict', message: e.message.startsWith('Read the questions') ? e.message : 'This paper is already being marked, or has been marked.' });
       else setError({ kind: 'other', message: (e as Error).message || 'Something went wrong. Please try again.' });
       setBusy(false);
     }

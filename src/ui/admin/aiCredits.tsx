@@ -10,12 +10,12 @@ import { ConfirmPanel, ErrorBox, Loading, PageHeader, Panel, useLoad } from './k
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Whole numbers or up to two decimals, 0.01 to 10,000: the same rule the server applies. */
-export function parseCredits(text: string): { value?: number; error?: string } {
+/** Whole numbers or up to two decimals, 0.01 up to the server's limit: 2,000 for a gift, 10,000 taken back. */
+export function parseCredits(text: string, max = 10000): { value?: number; error?: string } {
   const t = text.trim();
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return { error: 'Enter a number of credits, with at most two decimals' };
   const v = Number(t);
-  if (v < 0.01 || v > 10000) return { error: 'Credits must be between 0.01 and 10,000' };
+  if (v < 0.01 || v > max) return { error: `Credits must be between 0.01 and ${max.toLocaleString('en-US')}` };
   return { value: v };
 }
 
@@ -52,11 +52,11 @@ function Adjust({ mode, onDone }: { mode: 'grant' | 'refund'; onDone: () => void
 
   const check = (e: FormEvent) => {
     e.preventDefault();
-    const c = parseCredits(credits);
+    const c = parseCredits(credits, give ? 2000 : 10000);
     const next = {
       email: EMAIL.test(email.trim()) ? undefined : 'Enter the student’s email address',
       credits: c.error,
-      reason: !give && !reason.trim() ? 'A reason is required: it goes in the audit log' : undefined,
+      reason: !reason.trim() ? 'A reason is required: it goes in the audit log' : undefined,
     };
     setErrors(next);
     if (next.email || next.credits || next.reason) return;
@@ -107,7 +107,7 @@ function Adjust({ mode, onDone }: { mode: 'grant' | 'refund'; onDone: () => void
     <form onSubmit={check} className="flex flex-col gap-3" aria-label={give ? 'Give AI credits' : 'Take AI credits back'} noValidate>
       <Input label="Student email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} autoComplete="off" />
       <Input label="AI credits" inputMode="decimal" value={credits} onChange={(e) => setCredits(e.target.value)} error={errors.credits} hint="1 credit is worth $0.01" autoComplete="off" />
-      <Input label={give ? 'Reason (optional)' : 'Reason (required)'} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} error={errors.reason} autoComplete="off" />
+      <Input label="Reason (required)" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} error={errors.reason} autoComplete="off" />
       <div>
         <Button type="submit" variant={give ? 'primary' : 'secondary'}>
           {give ? 'Review and add' : 'Review and take back'}

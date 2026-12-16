@@ -13,6 +13,7 @@ vi.mock('@/services/adminService', () => ({
     getBundles: vi.fn(), createBundle: vi.fn(), updateBundle: vi.fn(), deleteBundle: vi.fn(),
     getSubjects: vi.fn(), getLessons: vi.fn(), getExamTypes: vi.fn(),
     getUser: vi.fn(), getUserBundles: vi.fn(), getUserAttempts: vi.fn(), grantBundleAccess: vi.fn(), revokeBundleAccess: vi.fn(), updateAttemptLimit: vi.fn(),
+    suspendUser: vi.fn(), reactivateUser: vi.fn(), signOutUser: vi.fn(),
   },
 }));
 vi.mock('@/services/customBundleService', () => ({
@@ -100,5 +101,36 @@ describe('one user', () => {
     await userEvent.type(max, '5');
     await userEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
     expect(api.updateAttemptLimit).toHaveBeenCalledWith(7, 4, { userId: 7, paperId: 4, maxFreeAttempts: 5 });
+  });
+
+  it('suspends an account only with a reason', async () => {
+    api.suspendUser.mockResolvedValue(undefined as never);
+    show(<UserDetailScreen userId={7} />);
+    expect(await screen.findByText('Active')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Suspend account' }));
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Suspend' }));
+    expect(api.suspendUser).not.toHaveBeenCalled();
+    expect(within(dialog()).getByText('Give a reason')).toBeTruthy();
+    await userEvent.type(within(dialog()).getByLabelText('Reason'), ' abuse ');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Suspend' }));
+    expect(api.suspendUser).toHaveBeenCalledWith(7, 'abuse');
+  });
+
+  it('shows why an account is suspended and lets it back in, or signs someone out', async () => {
+    api.getUser.mockResolvedValue({ id: 7, username: 'sam', email: 'sam@x.test', role: 'STUDENT', totalBundlesPurchased: 0, totalAttempts: 1, createdAt: '2026-12-01T00:00:00', suspendedAt: '2026-12-16T10:00:00', suspendedReason: 'spam' } as never);
+    api.reactivateUser.mockResolvedValue(undefined as never);
+    api.signOutUser.mockResolvedValue(undefined as never);
+    show(<UserDetailScreen userId={7} />);
+    expect(await screen.findByText('Suspended')).toBeTruthy();
+    expect(screen.getByText(/spam/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Suspend account' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Reactivate account' }));
+    await userEvent.type(within(dialog()).getByLabelText('Reason'), 'cleared');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Reactivate' }));
+    expect(api.reactivateUser).toHaveBeenCalledWith(7, 'cleared');
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out everywhere' }));
+    await userEvent.type(within(dialog()).getByLabelText('Reason'), 'lost phone');
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Sign out' }));
+    expect(api.signOutUser).toHaveBeenCalledWith(7, 'lost phone');
   });
 });

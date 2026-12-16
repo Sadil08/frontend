@@ -16,9 +16,7 @@ const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-  // Clickjacking defence that doesn't risk breaking scripts/styles. A full script/style CSP
-  // (nonce-based) is a follow-up — tighten once hydration/antd inline-style sources are mapped.
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  // The Content-Security-Policy needs a new nonce per request, so src/middleware.ts sets it.
 ];
 
 const nextConfig = {

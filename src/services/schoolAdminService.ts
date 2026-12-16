@@ -32,6 +32,12 @@ export const schoolAdminService = {
     return res.data;
   },
 
+  suspend: async (id: number, reason: string): Promise<SchoolDto> =>
+    (await apiClient.post<SchoolDto>(`/api/admin/schools/${id}/suspend`, { reason })).data,
+
+  reactivate: async (id: number, reason: string): Promise<SchoolDto> =>
+    (await apiClient.post<SchoolDto>(`/api/admin/schools/${id}/reactivate`, { reason })).data,
+
   create: async (req: SchoolCreateRequest): Promise<SchoolDto> => {
     const res = await apiClient.post<SchoolDto>('/api/admin/schools', req);
     return res.data;

@@ -89,6 +89,13 @@ describe('MyPapersList', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
+  it('says what happens to the credits before deleting a paper that is being marked', async () => {
+    m(myPaperService.list).mockResolvedValue([{ ...base, id: 'w', title: 'Waiting', status: 'MARKING' }]);
+    render(<MyPapersList />);
+    await screen.findByRole('link', { name: 'Waiting' });
+    fireEvent.click(screen.getByRole('button', { name: /Delete Waiting/ }));
+    expect(screen.getByRole('alertdialog').textContent).toMatch(/only the work already done is charged.*rest of the held AI credits comes back/i);
+  });
   it('deletes after confirming', async () => {
     m(myPaperService.list).mockResolvedValue(rows);
     m(myPaperService.remove).mockResolvedValue(undefined);

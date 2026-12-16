@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Chip, Input, Sheet, useToast } from '@/ui/v2';
 import { ActionError, ConfirmPanel, DataTable, Empty, ErrorBox, Loading, PageHeader, Panel, SelectField, useAction, useLoad, type Column } from '@/ui/admin/kit';
-import { enrolmentReviewService, schoolClassService, schoolTeacherService } from '@/services/schoolService';
+import { enrolmentReviewService, schoolClassService, schoolStudentService, schoolTeacherService } from '@/services/schoolService';
 import type { SchoolEnrolmentDto, SchoolTeacherDto } from '@/types/school';
 
 const TONE = { PENDING: 'caution', ACTIVE: 'positive', REJECTED: 'pen', REMOVED: 'neutral' } as const;
@@ -18,7 +18,8 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
     const [cls, enrolments] = await Promise.all([schoolClassService.get(classId), enrolmentReviewService.list(classId)]);
     // the teacher list only supplies names: without it the roster still shows ids
     const teachers: SchoolTeacherDto[] = await schoolTeacherService.list().catch(() => []);
-    return { cls, enrolments, teachers };
+    const invitations = await enrolmentReviewService.invitations(classId).catch(() => []);
+    return { cls, enrolments, teachers, invitations };
   }, `class-${classId}`);
   const action = useAction();
   const toast = useToast();
@@ -28,12 +29,14 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
   const [email, setEmail] = useState('');
   const [fieldError, setFieldError] = useState<string>();
   const [removing, setRemoving] = useState<number | null>(null);
+  const [recoding, setRecoding] = useState(false);
+  const [leaving, setLeaving] = useState<SchoolEnrolmentDto | null>(null);
 
   const d = data.data;
   if (!d) {
     return data.error ? <ErrorBox error={data.error} what="this class" onRetry={data.reload} /> : <Loading what="this class" />;
   }
-  const { cls, enrolments, teachers } = d;
+  const { cls, enrolments, teachers, invitations } = d;
   const teacherName = (id: number) => {
     const t = teachers.find((x) => x.id === id);
     return t ? `${t.name} (${t.email})` : `User #${id}`;
@@ -41,7 +44,7 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
   const assigned = new Set(cls.teacherIds ?? []);
   const available = teachers.filter((t) => !assigned.has(t.id));
 
-  const act = async (fn: () => Promise<unknown>, done: string) => {
+  const act = async (fn: () => Promise<unknown>, done: string | (() => string)) => {
     const ok = await action.run(fn, done);
     if (ok) data.reload();
     return ok;
@@ -62,7 +65,11 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
   const enrol = async (e: FormEvent) => {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setFieldError('Enter a valid email address');
-    if (await act(() => enrolmentReviewService.directEnrol(classId, email.trim()), 'Student enrolled')) {
+    let sent = false;
+    const add = async () => {
+      sent = (await enrolmentReviewService.directEnrol(classId, email.trim())).result === 'INVITED';
+    };
+    if (await act(add, () => (sent ? 'Invitation sent' : 'Student added'))) {
       setEnrolling(false);
       setEmail('');
     }
@@ -86,6 +93,17 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
               Reject
             </Button>
           </div>
+        ) : r.status === 'ACTIVE' && canManageTeachers ? (
+          <Button
+            variant="quiet"
+            aria-label={`Remove ${r.studentName || r.studentId} from school`}
+            onClick={() => {
+              action.reset();
+              setLeaving(r);
+            }}
+          >
+            Remove from school
+          </Button>
         ) : null,
     },
   ];
@@ -140,11 +158,14 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
               >
                 Copy
               </Button>
+              <Button variant="quiet" aria-label="New join code" onClick={() => openSheet(setRecoding)}>
+                New code
+              </Button>
             </dd>
           </div>
         </dl>
       </Panel>
-      {!assigning && !enrolling && removing === null ? <ActionError>{action.error}</ActionError> : null}
+      {!assigning && !enrolling && !recoding && removing === null && leaving === null ? <ActionError>{action.error}</ActionError> : null}
       <Panel title="Teachers" aside={canManageTeachers ? <Button onClick={() => openSheet(setAssigning)}>Assign teacher</Button> : undefined}>
         {cls.teacherIds?.length ? (
           <DataTable caption="Teachers" columns={roster} rows={cls.teacherIds.map((id) => ({ id }))} rowKey={(t) => t.id} />
@@ -152,9 +173,23 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
           <Empty title="No teachers on this class" />
         )}
       </Panel>
-      <Panel title="Students and join requests" aside={<Button onClick={() => openSheet(setEnrolling)}>Enrol student</Button>}>
-        {enrolments.length ? <DataTable caption="Students" columns={students} rows={enrolments} rowKey={(r) => r.id} /> : <Empty title="No students yet">Share the join code, or enrol a student directly.</Empty>}
+      <Panel title="Students and join requests" aside={<Button onClick={() => openSheet(setEnrolling)}>Add student</Button>}>
+        {enrolments.length ? <DataTable caption="Students" columns={students} rows={enrolments} rowKey={(r) => r.id} /> : <Empty title="No students yet">Share the join code, or add a student by email.</Empty>}
       </Panel>
+      {invitations.length ? (
+        <Panel title="Invitations waiting">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {invitations.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 [overflow-wrap:anywhere]">{i.email}</span>
+                <Button variant="quiet" disabled={action.busy} aria-label={`Cancel invitation to ${i.email}`} onClick={() => void act(() => enrolmentReviewService.cancelInvitation(classId, i.id), 'Invitation cancelled')}>
+                  Cancel
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
 
       <Sheet open={assigning} onClose={() => setAssigning(false)} title="Assign teacher">
         {available.length === 0 ? (
@@ -176,16 +211,44 @@ export default function ClassManager({ classId, canManageTeachers }: { classId: 
           </form>
         )}
       </Sheet>
-      <Sheet open={enrolling} onClose={() => setEnrolling(false)} title="Enrol student directly">
-        <form onSubmit={enrol} noValidate className="flex flex-col gap-3" aria-label="Enrol student">
+      <Sheet open={enrolling} onClose={() => setEnrolling(false)} title="Add a student">
+        <form onSubmit={enrol} noValidate className="flex flex-col gap-3" aria-label="Add student">
+          <p className="m-0 text-step-0 text-ink-soft">A student of your school is added at once. Anyone else gets an invitation and joins only if they accept it.</p>
           <Input label="Student email" type="email" placeholder="student@example.com" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldError} />
           <ActionError>{action.error}</ActionError>
           <div className="adm-actions">
-            <Button type="submit" loading={action.busy} loadingLabel="Enrolling">
-              Enrol
+            <Button type="submit" loading={action.busy} loadingLabel="Adding">
+              Add
             </Button>
           </div>
         </form>
+      </Sheet>
+      <Sheet open={leaving !== null} onClose={() => setLeaving(null)} title="Remove student">
+        {leaving !== null ? (
+          <ConfirmPanel
+            title={`Remove ${leaving.studentName || leaving.studentId} from the school?`}
+            consequence={<p>They leave every class in your school. Their work stays with the school.</p>}
+            confirmLabel="Remove from school"
+            danger
+            busy={action.busy}
+            error={action.error}
+            onConfirm={() => void act(() => schoolStudentService.remove(leaving.studentId), 'Student removed').then((ok) => ok && setLeaving(null))}
+            onBack={() => setLeaving(null)}
+          />
+        ) : null}
+      </Sheet>
+      <Sheet open={recoding} onClose={() => setRecoding(false)} title="New join code">
+        {recoding ? (
+          <ConfirmPanel
+            title="Replace the join code?"
+            consequence={<p>The old code stops working at once. Students already in the class are not affected.</p>}
+            confirmLabel="Replace code"
+            busy={action.busy}
+            error={action.error}
+            onConfirm={() => void act(() => schoolClassService.newCode(classId), 'Join code replaced').then((ok) => ok && setRecoding(false))}
+            onBack={() => setRecoding(false)}
+          />
+        ) : null}
       </Sheet>
       <Sheet open={removing !== null} onClose={() => setRemoving(null)} title="Remove teacher">
         {removing !== null ? (

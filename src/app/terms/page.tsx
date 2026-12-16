@@ -25,7 +25,7 @@ export default function TermsPage() {
         { heading: 'What the service is', body: [`${brand.name} marks papers you upload and explains the marks against a mark scheme. ${LIMITS_COPY}`] },
         { heading: 'Your work', body: ['Your papers and answers are yours. You give us permission to use them to mark your work and show you the result. Only upload papers and photos you are happy for us to process.'] },
         { heading: 'Mark schemes and exam papers', body: ['Upload papers and schemes you are allowed to use for your own study. Do not upload material you do not have the right to share. We do not host or republish exam papers or mark schemes.'] },
-        { heading: 'Credits and prices', body: ['Your first paper is free. Marking uses paper credits, and we show the cost before you confirm. If marking fails, the credit is returned. Paid plans are not live yet; we will show prices before you pay and never renew silently.'] },
+        { heading: 'Credits and prices', body: ['Your first paper is free when you sign in with Google. Marking uses paper credits, and we show the cost before you confirm. If marking fails, the credit is returned. If you start marking and do not confirm what we read within 7 days, what was already used on reading your answers is not returned. Paid plans are not live yet; we will show prices before you pay and never renew silently.'] },
         { heading: 'Using the service fairly', body: ['Do not try to break, overload or misuse the service, and do not use someone else’s account. We may limit or stop accounts that do.'] },
         { heading: 'Not an official body', body: [boardDisclaimer(brand)] },
         { heading: 'Contact', body: [`${brand.supportEmail}.`] },

@@ -22,7 +22,7 @@ import ProfileForm from '../ProfileForm';
 import ProfileGate from '../ProfileGate';
 
 const svc = vi.mocked(profileService);
-const BASE: Profile = { country: null, birthYear: null, birthMonth: null, consentAge: 16, needsConsent: false, consentStatus: 'NONE', parentEmailHint: null, mustAct: true, reason: 'PROFILE_NEEDED' };
+const BASE: Profile = { country: null, birthYear: null, birthMonth: null, consentAge: 16, needsConsent: false, consentStatus: 'NONE', parentEmailHint: null, mustAct: true, reason: 'PROFILE_NEEDED', birthLocked: false };
 
 beforeEach(() => {
   replace.mockReset();
@@ -65,6 +65,29 @@ describe('profile gate', () => {
 });
 
 describe('profile form', () => {
+  it('a saved birth date can no longer be changed, but the country can still be saved', async () => {
+    svc.get.mockResolvedValue({ ...BASE, country: 'GB', birthYear: 2010, birthMonth: 3, birthLocked: true, mustAct: false, reason: null });
+    render(<ProfileForm />);
+    const month = (await screen.findByLabelText(/month/i)) as HTMLSelectElement;
+    expect(month.disabled).toBe(true);
+    expect((screen.getByLabelText(/year/i) as HTMLSelectElement).disabled).toBe(true);
+    expect((screen.getByLabelText(/country/i) as HTMLSelectElement).disabled).toBe(false);
+    expect(screen.getByText(/can't be changed here/i)).toBeTruthy();
+  });
+
+  it('warns before the first save, and explains a refused country change', async () => {
+    svc.get.mockResolvedValue(BASE);
+    render(<ProfileForm />);
+    expect(await screen.findByText(/check it before you save/i)).toBeTruthy();
+    cleanup();
+    svc.get.mockResolvedValue({ ...BASE, country: 'BR', birthYear: 2010, birthMonth: 3, birthLocked: true });
+    svc.save.mockRejectedValue(new ApiError('Something went wrong.', 403));
+    render(<ProfileForm />);
+    fireEvent.change(await screen.findByLabelText(/country/i), { target: { value: 'GB' } });
+    fireEvent.click(screen.getByRole('button', { name: /save/i }));
+    expect(await screen.findByText(/that country can't be chosen/i)).toBeTruthy();
+  });
+
   it('pre-fills the suggested country, needs all three answers, then saves', async () => {
     svc.get.mockResolvedValue(BASE);
     svc.suggestion.mockResolvedValue('GB');

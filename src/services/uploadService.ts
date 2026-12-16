@@ -1,3 +1,4 @@
+import { CLIENT_HEADERS } from '@/utils/session';
 import apiClient from '@/utils/apiClient';
 import { API_URL } from '@/utils/apiUrl';
 import { COMPRESSION_PRESETS, shrinkForUpload } from '@/utils/imageCompressor';
@@ -53,8 +54,7 @@ async function putBytes(slot: UploadSlot, file: File, o: UploadOptions, report: 
   const headers: Record<string, string> = { ...slot.headers };
   if (local) {
     if (!Object.keys(headers).some((h) => h.toLowerCase() === 'content-type')) headers['Content-Type'] = file.type;
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-    if (token) headers.Authorization = `Bearer ${token}`;
+    Object.assign(headers, CLIENT_HEADERS);
   }
 
   // Real progress needs XHR; fetch cannot report upload bytes. Tests (and SSR) use fetch.
@@ -62,6 +62,7 @@ async function putBytes(slot: UploadSlot, file: File, o: UploadOptions, report: 
     await new Promise<void>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open(slot.method, url);
+      xhr.withCredentials = local; // our API takes the session cookie; storage elsewhere takes only the signed address
       Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
       xhr.upload.onprogress = (e) => e.lengthComputable && report(e.loaded / e.total);
       xhr.onload = () =>
@@ -78,7 +79,7 @@ async function putBytes(slot: UploadSlot, file: File, o: UploadOptions, report: 
     });
     return;
   }
-  const res = await (o.fetchImpl ?? fetch)(url, { method: slot.method, headers, body: file, signal: o.signal });
+  const res = await (o.fetchImpl ?? fetch)(url, { method: slot.method, headers, body: file, signal: o.signal, credentials: local ? 'include' : 'omit' });
   if (!res.ok) throw mapStatus(res.status);
   report(1);
 }

@@ -52,6 +52,20 @@ describe('CreditsV2', () => {
     expect(card.getAttribute('data-level')).toBe('ok');
   });
 
+  it('says which AI credits are the free trial, and when they lapse', async () => {
+    getCredits.mockResolvedValue({ paperCredits: 1, videoCredits: 0, aiCredits: 25, trialCredits: 12.5, trialEndsAt: '2026-12-30T12:00:00Z' });
+    render(<CreditsV2 />);
+    const card = await screen.findByTestId('balance-card');
+    expect(within(card).getByTestId('trial-note').textContent).toBe('12.5 of these are your free trial, for videos and note questions. Use them by 30 December.');
+  });
+
+  it('says nothing about a trial once it is used up or over', async () => {
+    getCredits.mockResolvedValue({ paperCredits: 1, videoCredits: 0, aiCredits: 5, trialCredits: 0, trialEndsAt: null });
+    render(<CreditsV2 />);
+    await screen.findByTestId('balance-card');
+    expect(screen.queryByTestId('trial-note')).toBeNull();
+  });
+
   it('zero credits: a callout with words, no marking button', async () => {
     getCredits.mockResolvedValue({ paperCredits: 0, videoCredits: 0 });
     render(<CreditsV2 />);

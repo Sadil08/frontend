@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { Invitations } from '@/components/school/Membership';
 import { enrolmentService } from '@/services/enrolmentService';
 import { EnrolmentStatus } from '@/types/school';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
@@ -26,8 +27,9 @@ function StudentJoinInner() {
       setStatus(enr.status);
       // Joining a school may have upgraded the role: refresh the server-validated profile.
       await refresh();
-    } catch {
-      setError('Invalid class code. Please check and try again.');
+    } catch (err) {
+      const tooMany = (err as { response?: { status?: number } })?.response?.status === 429;
+      setError(tooMany ? 'Too many tries. Wait a while, then try again.' : 'Invalid class code. Please check and try again.');
     } finally {
       setLoading(false);
     }
@@ -48,7 +50,7 @@ function StudentJoinInner() {
       <p className="mb-6 mt-1 text-step-0 text-ink-soft">Enter the class code your teacher gave you.</p>
       <Card className="flex flex-col gap-4 p-5">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <Input label="Class code" placeholder="e.g. AB12CD" autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} error={error ?? undefined} className="uppercase" />
+          <Input label="Class code" placeholder="The code from your teacher" autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} error={error ?? undefined} className="uppercase" />
           <Button type="submit" size="lg" loading={loading} loadingLabel="Sending">Request to join</Button>
         </form>
       </Card>
@@ -57,9 +59,10 @@ function StudentJoinInner() {
 }
 
 export default function StudentJoinPage() {
-  // A consumer STUDENT joins here and becomes a SCHOOL_STUDENT; both may view this page.
+  // A STUDENT asks here and becomes a SCHOOL_STUDENT once a teacher accepts; both may view this page.
   return (
     <StudentPage width="narrow">
+      <Invitations />
       <StudentJoinInner />
     </StudentPage>
   );

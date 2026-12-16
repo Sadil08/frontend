@@ -145,7 +145,7 @@ export default function ExplanationPlayer({ explanation }: { explanation: Explan
   ));
 
   return (
-    <section aria-label={title.replace(/\$/g, '')} className="flex flex-col gap-3 rounded-t-lg border border-line-strong bg-surface-raised p-4">
+    <section aria-label={title.replace(/\$/g, '')} className="flex flex-col gap-3">
       <h3 className="m-0 font-serif text-step-2 font-semibold text-ink"><MathText text={title} /></h3>
       {scene.show || scene.lines.length || scene.points ? (
         <div className="flex min-h-[12rem] flex-col justify-center gap-2 overflow-hidden rounded-t-md border border-line bg-paper p-3">

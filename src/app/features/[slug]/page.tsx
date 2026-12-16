@@ -61,7 +61,7 @@ export default async function FeaturePage({ params }: Props) {
         </section>
 
         <div className="mt-10 flex flex-col items-start gap-3 rounded-t-lg border border-line bg-accent-soft p-6">
-          <h2 className={H2}>Try the marking now: your first paper is free</h2>
+          <h2 className={H2}>Try the marking now: your first paper is free with Google sign-in</h2>
           <ButtonLink href="/register" size="lg">Upload my paper</ButtonLink>
         </div>
 

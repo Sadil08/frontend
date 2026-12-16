@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { markSignedIn } from '@/utils/session';
 import apiClient from '@/utils/apiClient';
 import { Button } from '@/ui/v2/Button';
 
@@ -22,10 +23,10 @@ export default function TestSignIn() {
   const signIn = async (a: (typeof ACCOUNTS)[number]) => {
     setError('');
     try {
-      const { data } = await apiClient.post<{ token: string }>('/api/dev/test-user', {
+      await apiClient.post('/api/dev/test-user', {
         email: a.email, role: a.role, paperCredits: a.credits ? 3 : 0, aiCredits: a.credits ? 20 : 0,
       });
-      localStorage.setItem('token', data.token);
+      markSignedIn();
       window.location.assign(a.next);
     } catch {
       setError('Could not sign in. Is the backend running with the dev profile on this computer?');

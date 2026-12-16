@@ -12,6 +12,7 @@ export const CREDIT_TERMS: string[] = [
   'One paper credit marks one paper.',
   'A credit is held when marking starts. You are never charged twice for the same paper.',
   'If marking fails on our side, the credit is returned to you automatically.',
+  'Confirm what we read within 7 days. After that the credit stays used, because your answers have been read.',
   'Your first paper is free when you sign in with Google.',
   'There is no subscription and nothing renews by itself.',
 ];
