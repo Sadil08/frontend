@@ -164,6 +164,7 @@ export const fr: Messages = {
   'chat.checkPart': 'Vérifiez la partie {n} :',
   'chat.report': 'Signaler cette réponse',
   'chat.reportWhy': 'Qu\'est-ce qui n\'allait pas ? (facultatif)',
+  'chat.reportKept': 'La question et la réponse sont conservées avec ton signalement pendant 90 jours pour que nous puissions le vérifier.',
   'chat.reportSend': 'Envoyer le signalement',
   'chat.reportCancel': 'Annuler',
   'chat.reported': 'Merci. Nous allons examiner cette réponse.',

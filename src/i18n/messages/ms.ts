@@ -164,6 +164,7 @@ export const ms: Messages = {
   'chat.checkPart': 'Semak bahagian {n}:',
   'chat.report': 'Laporkan jawapan ini',
   'chat.reportWhy': 'Apa yang salah? (pilihan)',
+  'chat.reportKept': 'Soalan dan jawapan disimpan bersama laporan anda selama 90 hari supaya kami boleh menyemaknya.',
   'chat.reportSend': 'Hantar laporan',
   'chat.reportCancel': 'Batal',
   'chat.reported': 'Terima kasih. Kami akan melihat jawapan ini.',

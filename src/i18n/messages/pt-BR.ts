@@ -164,6 +164,7 @@ export const ptBR: Messages = {
   'chat.checkPart': 'Confira a parte {n}:',
   'chat.report': 'Denunciar esta resposta',
   'chat.reportWhy': 'O que estava errado? (opcional)',
+  'chat.reportKept': 'A pergunta e a resposta ficam salvas com seu aviso por 90 dias para podermos verificar.',
   'chat.reportSend': 'Enviar denúncia',
   'chat.reportCancel': 'Cancelar',
   'chat.reported': 'Obrigado. Vamos olhar esta resposta.',

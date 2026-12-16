@@ -164,6 +164,7 @@ export const es: Messages = {
   'chat.checkPart': 'Revisa la parte {n}:',
   'chat.report': 'Informar de esta respuesta',
   'chat.reportWhy': '¿Qué estaba mal? (opcional)',
+  'chat.reportKept': 'La pregunta y la respuesta se guardan con tu aviso durante 90 días para que podamos revisarlo.',
   'chat.reportSend': 'Enviar informe',
   'chat.reportCancel': 'Cancelar',
   'chat.reported': 'Gracias. Revisaremos esta respuesta.',

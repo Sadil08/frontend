@@ -162,6 +162,7 @@ export const en = {
   'chat.checkPart': 'Check part {n}:',
   'chat.report': 'Report this answer',
   'chat.reportWhy': 'What was wrong? (optional)',
+  'chat.reportKept': 'The question and the answer are saved with your report for 90 days, so we can check it.',
   'chat.reportSend': 'Send report',
   'chat.reportCancel': 'Cancel',
   'chat.reported': 'Thank you. We will look at this answer.',

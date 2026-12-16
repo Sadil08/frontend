@@ -212,6 +212,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
               <p role="status" className="m-0 text-step--1 text-ink-soft">{t('chat.reported')}</p>
             ) : reporting === m.id ? (
               <div className="flex flex-col gap-2">
+                <p className="m-0 text-step--1 text-ink-soft">{t('chat.reportKept')}</p>
                 <label className="flex flex-col gap-1 text-step--1 font-semibold text-ink">
                   {t('chat.reportWhy')}
                   <textarea value={reason} maxLength={500} rows={2} onChange={(e) => setReason(e.target.value)} className="v2-focus w-full resize-y rounded-t-md border border-line bg-paper p-2 text-step-0 font-normal text-ink" />
