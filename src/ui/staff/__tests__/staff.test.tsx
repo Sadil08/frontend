@@ -142,7 +142,7 @@ describe('labelTables (cards under 600px need data-label)', () => {
 });
 
 describe('staff code uses tokens only (no hex, rgb literals or palette classes)', () => {
-  const roots = ['src/ui/staff', 'src/app/admin', 'src/app/school', 'src/app/teacher', 'src/components/school', 'src/components/admin'];
+  const roots = ['src/ui/staff', 'src/app/admin', 'src/app/school', 'src/app/teacher', 'src/components/school', 'src/ui/admin'];
   const walk = (d: string): string[] =>
     readdirSync(d).flatMap((n) => {
       const p = join(d, n);
