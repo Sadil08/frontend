@@ -1,7 +1,7 @@
 import apiClient from '@/utils/apiClient';
 import { shrinkForUpload, COMPRESSION_PRESETS } from '@/utils/imageCompressor';
 import {
-  SchoolPaperDto, SchoolQuestionDto, PaperType, QuestionType, SchoolAttemptReviewDto, AttemptAnswerReviewDto,
+  SchoolPaperDto, SchoolQuestionDto, PaperType, QuestionType, SchoolAttemptReviewDto, AttemptAnswerReviewDto, MarkChangeDto,
 } from '@/types/school';
 
 export interface CreatePaperBody {
@@ -99,6 +99,9 @@ export const attemptReviewService = {
 
   retryAiMarking: async (attemptId: number): Promise<SchoolAttemptReviewDto> =>
     (await apiClient.post<SchoolAttemptReviewDto>(`/api/school/attempts/${attemptId}/ai-mark`)).data,
+
+  history: async (attemptId: number): Promise<MarkChangeDto[]> =>
+    (await apiClient.get<MarkChangeDto[]>(`/api/school/attempts/${attemptId}/history`)).data,
 
   override: async (attemptId: number, mark: number, note: string): Promise<SchoolAttemptReviewDto> =>
     (await apiClient.post<SchoolAttemptReviewDto>(`/api/school/attempts/${attemptId}/override`, { mark, note })).data,

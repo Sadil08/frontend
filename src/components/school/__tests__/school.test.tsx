@@ -18,7 +18,7 @@ vi.mock('@/services/schoolService', () => ({
 }));
 vi.mock('@/services/schoolPaperService', () => ({
   schoolPaperService: { get: vi.fn(), questions: vi.fn(), addQuestion: vi.fn(), updateQuestion: vi.fn(), deleteQuestion: vi.fn(), extract: vi.fn(), approve: vi.fn(), assign: vi.fn(), releaseResults: vi.fn(), update: vi.fn() },
-  attemptReviewService: { forPaper: vi.fn(), answers: vi.fn(), override: vi.fn(), retryAiMarking: vi.fn() },
+  attemptReviewService: { forPaper: vi.fn(), answers: vi.fn(), history: vi.fn(), override: vi.fn(), retryAiMarking: vi.fn() },
 }));
 const classes = vi.mocked(schoolClassService);
 const enrol = vi.mocked(enrolmentReviewService);
@@ -38,6 +38,7 @@ beforeEach(() => {
   vi.mocked(schoolTeacherService.list).mockResolvedValue([{ id: 7, name: 'Kim', email: 'kim@s.test', role: 'TEACHER' }]);
   papers.get.mockResolvedValue(PAPER);
   papers.questions.mockResolvedValue([]);
+  attempts.history.mockResolvedValue([]);
 });
 afterEach(cleanup);
 
@@ -133,6 +134,26 @@ describe('paper authoring', () => {
     await userEvent.type(within(dialog()).getByLabelText('Mark (out of 10)'), '8');
     await userEvent.click(within(dialog()).getByRole('button', { name: 'Save override' }));
     expect(attempts.override).toHaveBeenCalledWith(8, 8, 'Method marks');
+  });
+
+  it('shows who changed a mark, and refuses a mark that is not a whole number in range', async () => {
+    papers.get.mockResolvedValue({ ...PAPER, status: 'ASSIGNED' });
+    papers.questions.mockResolvedValue([{ id: 1, text: 'Q', type: 'ESSAY', marks: 10 }]);
+    attempts.forPaper.mockResolvedValue([{ id: 8, studentId: 9, studentName: 'Sam', schoolPaperId: 3, status: 'GRADED', aiMark: 6, effectiveMark: 7 }]);
+    attempts.answers.mockResolvedValue([]);
+    attempts.history.mockResolvedValue([{ oldMark: 6, newMark: 7, note: 'appeal', changedBy: 'Kim', changedAt: '2026-12-16T10:00:00' }]);
+    show(<PaperDetail paperId={3} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Review Sam' }));
+    expect(await within(dialog()).findByText('6 → 7')).toBeTruthy();
+    expect(within(dialog()).getByText(/Kim/).textContent).toContain('appeal');
+    await userEvent.type(within(dialog()).getByLabelText(/Why/), 'n');
+    for (const bad of ['11', '-1', '7.5']) {
+      await userEvent.clear(within(dialog()).getByLabelText('Mark (out of 10)'));
+      await userEvent.type(within(dialog()).getByLabelText('Mark (out of 10)'), bad);
+      await userEvent.click(within(dialog()).getByRole('button', { name: 'Save override' }));
+      expect(within(dialog()).getByText('Enter a whole mark from 0 to 10')).toBeTruthy();
+    }
+    expect(attempts.override).not.toHaveBeenCalled();
   });
 
   it('refuses half an exam window', async () => {

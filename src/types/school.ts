@@ -161,6 +161,15 @@ export interface AttemptAnswerReviewDto {
   aiFeedback?: string | null;
 }
 
+/** One change a member of staff made to an attempt's mark. */
+export interface MarkChangeDto {
+  oldMark?: number | null;
+  newMark: number;
+  note: string;
+  changedBy: string;
+  changedAt: string;
+}
+
 /** Teacher-facing attempt review row (enriched with student identity). */
 export interface SchoolAttemptReviewDto {
   id: number;
