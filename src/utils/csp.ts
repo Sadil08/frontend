@@ -5,7 +5,7 @@
  */
 export function buildCsp({ nonce, hashes, apiUrl, dev }: { nonce: string; hashes: string[]; apiUrl: string; dev: boolean }): string {
   const api = /^https?:\/\//.test(apiUrl) ? [new URL(apiUrl).origin] : []; // empty: the API is on this address
-  const storage = 'https://*.supabase.co'; // uploads and uploaded papers; change with the storage provider
+  const storage = ['https://*.supabase.co', 'https://storage.googleapis.com']; // uploads and uploaded papers: Supabase or Google Cloud Storage
   const google = 'https://accounts.google.com/gsi/';
   const policy: Record<string, string[]> = {
     'default-src': ["'self'"],
@@ -15,8 +15,8 @@ export function buildCsp({ nonce, hashes, apiUrl, dev }: { nonce: string; hashes
     'img-src': ["'self'", 'data:', 'blob:', 'https:', ...api],
     'media-src': ["'self'", 'data:', 'blob:', 'https:', ...api],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", ...api, storage, google, ...(dev ? ['ws:'] : [])],
-    'frame-src': ["'self'", 'blob:', ...api, storage, google, 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
+    'connect-src': ["'self'", ...api, ...storage, google, ...(dev ? ['ws:'] : [])],
+    'frame-src': ["'self'", 'blob:', ...api, ...storage, google, 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
     'worker-src': ["'self'", 'blob:'],
     'form-action': ["'self'", 'https://www.payhere.lk', 'https://sandbox.payhere.lk'],
     'object-src': ["'none'"],
