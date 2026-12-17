@@ -25,7 +25,7 @@ export const BUSINESS = {
   companyNumber: 'PV 00358447',
   country: 'Sri Lanka',
   phone: '+94 70 717 0688',
-  postalAddress: '244/2 Udayakumara Wijethunga Mawatha, Koswatte, Battaramulla, Sri Lanka',
+  postalAddress: '244/2 Udayakumara Wijethunga Mawatha, Korathota, Kaduwela, Sri Lanka',
 };
 
 export const companyLine = `${BUSINESS.legalName}, company number ${BUSINESS.companyNumber}, ${BUSINESS.country}`;
