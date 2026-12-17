@@ -18,6 +18,8 @@ export default function PriceTables() {
       </div>
     );
   }
+  // what a pack buys, worked out from the live price of the smallest mark-your-own-paper job
+  const smallPaper = data.actions.find((a) => a.code === 'MARK_25');
   return (
     <div className="mt-6 flex flex-col gap-8">
       <section aria-labelledby="packs-h">
@@ -29,6 +31,9 @@ export default function PriceTables() {
                 <h3 className="font-serif text-step-1 font-bold text-ink">{p.label}</h3>
                 <p className="font-serif text-step-3 font-bold tabular-nums text-ink">{money(p)}</p>
                 <p className="tabular-nums text-ink-soft">{p.credits} credits</p>
+                {smallPaper ? (
+                  <p className="text-ink-soft">About {Math.floor(p.credits / smallPaper.credits)} papers of up to 25 marks</p>
+                ) : null}
               </Card>
             </li>
           ))}

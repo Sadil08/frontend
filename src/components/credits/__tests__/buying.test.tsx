@@ -70,4 +70,12 @@ describe('the price page', () => {
     expect(rows).toContain('Mark your own paper100150');
     expect(rows).toContain('A bundle paper100100');
   });
+  it('says roughly how many small papers a pack buys, from the live price', async () => {
+    vi.spyOn(pricingService, 'list').mockResolvedValue({
+      packs: [{ code: 'STARTER', label: 'Starter', price: 3, currency: 'USD', credits: 300 }],
+      actions: [{ code: 'MARK_25', label: 'Mark your own paper, up to 25 marks', credits: 60, maxCredits: 90 }],
+    });
+    render(<PriceTables />);
+    await screen.findByText('About 5 papers of up to 25 marks');
+  });
 });
