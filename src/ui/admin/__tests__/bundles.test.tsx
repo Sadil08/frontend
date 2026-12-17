@@ -60,6 +60,21 @@ describe('bundles', () => {
     expect(api.updateBundle).toHaveBeenCalledWith(1, expect.objectContaining({ price: 5, examTypeId: 2, isPastPaper: true }));
   });
 
+  it('hides a bundle from the public shelf, and says so in the list', async () => {
+    api.updateBundle.mockResolvedValue({} as never);
+    show(<BundlesScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Maths 2025' }));
+    await userEvent.click(within(dialog()).getByRole('checkbox', { name: /Hide from the public shelf/ }));
+    await userEvent.click(within(dialog()).getByRole('button', { name: 'Save changes' }));
+    expect(api.updateBundle).toHaveBeenCalledWith(1, expect.objectContaining({ hidden: true }));
+  });
+
+  it('marks a hidden bundle in the list', async () => {
+    api.getBundles.mockResolvedValue([{ ...BUNDLE, hidden: true }] as never);
+    show(<BundlesScreen />);
+    expect(await screen.findByText('Hidden')).toBeTruthy();
+  });
+
   it('approves a bought custom bundle and saves a new price', async () => {
     custom.getPricePerPaper.mockResolvedValue(2);
     adminCustom.getPending.mockResolvedValue({ content: [{ id: 6, name: 'Mine', creatorName: 'Sam', paperIds: [1, 2], totalPrice: 4, status: 'PURCHASED' }], totalElements: 1 } as never);

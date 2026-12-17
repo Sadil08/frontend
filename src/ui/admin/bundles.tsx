@@ -43,6 +43,7 @@ export function BundlesScreen() {
             <Chip tone="neutral">{b.type}</Chip>
             {b.examTypeName ? <Chip tone="neutral">{b.examTypeName}</Chip> : null}
             {b.isPastPaper ? <Chip tone="accent">Past paper</Chip> : null}
+            {b.hidden ? <Chip tone="neutral">Hidden</Chip> : null}
           </span>
         </span>
       ),
@@ -126,6 +127,7 @@ function BundleForm({ bundle, subjects, lessons, examTypes, busy, error, onSave 
     subjectId: bundle?.subjectId ? String(bundle.subjectId) : '',
     lessonId: bundle?.lessonId ? String(bundle.lessonId) : '',
     isPastPaper: !!bundle?.isPastPaper,
+    hidden: !!bundle?.hidden,
   });
   const [problems, setProblems] = useState<Partial<Record<'name' | 'description' | 'price' | 'type' | 'examTypeId', string>>>({});
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
@@ -148,6 +150,7 @@ function BundleForm({ bundle, subjects, lessons, examTypes, busy, error, onSave 
       type: v.type as BundleCreateDto['type'],
       examTypeId: Number(v.examTypeId),
       isPastPaper: v.isPastPaper,
+      hidden: v.hidden,
       subjectId: v.subjectId ? Number(v.subjectId) : undefined,
       lessonId: v.lessonId ? Number(v.lessonId) : undefined,
     } as BundleCreateDto);
@@ -178,6 +181,10 @@ function BundleForm({ bundle, subjects, lessons, examTypes, busy, error, onSave 
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={v.isPastPaper} onChange={(e) => setV((x) => ({ ...x, isPastPaper: e.target.checked }))} />
         This is a past paper
+      </label>
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={v.hidden} onChange={(e) => setV((x) => ({ ...x, hidden: e.target.checked }))} />
+        Hide from the public shelf (students who already own it keep it)
       </label>
       <ActionError>{error}</ActionError>
       <div className="adm-actions">

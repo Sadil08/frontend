@@ -43,6 +43,8 @@ export interface AdminBundleDto {
     subjectId: number | null;
     lessonId: number | null;
     isPastPaper: boolean;
+    /** off the public shelf: not listed or sold, owners keep it */
+    hidden?: boolean;
     createdAt: string;
     updatedAt: string;
     createdBy: number | null;
@@ -57,6 +59,7 @@ export interface BundleCreateDto {
     type: 'MCQ' | 'ESSAY' | 'MIXED';
     examTypeId: number;
     isPastPaper: boolean;
+    hidden?: boolean;
     subjectId?: number;
     lessonId?: number;
 }
