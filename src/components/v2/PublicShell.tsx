@@ -28,9 +28,14 @@ export default function PublicShell({ children, compact }: { children: ReactNode
             <Wordmark name={brand.name} />
           </Link>
           <span className="flex-1" />
-          {compact ? null : (
+          {compact ? (
+            <nav aria-label="Main" className="flex">
+              <Link href="/pricing" className={LINK}>Prices</Link>
+            </nav>
+          ) : (
             <nav aria-label="Main" className="order-last flex w-full flex-wrap md:order-none md:w-auto">
               <Link href="/bundles" className={LINK}>Bundles</Link>
+              <Link href="/pricing" className={LINK}>Prices</Link>
               <Link href="/students" className={LINK}>Students</Link>
               <Link href="/parents" className={LINK}>Parents</Link>
               <Link href="/teachers" className={LINK}>Teachers</Link>
