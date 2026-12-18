@@ -1,14 +1,15 @@
+import { describe, it, expect, beforeEach, vi, type Mocked } from 'vitest';
 import { paperService } from '../paperService';
 import apiClient from '@/utils/apiClient';
 
 // Mock the apiClient
-jest.mock('@/utils/apiClient');
+vi.mock('@/utils/apiClient');
 
-const mockApiClient = apiClient as jest.Mocked<typeof apiClient>;
+const mockApiClient = apiClient as Mocked<typeof apiClient>;
 
 describe('PaperService - Attempt Methods', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     describe('getAttemptHistory', () => {

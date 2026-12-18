@@ -1,349 +1,207 @@
-"use client";
-
 import Link from 'next/link';
-import { useAuth } from '@/context/AuthContext';
-import {
-  RocketOutlined,
-  ThunderboltOutlined,
-  DollarOutlined,
-  TrophyOutlined,
-  CheckCircleOutlined,
-  BookOutlined,
-  TeamOutlined,
-  SafetyOutlined
-} from '@ant-design/icons';
+import type { Metadata } from 'next';
+import { DEFAULT_BRAND } from '@/config/brandDefaults';
+import { AUDIENCES, CAN_DO, CANNOT_DO, DEMOS_HEAD, EXAMPLE_REPORT, WAYS_IN, HERO_A, HOW_IT_WORKS, LIMITS_COPY, TRUST_POINTS, WHY_DIFFERENT, landingFaq } from '@/content/marketing';
+import { applicationLd, faqLd, organizationLd, pageMetadata, websiteLd } from '@/content/seo';
+import { ButtonLink } from '@/ui/v2/Button';
+import { Icon } from '@/ui/v2/icons';
+import '@/components/v2/landing/hero3d.css';
+import DemoShowcase from '@/components/v2/landing/DemoShowcase';
+import ReportPreview from '@/components/v2/landing/ReportPreview';
+import FaqList from '@/components/v2/FaqList';
+import JsonLd from '@/components/v2/JsonLd';
+import PublicShell from '@/components/v2/PublicShell';
+import MarkedExample from '@/components/v2/landing/MarkedExample';
+import StickyCta from '@/components/v2/landing/StickyCta';
+
+const brand = DEFAULT_BRAND;
+
+export const metadata: Metadata = pageMetadata(brand, {
+  path: '/',
+  title: `Get your maths past paper marked line by line | ${brand.name}`,
+  description: 'Upload a Cambridge or Edexcel maths past paper, answer it, check what we read, and see every mark explained against the scheme. Your first paper is free when you sign in with Google.',
+});
+
+const WRAP = 'mx-auto w-full max-w-[1200px] px-[14px] md:px-6 lg:px-8';
+const H2 = 'font-serif text-step-3 font-bold text-ink';
 
 export default function LandingPage() {
-  const { user } = useAuth();
-
+  const faqs = landingFaq(brand);
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900 text-white py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="text-center animate-fade-in">
-            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6">
-              Master Your Exams with{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-200 to-blue-300">
-                AI-Powered
-              </span>{' '}
-              Feedback
-            </h1>
-            <p className="text-xl md:text-2xl text-primary-100 max-w-3xl mx-auto mb-10 animate-slide-up">
-              Access premium past papers, practice exams, and get instant AI-powered feedback
-              to identify your weaknesses and improve your grades faster than ever before.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              {!user ? (
-                <>
-                  <Link
-                    href="/register"
-                    className="px-8 py-4 bg-white text-primary-900 rounded-full font-bold text-lg hover:bg-primary-50 transition-all shadow-lg hover:shadow-2xl hover:scale-105 transform"
-                  >
-                    Get Started Free
-                  </Link>
-                  <Link
-                    href="/bundles"
-                    className="px-8 py-4 bg-transparent border-2 border-white text-white rounded-full font-bold text-lg hover:bg-white hover:text-primary-900 transition-all shadow-lg"
-                  >
-                    Browse Papers
-                  </Link>
-                </>
-              ) : (
-                <Link
-                  href={user.role === 'ADMIN' ? '/admin' : '/dashboard'}
-                  className="px-8 py-4 bg-white text-primary-900 rounded-full font-bold text-lg hover:bg-primary-50 transition-all shadow-lg hover:shadow-2xl hover:scale-105 transform"
-                >
-                  Go to Dashboard
-                </Link>
-              )}
-            </div>
+    <PublicShell>
+      <JsonLd data={organizationLd(brand)} />
+      <JsonLd data={websiteLd(brand)} />
+      <JsonLd data={applicationLd(brand)} />
+      <JsonLd data={faqLd(faqs)} />
+
+      {/* 2. Hero (set A) with the marked example beside it (below it on a phone) */}
+      <section className={`${WRAP} grid gap-8 py-8 md:py-12 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12`} aria-labelledby="hero-h">
+        <div className="flex flex-col gap-4">
+          <h1 id="hero-h" className="font-serif text-step-4 font-bold text-ink md:text-[3rem] md:leading-[1.1]">{HERO_A.h1}</h1>
+          <p className="max-w-prose text-step-1 text-ink-soft">{HERO_A.sub}</p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <ButtonLink id="hero-cta" href="/register" size="lg">{HERO_A.cta}</ButtonLink>
+            <ButtonLink href="#example" variant="secondary" size="lg">{HERO_A.secondary}</ButtonLink>
           </div>
+          <p className="text-step--1 text-ink-soft">{HERO_A.small}</p>
         </div>
-        {/* Decorative elements */}
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-1/2 w-72 h-72 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16 animate-slide-up">
-            <h2 className="text-4xl md:text-5xl font-bold text-secondary-900 mb-4">
-              Why Choose EduApp?
-            </h2>
-            <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-              We're revolutionizing exam preparation with cutting-edge AI technology and affordable pricing
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Feature 1: AI Feedback */}
-            <div className="group bg-gradient-to-br from-blue-50 to-primary-50 p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-blue-100 hover:border-primary-300 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              <div className="w-16 h-16 bg-gradient-to-br from-primary-600 to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <ThunderboltOutlined className="text-3xl text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-secondary-900 mb-4">Advanced AI Feedback</h3>
-              <p className="text-secondary-600 leading-relaxed">
-                Get detailed, personalized feedback on every answer. Our AI analyzes your responses and provides
-                specific suggestions on what to improve, which topics to review, and how to structure better answers.
-              </p>
-            </div>
-
-            {/* Feature 2: Affordable Pricing */}
-            <div className="group bg-gradient-to-br from-green-50 to-emerald-50 p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-green-100 hover:border-green-300 animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              <div className="w-16 h-16 bg-gradient-to-br from-green-600 to-emerald-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <DollarOutlined className="text-3xl text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-secondary-900 mb-4">Unbeatable Pricing</h3>
-              <p className="text-secondary-600 leading-relaxed">
-                Quality education shouldn't break the bank. Our bundles are priced significantly lower than
-                competitors while offering superior AI-powered features that others charge premium prices for.
-              </p>
-            </div>
-
-            {/* Feature 3: Comprehensive Coverage */}
-            <div className="group bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-purple-100 hover:border-purple-300 animate-slide-up" style={{ animationDelay: '0.3s' }}>
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <BookOutlined className="text-3xl text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-secondary-900 mb-4">Comprehensive Coverage</h3>
-              <p className="text-secondary-600 leading-relaxed">
-                Access thousands of past papers, practice questions, and mock exams across all major subjects.
-                From MCQs to essays, we've got everything you need to ace your exams.
-              </p>
-            </div>
-          </div>
+        <div id="example" className="min-w-0 scroll-mt-4">
+          <MarkedExample compact />
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16 animate-slide-up">
-            <h2 className="text-4xl md:text-5xl font-bold text-secondary-900 mb-4">
-              How It Works
-            </h2>
-            <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-              Get started in minutes and see results immediately
-            </p>
-          </div>
+      {/* 2b. The two ways in */}
+      <section className={`${WRAP} py-4 md:py-6`} aria-label="Ways to practise">
+        <ul className="grid list-none gap-4 p-0 md:grid-cols-2">
+          {WAYS_IN.map((w) => (
+            <li key={w.title} className="lift3d flex flex-col items-start gap-2 rounded-t-lg border border-line bg-surface-raised p-5">
+              <h2 className="font-serif text-step-2 font-bold text-ink">{w.title}</h2>
+              <p className="max-w-prose text-step-0 text-ink-soft">{w.body}</p>
+              <ButtonLink href={w.href} variant="secondary" className="mt-auto">{w.cta}</ButtonLink>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Step 1 */}
-            <div className="text-center animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              <div className="relative mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-primary-600 to-blue-600 rounded-full flex items-center justify-center mx-auto shadow-lg">
-                  <span className="text-3xl font-bold text-white">1</span>
-                </div>
-                <div className="absolute top-10 left-1/2 w-full h-0.5 bg-gradient-to-r from-primary-300 to-transparent hidden md:block"></div>
-              </div>
-              <h3 className="text-xl font-bold text-secondary-900 mb-3">Browse & Select</h3>
-              <p className="text-secondary-600">
-                Choose from our extensive library of past papers and practice bundles
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="text-center animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              <div className="relative mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-green-600 to-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-lg">
-                  <span className="text-3xl font-bold text-white">2</span>
-                </div>
-                <div className="absolute top-10 left-1/2 w-full h-0.5 bg-gradient-to-r from-green-300 to-transparent hidden md:block"></div>
-              </div>
-              <h3 className="text-xl font-bold text-secondary-900 mb-3">Purchase Bundle</h3>
-              <p className="text-secondary-600">
-                Get instant access to all papers in the bundle at an affordable price
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="text-center animate-slide-up" style={{ animationDelay: '0.3s' }}>
-              <div className="relative mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center mx-auto shadow-lg">
-                  <span className="text-3xl font-bold text-white">3</span>
-                </div>
-                <div className="absolute top-10 left-1/2 w-full h-0.5 bg-gradient-to-r from-purple-300 to-transparent hidden md:block"></div>
-              </div>
-              <h3 className="text-xl font-bold text-secondary-900 mb-3">Attempt Papers</h3>
-              <p className="text-secondary-600">
-                Take the exam under timed conditions just like the real thing
-              </p>
-            </div>
-
-            {/* Step 4 */}
-            <div className="text-center animate-slide-up" style={{ animationDelay: '0.4s' }}>
-              <div className="relative mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-amber-600 to-orange-600 rounded-full flex items-center justify-center mx-auto shadow-lg">
-                  <span className="text-3xl font-bold text-white">4</span>
-                </div>
-              </div>
-              <h3 className="text-xl font-bold text-secondary-900 mb-3">Get AI Feedback</h3>
-              <p className="text-secondary-600">
-                Receive detailed feedback and personalized improvement suggestions
-              </p>
-            </div>
-          </div>
+      {/* 2c. Animated walkthroughs */}
+      <section className={`${WRAP} py-8 md:py-12`} aria-labelledby="demo-h">
+        <h2 id="demo-h" className={H2}>{DEMOS_HEAD.title}</h2>
+        <p className="mt-2 max-w-prose text-step-0 text-ink-soft">{DEMOS_HEAD.lead}</p>
+        <div className="mt-6">
+          <DemoShowcase />
         </div>
       </section>
 
-      {/* Target Audience Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16 animate-slide-up">
-            <h2 className="text-4xl md:text-5xl font-bold text-secondary-900 mb-4">
-              Perfect For Everyone
-            </h2>
-            <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-              Whether you're a student, teacher, or parent, EduApp has something for you
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* For Students */}
-            <div className="bg-gradient-to-br from-blue-50 to-primary-50 p-8 rounded-2xl shadow-sm border border-blue-100 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              <div className="w-16 h-16 bg-gradient-to-br from-primary-600 to-blue-600 rounded-2xl flex items-center justify-center mb-6">
-                <RocketOutlined className="text-3xl text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-secondary-900 mb-4">For Students</h3>
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Improve grades with targeted AI feedback</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Practice with real past papers</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Track progress and identify weak areas</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Compete on leaderboards</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* For Teachers */}
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-8 rounded-2xl shadow-sm border border-green-100 animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              <div className="w-16 h-16 bg-gradient-to-br from-green-600 to-emerald-600 rounded-2xl flex items-center justify-center mb-6">
-                <TeamOutlined className="text-3xl text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-secondary-900 mb-4">For Teachers</h3>
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Assign papers to students easily</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Monitor student performance</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Save time with AI-powered grading</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Access comprehensive question banks</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* For Parents */}
-            <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-2xl shadow-sm border border-purple-100 animate-slide-up" style={{ animationDelay: '0.3s' }}>
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center mb-6">
-                <SafetyOutlined className="text-3xl text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-secondary-900 mb-4">For Parents</h3>
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Track your child's progress</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Affordable alternative to tutoring</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">Safe and secure platform</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircleOutlined className="text-green-600 mt-1 flex-shrink-0" />
-                  <span className="text-secondary-600">See detailed performance reports</span>
-                </li>
-              </ul>
-            </div>
-          </div>
+      {/* 2d. The report */}
+      <section className={`${WRAP} grid gap-6 py-8 md:py-12 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12`} aria-labelledby="report-h">
+        <div className="flex flex-col gap-3">
+          <h2 id="report-h" className={H2}>{EXAMPLE_REPORT.title}</h2>
+          <p className="max-w-prose text-step-1 text-ink-soft">{EXAMPLE_REPORT.lead}</p>
+        </div>
+        <div className="min-w-0">
+          <ReportPreview />
         </div>
       </section>
 
-      {/* Pricing Highlight Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900 text-white">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="animate-slide-up">
-            <TrophyOutlined className="text-6xl mb-6 text-primary-200" />
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              Premium Features at Fraction of the Cost
-            </h2>
-            <p className="text-xl text-primary-100 mb-8 max-w-3xl mx-auto">
-              While other platforms charge premium prices for basic features, we offer advanced AI-powered
-              feedback, comprehensive past papers, and detailed analytics at prices that won't break the bank.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Link
-                href="/bundles"
-                className="px-8 py-4 bg-white text-primary-900 rounded-full font-bold text-lg hover:bg-primary-50 transition-all shadow-lg hover:shadow-2xl hover:scale-105 transform"
-              >
-                View Pricing
+      {/* 3. Proof: the same example with the review step and the scheme lines */}
+      <section className={`${WRAP} py-8 md:py-12`} aria-labelledby="proof-h">
+        <h2 id="proof-h" className={H2}>This is what a marked answer looks like</h2>
+        <p className="mt-2 max-w-prose text-step-0 text-ink-soft">
+          Method marks, accuracy marks, and why. You check what we read before it is marked. Every mark below points to a scheme line.
+        </p>
+        <div className="mt-6">
+          <MarkedExample />
+        </div>
+      </section>
+
+      {/* 4. How it works */}
+      <section className={`${WRAP} py-8 md:py-12`} aria-labelledby="how-h">
+        <h2 id="how-h" className={H2}>How it works</h2>
+        <ol className="mt-6 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          {HOW_IT_WORKS.map((s, i) => (
+            <li key={s.title} className="lift3d rounded-t-lg border border-line bg-surface-raised p-4">
+              <span className="font-serif text-step-3 font-bold text-pen" aria-hidden="true">{i + 1}</span>
+              <h3 className="mt-1 font-serif text-step-1 font-semibold text-ink"><span className="v2-sr-only">Step {i + 1}: </span>{s.title}</h3>
+              <p className="mt-1 text-step-0 text-ink-soft">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* 5. Why different */}
+      <section className={`${WRAP} py-8 md:py-12`} aria-labelledby="why-h">
+        <h2 id="why-h" className={H2}>Why it is different</h2>
+        <ul className="mt-6 grid list-none gap-3 p-0 md:grid-cols-3">
+          {WHY_DIFFERENT.map((w) => (
+            <li key={w.title} className="lift3d rounded-t-lg border border-line bg-surface-raised p-4">
+              <h3 className="font-serif text-step-1 font-semibold text-ink">{w.title}</h3>
+              <p className="mt-1 text-step-0 text-ink-soft">{w.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 6. Audiences */}
+      <section className={`${WRAP} py-8 md:py-12`} aria-labelledby="aud-h">
+        <h2 id="aud-h" className={H2}>Who it is for</h2>
+        <ul className="mt-6 grid list-none gap-3 p-0 md:grid-cols-3">
+          {AUDIENCES.map((a) => (
+            <li key={a.slug} className="lift3d flex flex-col items-start gap-2 rounded-t-lg border border-line bg-surface-raised p-4">
+              <h3 className="font-serif text-step-1 font-semibold text-ink">{a.title}</h3>
+              <p className="text-step-0 text-ink-soft">{a.body}</p>
+              <Link href={`/${a.slug}`} className="v2-focus mt-auto inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2">
+                {a.cta}
+                <span className="v2-sr-only">: {a.title}</span>
               </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 7. Honest limits */}
+      <section id="limits" className={`${WRAP} scroll-mt-4 py-8 md:py-12`} aria-labelledby="limits-h">
+        <div className="rounded-t-lg border-2 border-line-strong bg-surface-raised p-4 md:p-6">
+          <h2 id="limits-h" className={H2}>What it can and cannot do</h2>
+          <p className="mt-2 max-w-prose text-step-0 text-ink">{LIMITS_COPY}</p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div>
+              <h3 className="font-serif text-step-1 font-semibold text-positive">It can</h3>
+              <ul className="mt-2 list-none space-y-2 p-0">
+                {CAN_DO.map((t) => (
+                  <li key={t} className="flex gap-2 text-step-0 text-ink">
+                    <Icon name="tick" size={20} strokeWidth={3} className="mt-1 shrink-0 text-positive" />
+                    <span className="min-w-0">{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-serif text-step-1 font-semibold text-pen">It cannot</h3>
+              <ul className="mt-2 list-none space-y-2 p-0">
+                {CANNOT_DO.map((t) => (
+                  <li key={t} className="flex gap-2 text-step-0 text-ink">
+                    <Icon name="cross" size={20} strokeWidth={3} className="mt-1 shrink-0 text-pen" />
+                    <span className="min-w-0">{t}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Final CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="animate-slide-up">
-            <h2 className="text-4xl md:text-5xl font-bold text-secondary-900 mb-6">
-              Ready to Ace Your Exams?
-            </h2>
-            <p className="text-xl text-secondary-600 mb-10">
-              Join thousands of students who are already improving their grades with EduApp
-            </p>
-            {!user ? (
-              <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <Link
-                  href="/register"
-                  className="px-8 py-4 bg-gradient-to-r from-primary-600 to-blue-600 text-white rounded-full font-bold text-lg hover:from-primary-700 hover:to-blue-700 transition-all shadow-lg hover:shadow-2xl hover:scale-105 transform"
-                >
-                  Get Started Free
-                </Link>
-                <Link
-                  href="/bundles"
-                  className="px-8 py-4 bg-white border-2 border-primary-600 text-primary-600 rounded-full font-bold text-lg hover:bg-primary-50 transition-all shadow-lg"
-                >
-                  Browse Papers
-                </Link>
-              </div>
-            ) : (
-              <Link
-                href={user.role === 'ADMIN' ? '/admin' : '/dashboard'}
-                className="inline-block px-8 py-4 bg-gradient-to-r from-primary-600 to-blue-600 text-white rounded-full font-bold text-lg hover:from-primary-700 hover:to-blue-700 transition-all shadow-lg hover:shadow-2xl hover:scale-105 transform"
-              >
-                Go to Dashboard
-              </Link>
-            )}
-          </div>
+      {/* 8. Trust strip */}
+      <section className={`${WRAP} py-8 md:py-12`} aria-labelledby="trust-h">
+        <h2 id="trust-h" className={H2}>Careful with your work</h2>
+        <ul className="mt-6 grid list-none gap-3 p-0 md:grid-cols-3">
+          {TRUST_POINTS.map((t) => (
+            <li key={t.title} className="rounded-t-lg border border-line bg-surface-sunken p-4">
+              <h3 className="font-serif text-step-1 font-semibold text-ink">{t.title}</h3>
+              <p className="mt-1 text-step-0 text-ink-soft">{t.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-step-0"><Link href="/privacy" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2">Read our privacy promise</Link></p>
+      </section>
+
+      {/* 9. FAQ */}
+      <section className={`${WRAP} py-8 md:py-12`} aria-labelledby="faq-h">
+        <h2 id="faq-h" className={H2}>Questions people ask</h2>
+        <div className="mt-6 max-w-3xl">
+          <FaqList faqs={faqs} />
         </div>
       </section>
-    </div>
+
+      {/* 10. Final call to action */}
+      <section className={`${WRAP} py-8 pb-24 md:py-12 md:pb-12`} aria-labelledby="final-h">
+        <div className="flex flex-col items-start gap-4 rounded-t-lg border border-line bg-accent-soft p-6">
+          <h2 id="final-h" className="font-serif text-step-3 font-bold text-ink">Upload your own paper. See exactly where you lost marks.</h2>
+          <ButtonLink href="/register" size="lg">{HERO_A.cta}</ButtonLink>
+          <p className="text-step--1 text-ink-soft">{HERO_A.small}</p>
+        </div>
+      </section>
+
+      <StickyCta targetId="hero-cta" label={HERO_A.cta} href="/register" />
+    </PublicShell>
   );
 }

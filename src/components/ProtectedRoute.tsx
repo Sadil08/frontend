@@ -1,53 +1,45 @@
+"use client";
+
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, ReactNode } from 'react';
+import { useEffect, ReactNode } from 'react';
+import { Role } from '@/types';
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  role: 'STUDENT' | 'ADMIN';
+  /** Roles allowed to view this subtree. Accepts a single role or a list. */
+  allowedRoles: Role | Role[];
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
-  const { user } = useAuth();
+/**
+ * Client-side route guard (UX only — real authorization is enforced server-side on every API
+ * call). Uses the AuthContext `loading` flag to distinguish "still loading the profile" from
+ * "logged out", so a logged-out user is redirected instead of spinning forever.
+ */
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
+  const { user, loading } = useAuth();
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
+  const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
+  const authorized = !!user && roles.includes(user.role);
 
   useEffect(() => {
-    console.log('ProtectedRoute - User:', user, 'Role:', role, 'isLoading:', isLoading); // Debug logging
-
-    // If user is still null, we're still loading
-    if (user === null) {
-      console.log('ProtectedRoute - Still loading user from localStorage'); // Debug logging
-      setIsLoading(true);
-      return;
-    }
-
-    // User has been loaded from localStorage
-    setIsLoading(false);
-
+    if (loading) return;
     if (!user) {
-      console.log('ProtectedRoute - No user found, redirecting to login'); // Debug logging
-      router.push('/login');
-    } else if (user.role !== role) {
-      console.log('ProtectedRoute - Wrong role, redirecting to unauthorized'); // Debug logging
-      router.push('/unauthorized');
+      router.replace('/login');
+    } else if (!roles.includes(user.role)) {
+      router.replace('/unauthorized');
     }
-  }, [user, role, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, loading, router]);
 
-  // Show loading while AuthContext is initializing
-  if (isLoading || !user || user.role !== role) {
-    console.log('ProtectedRoute - Rendering loading state (isLoading:', isLoading, 'user:', !!user, 'role match:', user?.role === role, ')'); // Debug logging
+  if (loading || !authorized) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
-        </div>
+      <div className="v2-app grid min-h-[100dvh] place-items-center p-6">
+        <p role="status" className="text-step-0 text-ink-soft">Loading&hellip;</p>
       </div>
     );
   }
 
-  console.log('ProtectedRoute - Rendering children'); // Debug logging
   return <>{children}</>;
 };
 

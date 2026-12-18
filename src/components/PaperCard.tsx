@@ -3,6 +3,9 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { PaperDto } from '@/types';
+import { Button, Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
+import { TypeChip } from '@/components/v2student/legacy/kit';
 
 /**
  * Props for PaperCard component
@@ -12,10 +15,20 @@ interface PaperCardProps {
     paper: PaperDto;
     /** Number of attempts remaining */
     attemptsRemaining?: number;
+    /** Maximum attempts allowed (including purchased) */
+    maxAttempts?: number;
     /** Whether the paper has been attempted */
     hasAttempted?: boolean;
+    /** In-progress attempt ID if user has an ongoing attempt */
+    inProgressAttemptId?: number;
     /** Whether the attempt button is disabled */
     disabled?: boolean;
+    /** Context bundle ID for the paper */
+    bundleId?: number;
+    /** Context custom bundle ID for the paper */
+    customBundleId?: number;
+    /** Callback for when start button is clicked */
+    onStart?: () => void;
 }
 
 /**
@@ -27,86 +40,71 @@ interface PaperCardProps {
  * - Hover effects
  * - Responsive design
  */
-export const PaperCard: React.FC<PaperCardProps> = ({
+export function PaperCard({
     paper,
     attemptsRemaining,
+    maxAttempts,
     hasAttempted = false,
-    disabled = false
-}) => {
+    disabled = false,
+    inProgressAttemptId,
+    bundleId,
+    customBundleId,
+}: PaperCardProps) {
     const router = useRouter();
 
-    const handleAttempt = () => {
-        if (!disabled) {
-            router.push(`/papers/${paper.id}/attempt`);
-        }
+    const getLink = (path: string) => {
+        const params = new URLSearchParams();
+        if (bundleId) params.append('bundleId', bundleId.toString());
+        if (customBundleId) params.append('customBundleId', customBundleId.toString());
+        const queryString = params.toString();
+        return queryString ? `${path}?${queryString}` : path;
     };
 
+    const effectiveDisabled = disabled && !inProgressAttemptId;
+    const isResume = !!inProgressAttemptId;
+    const isRetry = hasAttempted && !isResume;
+    const label = effectiveDisabled
+        ? customBundleId ? 'Limit reached' : 'Purchase required'
+        : isResume ? 'Resume attempt' : attemptsRemaining === 0 ? 'No attempts left' : isRetry ? 'Retry paper' : 'Start attempt';
+
     return (
-        <div className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-secondary-200 flex flex-col h-full">
-            <div className="p-6 flex-grow">
-                <div className="flex justify-between items-start mb-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase ${paper.type === 'MCQ' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'
-                        }`}>
-                        {paper.type}
-                    </span>
-                    {hasAttempted && (
-                        <span className="flex items-center text-green-600 text-xs font-medium bg-green-50 px-2 py-1 rounded-full">
-                            <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                            </svg>
-                            Completed
-                        </span>
-                    )}
+        <Card className="flex h-full flex-col gap-0 overflow-hidden !p-0" data-testid="paper-card">
+            <div className="flex flex-1 flex-col gap-2 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                    <TypeChip type={paper.type} />
+                    {hasAttempted ? <Chip tone="positive">Attempted</Chip> : null}
+                    {isResume ? <Chip tone="caution">In progress</Chip> : null}
                 </div>
-
-                <h3 className="text-xl font-bold text-secondary-900 mb-2 line-clamp-2 min-h-[3.5rem]">
-                    {paper.name}
-                </h3>
-                <p className="text-secondary-600 text-sm line-clamp-3 mb-4 min-h-[3rem]">
-                    {paper.description}
+                <h3 className="font-serif text-step-1 font-bold leading-snug text-ink [overflow-wrap:anywhere]">{paper.name}</h3>
+                <p className="line-clamp-2 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{paper.description}</p>
+                <p className="mt-auto flex flex-wrap justify-between gap-2 border-t border-line pt-2 text-step--1 text-ink-soft">
+                    <span>{paper.totalMarks} marks</span>
+                    {maxAttempts !== undefined ? (
+                        <span className={attemptsRemaining === 0 ? 'font-semibold text-pen' : undefined}>{attemptsRemaining}/{maxAttempts} attempts left</span>
+                    ) : null}
                 </p>
-
-                {attemptsRemaining !== undefined && (
-                    <div className="flex items-center justify-between text-sm bg-secondary-50 p-3 rounded-lg mb-4">
-                        <span className="text-secondary-600 font-medium">Attempts Left</span>
-                        <span className={`font-bold ${attemptsRemaining > 0 ? 'text-primary-600' : 'text-red-600'}`}>
-                            {attemptsRemaining} <span className="text-secondary-400 font-normal">/ {paper.maxFreeAttempts}</span>
-                        </span>
-                    </div>
-                )}
             </div>
-
-            <div className="p-6 pt-0 space-y-3 mt-auto">
-                <button
-                    onClick={handleAttempt}
-                    disabled={disabled || (attemptsRemaining !== undefined && attemptsRemaining === 0)}
-                    className={`w-full py-2.5 px-4 rounded-lg font-semibold text-sm transition-all duration-200 flex items-center justify-center ${disabled || (attemptsRemaining !== undefined && attemptsRemaining === 0)
-                            ? 'bg-secondary-100 text-secondary-400 cursor-not-allowed'
-                            : 'bg-primary-600 text-white hover:bg-primary-700 shadow-md hover:shadow-lg'
-                        }`}
+            <div className="flex flex-col gap-2 p-4 pt-0">
+                <Button
+                    variant={isResume || !hasAttempted ? 'primary' : 'secondary'}
+                    disabled={effectiveDisabled}
+                    onClick={() => {
+                        const queryParams = new URLSearchParams();
+                        if (bundleId) queryParams.append('bundleId', bundleId.toString());
+                        if (customBundleId) queryParams.append('customBundleId', customBundleId.toString());
+                        // Resume an in-progress attempt, retry (forceNew) after finishing one, otherwise start.
+                        router.push(`/papers/${paper.id}/attempt?${queryParams.toString()}${isRetry ? '&forceNew=true' : ''}`);
+                    }}
                 >
-                    {disabled ? 'Purchase Required' :
-                        attemptsRemaining === 0 ? 'No Attempts Left' :
-                            hasAttempted ? 'Retry Paper' : 'Start Attempt'}
-                </button>
-
-                <div className="grid grid-cols-2 gap-3">
-                    {hasAttempted && (
-                        <button
-                            onClick={() => router.push(`/papers/${paper.id}/past-attempts`)}
-                            className="py-2 px-3 rounded-lg border border-secondary-200 text-secondary-700 text-xs font-medium hover:bg-secondary-50 hover:text-primary-600 transition-colors"
-                        >
-                            History
-                        </button>
-                    )}
-                    <button
-                        onClick={() => router.push(`/papers/${paper.id}/leaderboard`)}
-                        className={`py-2 px-3 rounded-lg border border-secondary-200 text-secondary-700 text-xs font-medium hover:bg-secondary-50 hover:text-primary-600 transition-colors ${!hasAttempted ? 'col-span-2' : ''}`}
-                    >
-                        Leaderboard
-                    </button>
+                    {label}<span className="v2-sr-only">: {paper.name}</span>
+                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                    {hasAttempted ? (
+                        <ButtonLink variant="secondary" href={getLink(`/papers/${paper.id}/past-attempts`)}>History<span className="v2-sr-only"> of {paper.name}</span></ButtonLink>
+                    ) : null}
+                    <ButtonLink variant="secondary" className={hasAttempted ? '' : 'col-span-2'} href={getLink(`/papers/${paper.id}/leaderboard`)}>Leaderboard<span className="v2-sr-only"> for {paper.name}</span></ButtonLink>
                 </div>
             </div>
-        </div>
+        </Card>
     );
-};
+}

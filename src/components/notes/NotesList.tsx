@@ -1,0 +1,80 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { useI18n } from '@/i18n';
+import { noteService, type NoteSummary } from '@/services/noteService';
+import { Button } from '@/ui/v2/Button';
+import StorageMeter from './StorageMeter';
+
+export default function NotesList() {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const [q, setQ] = useState('');
+  const [notes, setNotes] = useState<NoteSummary[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  const load = useCallback(async (term: string, stale: () => boolean) => {
+    try {
+      const list = await noteService.list(term.trim());
+      if (!stale()) {
+        setNotes(list);
+        setFailed(false);
+      }
+    } catch {
+      if (!stale()) setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    let gone = false;
+    const timer = setTimeout(() => void load(q, () => gone), q ? 300 : 0);
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
+  }, [q, load]);
+
+  const create = async () => {
+    setCreating(true);
+    try {
+      const n = await noteService.create('');
+      router.push(`/notes/${n.id}`);
+    } catch {
+      setFailed(true);
+      setCreating(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="m-0 font-serif text-step-3 font-bold text-ink">{t('notes.title')}</h1>
+        <Button onClick={create} disabled={creating}>{t('notes.new')}</Button>
+      </div>
+      <Link href="/notebook" className="v2-focus inline-flex min-h-[44px] items-center self-start rounded-t-md font-semibold text-accent underline underline-offset-2">{t('notes.mistakes')}</Link>
+      <StorageMeter />
+      <input type="search" aria-label={t('notes.search')} placeholder={t('notes.search')} value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} className="v2-focus min-h-[44px] w-full rounded-t-md border border-line-strong bg-surface-raised px-3 text-step-0 text-ink" />
+      {failed ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-step-0 text-negative">
+          {t('notes.loadFailed')}
+          <Button variant="secondary" onClick={() => void load(q, () => false)}>{t('notes.retry')}</Button>
+        </div>
+      ) : null}
+      {!notes && !failed ? <p role="status" className="text-ink-soft">{t('notes.loading')}</p> : null}
+      {notes && notes.length === 0 ? <p className="text-step-0 text-ink-soft">{q ? t('notes.noMatch') : t('notes.empty')}</p> : null}
+      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+        {notes?.map((n) => (
+          <li key={n.id}>
+            <Link href={`/notes/${n.id}`} className="v2-focus v2-state flex min-h-[44px] flex-col gap-1 rounded-t-lg border border-line bg-surface-raised p-4 no-underline hover:bg-surface-sunken">
+              <span className="break-words font-serif text-step-1 font-semibold text-ink">{n.title}</span>
+              <span className="text-step--1 text-ink-soft">{t('notes.updated', { date: new Date(n.updatedAt).toLocaleDateString(locale) })}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

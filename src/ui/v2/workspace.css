@@ -1,0 +1,412 @@
+/*
+ * UI v2 workspace layout (T-UI-5). Colours come only from tokens. The container (the page width) decides:
+ *   L  1000px+  : three panes (question list / question + paper / pad), the page itself does not scroll
+ *   M  600-999  : stacked, question chips on top, paper card, pad taking at least 55% of the height
+ *   S  under 600: stacked, paper collapsed to 150px, mode switch, action bar above the home indicator
+ * Left-handed mirrors the panes. Safe-area insets pad every edge; --ws-vh follows visualViewport (keyboard).
+ */
+.ws2-wrap {
+  container-type: inline-size;
+  container-name: ws;
+  width: 100%;
+}
+.ws2 {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--ws-vh, 100dvh);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+}
+.ws2 :focus-visible,
+.ws2-plain :focus-visible {
+  outline: 3px solid rgb(var(--c-focus));
+  outline-offset: 2px;
+}
+.ws2-plain {
+  min-height: 100dvh;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 24px calc(16px + env(safe-area-inset-left));
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+}
+.ws2-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  background: rgb(var(--c-surface-raised));
+}
+.ws2-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: var(--radius-md);
+  color: rgb(var(--c-ink));
+}
+.ws2-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px;
+}
+.ws2-banners:not(:empty) {
+  padding-top: 8px;
+}
+.ws2-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ws2-body > * {
+  min-width: 0;
+}
+
+/* ---- question navigation: chips when stacked ----------------------------------------------------------------- */
+.ws2-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 8px 12px;
+  background: rgb(var(--c-surface-raised));
+  border-bottom: 1px solid rgb(var(--c-line));
+}
+.ws2-nav-title,
+.ws2-nav-count {
+  display: none;
+}
+.ws2-nav-list {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws2-qbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgb(var(--c-ink));
+  font-size: 1rem;
+  white-space: nowrap;
+  justify-content: center;
+}
+.ws2-qbtn[aria-current='true'] {
+  background: rgb(var(--c-accent));
+  border-color: rgb(var(--c-accent));
+  color: rgb(var(--c-on-accent));
+}
+.ws2-qmarks {
+  display: none;
+}
+.ws2-qdone {
+  display: inline-flex;
+  width: 16px;
+  color: rgb(var(--c-positive));
+}
+.ws2-qbtn[aria-current='true'] .ws2-qdone {
+  color: rgb(var(--c-on-accent));
+}
+
+/* ---- paper pane ------------------------------------------------------------------------------------------------ */
+.ws2-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid rgb(var(--c-line));
+}
+.ws2-paper-body {
+  min-height: 0;
+  max-height: 40dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* the paper may be pinched to zoom and panned in both directions */
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.ws2-expand {
+  display: none;
+}
+
+/* ---- pad pane -------------------------------------------------------------------------------------------------- */
+.ws2-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px;
+  background: rgb(var(--c-surface));
+}
+.ws2-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ws2-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ws2-theme {
+  margin-left: auto;
+}
+.ws2-padarea {
+  position: relative;
+  height: max(300px, calc(var(--ws-vh, 100dvh) * 0.55));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: var(--radius-lg);
+}
+.ws2-padarea[data-alt='true'] {
+  height: auto;
+  min-height: 240px;
+  padding: 12px;
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+}
+.ws2-padarea:not([data-alt='true']) {
+  /* ruled paper on the whole area; the lines scroll with tall ink */
+  background-attachment: local;
+}
+.ws2-hint {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  right: 14px;
+  margin: 0;
+  pointer-events: none;
+  color: rgb(var(--c-ink-faint));
+  font-size: 0.9rem;
+}
+.ws2-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  background: rgb(var(--c-surface));
+  border-top: 1px solid rgb(var(--c-line));
+}
+.ws2-save {
+  margin: 0;
+  min-height: 1.5rem;
+  font-size: 0.9rem;
+  color: rgb(var(--c-ink-soft));
+}
+.ws2-actionbtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* ---- M: iPad portrait and small tablets ------------------------------------------------------------------------ */
+@container ws (min-width: 600px) and (max-width: 999px) {
+  .ws2-top {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .ws2-banners {
+    padding: 0 24px;
+  }
+  .ws2-nav {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .ws2-paper,
+  .ws2-pad {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .ws2-padarea {
+    height: max(360px, calc(var(--ws-vh, 100dvh) * 0.55));
+  }
+  .ws2-padarea[data-alt='true'] {
+    height: auto;
+  }
+}
+
+/* ---- S: phones ------------------------------------------------------------------------------------------------- */
+@container ws (max-width: 599px) {
+  .ws2-md {
+    display: none;
+  }
+  .ws2-modes {
+    width: 100%;
+  }
+  .ws2-paper-body {
+    max-height: 150px;
+  }
+  .ws2-paper[data-expanded='true'] .ws2-paper-body,
+  .ws2-paper[data-view='paper'] .ws2-paper-body {
+    max-height: 60dvh;
+  }
+  .ws2-expand {
+    display: inline-flex;
+  }
+  .ws2-padarea {
+    height: max(280px, calc(var(--ws-vh, 100dvh) * 0.45));
+  }
+  .ws2-padarea[data-alt='true'] {
+    height: auto;
+  }
+  .ws2-theme {
+    margin-left: auto;
+  }
+  .ws2-next {
+    flex: 1 1 auto;
+  }
+  .ws2-actionbtns {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---- L: three panes ----------------------------------------------------------------------------------------------- */
+@container ws (min-width: 1000px) {
+  .ws2 {
+    height: var(--ws-vh, 100dvh);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ws2-top {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .ws2-body {
+    grid-template-columns: 184px minmax(240px, 0.8fr) minmax(480px, 1.2fr);
+    grid-template-areas: 'nav paper pad';
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .ws2-nav {
+    grid-area: nav;
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    overflow: auto;
+    border-bottom: 0;
+    border-right: 1px solid rgb(var(--c-line));
+  }
+  .ws2-nav-title {
+    display: block;
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(var(--c-ink-faint));
+  }
+  .ws2-nav-count {
+    display: block;
+    margin: auto 0 0;
+    font-size: 0.85rem;
+    color: rgb(var(--c-ink-soft));
+  }
+  .ws2-nav-list {
+    flex-direction: column;
+    overflow: visible;
+    contain: none;
+  }
+  .ws2-qbtn {
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: var(--radius-md);
+    border-color: transparent;
+    white-space: normal;
+  }
+  .ws2-qbtn[aria-current='true'] {
+    background: rgb(var(--c-accent-soft));
+    border-color: rgb(var(--c-accent));
+    color: rgb(var(--c-accent-strong));
+  }
+  .ws2-qbtn[aria-current='true'] .ws2-qdone {
+    color: rgb(var(--c-positive));
+  }
+  .ws2-qmarks {
+    display: inline;
+    font-size: 0.85rem;
+    color: rgb(var(--c-ink-soft));
+  }
+  .ws2-qdone {
+    margin-left: auto;
+  }
+  .ws2-paper {
+    grid-area: paper;
+    overflow: auto;
+    border-bottom: 0;
+    border-right: 1px solid rgb(var(--c-line));
+  }
+  .ws2-paper-body {
+    max-height: none;
+    flex: 1 1 auto;
+  }
+  .ws2-pad {
+    grid-area: pad;
+    overflow: hidden;
+  }
+  .ws2-padarea {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 300px;
+  }
+  .ws2-padarea[data-alt='true'] {
+    flex: 1 1 0;
+    overflow: auto;
+  }
+  .ws2-actions {
+    position: static;
+  }
+  /* left-handed: pad on the left, list on the right, action buttons on the left edge */
+  .ws2[data-hand='left'] .ws2-body {
+    grid-template-columns: minmax(480px, 1.2fr) minmax(240px, 0.8fr) 184px;
+    grid-template-areas: 'pad paper nav';
+  }
+  .ws2[data-hand='left'] .ws2-nav {
+    border-right: 0;
+    border-left: 1px solid rgb(var(--c-line));
+  }
+  .ws2[data-hand='left'] .ws2-paper {
+    border-right: 0;
+    border-left: 0;
+    border-right: 1px solid rgb(var(--c-line));
+  }
+  .ws2[data-hand='left'] .ws2-actions {
+    flex-direction: row-reverse;
+  }
+  .ws2[data-hand='left'] .ws2-actionbtns {
+    margin-left: 0;
+    margin-right: auto;
+    flex-direction: row-reverse;
+  }
+}
+@container ws (min-width: 1180px) {
+  .ws2-body {
+    grid-template-columns: 200px minmax(280px, 0.8fr) minmax(560px, 1.2fr);
+  }
+  .ws2[data-hand='left'] .ws2-body {
+    grid-template-columns: minmax(560px, 1.2fr) minmax(280px, 0.8fr) 200px;
+  }
+}

@@ -1,12 +1,15 @@
 "use client";
 
+import { useBrand } from '@/config/brand';
 import React from 'react';
 import { Form, Input, Button, Card, message, Typography } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { login, register } from '@/services/authService';
+import { roleHome } from '@/utils/roles';
 import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
 import Link from 'next/link';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 
 const { Title, Text } = Typography;
 
@@ -15,6 +18,7 @@ interface AuthFormProps {
 }
 
 const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
+  const brand = useBrand();
   const { login: setAuth } = useAuth();
   const router = useRouter();
   const [form] = Form.useForm();
@@ -24,20 +28,25 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
     setLoading(true);
     try {
       if (isRegister) {
-        const userResponse = await register(values.email, values.password, values.name);
-        const jwtResponse = await login(values.email, values.password);
-        setAuth(jwtResponse.token, { id: userResponse.id, role: userResponse.role, email: userResponse.email });
-        message.success('Registration successful! Welcome to EduApp.');
-        router.push(userResponse.role === 'ADMIN' ? '/admin' : '/dashboard');
-      } else {
-        const jwtResponse = await login(values.email, values.password);
-        const payload = JSON.parse(atob(jwtResponse.token.split('.')[1]));
-        setAuth(jwtResponse.token, { id: payload.id, role: payload.role, email: payload.sub });
-        message.success('Welcome back!');
-        router.push(payload.role === 'ADMIN' ? '/admin' : '/dashboard');
+        await register(values.email, values.password, values.name, values.referralCode);
       }
-    } catch (error) {
-      message.error('Authentication failed. Please check your credentials.');
+      const jwtResponse = await login(values.email, values.password);
+      // FE-A1.1: identity/role come from the server-validated /api/auth/me (via context), not
+      // from a client-decoded JWT.
+      const authUser = await setAuth();
+      message.success(isRegister ? `Registration successful! Welcome to ${brand.name}.` : 'Welcome back!');
+      router.push(roleHome(authUser?.role));
+    } catch (error: any) {
+      const status = error?.response?.status;
+      if (status === 401 || status === 403) {
+        message.error('Invalid email or password. Please try again.');
+      } else if (status === 404) {
+        message.error('No account found with this email. Please register first.');
+      } else if (!error?.response) {
+        message.error('Unable to connect to server. Please check your connection.');
+      } else {
+        message.error('Authentication failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -65,6 +74,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
             size="large"
             className="p-4"
           >
+            <GoogleSignInButton />
             {isRegister && (
               <Form.Item
                 name="name"
@@ -100,6 +110,38 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegister }) => {
                 className="rounded-lg"
               />
             </Form.Item>
+            {!isRegister && (
+              <div className="flex justify-between -mt-4 mb-4">
+                <Link href="/set-password" className="text-sm font-medium text-primary-600 hover:text-primary-500">
+                  First time? Activate with OTP
+                </Link>
+                <Link href="/forgot-password" className="text-sm font-medium text-primary-600 hover:text-primary-500">
+                  Forgot password?
+                </Link>
+              </div>
+            )}
+            {/* WALLET_DISABLED: Referral code field hidden from registration.
+                Backend still accepts referralCode in RegisterRequest for future reimplementation.
+                When re-enabling, uncomment the Form.Item below. */}
+            {/* {isRegister && (
+              <Form.Item
+                name="referralCode"
+                rules={[
+                  { pattern: /^[A-Z0-9]{8}$/, message: 'Code must be 8 alphanumeric characters' }
+                ]}
+              >
+                <Input
+                  prefix={<span className="text-gray-400 font-bold text-xs mt-1">REF</span>}
+                  placeholder="Referral Code (Optional)"
+                  className="rounded-lg"
+                  maxLength={8}
+                  onChange={(e) => {
+                    const val = e.target.value.toUpperCase();
+                    form.setFieldValue('referralCode', val);
+                  }}
+                />
+              </Form.Item>
+            )} */}
 
             <Form.Item>
               <Button

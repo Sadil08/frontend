@@ -2,16 +2,50 @@
  * User authentication and profile types
  */
 
-/** Authenticated user information */
+/** Spring Data `Page<T>` envelope returned by paginated endpoints. */
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  /** current page (0-indexed) */
+  number: number;
+  size: number;
+}
+
+/** All user roles across the consumer and school tiers. */
+export type Role = 'STUDENT' | 'SCHOOL_STUDENT' | 'TEACHER' | 'SCHOOL_ADMIN' | 'ADMIN';
+
+/** Authenticated user information (server-validated via GET /api/auth/me). */
 export interface User {
   id: number;
-  role: 'STUDENT' | 'ADMIN';
+  role: Role;
   email: string;
+  name?: string;
+  /** present for school-tier users (SCHOOL_ADMIN / TEACHER / SCHOOL_STUDENT) */
+  schoolId?: number | null;
+  referralCode?: string;
+}
+
+/** Response shape of GET /api/auth/me. */
+export interface MeResponse {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  schoolId: number | null;
+  referralCode?: string;
 }
 
 /** JWT authentication response */
 export interface JwtResponse {
-  token: string;
+  /** only for callers that are not a browser: the web app's session arrives as a cookie (AUTH-1) */
+  token?: string;
+  mfaRequired?: boolean;
+  challenge?: string;
+  /** present when this admin has no authenticator yet */
+  setup?: { secret: string; uri: string };
+  /** backup codes, shown once when the authenticator is set up */
+  recoveryCodes?: string[];
 }
 
 /** User registration/profile response */
@@ -19,7 +53,27 @@ export interface UserResponse {
   id: number;
   name: string;
   email: string;
-  role: 'STUDENT' | 'ADMIN';
+  role: Role;
+}
+
+/** Generic Spring Data Page */
+export interface Page<T> {
+  content: T[];
+  totalPages: number;
+  totalElements: number;
+  size: number;
+  number: number;
+  first: boolean;
+  last: boolean;
+  numberOfElements: number;
+  empty: boolean;
+}
+
+/** Exam Type entity */
+export interface ExamType {
+  id: number;
+  name: string;
+  description: string;
 }
 
 /**
@@ -59,21 +113,28 @@ export interface PaperBundleDetailDto {
   description: string;
   price: number;
   type: 'MCQ' | 'ESSAY' | 'MIXED';
-  examType: string;
+  examTypeId: number;
+  examTypeName: string;
   isPastPaper: boolean;
   papers: PaperDto[];
 }
 
 /** Paper information */
+/** Paper information */
 export interface PaperDto {
   id: number;
   name: string;
   description: string;
-  bundleId: number;
+  bundleIds: number[]; // Changed from bundleId to bundleIds
   type: 'MCQ' | 'ESSAY' | 'MIXED';
   maxFreeAttempts: number;
   /** Total marks for the paper (used for weighted scoring) */
   totalMarks?: number;
+  /** YouTube video URL for paper explanation */
+  videoUrl?: string;
+  /** Set by the paper search: the paper is in a past-paper bundle */
+  pastPaper?: boolean;
+  examTypes?: string[];
 }
 
 /**
@@ -92,21 +153,36 @@ export interface QuestionAttemptDto {
   paperId: number;
   text: string;
   type: 'MCQ' | 'ESSAY';
+  imageUrl?: string;
+  requiresImageDisplay?: boolean;
+  hideQuestionText?: boolean;
+  allowImageAnswer?: boolean;
+  answerTypeHint?: 'short' | 'essay' | 'diagram';
   marks: number;
   options: OptionAttemptDto[];
+  extractionsUsed?: number; // NEW: Number of extractions used for this question in current attempt
 }
 
 /** Paper attempt response with questions */
 export interface PaperAttemptDto {
   id: number;
-  bundleId: number;
+  attemptId?: number; // NEW: For extraction tracking
+  bundleIds: number[]; // Changed from bundleId
+  originBundleId: number; // NEW: Context of the attempt
   name: string;
   description: string;
   type: string;
   maxFreeAttempts: number;
   /** Total marks for the paper (used for weighted scoring) */
   totalMarks?: number;
+  /** YouTube video URL for paper explanation */
+  videoUrl?: string;
   questions: QuestionAttemptDto[];
+  // Attempt limit tracking
+  attemptsMade?: number;
+  maxAttempts?: number;
+  remainingAttempts?: number;
+  canAttempt?: boolean;
 }
 
 /**
@@ -118,6 +194,8 @@ export interface AnswerSubmissionDto {
   questionId: number;
   selectedOptionId?: number;
   answerText?: string;
+  imageUrl?: string;
+  extractedText?: string;
 }
 
 /** Complete paper submission payload */
@@ -142,6 +220,10 @@ export interface StudentAnswerDto {
   marksAwarded: number | null;
   marksAvailable: number;
   aiFeedback: string | null;
+  imageUrl?: string;
+  extractedText?: string;
+  questionImageUrl?: string;
+  hideQuestionText?: boolean;
   // Correct answer fields (only available after submission)
   correctAnswerText?: string | null;
   correctOptionId?: number | null;
@@ -176,7 +258,13 @@ export interface QuestionDto {
   text: string;
   type: 'MCQ' | 'ESSAY';
   correctAnswerText?: string;
+  imageUrl?: string;
+  extractedText?: string;
+  requiresImageDisplay?: boolean;
+  allowImageAnswer?: boolean;
+  answerTypeHint?: 'short' | 'essay' | 'diagram';
   paperId: number;
+  hideQuestionText?: boolean;
 }
 
 /** Question option with correct flag (admin use) */
@@ -252,7 +340,8 @@ export interface StudentBundleAccess {
   bundleDescription: string;
   price: number;
   type: string;
-  examType: string;
+  examTypeId: number;
+  examTypeName: string;
   isPastPaper: boolean;
   subjectName?: string;
   lessonName?: string;

@@ -1,5 +1,5 @@
 /**
- * Admin-specific TypeScript interfaces for EduApp Admin Management System
+ * Admin-specific TypeScript interfaces for Admin Management System
  * All DTOs align with backend API spec documented in admin_managment_api.md
  */
 
@@ -38,10 +38,13 @@ export interface AdminBundleDto {
     description: string;
     price: number;
     type: 'MCQ' | 'ESSAY' | 'MIXED';
-    examType: string;
+    examTypeId: number;
+    examTypeName: string;
     subjectId: number | null;
     lessonId: number | null;
     isPastPaper: boolean;
+    /** off the public shelf: not listed or sold, owners keep it */
+    hidden?: boolean;
     createdAt: string;
     updatedAt: string;
     createdBy: number | null;
@@ -54,8 +57,9 @@ export interface BundleCreateDto {
     description: string;
     price: number;
     type: 'MCQ' | 'ESSAY' | 'MIXED';
-    examType: string;
+    examTypeId: number;
     isPastPaper: boolean;
+    hidden?: boolean;
     subjectId?: number;
     lessonId?: number;
 }
@@ -70,10 +74,14 @@ export interface AdminPaperDto {
     name: string;
     description: string;
     type: 'MCQ' | 'ESSAY' | 'MIXED';
-    bundleId: number | null;
+    bundleIds: number[]; // Changed from bundleId
+    subjectId?: number | null;
+    subjectName?: string | null;
     maxFreeAttempts: number;
     /** Total marks for the paper (used for weighted scoring) */
     totalMarks?: number;
+    /** YouTube video URL for paper explanation */
+    videoUrl?: string;
     createdAt: string;
     updatedAt: string;
     createdBy: number | null;
@@ -87,8 +95,16 @@ export interface AdminQuestionDto {
     id: number;
     paperId: number;
     text: string;
-    type: 'MCQ' | 'ESSAY' | 'SHORT_ANSWER';
+    type: 'MCQ' | 'ESSAY';
     correctAnswerText: string;
+    imageUrl?: string;
+    modelAnswerImageUrl?: string;
+    lessonId?: number | null;
+    lessonName?: string | null;
+    requiresImageDisplay?: boolean;
+    hideQuestionText?: boolean;
+    allowImageAnswer?: boolean;
+    answerTypeHint?: 'short' | 'essay' | 'diagram';
     marks: number;
     options: AdminQuestionOptionDto[];
 }
@@ -108,14 +124,25 @@ export interface PaperCreateDto {
     maxFreeAttempts: number;
     /** Total marks for the paper (used for weighted scoring) */
     totalMarks?: number;
-    bundleId?: number;
+    /** YouTube video URL for paper explanation */
+    videoUrl?: string;
+    bundleIds?: number[];
+    subjectId?: number;
 }
 
 /** Question create/update request DTO */
 export interface QuestionCreateDto {
     text: string;
-    type: 'MCQ' | 'ESSAY' | 'SHORT_ANSWER';
+    type: 'MCQ' | 'ESSAY';
     correctAnswerText: string;
+    imageUrl?: string;
+    modelAnswerImageUrl?: string;
+    extractedText?: string;
+    lessonId?: number | null;
+    requiresImageDisplay?: boolean;
+    hideQuestionText?: boolean;
+    allowImageAnswer?: boolean;
+    answerTypeHint?: 'short' | 'essay' | 'diagram';
     marks: number;
     options: AdminQuestionOptionDto[];
 }
@@ -133,6 +160,9 @@ export interface AdminUserDto {
     createdAt: string;
     totalBundlesPurchased: number;
     totalAttempts: number;
+    /** set while an admin has suspended the account */
+    suspendedAt?: string | null;
+    suspendedReason?: string | null;
 }
 
 /** User bundle access record with admin grant tracking */

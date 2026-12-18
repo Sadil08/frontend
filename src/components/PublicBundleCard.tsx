@@ -1,64 +1,60 @@
 "use client";
 
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { PaperBundleSummaryDto } from '@/types';
+import { useCart } from '@/context/CartContext';
+import { Button, Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
+import { TypeChip } from '@/components/v2student/legacy/kit';
 
-/**
- * Props for PublicBundleCard component
- */
 interface PublicBundleCardProps {
-    /** Public bundle data */
     bundle: PaperBundleSummaryDto;
+    /** The signed-in student already has this bundle */
+    owned?: boolean;
 }
 
-/**
- * PublicBundleCard Component
- * Displays bundle information for public listings (no purchase data)
- */
-export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle }) => {
-    const router = useRouter();
+/** One bundle on the shelf: name links to the detail page; the footer has the buy or open action. */
+export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle, owned = false }) => {
+    const { addToCart, items } = useCart();
+    const isInCart = items.some((item) => item.id === bundle.id);
 
-    const handleClick = () => {
-        router.push(`/bundles/${bundle.id}/papers`);
+    const handleAddToCart = async () => {
+        await addToCart({
+            id: bundle.id,
+            name: bundle.name,
+            price: typeof bundle.price === 'number' ? bundle.price : 0,
+            description: bundle.description,
+        });
     };
 
     return (
-        <div
-            onClick={handleClick}
-            className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1 cursor-pointer group border border-secondary-200 flex flex-col h-full overflow-hidden"
-        >
-            <div className="p-6 flex-grow">
-                <div className="flex gap-2 mb-4">
-                    <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-primary-50 text-primary-700 uppercase tracking-wide">
-                        {bundle.examType}
-                    </span>
-                    {bundle.isPastPaper && (
-                        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 uppercase tracking-wide">
-                            Past Paper
-                        </span>
-                    )}
+        <Card className="flex h-full flex-col gap-3 overflow-hidden !p-0" data-testid="bundle-card">
+            <div className="flex flex-1 flex-col gap-2 p-4">
+                <div className="flex flex-wrap gap-1.5">
+                    {bundle.examType ? <Chip tone="neutral" icon={false}>{bundle.examType}</Chip> : null}
+                    <TypeChip type={bundle.type} />
+                    {bundle.isPastPaper ? <Chip tone="caution" icon={false}>Past paper</Chip> : null}
                 </div>
-
-                <h3 className="text-xl font-bold text-secondary-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">
-                    {bundle.name}
+                <h3 className="font-serif text-step-1 font-bold leading-snug text-ink [overflow-wrap:anywhere]">
+                    <Link href={`/bundles/${bundle.id}`} className="v2-focus inline-flex min-h-[44px] items-center rounded-t-sm text-ink no-underline hover:underline">{bundle.name}</Link>
                 </h3>
-                <p className="text-secondary-600 text-sm line-clamp-3 mb-4">
-                    {bundle.description}
+                <p className="line-clamp-3 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{bundle.description}</p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
+                <p className="font-serif text-step-2 font-bold tabular-nums text-ink">
+                    <span className="v2-sr-only">Price </span>
+                    {creditWord(asCredits(bundle.price))}
                 </p>
+                {owned ? (
+                    <ButtonLink href={`/bundles/${bundle.id}`} variant="secondary">Owned, open</ButtonLink>
+                ) : isInCart ? (
+                    <ButtonLink href="/cart" variant="secondary">In cart, view</ButtonLink>
+                ) : (
+                    <Button onClick={handleAddToCart} aria-label={`Add ${bundle.name} to cart`}>Add to cart</Button>
+                )}
             </div>
-
-            <div className="px-6 py-4 bg-secondary-50 border-t border-secondary-100 flex items-center justify-between">
-                <div className="flex flex-col">
-                    <span className="text-xs text-secondary-500 font-medium uppercase">Price</span>
-                    <span className="text-lg font-bold text-green-600">
-                        ${typeof bundle.price === 'number' ? bundle.price.toFixed(2) : '0.00'}
-                    </span>
-                </div>
-                <button className="text-sm font-semibold text-primary-600 group-hover:translate-x-1 transition-transform flex items-center">
-                    View Details <span className="ml-1">→</span>
-                </button>
-            </div>
-        </div>
+        </Card>
     );
 };

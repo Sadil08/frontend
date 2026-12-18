@@ -1,0 +1,278 @@
+/*
+ * Admin screens (T-UI-9). Admin density from UI-PLAN section 5: 14px table text, 40px rows with 44px hit areas.
+ * Colours come only from tokens. The admin container (named `adm`, set by AdminShell) decides the layout, so the same
+ * code serves a narrow pane and a wide desktop: tables become cards under 600px of container width, no horizontal scroll.
+ */
+.adm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 12px;
+}
+.adm-kpi b {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.adm-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@container adm (min-width: 880px) {
+  .adm-two {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+.adm-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---- data table: a real table above 600px, stacked cards below ------------------------------------------------ */
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.adm-table th {
+  padding: 8px;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--c-ink-soft));
+}
+.adm-table td {
+  padding: 4px 8px;
+  min-height: 40px;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.adm-table td[data-wide='true'] {
+  overflow-wrap: anywhere;
+}
+.adm-table tbody tr {
+  border-top: 1px solid rgb(var(--c-line));
+}
+/* Row buttons stay on one line when there is room for a real table, so labels never stack or break mid-word. */
+@container adm (min-width: 880px) {
+  .adm-table td .adm-actions {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+.adm-table .adm-num {
+  text-align: right;
+}
+.adm-table th.adm-num {
+  text-align: right;
+}
+@container adm (max-width: 599px) {
+  .adm-table,
+  .adm-table tbody {
+    display: block;
+  }
+  .adm-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .adm-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 12px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid rgb(var(--c-line));
+    border-radius: var(--radius-lg);
+    background: rgb(var(--c-surface-raised));
+  }
+  .adm-table thead tr,
+  .adm-table thead th {
+    display: block;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .adm-table td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0;
+  }
+  .adm-table td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(var(--c-ink-soft));
+  }
+  .adm-table td[data-primary='true'],
+  .adm-table td[data-wide='true'] {
+    grid-column: 1 / -1;
+  }
+  .adm-table td[data-primary='true']::before {
+    display: none;
+  }
+  .adm-table .adm-num {
+    text-align: left;
+  }
+}
+
+/* ---- meters and charts ----------------------------------------------------------------------------------------- */
+.adm-meter {
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: 999px;
+  background: rgb(var(--c-surface-sunken));
+}
+.adm-meter > i {
+  display: block;
+  height: 100%;
+  background: rgb(var(--c-accent));
+}
+.adm-meter[data-level='warn'] > i {
+  background: rgb(var(--c-caution));
+}
+.adm-meter[data-level='bad'] > i {
+  background: rgb(var(--c-pen));
+}
+.adm-stack {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: 999px;
+  background: rgb(var(--c-surface-sunken));
+}
+.adm-stack > i {
+  display: block;
+  height: 100%;
+}
+.adm-seg-queued {
+  background: rgb(var(--c-line-strong));
+}
+.adm-seg-running {
+  background: rgb(var(--c-accent));
+}
+.adm-seg-awaitingReview {
+  background: rgb(var(--c-review));
+}
+.adm-seg-done {
+  background: rgb(var(--c-positive));
+}
+.adm-seg-failed {
+  background: rgb(var(--c-pen));
+}
+.adm-bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 128px;
+  border-bottom: 1px solid rgb(var(--c-line-strong));
+}
+.adm-bars > i {
+  display: block;
+  flex: 1 1 0;
+  min-width: 3px;
+  border-radius: 3px 3px 0 0;
+  background: rgb(var(--c-accent));
+}
+/* a day over budget is striped, so it differs by pattern and not only by colour */
+.adm-bars > i[data-over='true'] {
+  background-image: repeating-linear-gradient(45deg, rgb(var(--c-pen)) 0 3px, rgb(var(--c-pen-soft)) 3px 6px);
+}
+.adm-budget-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed rgb(var(--c-ink-soft));
+  pointer-events: none;
+}
+.adm-scroll-y {
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.adm-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.adm-list {
+  display: flex;
+  flex-direction: column;
+}
+.adm-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-top: 1px solid rgb(var(--c-line));
+}
+.adm-list > li:first-child {
+  border-top: 0;
+}
+.adm-select {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 12px;
+  font-size: 16px;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface-sunken));
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: var(--radius-sm);
+}
+textarea.adm-select {
+  padding: 8px 12px;
+  min-height: 96px;
+}
+
+/* One navigation only in admin: the grouped sidebar (wide) or the pill tabs (narrow) reach every section, so the
+   app shell's rail and bottom tabs are switched off and the wordmark stays in the top bar. */
+.adm-frame .v2-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adm-frame .v2-rail,
+.adm-frame .v2-tabbar {
+  display: none;
+}
+.adm-frame .v2-topbar .v2-logo-top {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+}

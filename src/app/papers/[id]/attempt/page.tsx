@@ -1,14 +1,17 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 
-import ProtectedRoute from '@/components/ProtectedRoute';
+import Link from 'next/link';
 import { FullPaper } from '@/components/FullPaper';
-import { QuestionSkeleton } from '@/components/LoadingSkeleton';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy } from '@/components/v2student/legacy/kit';
+import { Button, Callout, Card, useToast } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
+import { ExtraAttemptsModal } from '@/components/ExtraAttemptsModal';
 import { paperService } from '@/services/paperService';
 import { PaperAttemptDto, PaperSubmissionDto, AnswerSubmissionDto } from '@/types';
-import { message } from 'antd';
 
 /**
  * Paper Attempt Page
@@ -20,32 +23,84 @@ import { message } from 'antd';
  * - Submits all answers together
  * - Redirects to results page
  */
-export default function PaperAttemptPage() {
+function PaperAttempt() {
+    const toast = useToast();
     const params = useParams();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const paperId = parseInt(params.id as string);
+    const bundleId = searchParams.get('bundleId') ? parseInt(searchParams.get('bundleId') as string) : null;
+    const customBundleId = searchParams.get('customBundleId') ? parseInt(searchParams.get('customBundleId') as string) : null;
+    const forceNew = searchParams.get('forceNew') === 'true';
 
     const [paperData, setPaperData] = useState<PaperAttemptDto | null>(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [startTime, setStartTime] = useState<number>(Date.now());
     const [error, setError] = useState<string | null>(null);
+    const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+
+    // Prevent duplicate API calls - track the request key we've fetched
+    const lastFetchKeyRef = React.useRef<string | null>(null);
 
     /**
      * Fetch paper attempt data
      */
     const fetchPaperAttempt = useCallback(async () => {
+        // Create a unique key for this request to prevent duplicates
+        const fetchKey = `${paperId}-${bundleId}-${customBundleId}-${forceNew}`;
+
+        // Prevent duplicate calls for the same parameters
+        if (lastFetchKeyRef.current === fetchKey) {
+            console.log('[PaperAttempt] Skipping duplicate fetch for:', fetchKey);
+            return;
+        }
+
+        if (!bundleId && !customBundleId) {
+            setError('Missing Bundle context');
+            toast.push({ tone: 'pen', title: 'Invalid access: bundle ID missing' });
+            return;
+        }
+
+        // Mark this request as in-progress
+        lastFetchKeyRef.current = fetchKey;
+
         try {
             setLoading(true);
             setError(null);
             setStartTime(Date.now());
 
-            const data = await paperService.attemptPaper(paperId);
+            // Pass forceNew to API - creates fresh attempt when retrying
+            // Pass bundleId OR customBundleId
+            const data = await paperService.attemptPaper(paperId, bundleId || undefined, customBundleId || undefined, forceNew);
             setPaperData(data);
+
+            // IMPORTANT: If this is a fresh retry (forceNew=true), clear localStorage
+            // to prevent loading stale draft data from previous attempts
+            if (forceNew) {
+                const userId = localStorage.getItem('userId');
+                if (userId) {
+                    const storageKey = `paper_${paperId}_user_${userId}`;
+                    localStorage.removeItem(storageKey);
+                    console.log('[PaperAttempt] Cleared localStorage for fresh retry');
+                }
+
+                // Remove forceNew from URL to prevent accidentally creating another attempt on reload
+                const newParams = new URLSearchParams(searchParams.toString());
+                newParams.delete('forceNew');
+                // Keep bundleId in the URL
+                const newPath = newParams.toString()
+                    ? `/papers/${paperId}/attempt?${newParams.toString()}`
+                    : `/papers/${paperId}/attempt?bundleId=${bundleId}`;
+
+                router.replace(newPath, { scroll: false });
+            }
         } catch (err: any) {
             console.error('Error fetching paper attempt:', err);
             setError(err.response?.data?.message || 'Failed to load paper');
-            message.error('Failed to load paper for attempt');
+            toast.push({ tone: 'pen', title: 'Failed to load paper for attempt' });
+            // Reset the fetch key on error to allow retry
+            lastFetchKeyRef.current = null;
 
             // Redirect to dashboard after error
             setTimeout(() => {
@@ -54,19 +109,27 @@ export default function PaperAttemptPage() {
         } finally {
             setLoading(false);
         }
-    }, [paperId, router]);
+    }, [paperId, bundleId, customBundleId, forceNew, router, searchParams]);
 
+    // Single useEffect to trigger fetch when we have valid parameters
     useEffect(() => {
-        if (paperId) {
+        if (paperId && (bundleId || customBundleId)) {
             fetchPaperAttempt();
+        } else if (!bundleId && !customBundleId) {
+            setError('This paper must be accessed through a bundle.');
+            setLoading(false);
         }
-    }, [paperId, fetchPaperAttempt]);
+    }, [paperId, bundleId, customBundleId, fetchPaperAttempt]);
 
     /**
      * Handle paper submission
      */
     const handleSubmit = async (answers: AnswerSubmissionDto[]) => {
         try {
+            if (!bundleId && !customBundleId) {
+                toast.push({ tone: 'pen', title: 'Missing bundle context' });
+                return;
+            }
             setSubmitting(true);
 
             // Calculate time taken in minutes
@@ -79,9 +142,9 @@ export default function PaperAttemptPage() {
             };
 
             // Submit paper
-            const result = await paperService.submitPaper(paperId, submission);
+            const result = await paperService.submitPaper(paperId, submission, bundleId || undefined, customBundleId || undefined);
 
-            message.success('Paper submitted successfully! Redirecting to results...');
+            toast.push({ tone: 'positive', title: 'Paper submitted', body: 'Taking you to your results.' });
 
             // Redirect to results page
             setTimeout(() => {
@@ -89,76 +152,86 @@ export default function PaperAttemptPage() {
             }, 1500);
         } catch (err: any) {
             console.error('Error submitting paper:', err);
-            message.error(err.response?.data?.message || 'Failed to submit paper');
+            toast.push({ tone: 'pen', title: err.response?.data?.message || 'Failed to submit paper' });
             setSubmitting(false);
         }
     };
 
+    /**
+     * Handle successful purchase of extra attempts
+     */
+    const handlePurchaseSuccess = () => {
+        // Refetch paper data to get updated attempt limits
+        fetchPaperAttempt();
+    };
+
     return (
-        <ProtectedRoute role="STUDENT">
-            <div className="page-wrapper">
+        <>
+            <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1 text-step--1 text-ink-soft">
+                <Link href="/dashboard" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-sm px-1 text-accent underline" data-inline-link>My bundles</Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page" className="max-w-[16rem] truncate font-semibold text-ink sm:max-w-md">{paperData?.name || 'Paper attempt'}</span>
+            </nav>
 
-
-                <div className="page-content max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    {/* Breadcrumb */}
-                    <nav className="flex items-center gap-2 text-sm text-secondary-500 mb-8 animate-slide-up">
-                        <button
-                            onClick={() => router.push('/dashboard')}
-                            className="hover:text-primary-600 transition-colors flex items-center gap-1"
-                        >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
-                            Dashboard
-                        </button>
-                        <span className="text-gray-300">/</span>
-                        <span className="text-secondary-900 font-medium truncate max-w-[200px] sm:max-w-md">
-                            {paperData?.name || 'Paper Attempt'}
-                        </span>
-                    </nav>
-
-                    {/* Loading State */}
-                    {loading && (
-                        <div className="space-y-8">
-                            <div className="animate-pulse bg-white rounded-xl h-48 w-full shadow-sm border border-gray-200" />
-                            <QuestionSkeleton />
-                            <QuestionSkeleton />
-                            <QuestionSkeleton />
+            {paperData ? (
+                <Card className="mb-6 flex flex-col gap-4 p-5" data-testid="attempt-status">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 className="font-serif text-step-2 font-bold text-ink">Attempt status</h2>
+                            <p className="text-step-0 text-ink-soft">
+                                You have used <span className="font-semibold tabular-nums text-ink">{paperData.attemptsMade || 0}</span> of <span className="font-semibold tabular-nums text-ink">{paperData.maxAttempts || 0}</span> attempts.
+                            </p>
                         </div>
-                    )}
-
-                    {/* Error State */}
-                    {error && !loading && (
-                        <div className="bg-red-50 border border-red-200 rounded-xl p-10 text-center max-w-2xl mx-auto mt-10">
-                            <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <svg className="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                                Failed to Load Paper
-                            </h3>
-                            <p className="text-gray-600 mb-6 text-lg">{error}</p>
-                            <div className="flex items-center justify-center gap-2 text-primary-600 font-medium animate-pulse">
-                                <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                Redirecting to dashboard...
-                            </div>
+                        <div className="sm:text-right">
+                            <p className="font-serif text-step-4 font-bold tabular-nums text-ink">{paperData.remainingAttempts || 0}</p>
+                            <p className="text-step--1 text-ink-soft">remaining</p>
+                            {paperData.canAttempt !== false && !customBundleId ? (
+                                <Button variant="quiet" onClick={() => setShowPurchaseModal(true)}>Buy more attempts</Button>
+                            ) : null}
                         </div>
-                    )}
+                    </div>
+                    {paperData.canAttempt === false && !paperData.attemptId ? (
+                        <Callout tone="pen" title="Attempt limit reached">
+                            <p>You have used all {paperData.maxAttempts} attempts for this paper.</p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                {!customBundleId ? <Button onClick={() => setShowPurchaseModal(true)}>Purchase extra attempts</Button> : null}
+                                <ButtonLink href="/dashboard" variant="secondary">Return to my bundles</ButtonLink>
+                            </div>
+                        </Callout>
+                    ) : null}
+                </Card>
+            ) : null}
 
-                    {/* Paper Content */}
-                    {!loading && !error && paperData && (
-                        <FullPaper
-                            paperData={paperData}
-                            onSubmit={handleSubmit}
-                            isSubmitting={submitting}
-                        />
-                    )}
-                </div>
-            </div>
-        </ProtectedRoute>
+            {loading ? <Busy label="Loading the paper" /> : null}
+
+            {error && !loading ? (
+                <Callout tone="pen" title="Failed to load the paper">
+                    <p>{error}</p>
+                    <p className="mt-2 text-ink-soft">Taking you back to your bundles in a moment.</p>
+                    <ButtonLink href="/dashboard" variant="secondary" className="mt-3">Go now</ButtonLink>
+                </Callout>
+            ) : null}
+
+            {/* Paper content: only when an attempt can be made */}
+            {!loading && !error && paperData && paperData.canAttempt !== false ? (
+                <FullPaper paperData={paperData} onSubmit={handleSubmit} isSubmitting={submitting} />
+            ) : null}
+
+            <ExtraAttemptsModal
+                visible={showPurchaseModal}
+                onClose={() => setShowPurchaseModal(false)}
+                paperId={paperId}
+                bundleId={bundleId || 0}
+                onPurchaseSuccess={handlePurchaseSuccess}
+            />
+        </>
+    );
+}
+
+export default function PaperAttemptPage() {
+    return (
+        <StudentPage>
+            <PaperAttempt />
+        </StudentPage>
     );
 }

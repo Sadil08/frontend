@@ -2,210 +2,105 @@
 
 import React from 'react';
 import { AttemptHistoryItem, AttemptHistoryProps } from '@/types';
-import { Card, Tag, Empty, Button, Typography } from 'antd';
-import { ClockCircleOutlined, TrophyOutlined, EyeOutlined } from '@ant-design/icons';
-import { useRouter } from 'next/navigation';
+import YouTubeEmbed from './YouTubeEmbed';
+import { Busy, Empty } from '@/components/v2student/legacy/kit';
+import { Card, Chip } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
+import type { ChipTone } from '@/ui/v2/Chip';
 
-const { Title, Text } = Typography;
+const STATUS: Record<string, { tone: ChipTone; word: string }> = {
+    SUBMITTED: { tone: 'positive', word: 'Submitted' },
+    IN_PROGRESS: { tone: 'caution', word: 'In progress' },
+    ABANDONED: { tone: 'pen', word: 'Abandoned' },
+};
 
-/**
- * Attempt History Component
- * Displays all previous attempts for a specific paper
- * Shows attempt number, date, marks, status, and allows viewing details
- */
-export const AttemptHistory: React.FC<AttemptHistoryProps> = ({
-    attempts,
-    paperId,
-    loading = false
-}) => {
-    const router = useRouter();
+const level = (p: number) => (p >= 80 ? 'text-positive' : p >= 60 ? 'text-accent' : p >= 40 ? 'text-caution' : 'text-pen');
+const barTone = (p: number) => (p >= 80 ? 'bg-positive' : p >= 60 ? 'bg-accent' : p >= 40 ? 'bg-caution' : 'bg-pen');
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'SUBMITTED':
-                return 'green';
-            case 'IN_PROGRESS':
-                return 'blue';
-            case 'ABANDONED':
-                return 'red';
-            default:
-                return 'default';
-        }
+const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+/** All previous attempts for one paper: number, status, date, marks and a link to the full feedback. */
+export const AttemptHistory: React.FC<AttemptHistoryProps> = ({ attempts, paperId, loading = false, bundleId, videoUrl }) => {
+    const getLink = (path: string) => (bundleId ? `${path}?bundleId=${bundleId}` : path);
+    const pct = (a: AttemptHistoryItem) => {
+        const total = a.paperTotalMarks || 100; // fall back to 100 if not set
+        return total > 0 ? (a.totalMarks / total) * 100 : 0;
     };
 
-    const getPerformanceColor = (percentage: number) => {
-        if (percentage >= 80) return 'text-green-600';
-        if (percentage >= 60) return 'text-blue-600';
-        if (percentage >= 40) return 'text-yellow-600';
-        return 'text-red-600';
-    };
-
-    const calculatePercentage = (attempt: AttemptHistoryItem): number => {
-        const totalPossible = attempt.paperTotalMarks || 100; // Fallback to 100 if not set
-        return totalPossible > 0 ? (attempt.totalMarks / totalPossible) * 100 : 0;
-    };
-
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
-
-    if (loading) {
-        return (
-            <div className="space-y-4">
-                {[1, 2, 3].map(i => (
-                    <div key={i} className="skeleton h-32 w-full rounded-lg" />
-                ))}
-            </div>
-        );
-    }
+    if (loading) return <Busy label="Loading attempts" />;
 
     if (!attempts || attempts.length === 0) {
         return (
-            <Card className="card-base">
-                <Empty
-                    description="No attempts yet"
-                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                >
-                    <button
-                        onClick={() => router.push(`/papers/${paperId}/attempt`)}
-                        className="btn-primary mt-4"
-                    >
-                        Start Your First Attempt
-                    </button>
-                </Empty>
-            </Card>
+            <Empty title="No attempts yet" href={getLink(`/papers/${paperId}/attempt`)} action="Start your first attempt">
+                Your attempts will be listed here with the feedback for each one.
+            </Empty>
         );
     }
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <Title level={3} className="mb-1">
-                        Your Previous Attempts
-                    </Title>
-                    <Text type="secondary">
-                        Click on any attempt to view detailed feedback and answers
-                    </Text>
+                    <h3 className="font-serif text-step-2 font-bold text-ink">Your previous attempts</h3>
+                    <p className="text-step-0 text-ink-soft">Open an attempt to see detailed feedback and answers.</p>
                 </div>
-                <div className="text-right">
-                    <div className="text-sm text-gray-500">Total Attempts</div>
-                    <div className="text-2xl font-bold text-blue-600">
-                        {attempts.length}
-                    </div>
-                </div>
+                <p className="text-step--1 text-ink-soft">
+                    Total attempts <span className="ml-1 font-serif text-step-2 font-bold tabular-nums text-ink">{attempts.length}</span>
+                </p>
             </div>
 
-            {/* Attempt Cards */}
-            <div className="space-y-4">
+            {videoUrl ? (
+                <div>
+                    <h3 className="mb-3 font-serif text-step-1 font-bold text-ink">Paper explanation</h3>
+                    <YouTubeEmbed videoUrl={videoUrl} title="Paper explanation video" />
+                </div>
+            ) : null}
+
+            <ul className="flex flex-col gap-4" aria-label="Attempts">
                 {attempts.map((attempt, index) => {
-                    const percentage = calculatePercentage(attempt);
-
+                    const percentage = pct(attempt);
+                    const st = STATUS[attempt.status] ?? { tone: 'neutral' as ChipTone, word: attempt.status };
                     return (
-                        <Card
-                            key={attempt.id}
-                            className="card-interactive hover:shadow-xl transition-all duration-300 cursor-pointer group"
-                            onClick={() => router.push(`/papers/${paperId}/attempts/${attempt.id}`)}
-                            hoverable
-                            bodyStyle={{ padding: '24px' }}
-                        >
-                            <div className="flex items-start justify-between">
-                                {/* Left: Attempt Info */}
-                                <div className="flex items-start gap-4 flex-1">
-                                    {/* Attempt Number Badge */}
-                                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-xl shadow-lg group-hover:scale-110 transition-transform duration-200">
-                                        #{attempt.attemptNumber}
-                                    </div>
-
-                                    <div className="flex-1">
-                                        {/* Header Row */}
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <Title level={4} className="mb-0">
-                                                Attempt {attempt.attemptNumber}
-                                            </Title>
-                                            <Tag color={getStatusColor(attempt.status)}>
-                                                {attempt.status}
-                                            </Tag>
-                                            {index === 0 && (
-                                                <Tag color="blue" icon={<TrophyOutlined />}>
-                                                    Latest
-                                                </Tag>
-                                            )}
+                        <li key={attempt.id}>
+                            <Card className="flex flex-col gap-3 p-4" data-testid="attempt-card">
+                                <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+                                    <div className="min-w-0 flex-1 basis-64">
+                                        <div className="mb-2 flex flex-wrap items-center gap-2">
+                                            <h4 className="font-serif text-step-1 font-bold text-ink">Attempt {attempt.attemptNumber}</h4>
+                                            <Chip tone={st.tone}>{st.word}</Chip>
+                                            {index === 0 ? <Chip tone="accent" icon={false}>Latest</Chip> : null}
                                         </div>
-
-                                        {/* Metadata */}
-                                        <div className="flex items-center gap-6 text-sm text-gray-600 mb-3">
-                                            <div className="flex items-center gap-1">
-                                                <ClockCircleOutlined />
-                                                {formatDate(attempt.completedAt)}
-                                            </div>
-                                            <div>
-                                                ⏱️ {attempt.timeTakenMinutes} min
-                                            </div>
-                                            <div>
-                                                📊 {attempt.totalMarks} marks
-                                            </div>
-                                        </div>
-
-                                        {/* Feedback Preview */}
-                                        {attempt.overallFeedbackSummary && (
-                                            <div className="bg-gray-50 border-l-4 border-blue-400 p-3 rounded-r-lg">
-                                                <div className="flex items-start gap-2">
-                                                    <span className="text-blue-600 text-sm">💡</span>
-                                                    <Text className="text-gray-700 text-sm line-clamp-2">
-                                                        {attempt.overallFeedbackSummary}
-                                                    </Text>
-                                                </div>
-                                            </div>
-                                        )}
+                                        <p className="flex flex-wrap gap-x-5 gap-y-1 text-step--1 text-ink-soft">
+                                            <span>{formatDate(attempt.completedAt || attempt.startedAt)}</span>
+                                            <span>{attempt.timeTakenMinutes} min</span>
+                                            <span>{attempt.totalMarks} marks</span>
+                                        </p>
+                                        {attempt.overallFeedbackSummary ? (
+                                            <p className="mt-3 line-clamp-2 border-l-4 border-accent bg-surface-sunken p-3 text-step-0 text-ink-soft [overflow-wrap:anywhere]">{attempt.overallFeedbackSummary}</p>
+                                        ) : null}
                                     </div>
-                                </div>
-
-                                {/* Right: Performance Score */}
-                                <div className="text-right ml-6">
-                                    <div className="text-center">
-                                        <div className="text-4xl font-bold text-gray-900 mb-1">
+                                    <div className="sm:text-right">
+                                        <p className="font-serif text-step-4 font-bold tabular-nums text-ink">
                                             {attempt.totalMarks}
-                                            <span className="text-xl text-gray-500">/{attempt.paperTotalMarks || '?'}</span>
-                                        </div>
-                                        <div className={`text-lg font-bold ${getPerformanceColor(percentage)} mb-2`}>
-                                            {percentage.toFixed(0)}%
-                                        </div>
-                                        <div className="w-20 h-2 bg-gray-200 rounded-full mx-auto overflow-hidden">
-                                            <div
-                                                className={`h-full rounded-full transition-all duration-500 ${percentage >= 80 ? 'bg-green-500' :
-                                                        percentage >= 60 ? 'bg-blue-500' :
-                                                            percentage >= 40 ? 'bg-yellow-500' : 'bg-red-500'
-                                                    }`}
-                                                style={{ width: `${Math.min(100, percentage)}%` }}
-                                            />
+                                            <span className="text-step-1 text-ink-soft">/{attempt.paperTotalMarks || '?'}</span>
+                                        </p>
+                                        <p className={`text-step-1 font-bold tabular-nums ${level(percentage)}`}>{percentage.toFixed(0)}%</p>
+                                        <div className="mt-1 h-2 sm:ml-auto w-24 overflow-hidden rounded-t-pill bg-line" aria-hidden="true">
+                                            <div className={`h-full rounded-t-pill ${barTone(percentage)}`} style={{ width: `${Math.min(100, percentage)}%` }} />
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-
-                            {/* View Details Button */}
-                            <div className="mt-4 pt-4 border-t border-gray-100">
-                                <Button
-                                    type="link"
-                                    className="p-0 text-blue-600 hover:text-blue-800 group-hover:translate-x-1 transition-transform duration-200"
-                                    icon={<EyeOutlined />}
-                                >
-                                    View Full Details
-                                </Button>
-                            </div>
-                        </Card>
+                                <div className="border-t border-line pt-3">
+                                    <ButtonLink href={getLink(`/papers/${paperId}/attempts/${attempt.id}`)} variant="secondary">
+                                        View full details<span className="v2-sr-only">: attempt {attempt.attemptNumber}</span>
+                                    </ButtonLink>
+                                </div>
+                            </Card>
+                        </li>
                     );
                 })}
-            </div>
+            </ul>
         </div>
     );
 };

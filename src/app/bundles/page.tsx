@@ -1,33 +1,62 @@
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-
 export const dynamic = 'force-dynamic';
-import SearchBar from '@/components/SearchBar';
+
+import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy, Empty, FilterChip, PageHead, Pager, Section } from '@/components/v2student/legacy/kit';
+import { Button } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
+import { Input } from '@/ui/v2/Input';
 import { PublicBundleCard } from '@/components/PublicBundleCard';
 import BundleFilters from '@/components/BundleFilters';
 import { useBundles } from '@/hooks/useBundles';
 import { useAuth } from '@/context/AuthContext';
-import { BundleFilterParams } from '@/services/bundleService';
+import { BundleFilterParams, bundleService } from '@/services/bundleService';
+import { PublicCustomBundleCard } from '@/components/PublicCustomBundleCard';
+import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
 
-export default function Home() {
+// Quick-filter pill definitions — edit labels/values to match your exam types in the backend
+const QUICK_FILTERS: { label: string; filter: Partial<BundleFilterParams> }[] = [
+  { label: 'All Bundles',   filter: {} },
+  { label: 'Past Papers',   filter: { isPastPaper: true } },
+  { label: 'MCQ',           filter: { type: 'MCQ' } },
+  { label: 'Essay',         filter: { type: 'ESSAY' } },
+  { label: 'Mixed',         filter: { type: 'MIXED' } },
+];
+
+function BundlesContent() {
   const { user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isMobile, setIsMobile] = useState(false);
+  const [communityBundles, setCommunityBundles] = useState<CustomBundleDto[]>([]);
+  const [searchInput, setSearchInput] = useState('');
+  const [ownedIds, setOwnedIds] = useState<Set<number>>(new Set());
 
-  // Initialize filters from URL parameters
-  const [filterState, setFilterState] = useState<BundleFilterParams>(() => {
+  // Bundles the signed-in student already owns (shown as "Owned" instead of "Add to Cart").
+  useEffect(() => {
+    if (!user) { setOwnedIds(new Set()); return; }
+    bundleService.getMyBundles()
+      .then(mine => setOwnedIds(new Set(mine.map(b => b.bundleId))))
+      .catch(() => setOwnedIds(new Set()));
+  }, [user]);
+
+  // Parse filters from URL
+  const filters: BundleFilterParams = useMemo(() => {
     const params: BundleFilterParams = {};
+    const page = searchParams.get('page');
+    params.page = page ? parseInt(page) : 0;
+
+    const size = searchParams.get('size');
+    params.size = size ? parseInt(size) : 12;
 
     const type = searchParams.get('type');
-    if (type === 'MCQ' || type === 'ESSAY' || type === 'MIXED') {
-      params.type = type;
-    }
+    if (type === 'MCQ' || type === 'ESSAY' || type === 'MIXED') params.type = type;
 
-    const examType = searchParams.get('examType');
-    if (examType) params.examType = examType;
+    const examTypeId = searchParams.get('examTypeId');
+    if (examTypeId) params.examTypeId = parseInt(examTypeId);
 
     const subjectId = searchParams.get('subjectId');
     if (subjectId) params.subjectId = parseInt(subjectId);
@@ -48,157 +77,176 @@ export default function Home() {
     if (name) params.name = name;
 
     return params;
-  });
+  }, [searchParams]);
 
-  // Detect mobile screen size
+  // Sync search input with URL
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
+    setSearchInput(filters.name || '');
+  }, [filters.name]);
 
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+  useEffect(() => {
+    customBundleService.getPublicBundles()
+      .then(data => setCommunityBundles(data))
+      .catch(err => console.error('Failed to load community bundles', err));
   }, []);
 
-  // Update URL when filters change
-  useEffect(() => {
+  const updateFilters = (newFilters: Partial<BundleFilterParams>) => {
+    const merged = { ...filters, ...newFilters };
     const params = new URLSearchParams();
-
-    Object.entries(filterState).forEach(([key, value]) => {
+    Object.entries(merged).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
         params.set(key, value.toString());
       }
     });
-
-    const queryString = params.toString();
-    const newUrl = queryString ? `/bundles?${queryString}` : '/bundles';
-
-    // Only update if URL actually changed
-    if (window.location.pathname + window.location.search !== newUrl) {
-      router.replace(newUrl, { scroll: false });
-    }
-  }, [filterState, router]);
-
-  // Serialize filters to prevent object recreations
-  const filtersKey = JSON.stringify(filterState);
-  const filters = useMemo(() => filterState, [filtersKey]);
-  const { bundles, loading } = useBundles(filters);
-
-  const handleSearch = (query: string) => {
-    setFilterState(prev => ({ ...prev, name: query || undefined }));
+    const qs = params.toString();
+    router.push(qs ? `/bundles?${qs}` : '/bundles', { scroll: false });
   };
 
-  const handleFilterChange = (newFilters: BundleFilterParams) => {
-    console.log('handleFilterChange called with:', newFilters);
-    console.log('Previous filterState:', filterState);
-    setFilterState(newFilters);
-    console.log('setFilterState called');
-  };
+  const { bundles, total, loading } = useBundles(filters);
 
-  const handleClearFilters = () => {
-    setFilterState({});
-  };
+  const handleSearch = (q: string) => updateFilters({ name: q || undefined, page: 0 });
+  const handleFilterChange = (newFilters: BundleFilterParams) => updateFilters({ ...newFilters, page: 0 });
+  const handleClearFilters = () => router.push('/bundles');
 
-  const activeFilterCount = Object.values(filterState).filter(
-    (value) => value !== undefined && value !== null && value !== ''
+  // Active filter count (exclude pagination keys)
+  const activeFilterCount = Object.entries(filters).filter(
+    ([k, v]) => !['page', 'size'].includes(k) && v !== undefined && v !== null && v !== ''
   ).length;
 
+  // Which quick-filter pill is active?
+  const activeQuickFilter = QUICK_FILTERS.findIndex(qf => {
+    const entries = Object.entries(qf.filter);
+    if (entries.length === 0) return activeFilterCount === 0;
+    return entries.every(([k, v]) => (filters as any)[k] === v) && activeFilterCount === entries.length;
+  });
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 1100);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-primary-900 to-primary-800 text-white py-20 px-4 sm:px-6 lg:px-8 mb-12">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 animate-fade-in">
-            Master Your Exams with <span className="text-primary-200">EduApp</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-primary-100 max-w-3xl mx-auto mb-10 animate-slide-up">
-            Access premium past papers, practice exams, and get instant AI-powered feedback to improve your grades.
-          </p>
-          <div className="flex justify-center gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-            {!user && (
-              <a href="/register" className="px-8 py-3 bg-white text-primary-900 rounded-full font-bold text-lg hover:bg-primary-50 transition-colors shadow-lg hover:shadow-xl">
-                Get Started Free
-              </a>
-            )}
-            <a href="#bundles" className="px-8 py-3 bg-primary-700 text-white rounded-full font-bold text-lg hover:bg-primary-600 transition-colors shadow-lg border border-primary-600">
-              Browse Papers
-            </a>
-          </div>
+    <>
+      <PageHead
+        title="Bundles"
+        lead="Past papers, multiple choice drills and essay practice, bundled. Find what you need, add it to your cart."
+        actions={
+          user ? <ButtonLink href="/bundles/create-custom" variant="secondary">Build a custom bundle</ButtonLink> : <ButtonLink href="/register">Get started free</ButtonLink>
+        }
+      />
+
+      <form
+        role="search"
+        aria-label="Search bundles"
+        className="mb-4 flex flex-wrap items-end gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSearch(searchInput);
+        }}
+      >
+        <div className="min-w-0 flex-1 basis-64">
+          <Input label="Search bundles by name" type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="e.g. Pure Maths" />
         </div>
+        <Button type="submit">Search</Button>
+        {searchInput ? (
+          <Button variant="quiet" onClick={() => { setSearchInput(''); handleSearch(''); }}>Clear search</Button>
+        ) : null}
+      </form>
+
+      <div role="group" aria-label="Quick filters" id="bundles" className="mb-6 flex flex-wrap gap-2">
+        {QUICK_FILTERS.map((qf, i) => (
+          <button
+            key={qf.label}
+            type="button"
+            aria-pressed={activeQuickFilter === i}
+            // A pill replaces all filters. (Clearing first and merging afterwards kept the old ones.)
+            onClick={() => {
+              const qs = new URLSearchParams(Object.entries(qf.filter).map(([k, v]) => [k, String(v)])).toString();
+              router.push(qs ? `/bundles?${qs}` : '/bundles', { scroll: false });
+            }}
+            className={`v2-focus v2-state min-h-[44px] rounded-t-pill border px-4 text-step-0 font-semibold ${
+              activeQuickFilter === i ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line-strong bg-surface-raised text-ink hover:bg-surface-sunken'
+            }`}
+          >
+            {qf.label}
+          </button>
+        ))}
       </div>
 
-      <div id="bundles" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        {/* Header with Search */}
-        <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-          <h2 className="text-3xl font-bold text-secondary-900">
-            Featured Bundles
-            {activeFilterCount > 0 && (
-              <span className="ml-3 text-lg font-normal text-gray-500">
-                ({bundles.length} result{bundles.length !== 1 ? 's' : ''})
-              </span>
-            )}
-          </h2>
-          <div className="w-full md:w-auto">
-            <SearchBar onSearch={handleSearch} />
-          </div>
+      <div className="v2s-filters-col">
+        <div>
+          <BundleFilters filters={filters} onFilterChange={handleFilterChange} onClearFilters={handleClearFilters} isMobile={isMobile} />
         </div>
 
-        {/* Filters and Results Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Filters Sidebar (Desktop) / Drawer (Mobile) */}
-          <div className="lg:col-span-1">
-            <BundleFilters
-              filters={filterState}
-              onFilterChange={handleFilterChange}
-              onClearFilters={handleClearFilters}
-              isMobile={isMobile}
-            />
-          </div>
-
-          {/* Results Grid */}
-          <div className="lg:col-span-3">
-            {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <div key={i} className="bg-white rounded-xl h-96 animate-pulse shadow-sm border border-gray-200">
-                    <div className="h-48 bg-gray-200 rounded-t-xl"></div>
-                    <div className="p-6 space-y-4">
-                      <div className="h-6 bg-gray-200 rounded w-3/4"></div>
-                      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                      <div className="h-10 bg-gray-200 rounded w-full mt-4"></div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : bundles.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {bundles.map((bundle) => (
-                  <PublicBundleCard key={bundle.id} bundle={bundle} />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-20 bg-white rounded-xl border border-gray-200 shadow-sm">
-                <div className="text-6xl mb-4">🔍</div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">No bundles found</h3>
-                <p className="text-gray-500 mb-4">
-                  {activeFilterCount > 0
-                    ? 'Try adjusting your filters to find what you\'re looking for.'
-                    : 'No bundles are currently available.'}
+        <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-step-2 font-bold text-ink">{activeFilterCount > 0 ? 'Filtered results' : 'All study bundles'}</h2>
+              {!loading ? (
+                <p role="status" className="text-step--1 text-ink-soft">
+                  {total > 0 ? `${total} bundle${total !== 1 ? 's' : ''} found${filters.name ? ` for "${filters.name}"` : ''}` : 'No bundles match your search'}
                 </p>
-                {activeFilterCount > 0 && (
-                  <button
-                    onClick={handleClearFilters}
-                    className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
-                  >
-                    Clear All Filters
-                  </button>
-                )}
+              ) : null}
+            </div>
+            {activeFilterCount > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {filters.name ? <FilterChip label={`"${filters.name}"`} onRemove={() => updateFilters({ name: undefined, page: 0 })} /> : null}
+                {filters.type ? <FilterChip label={filters.type} onRemove={() => updateFilters({ type: undefined, page: 0 })} /> : null}
+                {filters.isPastPaper ? <FilterChip label="Past papers" onRemove={() => updateFilters({ isPastPaper: undefined, page: 0 })} /> : null}
+                <Button variant="quiet" onClick={handleClearFilters}>Clear all</Button>
               </div>
-            )}
+            ) : null}
           </div>
+
+          {loading ? (
+            <Busy label="Loading bundles" />
+          ) : bundles.length > 0 ? (
+            <>
+              <ul className="v2s-grid-cards" aria-label="Bundles">
+                {bundles.map((bundle) => (
+                  <li key={bundle.id}><PublicBundleCard bundle={bundle} owned={ownedIds.has(bundle.id)} /></li>
+                ))}
+              </ul>
+              <Pager
+                page={filters.page || 0}
+                pageSize={filters.size || 12}
+                total={total}
+                label="Bundle pages"
+                onPage={(p) => {
+                  updateFilters({ page: p });
+                  window.scrollTo({ top: 0 });
+                }}
+              />
+            </>
+          ) : (
+            <Empty title="No bundles found">
+              {activeFilterCount > 0 ? 'Try broadening your search or clearing some filters.' : 'No bundles are currently available.'}
+            </Empty>
+          )}
+
+          {communityBundles.length > 0 ? (
+            <Section className="mt-8" title="Community bundles" aside={<span className="text-step--1 text-ink-soft">Made by students</span>}>
+              <ul className="v2s-grid-cards">
+                {communityBundles.map((bundle) => (
+                  <li key={bundle.id}><PublicCustomBundleCard bundle={bundle} /></li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
         </div>
       </div>
-    </div>
+    </>
+  );
+}
+
+export default function BundlesPage() {
+  return (
+    <StudentPage access="any">
+      <Suspense fallback={<Busy label="Loading bundles" />}>
+        <BundlesContent />
+      </Suspense>
+    </StudentPage>
   );
 }

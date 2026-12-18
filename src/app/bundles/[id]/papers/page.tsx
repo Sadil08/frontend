@@ -2,90 +2,84 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Spin, message } from 'antd';
-import { ArrowLeftOutlined } from '@ant-design/icons';
-import { paperService } from '@/services/paperService';
+import { bundleWorkService, type BundleWorkPaper } from '@/services/bundleWorkService';
 import { bundleService } from '@/services/bundleService';
-import { PaperCard } from '@/components/PaperCard';
-import { PaperDto, PaperBundleDetailDto } from '@/types';
-import Header from '@/components/Header';
-import { Button } from 'antd';
+import { BundleWorkCard } from '@/components/BundleWorkCard';
+import { PaperBundleDetailDto } from '@/types';
+import StudentPage from '@/components/v2student/legacy/StudentPage';
+import { Busy, PageHead } from '@/components/v2student/legacy/kit';
+import { useToast } from '@/ui/v2';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 
-export default function BundlePapers() {
+
+function BundlePapersContent() {
+    const toast = useToast();
     const { id } = useParams();
     const router = useRouter();
-    const [papers, setPapers] = useState<PaperDto[]>([]);
+    const bundleId = Number(id);
     const [bundle, setBundle] = useState<PaperBundleDetailDto | null>(null);
-    const [attemptedPapers, setAttemptedPapers] = useState<Set<number>>(new Set());
+    const [work, setWork] = useState<BundleWorkPaper[]>([]);
     const [loading, setLoading] = useState(true);
+    const [busyPaper, setBusyPaper] = useState<number | null>(null);
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const bundleData = await bundleService.getBundle(Number(id));
-                setBundle(bundleData);
-                const papersData = bundleData.papers || [];
-                setPapers(papersData);
-
-                // Check which papers have been attempted
-                const attempted = new Set<number>();
-                for (const paper of papersData) {
-                    try {
-                        const attempts = await paperService.getAttemptHistory(paper.id);
-                        if (attempts.length > 0) {
-                            attempted.add(paper.id);
-                        }
-                    } catch (err) {
-                        // If we can't check attempts, assume not attempted
-                        console.log(`Could not check attempts for paper ${paper.id}:`, err);
+                // Only owners can attempt papers; everyone else goes to the detail page (buy / log in).
+                try {
+                    const mine = await bundleService.getMyBundles();
+                    if (!mine.some(b => b.bundleId === bundleId)) {
+                        router.replace(`/bundles/${id}`);
+                        return;
                     }
+                } catch {
+                    router.replace(`/bundles/${id}`);
+                    return;
                 }
-                setAttemptedPapers(attempted);
-            } catch (error) {
-                message.error('Failed to load papers');
+                const [bundleData, state] = await Promise.all([bundleService.getBundle(bundleId), bundleWorkService.list(bundleId)]);
+                setBundle(bundleData);
+                setWork(state);
+            } catch {
+                toast.push({ tone: 'pen', title: 'Failed to load papers' });
             } finally {
                 setLoading(false);
             }
         };
         if (id) fetchData();
-    }, [id]);
+    }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const handleAttempt = (paperId: number) => {
-        router.push(`/papers/${paperId}/attempt`);
+    const start = async (paperId: number) => {
+        setBusyPaper(paperId);
+        try {
+            const made = await bundleWorkService.start(bundleId, paperId);
+            router.push(`/my-papers/${made.id}/workspace`);
+        } catch (e) {
+            toast.push({ tone: 'pen', title: e instanceof Error ? e.message : 'Could not open the paper' });
+            setBusyPaper(null);
+        }
     };
 
-    if (loading) return <div className="flex justify-center p-12"><Spin size="large" /></div>;
+    if (loading) return <Busy label="Loading papers" />;
 
     return (
-        <div className="min-h-screen bg-gray-50">
-
-            <div className="max-w-7xl mx-auto p-6">
-                <Button
-                    type="text"
-                    icon={<ArrowLeftOutlined />}
-                    onClick={() => router.push('/dashboard')}
-                    className="mb-4"
-                >
-                    Back to Dashboard
-                </Button>
-
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">{bundle?.name} - Papers</h1>
-                    <p className="text-gray-600 mt-2">Select a paper to attempt</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {papers.map((paper) => (
-                        <PaperCard
-                            key={paper.id}
-                            paper={paper}
-                            attemptsRemaining={paper.maxFreeAttempts}
-                            hasAttempted={attemptedPapers.has(paper.id)}
-                        />
-                    ))}
-                </div>
-            </div>
-        </div>
+        <>
+            <ButtonLink href="/dashboard" variant="quiet" className="mb-2 -ml-4">Back to my bundles</ButtonLink>
+            <PageHead title={`${bundle?.name ?? 'Bundle'}: papers`} lead="Answer a paper by typing, writing or photographing your work. It is marked against the official answers." />
+            <ul className="v2s-grid-cards" aria-label="Papers">
+                {work.map((paper) => (
+                    <li key={paper.paperId}>
+                        <BundleWorkCard paper={paper} busy={busyPaper === paper.paperId} onStart={() => start(paper.paperId)} />
+                    </li>
+                ))}
+            </ul>
+        </>
     );
 }
 
+export default function BundlePapers() {
+    return (
+        <StudentPage>
+            <BundlePapersContent />
+        </StudentPage>
+    );
+}

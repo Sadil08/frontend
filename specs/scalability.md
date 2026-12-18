@@ -1,0 +1,41 @@
+# Scalability notes: frontend
+**Score:** 0.32
+## Summary
+The frontend service layer has several concrete scalability and reliability problems. The most severe is in cartService.ts, which chains sequential HTTP calls inside a single user action, uses a racy read-modify-write pattern with no atomicity, reads localStorage in a code path that will throw during Next.js SSR, and entirely bypasses the shared apiClient (losing any auth interceptors, retry logic, or base URL configuration). Beyond that, list endpoints across bundleService, adminFeedbackService, and analyticsService return unbounded result sets with no default pagination or size caps, meaning a growing dataset will progressively degrade every page that calls them. There is no observable caching strategy for expensive aggregate or analytics endpoints (getSystemStats, getOverview, getUserAnalytics), so every component mount issues a fresh round-trip to the backend. No service layer implements retry, backoff, or circuit-breaking, making the UI brittle under any backend degradation. The batchExtractionService re-invents its own fetch stack instead of using the shared apiClient, creating a second, unmanaged network channel with no auth consistency.
+## Concerns
+### [CRITICAL] coupling — src/services/cartService.ts – addToCart
+addToCart calls getCart() and then issues a second HTTP request serially. Every add-to-cart action costs two synchronous network round-trips. Under concurrent use or any latency spike, this doubles observed latency and doubles backend load per user interaction. The pattern also creates a classic read-modify-write race: two concurrent addToCart calls can both read the same stale cart, produce conflicting writes, and silently drop one item.
+
+**Fix:** Implement a server-side 'add item' endpoint (POST /carts/items) that performs the read-modify-write atomically. The client should send only the bundleId; the server owns the consistency. Eliminate the client-side getCart() prefetch entirely.
+### [CRITICAL] stateful — src/services/cartService.ts – getAuthHeader
+localStorage.getItem('token') is called at module level inside a plain function. In Next.js App Router, any server component, server action, or middleware that imports this module will throw 'localStorage is not defined' at runtime because localStorage does not exist in the Node.js execution environment. This will surface as a hard crash or hydration error under production SSR.
+
+**Fix:** Either gate all localStorage access behind typeof window !== 'undefined' checks, or move the cart service to a 'use client' boundary and use the shared apiClient (which should already carry the auth token via an Axios request interceptor), removing the need for manual header construction.
+### [HIGH] coupling — src/services/cartService.ts – module level
+cartService uses a raw axios instance with a manually composed API_URL and custom getAuthHeader(), completely bypassing the shared apiClient. This means any cross-cutting concerns added to apiClient (auth refresh interceptors, global error handling, base URL changes, timeout configuration) do not apply to cart operations. Auth tokens diverge in behaviour; the cart is an invisible second HTTP channel.
+
+**Fix:** Replace the raw axios calls with calls through the shared apiClient from @/utils/apiClient, deleting getAuthHeader and the local API_URL constant. All services should route through a single configured client.
+### [HIGH] db — src/services/bundleService.ts – filterBundles, src/services/adminFeedbackService.ts – getAllReviews, src/services/improvementService.ts – getMyImprovements
+Multiple list endpoints return typed arrays (PaperBundleSummaryDto[], ReviewDto[], ImprovementDto[]) with no enforced page size or default limit visible in the client call. As the dataset grows, a single API call transfers an unbounded payload, saturates network bandwidth between frontend and backend, and forces the browser to materialise and render a potentially huge list. This is a progressive performance cliff, not a hypothetical one.
+
+**Fix:** Enforce a server-side default page size (e.g., 20–50 items) and ensure the client passes page and size parameters. Expose pagination metadata (totalElements, totalPages) in responses. Implement virtual/infinite-scroll rendering on the frontend rather than rendering the full list at once.
+### [HIGH] caching — src/services/analyticsService.ts – getOverview, src/services/adminService.ts – getSystemStats
+Both getOverview and getSystemStats are aggregate/summary endpoints that are expensive to compute on the backend (they likely scan large tables or aggregate many rows) but are called with no client-side cache whatsoever. Every admin dashboard mount or navigation fires a fresh network request. Under multiple concurrent admin sessions or any rapid UI re-render these generate redundant, expensive backend queries.
+
+**Fix:** Add a short-lived client cache using SWR (useSWR with a dedupingInterval of 30–60 s) or React Query (staleTime). For data that changes infrequently, consider a 5-minute TTL. Also ensure the backend caches these aggregations (e.g., Redis) and invalidates on mutation events rather than recomputing per request.
+### [HIGH] coupling — src/services/batchExtractionService.ts
+batchExtractionService declares its own const API_URL = process.env.NEXT_PUBLIC_API_URL and uses the global fetch() directly rather than the shared apiClient. It has no authentication headers, no request interceptors, no timeout configuration, and no retry logic. A large batch upload with no timeout will hang the browser tab indefinitely if the backend is slow. Auth is completely absent, meaning the endpoint must be public or all calls will 403 in production.
+
+**Fix:** Replace the raw fetch with apiClient (which handles auth and base URL centrally). Add an AbortController-based timeout. For large batch uploads, implement chunked upload with per-chunk retry and progress reporting rather than a single monolithic POST.
+### [MEDIUM] coupling — src/services/answerService.ts – saveDraftAnswers
+saveDraftAnswers is designed for autosave but there is no debounce, throttle, or coalescing logic visible in the service layer. If the calling component triggers saves on every keystroke (a common autosave pattern), this fires one HTTP POST per keystroke, saturating both the user's network connection and the backend's request queue. Under slow connections or high-frequency typing this degrades to a continuous stream of in-flight requests.
+
+**Fix:** Apply a debounce of 1–2 seconds at the call site (component or hook) before invoking saveDraftAnswers. Consider cancelling the previous in-flight request (AbortController) before issuing a new one so stale saves do not overwrite fresher data on the backend.
+### [MEDIUM] coupling — All service files (answerService, adminService, analyticsService, etc.)
+No service implements retry, exponential backoff, or circuit-breaking. In a production environment with even modest backend instability, a transient 502 or timeout surfaces immediately to the user as an error. Under sustained backend degradation, the frontend will continue hammering failing endpoints with no back-pressure, amplifying backend load.
+
+**Fix:** Implement a lightweight retry wrapper around apiClient (e.g., axios-retry with exponential backoff and jitter, retrying on 429/502/503/504 only). For analytics and read-heavy endpoints, serve stale cached data while retrying in the background (stale-while-revalidate pattern via SWR or React Query).
+### [LOW] memory — src/services/analyticsService.ts – getUserAnalytics return type any
+getUserAnalytics is typed as Promise<any> with a comment acknowledging the shape is a Spring Page<UserAnalytics>. Returning any defeats TypeScript's structural guarantees and makes it impossible to enforce pagination consumption at compile time. Callers may accidentally render the entire page.content array without checking totalPages, effectively loading all pages in memory if the backend returns large pages.
+
+**Fix:** Define a typed PageResponse<T> generic interface matching the Spring Page shape ({ content: T[]; totalElements: number; totalPages: number; number: number; size: number }) and use it as the return type. This forces callers to handle pagination fields explicitly.

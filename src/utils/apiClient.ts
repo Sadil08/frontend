@@ -1,38 +1,83 @@
+import { dailyLimitReason, fileProblemReason, signInReason } from '@/services/apiErrors';
 import axios from 'axios';
 import { message } from 'antd';
+import { API_URL } from '@/utils/apiUrl';
+import { isSessionHeld } from '@/utils/sessionHold';
+import { CLIENT_HEADERS, markSignedOut } from '@/utils/session';
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** the caller shows its own inline status, so skip the global error toast */
+    silent?: boolean;
+  }
+}
 
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: API_URL,
+  withCredentials: true, // AUTH-1: the session is a cookie
+  headers: CLIENT_HEADERS,
 });
 
-// Request interceptor to add Authorization header
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+const isBrowser = () => typeof window !== 'undefined';
 
-// Response interceptor for 401 and errors
+// FE-A1.3: map status codes to fixed, user-friendly messages — never surface raw backend
+// error bodies (which could leak internal detail).
+function friendlyMessage(status?: number): string {
+  switch (status) {
+    case 400:
+      return 'Some details were invalid. Please check and try again.';
+    case 401:
+      return 'Your session has expired. Please sign in again.';
+    case 403:
+      return "You don't have permission to do that.";
+    case 404:
+      return 'The requested item could not be found.';
+    case 409:
+      return 'That action conflicts with the current state. Please refresh and retry.';
+    case 429:
+      return 'Too many requests. Please wait a moment and try again.';
+    default:
+      if (status && status >= 500) return 'Something went wrong on our end. Please try again.';
+      return 'An unexpected error occurred. Please try again.';
+  }
+}
+
+// FE-A3.6: retry transient failures on idempotent GETs only, with backoff + jitter.
+const RETRYABLE = new Set([429, 502, 503, 504]);
+const MAX_RETRIES = 2;
+
 apiClient.interceptors.response.use(
-  (response) => {
-    console.log('API Success:', response.config.method?.toUpperCase(), response.config.url); // Debug logging
-    return response;
-  },
-  (error) => {
-    console.log('API Error:', error.response?.status, error.response?.data, 'URL:', error.config?.url); // Debug logging
-    if (error.response?.status === 401) {
-      console.log('API Error - 401, redirecting to login'); // Debug logging
-      // Logout logic
-      localStorage.removeItem('token');
-      window.location.href = '/login';
-    } else {
-      console.log('API Error - showing error message'); // Debug logging
-      message.error(error.response?.data?.message || 'An error occurred');
+  (response) => response,
+  async (error) => {
+    const status = error.response?.status;
+    const cfg = error.config;
+    const url: string | undefined = cfg?.url;
+
+    if (cfg && status && RETRYABLE.has(status) && cfg.method?.toLowerCase() === 'get') {
+      const c = cfg as typeof cfg & { __retryCount?: number };
+      c.__retryCount = (c.__retryCount || 0) + 1;
+      if (c.__retryCount <= MAX_RETRIES) {
+        const delay = 300 * 2 ** (c.__retryCount - 1) + Math.random() * 150;
+        await new Promise((r) => setTimeout(r, delay));
+        return apiClient(c);
+      }
+    }
+
+    if (status === 401) {
+      // The session has ended → forget it and bounce to login (but don't loop on the /me probe),
+      // unless a screen holds unsaved work: it keeps the page and asks the student to sign in again.
+      if (isBrowser() && !isSessionHeld()) {
+        markSignedOut();
+        const onAuthProbe = url?.includes('/api/auth/me');
+        const onLogin = window.location.pathname.startsWith('/login');
+        if (!onAuthProbe && !onLogin) {
+          window.location.href = '/login';
+        }
+      }
+    } else if (isBrowser() && !cfg?.silent && !url?.startsWith('/api/auth/')) {
+      // Auth screens handle their own messaging; elsewhere show a friendly toast.
+      const reason = error.response?.data?.error;
+      message.error((status === 429 && dailyLimitReason(reason)) || (status === 400 && (fileProblemReason(reason) || signInReason(error))) || friendlyMessage(status));
     }
     return Promise.reject(error);
   }

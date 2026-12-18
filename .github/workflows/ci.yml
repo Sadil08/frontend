@@ -1,0 +1,77 @@
+name: frontend-ci
+
+# Lint, type-check, unit tests and build on every push/PR; then the Docker image.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (errors fail; warnings are shown)
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  image:
+    needs: build # never build what failed its tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/sadil08/eduapp-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      # Switches come from repository variables (Settings, Actions, Variables). Unset means off.
+      - name: Build image
+        run: >
+          docker build -t app:ci
+          --build-arg NEXT_PUBLIC_AI_VIDEO="${{ vars.NEXT_PUBLIC_AI_VIDEO }}"
+          --build-arg NEXT_PUBLIC_NOTE_CHAT="${{ vars.NEXT_PUBLIC_NOTE_CHAT }}"
+          --build-arg NEXT_PUBLIC_LANGUAGES="${{ vars.NEXT_PUBLIC_LANGUAGES }}"
+          .
+
+      - name: Check the image serves pages
+        run: |
+          docker run -d --name web -p 127.0.0.1:3000:3000 app:ci
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3000/login && exit 0; sleep 2; done
+          docker logs web; exit 1
+
+      # Only code that reached `development` is published. Production later runs this same image.
+      - name: Publish image to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for tag in "$GITHUB_SHA" development; do
+            docker tag app:ci "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done

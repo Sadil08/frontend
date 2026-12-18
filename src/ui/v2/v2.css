@@ -1,0 +1,278 @@
+/*
+ * UI v2 layout and motion rules that Tailwind utilities cannot express (container queries, keyframes).
+ * Colours come only from tokens (tokens.css). Everything is namespaced v2-* so the old screens are unaffected.
+ * Shell width, not viewport width, decides the layout: S 360-599 tab bar, M/L 600+ rail (UI-PLAN 7.4).
+ */
+
+.v2-focus:focus-visible,
+.v2-app :focus-visible,
+.v2-portal :focus-visible {
+  outline: 3px solid rgb(var(--c-focus));
+  outline-offset: 2px;
+}
+
+/* ---- app shell ---------------------------------------------------------------------------------------------- */
+.v2-app {
+  container-type: inline-size;
+  container-name: app;
+  min-height: 100dvh;
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+  font-family: var(--font-sans);
+  line-height: var(--leading-body);
+}
+.v2-shell {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.v2-rail {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: calc(12px + env(safe-area-inset-top)) 0 12px env(safe-area-inset-left);
+  background: rgb(var(--c-surface-raised));
+  border-right: 1px solid rgb(var(--c-line));
+}
+.v2-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+}
+.v2-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: calc(6px + env(safe-area-inset-top)) 32px 6px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  background: rgb(var(--c-surface));
+}
+.v2-topbar .v2-logo-top {
+  display: none;
+}
+.v2-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+}
+.v2-tabbar {
+  display: none;
+}
+.v2-navlink {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  color: rgb(var(--c-ink-soft));
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.v2-navlink[aria-current='page'] {
+  color: rgb(var(--c-accent));
+  background: rgb(var(--c-accent-soft));
+  font-weight: 700;
+}
+.v2-navlink svg {
+  width: 22px;
+  height: 22px;
+}
+@container app (max-width: 599px) {
+  .v2-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v2-rail {
+    display: none;
+  }
+  .v2-topbar {
+    padding-left: calc(14px + env(safe-area-inset-left));
+    padding-right: calc(14px + env(safe-area-inset-right));
+  }
+  .v2-topbar .v2-logo-top {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .v2-main {
+    padding: 14px calc(14px + env(safe-area-inset-right)) 24px calc(14px + env(safe-area-inset-left));
+  }
+  .v2-tabbar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+    background: rgb(var(--c-surface-raised));
+    border-top: 1px solid rgb(var(--c-line));
+  }
+}
+@container app (min-width: 600px) and (max-width: 999px) {
+  .v2-topbar,
+  .v2-main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* ---- admin shell: sidebar from 900px of its own width, scrolling pill tabs below ------------------------------ */
+.v2-admin {
+  container-type: inline-size;
+  container-name: adm;
+}
+.v2-admin-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+}
+.v2-admin-pills {
+  display: none;
+}
+@container adm (max-width: 899px) {
+  .v2-admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .v2-admin-side {
+    display: none;
+  }
+  .v2-admin-pills {
+    display: flex;
+  }
+}
+.v2-scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  contain: paint;
+}
+
+/* ---- motion: transform/opacity only, short, and none at all when reduced ------------------------------------- */
+@keyframes v2-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes v2-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes v2-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes v2-toast-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.v2-draw {
+  stroke-dasharray: 1;
+  animation: v2-draw 200ms ease-out both;
+}
+.v2-sheet-panel {
+  animation: v2-sheet-up 240ms ease-out both;
+}
+.v2-sheet-scrim {
+  animation: v2-fade 180ms ease-out both;
+}
+.v2-toast {
+  animation: v2-toast-in 180ms ease-out both;
+}
+.v2-state {
+  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-draw {
+    animation: none;
+    stroke-dasharray: none;
+  }
+  .v2-sheet-panel,
+  .v2-sheet-scrim,
+  .v2-toast {
+    animation: none;
+  }
+  .v2-state {
+    transition: none;
+  }
+}
+/* the in-app setting does the same as the OS setting */
+:root[data-motion='reduce'] .v2-draw {
+  animation: none;
+  stroke-dasharray: none;
+}
+:root[data-motion='reduce'] .v2-sheet-panel,
+:root[data-motion='reduce'] .v2-sheet-scrim,
+:root[data-motion='reduce'] .v2-toast {
+  animation: none;
+}
+:root[data-motion='reduce'] .v2-state {
+  transition: none;
+}
+
+/* ruled paper: only the writing pad and the script sheet use it */
+.v2-ruled {
+  background-color: rgb(var(--c-paper));
+  background-image: linear-gradient(to bottom, transparent calc(2rem - 1px), rgb(var(--c-line)) calc(2rem - 1px));
+  background-size: 100% 2rem;
+}
+
+.v2-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.v2-skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+}
+.v2-skip:focus {
+  left: 8px;
+  z-index: 100;
+}
+
+/* old chrome on screens that own the whole viewport in v2 (the answer workspace) */
+html[data-ui='v2'] .v2-hide-when-on {
+  display: none;
+}

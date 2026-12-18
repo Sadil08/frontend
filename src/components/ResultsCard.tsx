@@ -2,6 +2,10 @@
 
 import React from 'react';
 import { AttemptAnswer } from '@/types';
+import { ImageLightbox } from './ImageLightbox';
+import { FormattedFeedback } from './FormattedFeedback';
+import { API_URL } from '@/utils/apiUrl';
+import { Card } from '@/ui/v2';
 
 /**
  * Props for ResultsCard component
@@ -20,7 +24,7 @@ interface ResultsCardProps {
  * - Color-coded performance indicators
  * - Marks awarded vs available
  * - AI feedback display
- * - Expandable/collapsible design
+ * - Image support for question and student answer
  */
 export const ResultsCard: React.FC<ResultsCardProps> = ({
     answer,
@@ -34,125 +38,138 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
     const getPerformanceStyle = () => {
         if (percentage >= 80) {
             return {
-                bgColor: 'bg-green-50/50',
-                borderColor: 'border-green-200',
-                textColor: 'text-green-700',
-                badgeColor: 'bg-green-100 text-green-800',
+                bgColor: 'bg-positive-soft',
+                borderColor: 'border-positive',
+                textColor: 'text-positive',
+                badgeColor: 'bg-positive-soft text-positive',
                 label: 'Excellent',
-                icon: '🎉',
-                progressColor: 'bg-green-500'
+                progressColor: 'bg-positive'
             };
         } else if (percentage >= 60) {
             return {
-                bgColor: 'bg-blue-50/50',
-                borderColor: 'border-blue-200',
-                textColor: 'text-blue-700',
-                badgeColor: 'bg-blue-100 text-blue-800',
+                bgColor: 'bg-accent-soft',
+                borderColor: 'border-accent',
+                textColor: 'text-accent-strong',
+                badgeColor: 'bg-accent-soft text-accent-strong',
                 label: 'Good',
-                icon: '👍',
-                progressColor: 'bg-blue-500'
+                progressColor: 'bg-accent'
             };
         } else if (percentage >= 40) {
             return {
-                bgColor: 'bg-yellow-50/50',
-                borderColor: 'border-yellow-200',
-                textColor: 'text-yellow-700',
-                badgeColor: 'bg-yellow-100 text-yellow-800',
+                bgColor: 'bg-caution-soft',
+                borderColor: 'border-caution',
+                textColor: 'text-caution',
+                badgeColor: 'bg-caution-soft text-caution',
                 label: 'Fair',
-                icon: '📝',
-                progressColor: 'bg-yellow-500'
+                progressColor: 'bg-caution'
             };
         } else {
             return {
-                bgColor: 'bg-red-50/50',
-                borderColor: 'border-red-200',
-                textColor: 'text-red-700',
-                badgeColor: 'bg-red-100 text-red-800',
+                bgColor: 'bg-pen-soft',
+                borderColor: 'border-pen',
+                textColor: 'text-pen',
+                badgeColor: 'bg-pen-soft text-pen',
                 label: 'Needs Improvement',
-                icon: '📚',
-                progressColor: 'bg-red-500'
+                progressColor: 'bg-pen'
             };
         }
     };
 
     const style = getPerformanceStyle();
 
+    const getFullImageUrl = (path?: string) => {
+        if (!path) return '';
+        if (path.startsWith('http')) return path;
+        const baseUrl = API_URL;
+        const separator = path.startsWith('/') ? '' : '/';
+        return `${baseUrl}${separator}${path}`;
+    };
+
     return (
-        <div className={`rounded-xl border ${style.borderColor} ${style.bgColor} p-6 mb-6 animate-slide-up shadow-sm`}>
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 mb-6">
-                <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-3">
-                        <span className="px-2.5 py-0.5 rounded-md bg-white border border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                            Question {questionNumber}
-                        </span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1.5 ${style.badgeColor}`}>
-                            <span>{style.icon}</span>
-                            {style.label}
-                        </span>
+        <Card className={`flex flex-col gap-5 border ${style.borderColor} ${style.bgColor} p-4 sm:p-6`} data-testid="result-card">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0 flex-1 basis-64">
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <span className="rounded-t-md border border-line bg-surface-raised px-2.5 py-0.5 text-step--1 font-semibold text-ink-soft">Question {questionNumber}</span>
+                        <span className={`rounded-t-pill px-2.5 py-0.5 text-step--1 font-semibold ${style.badgeColor}`}>{style.label}</span>
                     </div>
-                    <p className="text-gray-900 font-medium text-lg leading-relaxed">
-                        {answer.questionText}
-                    </p>
+
+                    {answer.questionImageUrl ? (
+                        <div className="mb-4">
+                            <p className="mb-2 text-step--1 font-semibold text-ink-soft">Original question image</p>
+                            <ImageLightbox
+                                src={getFullImageUrl(answer.questionImageUrl)}
+                                alt="Question reference"
+                                className="h-auto max-w-full rounded-t-md border border-line"
+                                style={{ maxHeight: '300px' }}
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                        </div>
+                    ) : null}
+
+                    {!answer.hideQuestionText ? <p className="whitespace-pre-wrap font-serif text-step-1 leading-relaxed text-ink [overflow-wrap:anywhere]">{answer.questionText}</p> : null}
                 </div>
 
-                {/* Marks Display */}
-                <div className="flex-shrink-0 text-right bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm">
-                    <div className={`text-2xl font-bold ${style.textColor}`}>
+                <div className="rounded-t-md border border-line bg-surface-raised px-4 py-2 text-right">
+                    <p className={`font-serif text-step-3 font-bold tabular-nums ${style.textColor}`}>
                         {marksAwarded}
-                        <span className="text-sm text-gray-400 font-normal ml-1">/ {marksAvailable}</span>
-                    </div>
-                    <div className="text-xs text-gray-500 font-medium mt-0.5">
-                        {percentage.toFixed(0)}% Score
-                    </div>
-                </div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="w-full bg-gray-200 rounded-full h-1.5 mb-6 overflow-hidden">
-                <div
-                    className={`h-full rounded-full transition-all duration-1000 ease-out ${style.progressColor}`}
-                    style={{ width: `${percentage}%` }}
-                />
-            </div>
-
-            {/* Your Answer */}
-            <div className="mb-6">
-                <h4 className="text-sm font-semibold text-gray-700 mb-2 uppercase tracking-wide">Your Answer</h4>
-                <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                    <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">
-                        {answer.answerText || <span className="text-gray-400 italic">No answer provided</span>}
+                        <span className="ml-1 text-step-0 font-normal text-ink-soft">/ {marksAvailable}</span>
+                        <span className="v2-sr-only"> marks</span>
                     </p>
+                    <p className="text-step--1 font-semibold text-ink-soft">{percentage.toFixed(0)}% score</p>
                 </div>
             </div>
 
-            {/* AI Feedback */}
-            {answer.aiFeedback && (
-                <div className="mt-6">
-                    <h4 className="text-sm font-semibold text-blue-700 mb-2 uppercase tracking-wide flex items-center gap-2">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                        AI Analysis & Feedback
-                    </h4>
-                    <div className="bg-white rounded-xl p-5 border border-blue-100 shadow-sm relative overflow-hidden">
-                        <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
-                        <p className="text-gray-700 leading-relaxed">
-                            {answer.aiFeedback}
-                        </p>
-                    </div>
-                </div>
-            )}
+            <div className="h-2 w-full overflow-hidden rounded-t-pill bg-line" role="progressbar" aria-label={`Question ${questionNumber} score`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percentage)}>
+                <div className={`h-full rounded-t-pill ${style.progressColor}`} style={{ width: `${percentage}%` }} />
+            </div>
 
-            {/* Waiting for AI Feedback */}
-            {!answer.aiFeedback && answer.marksAwarded === null && (
-                <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 animate-pulse">
-                    <div className="w-5 h-5 border-2 border-amber-600 border-t-transparent rounded-full animate-spin"></div>
-                    <p className="text-sm text-amber-800 font-medium">
-                        AI is analyzing your answer... Please check back in a few moments.
-                    </p>
+            <section aria-label="Your answer">
+                <h4 className="mb-2 text-step--1 font-semibold uppercase tracking-wide text-ink-soft">Your answer</h4>
+                <div className="flex flex-col gap-4 rounded-t-lg border border-line bg-surface-raised p-4">
+                    {answer.imageUrl ? (
+                        <div>
+                            <p className="mb-2 text-step--1 font-semibold text-ink-soft">Uploaded handwriting</p>
+                            <ImageLightbox
+                                src={getFullImageUrl(answer.imageUrl)}
+                                alt="Handwritten answer"
+                                className="h-auto max-w-full rounded-t-sm border border-line-strong"
+                                style={{ maxHeight: '400px' }}
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                        </div>
+                    ) : null}
+
+                    {answer.answerText || answer.extractedText ? (
+                        <div className="flex flex-col gap-2">
+                            {answer.answerText ? <p className="whitespace-pre-wrap text-step-0 leading-relaxed text-ink [overflow-wrap:anywhere]">{answer.answerText}</p> : null}
+                            {answer.extractedText && !answer.answerText ? (
+                                <div>
+                                    <p className="mb-1 text-step--1 font-semibold italic text-ink-soft">Extracted content</p>
+                                    <div className="leading-relaxed text-ink"><FormattedFeedback content={answer.extractedText} /></div>
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : !answer.imageUrl ? (
+                        <p className="italic text-ink-soft">No answer provided</p>
+                    ) : null}
                 </div>
-            )}
-        </div>
+            </section>
+
+            {answer.aiFeedback ? (
+                <section aria-label="Feedback">
+                    <h4 className="mb-2 text-step--1 font-semibold uppercase tracking-wide text-accent-strong">Analysis and feedback</h4>
+                    <div className="rounded-t-lg border border-accent border-l-4 bg-surface-raised p-4">
+                        <FormattedFeedback content={answer.aiFeedback} />
+                    </div>
+                </section>
+            ) : null}
+
+            {!answer.aiFeedback && answer.marksAwarded === null ? (
+                <p role="status" className="rounded-t-lg border border-caution bg-caution-soft p-4 text-step-0 font-semibold text-caution">
+                    The answer is being analysed. Please check back in a few moments.
+                </p>
+            ) : null}
+        </Card>
     );
 };

@@ -1,19 +1,31 @@
 'use client';
 
-import { Button, Dropdown, MenuProps, Avatar } from 'antd';
+import { useState } from 'react';
+import { Dropdown, MenuProps, Avatar, Drawer } from 'antd';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
 import { useRouter, usePathname } from 'next/navigation';
-import { UserOutlined, LogoutOutlined, DashboardOutlined, ShoppingCartOutlined, TrophyOutlined, BarChartOutlined } from '@ant-design/icons';
+import { UserOutlined, LogoutOutlined, DashboardOutlined, ShoppingCartOutlined, TrophyOutlined, BarChartOutlined, MenuOutlined } from '@ant-design/icons';
+import { Badge } from 'antd';
+import { useBrand } from '@/config/brand';
+import CreditChip from '@/components/credits/CreditChip';
+import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
+import { navLinks } from './headerLinks';
 
 const Header: React.FC = () => {
   const { user, logout } = useAuth();
+  const brand = useBrand();
+  const { cartCount } = useCart();
   const router = useRouter();
   const pathname = usePathname();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
     router.push('/');
+    setMobileMenuOpen(false);
   };
 
   const menuItems: MenuProps['items'] = [
@@ -22,6 +34,12 @@ const Header: React.FC = () => {
       label: <Link href="/dashboard">Dashboard</Link>,
       icon: <DashboardOutlined />,
     },
+    // WALLET_DISABLED: My Wallet menu item hidden
+    // {
+    //   key: 'wallet',
+    //   label: <Link href="/wallet">My Wallet</Link>,
+    //   icon: <BarChartOutlined />,
+    // },
     {
       key: 'logout',
       label: 'Logout',
@@ -31,68 +49,84 @@ const Header: React.FC = () => {
     },
   ];
 
-  const isActive = (path: string) => pathname === path ? 'text-primary-600 font-semibold' : 'text-secondary-600 hover:text-primary-600';
+  const links = navLinks(user?.role);
+  const linkClass = (path: string) =>
+    `v2-focus inline-flex min-h-[44px] items-center rounded-t-md no-underline ${pathname === path ? 'font-semibold text-accent' : 'text-ink-soft hover:text-ink'}`;
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-secondary-200 shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-line bg-surface-raised">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className="text-2xl font-bold text-primary-600 tracking-tight">
-              EduApp
+            <Link href="/" className="v2-focus inline-flex min-h-[44px] items-center font-serif text-2xl font-bold tracking-tight text-ink no-underline">
+              {brand.name}
             </Link>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
-            <Link href="/" className={`${isActive('/')} transition-colors duration-200`}>Home</Link>
-            {user && user.role === 'STUDENT' && (
-              <>
-                <Link href="/bundles" className={`${isActive('/bundles')} transition-colors duration-200`}>Bundles</Link>
-                <Link href="/dashboard" className={`${isActive('/dashboard')} transition-colors duration-200`}>Dashboard</Link>
-              </>
-            )}
-            {user && user.role === 'ADMIN' && (
-              <>
-                <Link href="/admin" className={`${isActive('/admin')} transition-colors duration-200`}>Admin Panel</Link>
-              </>
-            )}
+          <nav aria-label="Main" className={`${user ? 'hidden xl:flex' : 'hidden md:flex'} min-w-0 items-center gap-5 whitespace-nowrap`}>
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className={linkClass(l.href)}>{l.label}</Link>
+            ))}
           </nav>
 
           {/* Right Side Actions */}
-          <div className="flex items-center space-x-4">
+          <div className="flex shrink-0 items-center space-x-4">
             {user ? (
               <>
-                {user.role === 'STUDENT' && (
-                  <Link href="/cart" className="text-secondary-500 hover:text-primary-600 transition-colors relative">
-                    <ShoppingCartOutlined style={{ fontSize: '20px' }} />
+                <CreditChip />
+                {(user.role === 'STUDENT' || user.role === 'SCHOOL_STUDENT') && (
+                  <Link href="/cart" aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`} className="v2-focus relative grid h-11 w-11 place-items-center rounded-t-md text-ink-soft hover:text-ink">
+                    <Badge count={cartCount} size="small" offset={[0, 0]}>
+                      <ShoppingCartOutlined style={{ fontSize: '20px', color: 'rgb(var(--c-ink))' }} />
+                    </Badge>
                   </Link>
                 )}
                 <Dropdown menu={{ items: menuItems }} placement="bottomRight" arrow>
-                  <div className="flex items-center space-x-2 cursor-pointer hover:bg-secondary-50 p-2 rounded-lg transition-colors">
-                    <Avatar size="small" icon={<UserOutlined />} className="bg-primary-100 text-primary-600" />
-                    <span className="text-sm font-medium text-secondary-700 hidden sm:block">{user.email}</span>
-                  </div>
+                  <button type="button" aria-label="Account menu" className="v2-focus flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-t-md px-2 hover:bg-surface-sunken">
+                    <Avatar size="small" icon={<UserOutlined />} className="bg-accent-soft text-accent-strong" />
+                    <span className="hidden text-sm font-medium text-ink sm:block">{user.name || user.email}</span>
+                  </button>
                 </Dropdown>
               </>
             ) : (
-              <div className="flex items-center space-x-3">
-                <Link href="/login">
-                  <Button type="text" className="text-secondary-600 hover:text-primary-600 font-medium">
-                    Log in
-                  </Button>
-                </Link>
-                <Link href="/register">
-                  <Button type="primary" className="bg-primary-600 hover:bg-primary-700 border-none font-medium shadow-sm hover:shadow-md transition-all">
-                    Sign up
-                  </Button>
-                </Link>
+              <div className="hidden items-center gap-3 md:flex">
+                <ButtonLink href="/login" variant="quiet">Log in</ButtonLink>
+                <ButtonLink href="/register">Sign up</ButtonLink>
               </div>
             )}
+
+            {/* Mobile Menu Button */}
+            <div className={user ? 'xl:hidden' : 'md:hidden'}>
+              <button type="button" aria-label="Open the menu" onClick={() => setMobileMenuOpen(true)} className="v2-focus grid h-11 w-11 place-items-center rounded-t-md text-ink hover:bg-surface-sunken">
+                <MenuOutlined style={{ fontSize: '20px' }} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Mobile Drawer */}
+      <Drawer
+        title="Menu"
+        placement="right"
+        onClose={() => setMobileMenuOpen(false)}
+        open={mobileMenuOpen}
+        width={280}
+      >
+        <div className="flex flex-col gap-1">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} onClick={() => setMobileMenuOpen(false)} className={linkClass(l.href)}>{l.label}</Link>
+          ))}
+          {!user && (
+            <div className="mt-4 flex flex-col gap-3">
+              <ButtonLink href="/login" variant="secondary" onClick={() => setMobileMenuOpen(false)}>Log in</ButtonLink>
+              <ButtonLink href="/register" onClick={() => setMobileMenuOpen(false)}>Sign up</ButtonLink>
+            </div>
+          )}
+        </div>
+      </Drawer>
     </header>
   );
 };
