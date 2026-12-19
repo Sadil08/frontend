@@ -3,6 +3,7 @@ import { QuestionAttemptDto } from '@/types';
 import { ImageUploadExtractor } from './ImageUploadExtractor';
 import { ImageLightbox } from './ImageLightbox';
 import { API_URL } from '@/utils/apiUrl';
+import MathText from '@/components/workspace/MathText';
 
 interface EssayQuestionProps {
     question: QuestionAttemptDto;
@@ -109,7 +110,7 @@ export default function EssayQuestion({
                     {/* Question Text */}
                     {!question.hideQuestionText && (
                         <p className="font-serif text-step-1 text-ink leading-relaxed whitespace-pre-wrap">
-                            {question.text}
+                            <MathText text={question.text} />
                         </p>
                     )}
 
