@@ -6,6 +6,7 @@ import { ImageLightbox } from './ImageLightbox';
 import { FormattedFeedback } from './FormattedFeedback';
 import { API_URL } from '@/utils/apiUrl';
 import { Card, Chip } from '@/ui/v2';
+import MathText from '@/components/workspace/MathText';
 
 interface QuestionReviewProps {
     answer: AttemptAnswer;
@@ -65,7 +66,7 @@ const QuestionReviewComponent: React.FC<QuestionReviewProps> = ({ answer, questi
                     ) : null}
                     {!answer.hideQuestionText ? (
                         <p className="whitespace-pre-wrap font-serif text-step-1 leading-relaxed text-ink [overflow-wrap:anywhere]">
-                            {answer.questionText || <span className="text-step-0 italic text-ink-soft">No question text available</span>}
+                            {answer.questionText ? <MathText text={answer.questionText} /> : <span className="text-step-0 italic text-ink-soft">No question text available</span>}
                         </p>
                     ) : null}
                     {!answer.questionImageUrl && answer.hideQuestionText ? (

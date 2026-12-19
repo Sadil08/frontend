@@ -2,6 +2,7 @@ import React from 'react';
 import { QuestionAttemptDto } from '@/types';
 import { ImageLightbox } from './ImageLightbox';
 import { API_URL } from '@/utils/apiUrl';
+import MathText from '@/components/workspace/MathText';
 
 /**
  * Props for MCQQuestion component
@@ -58,7 +59,7 @@ export const MCQQuestion: React.FC<MCQQuestionProps> = ({
                     {/* Question Text */}
                     {!question.hideQuestionText && (
                         <p className="font-serif text-step-1 text-ink leading-relaxed">
-                            {question.text}
+                            <MathText text={question.text} />
                         </p>
                     )}
 
@@ -168,7 +169,7 @@ export const MCQQuestion: React.FC<MCQQuestionProps> = ({
  text-base leading-snug
  ${isSelected ? 'text-accent-strong font-medium' : 'text-ink-soft'}
  `}>
-                                            {option.text}
+                                            <MathText text={option.text} />
                                         </span>
                                     </div>
                                 </div>

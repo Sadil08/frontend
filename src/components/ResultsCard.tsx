@@ -6,6 +6,7 @@ import { ImageLightbox } from './ImageLightbox';
 import { FormattedFeedback } from './FormattedFeedback';
 import { API_URL } from '@/utils/apiUrl';
 import { Card } from '@/ui/v2';
+import MathText from '@/components/workspace/MathText';
 
 /**
  * Props for ResultsCard component
@@ -107,7 +108,7 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
                         </div>
                     ) : null}
 
-                    {!answer.hideQuestionText ? <p className="whitespace-pre-wrap font-serif text-step-1 leading-relaxed text-ink [overflow-wrap:anywhere]">{answer.questionText}</p> : null}
+                    {!answer.hideQuestionText ? <p className="whitespace-pre-wrap font-serif text-step-1 leading-relaxed text-ink [overflow-wrap:anywhere]"><MathText text={answer.questionText} /></p> : null}
                 </div>
 
                 <div className="rounded-t-md border border-line bg-surface-raised px-4 py-2 text-right">

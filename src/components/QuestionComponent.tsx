@@ -2,6 +2,7 @@ import React from 'react';
 import { ImageLightbox } from './ImageLightbox';
 import { API_URL } from '@/utils/apiUrl';
 import { Card } from '@/ui/v2';
+import MathText from '@/components/workspace/MathText';
 
 interface Option {
     id: number;
@@ -43,7 +44,7 @@ export const QuestionComponent: React.FC<QuestionComponentProps> = ({ question, 
                     <span className="v2-sr-only"> question</span>
                 </span>
                 <div className="min-w-0 flex-1">
-                    {!question.hideQuestionText ? <p className="font-serif text-step-1 leading-relaxed text-ink [overflow-wrap:anywhere]">{question.text}</p> : null}
+                    {!question.hideQuestionText ? <p className="font-serif text-step-1 leading-relaxed text-ink [overflow-wrap:anywhere]"><MathText text={question.text} /></p> : null}
                     {question.requiresImageDisplay && question.imageUrl ? (
                         <div className="mt-4">
                             <ImageLightbox src={getFullImageUrl(question.imageUrl)} alt="Question reference" className="h-auto max-w-full rounded-t-md border border-line" style={{ maxHeight: '300px' }} />

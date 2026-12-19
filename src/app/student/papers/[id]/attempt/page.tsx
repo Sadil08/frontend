@@ -8,6 +8,7 @@ import { Button, Callout, Card, Chip, Sheet, useToast } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { studentSchoolService } from '@/services/studentSchoolService';
 import { SchoolQuestionDto, SchoolAttemptDto, StudentAttemptResultDto, SchoolPaperDto } from '@/types/school';
+import MathText from '@/components/workspace/MathText';
 
 /** An answer not yet on the server: text for written questions, the option id for multiple choice. */
 type Unsaved = { text: string; optionId?: number };
@@ -270,7 +271,7 @@ function AttemptInner() {
                           {a.marksAwarded ?? 0}{a.maxMarks != null ? ` / ${a.maxMarks}` : ''} marks
                         </Chip>
                       </div>
-                      {a.questionText ? <p className="text-step-0 text-ink [overflow-wrap:anywhere]">{a.questionText}</p> : null}
+                      {a.questionText ? <p className="text-step-0 text-ink [overflow-wrap:anywhere]"><MathText text={a.questionText} /></p> : null}
 
                       {a.type === 'MCQ' ? (
                         <ul className="flex flex-col gap-2">
