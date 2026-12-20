@@ -28,14 +28,15 @@ test('a bundle paper opens in the workspace, not the old answer screen', async (
   start.mockResolvedValue({ id: 13, status: 'READY' });
   render(<Page />);
   await waitFor(() => expect(replace).toHaveBeenCalledWith('/my-papers/13/workspace'));
-  expect(start).toHaveBeenCalledWith(2, 9);
+  expect(start).toHaveBeenCalledWith(2, 9, 'bundle');
   expect(attemptPaper).not.toHaveBeenCalled();
 });
 
-test('a custom bundle still uses the old screen', async () => {
+test('a custom bundle paper opens in the workspace too', async () => {
   query = 'customBundleId=5';
-  attemptPaper.mockReturnValue(new Promise(() => {}));
+  start.mockResolvedValue({ id: 31, status: 'READY' });
   render(<Page />);
-  await waitFor(() => expect(attemptPaper).toHaveBeenCalled());
-  expect(start).not.toHaveBeenCalled();
+  await waitFor(() => expect(replace).toHaveBeenCalledWith('/my-papers/31/workspace'));
+  expect(start).toHaveBeenCalledWith(5, 9, 'custom');
+  expect(attemptPaper).not.toHaveBeenCalled();
 });

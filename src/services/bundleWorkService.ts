@@ -26,10 +26,23 @@ export interface BundleWorkPaper {
   marked: BundleWorkAttempt[];
 }
 
+/** A page of a bundle's papers. */
+export interface BundleWorkPage {
+  items: BundleWorkPaper[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+/** A bought bundle, or a custom bundle the student made and paid for. */
+export type BundleKind = 'bundle' | 'custom';
+const root = (kind: BundleKind) => (kind === 'custom' ? '/api/custom-bundles' : '/api/bundles');
+
 export const bundleWorkService = {
-  /** Every paper of a bundle the student owns, with attempts used and the open copy. */
-  list: (bundleId: number) => request<BundleWorkPaper[]>(() => apiClient.get(`/api/bundles/${bundleId}/work`)),
+  /** One page of the papers of a bundle the student owns, with attempts used and the open copy; q filters by name. */
+  list: (bundleId: number, opts: { q?: string; page?: number; size?: number } = {}, kind: BundleKind = 'bundle') =>
+    request<BundleWorkPage>(() => apiClient.get(`${root(kind)}/${bundleId}/work`, { params: { q: opts.q ?? '', page: opts.page ?? 0, size: opts.size ?? 12 } })),
   /** Opens the unfinished copy, or makes a new one when an attempt is left. */
-  start: (bundleId: number, paperId: number) =>
-    request<{ id: number; status: string }>(() => apiClient.post(`/api/bundles/${bundleId}/papers/${paperId}/work`)),
+  start: (bundleId: number, paperId: number, kind: BundleKind = 'bundle') =>
+    request<{ id: number; status: string }>(() => apiClient.post(`${root(kind)}/${bundleId}/papers/${paperId}/work`)),
 };

@@ -112,20 +112,20 @@ function PaperAttempt() {
         }
     }, [paperId, bundleId, customBundleId, forceNew, router, searchParams]);
 
-    // Papers from a normal bundle are answered in the workspace (pen, photo, typing).
-    // This older screen is kept only for custom bundles, until they use the workspace too.
+    // Papers from any bundle are answered in the workspace (pen, photo, typing).
     useEffect(() => {
-        if (!paperId || !bundleId || customBundleId) return;
+        const owner = customBundleId ?? bundleId;
+        if (!paperId || !owner) return;
         let cancelled = false;
         bundleWorkService
-            .start(bundleId, paperId)
+            .start(owner, paperId, customBundleId ? 'custom' : 'bundle')
             .then((made) => {
                 if (!cancelled) router.replace(`/my-papers/${made.id}/workspace`);
             })
             .catch((e) => {
                 if (cancelled) return;
                 toast.push({ tone: 'pen', title: e instanceof Error ? e.message : 'Could not open the paper' });
-                router.replace(`/bundles/${bundleId}/papers`);
+                router.replace(customBundleId ? `/custom-bundles/${customBundleId}` : `/bundles/${bundleId}/papers`);
             });
         return () => {
             cancelled = true;
@@ -134,7 +134,7 @@ function PaperAttempt() {
 
     // Single useEffect to trigger fetch when we have valid parameters
     useEffect(() => {
-        if (bundleId && !customBundleId) return; // the redirect above handles it
+        if (bundleId || customBundleId) return; // the redirect above handles it
         if (paperId && (bundleId || customBundleId)) {
             fetchPaperAttempt();
         } else if (!bundleId && !customBundleId) {
