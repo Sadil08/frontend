@@ -3,14 +3,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { PaperCard } from '@/components/PaperCard';
+import BundleWorkList from '@/components/BundleWorkList';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, Empty, PageHead, money } from '@/components/v2student/legacy/kit';
 import { Callout, Chip, useToast } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
-import { paperService } from '@/services/paperService';
-import { PaperDto, AttemptInfo } from '@/types';
+import { PaperDto } from '@/types';
 
 /**
  * Custom Bundle Detail Page
@@ -28,12 +27,8 @@ function CustomBundleDetail() {
 
     const [bundle, setBundle] = useState<CustomBundleDto | null>(null);
     const [papers, setPapers] = useState<PaperDto[]>([]);
-    const [attemptInfos, setAttemptInfos] = useState<Record<string, AttemptInfo>>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-
-    // Track attempt status
-    const [attemptedPapers, setAttemptedPapers] = useState<Set<number>>(new Set());
 
     const fetchBundleData = useCallback(async () => {
         try {
@@ -48,14 +43,6 @@ function CustomBundleDetail() {
             if (bundleData.papers && bundleData.papers.length > 0) {
                 setPapers(bundleData.papers);
 
-                // Fetch attempt info for these papers in this custom bundle context
-                try {
-                    const paperIds = bundleData.papers.map(p => p.id);
-                    const infoMap = await paperService.getAttemptInfo(paperIds, undefined, bundleId);
-                    setAttemptInfos(infoMap);
-                } catch (e) {
-                    console.error("Failed to load attempt info", e);
-                }
             } else {
                 setPapers([]);
             }
@@ -111,27 +98,19 @@ function CustomBundleDetail() {
                         <h2 id="papers-h" className="mb-4 font-serif text-step-2 font-bold text-ink">
                             Included papers <span className="text-ink-soft">({papers.length})</span>
                         </h2>
-                        {papers.length > 0 ? (
-                            <ul className="v2s-grid-cards">
-                                {papers.map((paper) => {
-                                    const info = attemptInfos[paper.id];
-                                    return (
-                                        <li key={paper.id}>
-                                            <PaperCard
-                                                paper={paper}
-                                                attemptsRemaining={info ? info.remainingAttempts : 2}
-                                                maxAttempts={info ? info.maxAttempts : 2}
-                                                hasAttempted={info ? info.attemptsMade > 0 : false}
-                                                disabled={info ? !info.canAttempt : false}
-                                                inProgressAttemptId={info?.inProgressAttemptId}
-                                                customBundleId={bundleId}
-                                            />
-                                        </li>
-                                    );
-                                })}
-                            </ul>
+                        {bundle.status === 'CREATED' ? (
+                            papers.length > 0 ? (
+                                <>
+                                    <p className="mb-3 text-step-0 text-ink-soft">Buy this bundle to answer its papers.</p>
+                                    <ul className="list-disc pl-6 text-step-0 text-ink">
+                                        {papers.map((paper) => <li key={paper.id}>{paper.name}</li>)}
+                                    </ul>
+                                </>
+                            ) : (
+                                <Empty title="No papers here">No papers found in this bundle.</Empty>
+                            )
                         ) : (
-                            <Empty title="No papers here">No papers found in this bundle.</Empty>
+                            <BundleWorkList bundleId={bundleId} kind="custom" />
                         )}
                     </section>
                 </>
