@@ -85,7 +85,7 @@ export default function MarkedScript({
                     <MathText text={w.questionText} />
                   </p>
                 ) : null}
-                {w?.typed ? <p className="v2s-work text-step-0">{w.typed}</p> : null}
+                {w?.typed ? <p className="v2s-work text-step-0"><MathText text={w.typed} /></p> : null}
                 {w?.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={w.photoUrl} alt={`Your handwritten answer to question ${q.label}`} className="max-h-64 w-auto max-w-full rounded-t-sm border border-line" />

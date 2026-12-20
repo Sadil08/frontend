@@ -469,7 +469,7 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
           onLetterKeys={toggleLetterKeys}
         />
         {finishing && (
-          <FinishDialog paperId={paperId} answered={answered.size} total={questions.length} hasSchemeFiles={hasScheme} onClose={() => setFinishing(false)} />
+          <FinishDialog paperId={paperId} answered={answered.size} total={questions.length} hasSchemeFiles={hasScheme} bundlePaper={data.paper.bundlePaper} onClose={() => setFinishing(false)} />
         )}
       </>
     );
@@ -573,7 +573,7 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
       </div>
 
       {finishing && (
-        <FinishDialog paperId={paperId} answered={answered.size} total={questions.length} hasSchemeFiles={hasScheme} onClose={() => setFinishing(false)} />
+        <FinishDialog paperId={paperId} answered={answered.size} total={questions.length} hasSchemeFiles={hasScheme} bundlePaper={data.paper.bundlePaper} onClose={() => setFinishing(false)} />
       )}
     </div>
   );
