@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Callout, Icon, useToast } from '@/ui/v2';
 import { mistakeService } from '@/services/mistakeService';
 import type { MistakeTag } from '@/types/marking';
@@ -20,6 +20,15 @@ export default function AddToNotebook({ jobId, questionId, label, saved, onSaved
   const [error, setError] = useState<string | null>(null);
   const group = useRef<HTMLDivElement>(null);
   const toast = useToast();
+  const form = useRef<HTMLFieldSetElement>(null);
+
+  // The form opens where the button was, often below the visible part of the side panel:
+  // bring it into view so the click visibly does something.
+  useEffect(() => {
+    if (!open) return;
+    form.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    group.current?.querySelector<HTMLElement>('[role="radio"]')?.focus({ preventScroll: true });
+  }, [open]);
 
   async function save() {
     if (!tag) return;
@@ -56,7 +65,7 @@ export default function AddToNotebook({ jobId, questionId, label, saved, onSaved
   }
   const idx = TAGS.findIndex((t) => t.value === tag);
   return (
-    <fieldset className="flex flex-col gap-3 rounded-t-md border border-line-strong p-3" data-testid="notebook-form">
+    <fieldset ref={form} className="flex flex-col gap-3 rounded-t-md border border-line-strong p-3" data-testid="notebook-form">
       <legend className="px-1 text-step-0 font-semibold">What kind of mistake was it?</legend>
       <div
         ref={group}
