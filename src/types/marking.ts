@@ -71,6 +71,14 @@ export interface PaperQuestion {
   orderIndex?: number;
   /** A bundle paper: the picture of the question, when it has one. */
   imageUrl?: string | null;
+  /** The shared introduction of the question (shown once above the figure and the part). */
+  stem?: string | null;
+  /** This part alone; `text` also holds the stem and a description of the figure, for marking. */
+  partText?: string | null;
+  /** A figure is printed for this question. */
+  showsFigure?: boolean | null;
+  /** The student must sketch or draw the answer. */
+  answerIsDrawing?: boolean | null;
 }
 
 export interface Job {
