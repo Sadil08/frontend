@@ -154,6 +154,7 @@ export default function ImportPapers() {
                   {r.pair.questionPapers.length > 0 && r.pair.markSchemes.length === 0 ? <Chip tone="caution">No mark scheme found</Chip> : null}
                   <Chip tone={r.step === 'done' ? 'positive' : r.step === 'failed' ? 'pen' : 'neutral'}>{STEP_LABEL[r.step]}</Chip>
                   {r.catalogId ? <Link href={`/admin/schemes/${r.catalogId}`} className="v2-focus min-h-[44px] font-semibold text-accent underline">Check the answers</Link> : null}
+                  {r.catalogId ? <Link href={`/admin/figures/${r.catalogId}`} className="v2-focus min-h-[44px] font-semibold text-accent underline">Check the figures</Link> : null}
                   {r.note ? <span className="w-full text-step--1 text-ink-soft" role={r.step === 'failed' ? 'alert' : 'status'}>{r.note}</span> : null}
                 </Card>
               </li>
