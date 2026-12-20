@@ -59,6 +59,9 @@ export function BundlesScreen() {
       wide: true,
       cell: (b) => (
         <div className="adm-actions">
+          <ButtonLink href={`/admin/bundles/${b.id}/papers`} variant="secondary" aria-label={`Papers in ${b.name}`}>
+            Papers
+          </ButtonLink>
           <ButtonLink href={`/admin/bundles/${b.id}/stats`} variant="secondary" aria-label={`Figures for ${b.name}`}>
             Figures
           </ButtonLink>

@@ -3,12 +3,13 @@
 import React, { useState, useEffect } from 'react';
 
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { Busy, CheckField, Empty, PageHead, Pager, TextAreaField, TypeChip } from '@/components/v2student/legacy/kit';
+import { Busy, CheckField, SelectField, Empty, PageHead, Pager, TextAreaField, TypeChip } from '@/components/v2student/legacy/kit';
 import CreditCheckout from '@/components/credits/CreditCheckout';
 import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
 import { paperService } from '@/services/paperService';
 import { PaperDto } from '@/types';
+import apiClient from '@/utils/apiClient';
 import { Button, Card, Chip, Input, Sheet, useToast } from '@/ui/v2';
 import { cx } from '@/ui/v2/cx';
 
@@ -43,6 +44,9 @@ function Builder() {
     const [searchQuery, setSearchQuery] = useState('');
     const [typeFilter, setTypeFilter] = useState<'ALL' | 'MCQ' | 'ESSAY' | 'MIXED'>('ALL');
     const [pastPaperOnly, setPastPaperOnly] = useState(false);
+    const [subjectId, setSubjectId] = useState('');
+    const [sort, setSort] = useState<'name' | 'newest' | 'marks'>('name');
+    const [subjects, setSubjects] = useState<{ id: number; name: string }[]>([]);
 
     // Pagination (server-side). currentPage is 1-indexed for the UI.
     const [currentPage, setCurrentPage] = useState(1);
@@ -94,21 +98,30 @@ function Builder() {
 
     // SCALE-3: search, filters and paging happen on the server (debounced). Never loads every paper.
     useEffect(() => {
+        let stale = false;
         const handle = setTimeout(async () => {
             try {
                 const result = await paperService.searchPapers(searchQuery, currentPage - 1, PAGE_SIZE, {
                     type: typeFilter === 'ALL' ? undefined : typeFilter,
                     pastPaper: pastPaperOnly || undefined,
+                    subjectId: subjectId ? Number(subjectId) : undefined,
+                    sort,
                 });
+                if (stale) return;
                 setPapers(result.content);
                 setTotalPapers(result.totalElements);
             } catch (error) {
+                if (stale) return;
                 console.error('Error loading papers:', error);
                 push({ tone: 'pen', title: 'Failed to load papers' });
             }
         }, 300);
-        return () => clearTimeout(handle);
-    }, [searchQuery, typeFilter, pastPaperOnly, currentPage, push]);
+        return () => { stale = true; clearTimeout(handle); };
+    }, [searchQuery, typeFilter, pastPaperOnly, subjectId, sort, currentPage, push]);
+
+    useEffect(() => {
+        apiClient.get<{ id: number; name: string }[]>('/api/subjects').then(r => setSubjects(r.data)).catch(() => setSubjects([]));
+    }, []);
 
     const totalPrice = selectedPapers.size * pricePerPaper;
     const selectedCount = selectedPapers.size;
@@ -182,7 +195,7 @@ function Builder() {
         setShowPayment(true);
     };
 
-    const clearFilters = () => { setSearchQuery(''); setTypeFilter('ALL'); setPastPaperOnly(false); setCurrentPage(1); };
+    const clearFilters = () => { setSearchQuery(''); setTypeFilter('ALL'); setPastPaperOnly(false); setSubjectId(''); setSort('name'); setCurrentPage(1); };
 
     const head = (
         <PageHead
@@ -222,7 +235,7 @@ function Builder() {
                             <Input
                                 type="search"
                                 label="Search papers"
-                                placeholder="Name or description"
+                                placeholder="Words from the name, such as 9231 W25"
                                 value={searchQuery}
                                 onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                             />
@@ -238,6 +251,12 @@ function Builder() {
                                     </Button>
                                 ))}
                             </div>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <SelectField label="Subject" value={subjectId} onChange={e => { setSubjectId(e.target.value); setCurrentPage(1); }}
+                                    options={[{ value: '', label: 'Any subject' }, ...subjects.map(x => ({ value: String(x.id), label: x.name }))]} />
+                                <SelectField label="Sort by" value={sort} onChange={e => { setSort(e.target.value as 'name' | 'newest' | 'marks'); setCurrentPage(1); }}
+                                    options={[{ value: 'name', label: 'Name' }, { value: 'newest', label: 'Newest first' }, { value: 'marks', label: 'Most marks first' }]} />
+                            </div>
                             <CheckField
                                 label="Past papers only"
                                 checked={pastPaperOnly}
@@ -245,7 +264,7 @@ function Builder() {
                             />
                             <p className="text-step--1 text-ink-soft" role="status">
                                 {totalPapers} paper{totalPapers !== 1 ? 's' : ''}
-                                {searchQuery || typeFilter !== 'ALL' || pastPaperOnly ? ' match your filters' : ' available'}
+                                {searchQuery || typeFilter !== 'ALL' || pastPaperOnly || subjectId ? ' match your filters' : ' available'}
                             </p>
                         </Card>
 
