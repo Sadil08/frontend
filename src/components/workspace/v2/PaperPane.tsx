@@ -82,7 +82,7 @@ export default function PaperPane({ question, files, urls }: Props) {
                 ) : null}
               </>
             )}
-            {question.hasDiagram && pages.length > 0 && (
+            {question.hasDiagram && !question.imageUrl && pages.length > 0 && (
               <p className="mt-2 font-sans text-step--1 text-ink-soft">
                 This question has a diagram.{' '}
                 <button type="button" className={link} onClick={() => setView('paper')}>
