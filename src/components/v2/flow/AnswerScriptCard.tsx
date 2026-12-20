@@ -11,7 +11,7 @@ import { Card } from '@/ui/v2/Card';
 import UploadDropzone from './UploadDropzone';
 
 /** Upload the whole answered script once; the AI separates it into answers you then check in the workspace. */
-export default function AnswerScriptCard({ paperId }: { paperId: string }) {
+export default function AnswerScriptCard({ paperId, onDone }: { paperId: string; /** Inside the workspace: what to do when the answers are ready to check. */ onDone?: () => void }) {
   const price = useLoad(() => myPaperService.markPrice(paperId), [paperId]);
   const [pages, setPages] = useState<{ fileIds: string[]; uploading: boolean }>({ fileIds: [], uploading: false });
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,9 @@ export default function AnswerScriptCard({ paperId }: { paperId: string }) {
         <Button size="lg" onClick={() => void read()} loading={busy} loadingLabel="Reading your script" disabled={pages.fileIds.length === 0 || pages.uploading || (!free && cost === null)}>
           Read my script
         </Button>
-        {result ? <ButtonLink href={`/my-papers/${paperId}/workspace`} variant="secondary" size="lg">Check my answers</ButtonLink> : null}
+        {result ? (onDone
+          ? <Button variant="secondary" size="lg" onClick={onDone}>Check my answers</Button>
+          : <ButtonLink href={`/my-papers/${paperId}/workspace`} variant="secondary" size="lg">Check my answers</ButtonLink>) : null}
       </div>
     </Card>
   );

@@ -62,6 +62,8 @@ export interface WorkspaceV2Props {
   bigInk: boolean;
   finishError: string | null;
   onFinish: () => void;
+  /** Opens "upload the whole answered sheet"; left out when it is not offered (paper being marked). */
+  onSheet?: () => void;
   letterKeys: boolean;
   onLetterKeys: (on: boolean) => void;
 }
@@ -322,6 +324,11 @@ export default function WorkspaceLayoutV2(p: WorkspaceV2Props) {
                 <Button size="lg" className="ws2-next" disabled={last} onClick={() => p.onStep(1)}>
                   Next question
                 </Button>
+                {p.onSheet ? (
+                  <Button size="lg" variant="quiet" onClick={p.onSheet}>
+                    Upload whole sheet
+                  </Button>
+                ) : null}
                 <Button size="lg" variant="secondary" aria-label="Finish and check" onClick={p.onFinish}>
                   Finish
                 </Button>
