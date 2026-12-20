@@ -9,6 +9,8 @@ import { useAnswerAutosave, DraftProvider } from '@/hooks/useAnswerAutosave';
 import { useSignedUrls } from '@/hooks/useSignedUrls';
 import { useLoad } from '@/components/mypapers/useLoad';
 import { ui } from '@/components/mypapers/ui';
+import ModalShell from '@/components/mypapers/ModalShell';
+import AnswerScriptCard from '@/components/v2/flow/AnswerScriptCard';
 import { Answer, AnswerMode, PaperQuestion, Workspace } from '@/types/marking';
 import PenCanvas from './PenCanvas';
 import { renderStrokesToBlob } from './drawing';
@@ -96,6 +98,7 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
   const [locals, setLocals] = useState<Record<string, Local> | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const [sheeting, setSheeting] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
   const loadedFor = useRef<Workspace | null>(null);
   const localsRef = useRef<Record<string, Local>>({});
@@ -465,11 +468,19 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
           bigInk={bigInk}
           finishError={finishError}
           onFinish={() => void finish()}
+          onSheet={data.paper.status === 'READY' ? () => setSheeting(true) : undefined}
           letterKeys={letterKeys}
           onLetterKeys={toggleLetterKeys}
         />
         {finishing && (
           <FinishDialog paperId={paperId} answered={answered.size} total={questions.length} hasSchemeFiles={hasScheme} bundlePaper={data.paper.bundlePaper} onClose={() => setFinishing(false)} />
+        )}
+        {sheeting && (
+          <ModalShell labelledBy="script-h" onClose={() => setSheeting(false)} className={`${ui.card} max-h-[90dvh] w-full max-w-lg overflow-y-auto`}>
+            {/* the answers it fills in are loaded fresh, so what is on screen is what will be marked */}
+            <AnswerScriptCard paperId={paperId} onDone={() => window.location.reload()} />
+            <button type="button" className={`${ui.btnSecondary} mt-t-sm`} onClick={() => setSheeting(false)}>Close</button>
+          </ModalShell>
         )}
       </>
     );

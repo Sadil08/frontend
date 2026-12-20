@@ -64,6 +64,16 @@ describe('v2 workspace', () => {
     expect(screen.getByRole('link', { name: 'Back to the paper' }).getAttribute('href')).toBe('/my-papers/p1');
   });
 
+  it('offers "Upload whole sheet" only while the paper can still be answered', async () => {
+    getWs.mockResolvedValue(workspace({ paper: { ...workspace().paper, status: 'READY' } }));
+    await ready();
+    expect(screen.getByRole('button', { name: 'Upload whole sheet' })).toBeTruthy();
+    cleanup();
+    getWs.mockResolvedValue(workspace({ paper: { ...workspace().paper, status: 'FAILED' } }));
+    await ready();
+    expect(screen.queryByRole('button', { name: 'Upload whole sheet' })).toBeNull();
+  });
+
   it('keeps the old workspace when the escape hatch (?ui=off) is stored', async () => {
     localStorage.setItem('edify.ui', 'off');
     render(<WorkspaceView paperId="p1" />);
