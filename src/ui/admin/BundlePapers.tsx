@@ -152,7 +152,7 @@ export default function BundlePapers({ bundleId }: { bundleId: number }) {
             <PaperLine key={p.id} p={p} action={<Button variant="quiet" disabled={busy} onClick={() => remove(p)} aria-label={`Take ${p.name} out of the bundle`}>Take out</Button>} />
           ))}
         </ul>
-        {pageOf(members.data, mine, setMine, 'papers in the bundle')}
+        {pageOf(members.data, mine, setMine, 'papers')}
       </Card>
 
       <Card className="flex flex-col gap-4">
@@ -171,7 +171,7 @@ export default function BundlePapers({ bundleId }: { bundleId: number }) {
             } />
           ))}
         </ul>
-        {pageOf(candidates.data, cand, setCand, 'papers to add')}
+        {pageOf(candidates.data, cand, setCand, 'papers')}
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <Button disabled={busy || picked.size === 0} onClick={addPicked}>Add {picked.size || ''} selected {picked.size === 1 ? 'paper' : 'papers'}</Button>
           {picked.size > 0 ? <Button variant="quiet" onClick={() => setPicked(new Map())}>Clear selection</Button> : null}
