@@ -45,7 +45,7 @@ export const paperService = {
      * @param size  page size (server caps at 100)
      */
     searchPapers: async (q = '', page = 0, size = 10,
-        filters: { type?: PaperDto['type']; pastPaper?: boolean; subjectId?: number; sort?: 'name' | 'newest' | 'marks' } = {}): Promise<Page<PaperDto>> => {
+        filters: { type?: PaperDto['type']; pastPaper?: boolean; subjectId?: number; examTypeId?: number; sort?: 'name' | 'newest' | 'marks' } = {}): Promise<Page<PaperDto>> => {
         const response = await apiClient.get<Page<PaperDto>>('/api/papers/search', {
             params: { q, page, size, ...filters }
         });

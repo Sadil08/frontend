@@ -22,7 +22,7 @@ const TYPES = [
 const blank: PaperFilter = { q: '', subjectId: '', type: '', sort: 'name', page: 0 };
 
 /** Search box, subject, type and sort. Typing waits a moment, and any change goes back to the first page. */
-function Filters({ value, onChange, subjects, idPrefix }: { value: PaperFilter; onChange: (f: PaperFilter) => void; subjects: SubjectDto[]; idPrefix: string }) {
+function Filters({ value, onChange, subjects, examTypes, idPrefix }: { value: PaperFilter; onChange: (f: PaperFilter) => void; subjects: SubjectDto[]; examTypes?: { id: number; name: string }[]; idPrefix: string }) {
   const [text, setText] = useState(value.q);
   const latest = useRef(value);
   latest.current = value;
@@ -32,8 +32,12 @@ function Filters({ value, onChange, subjects, idPrefix }: { value: PaperFilter; 
     return () => clearTimeout(t);
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <Input label="Search by name" type="search" id={`${idPrefix}-q`} value={text} onChange={(e) => setText(e.target.value)} hint="Every word must match, in any order." />
+      {examTypes && examTypes.length > 0 ? (
+        <SelectField label="Exam" id={`${idPrefix}-exam`} value={value.examTypeId ?? ''} onChange={(e) => onChange({ ...value, examTypeId: e.target.value, page: 0 })}
+          options={[{ value: '', label: 'Any exam' }, ...examTypes.map((x) => ({ value: String(x.id), label: x.name }))]} />
+      ) : null}
       <SelectField label="Subject" id={`${idPrefix}-subject`} value={value.subjectId} onChange={(e) => onChange({ ...value, subjectId: e.target.value, page: 0 })}
         options={[{ value: '', label: 'Any subject' }, ...subjects.map((s) => ({ value: String(s.id), label: s.name }))]} />
       <SelectField label="Type" id={`${idPrefix}-type`} value={value.type} onChange={(e) => onChange({ ...value, type: e.target.value, page: 0 })} options={TYPES} />
@@ -78,6 +82,7 @@ function PaperLine({ p, action }: { p: PaperRow; action: React.ReactNode }) {
 /** Admin: add papers to a bundle from a searchable, filtered catalogue, and take papers out. */
 export default function BundlePapers({ bundleId }: { bundleId: number }) {
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [examTypes, setExamTypes] = useState<{ id: number; name: string }[]>([]);
   const [mine, setMine] = useState<PaperFilter>(blank);
   const [cand, setCand] = useState<PaperFilter>(blank);
   const [version, setVersion] = useState(0);
@@ -87,6 +92,7 @@ export default function BundlePapers({ bundleId }: { bundleId: number }) {
 
   useEffect(() => {
     adminService.getSubjects().then(setSubjects).catch(() => setSubjects([]));
+    adminService.getExamTypes().then(setExamTypes).catch(() => setExamTypes([]));
   }, []);
 
   const members = usePage(useCallback((f) => adminBundlePapersService.members(bundleId, f), [bundleId]), mine, version);
@@ -157,7 +163,7 @@ export default function BundlePapers({ bundleId }: { bundleId: number }) {
 
       <Card className="flex flex-col gap-4">
         <h2 className="font-serif text-step-2 font-bold">Add papers</h2>
-        <Filters value={cand} onChange={setCand} subjects={subjects} idPrefix="cand" />
+        <Filters value={cand} onChange={setCand} subjects={subjects} examTypes={examTypes} idPrefix="cand" />
         {candidates.error ? <Callout tone="pen" title="Could not search papers">{candidates.error}</Callout> : null}
         {candidates.loading && !candidates.data ? <Loading what="the papers" /> : null}
         {candidates.data && candidates.data.content.length === 0 ? <Empty title="No paper to add">Every paper that matches is already in the bundle, or nothing matches.</Empty> : null}
