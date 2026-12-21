@@ -6,7 +6,7 @@ const { members, candidates, add, remove } = vi.hoisted(() => ({ members: vi.fn(
 vi.mock('@/services/adminBundlePapersService', () => ({
   adminBundlePapersService: { members: (...a: unknown[]) => members(...a), candidates: (...a: unknown[]) => candidates(...a), add: (...a: unknown[]) => add(...a), remove: (...a: unknown[]) => remove(...a) },
 }));
-vi.mock('@/services/adminService', () => ({ adminService: { getSubjects: () => Promise.resolve([{ id: 3, name: 'Maths', description: '' }]) } }));
+vi.mock('@/services/adminService', () => ({ adminService: { getSubjects: () => Promise.resolve([{ id: 3, name: 'Maths', description: '' }]), getExamTypes: () => Promise.resolve([{ id: 9, name: 'A Level' }]) } }));
 
 import BundlePapers from '../BundlePapers';
 
@@ -38,6 +38,12 @@ test('a filter goes to the server from the first page', async () => {
   await screen.findAllByText('Candidate A');
   fireEvent.change(screen.getAllByLabelText('Subject')[1], { target: { value: '3' } });
   await waitFor(() => expect(candidates).toHaveBeenLastCalledWith(4, expect.objectContaining({ subjectId: '3', page: 0 })));
+});
+
+test('the exam filter goes to the server', async () => {
+  render(<BundlePapers bundleId={4} />);
+  fireEvent.change(await screen.findByLabelText('Exam'), { target: { value: '9' } });
+  await waitFor(() => expect(candidates).toHaveBeenLastCalledWith(4, expect.objectContaining({ examTypeId: '9', page: 0 })));
 });
 
 test('a paper can be taken out', async () => {

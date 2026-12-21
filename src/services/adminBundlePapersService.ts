@@ -14,6 +14,7 @@ export interface PaperRow {
 export interface PaperFilter {
   q: string;
   subjectId: string;
+  examTypeId?: string;
   type: string;
   sort: string;
   page: number;
@@ -27,6 +28,7 @@ const params = (f: PaperFilter) => ({
   sort: f.sort,
   ...(f.subjectId ? { subjectId: Number(f.subjectId) } : {}),
   ...(f.type ? { type: f.type } : {}),
+  ...(f.examTypeId ? { examTypeId: Number(f.examTypeId) } : {}),
 });
 
 /** Admin: the papers of one bundle, and the papers that could be added, both paged and filtered on the server. */

@@ -45,6 +45,8 @@ function Builder() {
     const [typeFilter, setTypeFilter] = useState<'ALL' | 'MCQ' | 'ESSAY' | 'MIXED'>('ALL');
     const [pastPaperOnly, setPastPaperOnly] = useState(false);
     const [subjectId, setSubjectId] = useState('');
+    const [examTypeId, setExamTypeId] = useState('');
+    const [examTypes, setExamTypes] = useState<{ id: number; name: string }[]>([]);
     const [sort, setSort] = useState<'name' | 'newest' | 'marks'>('name');
     const [subjects, setSubjects] = useState<{ id: number; name: string }[]>([]);
 
@@ -105,6 +107,7 @@ function Builder() {
                     type: typeFilter === 'ALL' ? undefined : typeFilter,
                     pastPaper: pastPaperOnly || undefined,
                     subjectId: subjectId ? Number(subjectId) : undefined,
+                    examTypeId: examTypeId ? Number(examTypeId) : undefined,
                     sort,
                 });
                 if (stale) return;
@@ -117,10 +120,11 @@ function Builder() {
             }
         }, 300);
         return () => { stale = true; clearTimeout(handle); };
-    }, [searchQuery, typeFilter, pastPaperOnly, subjectId, sort, currentPage, push]);
+    }, [searchQuery, typeFilter, pastPaperOnly, subjectId, examTypeId, sort, currentPage, push]);
 
     useEffect(() => {
         apiClient.get<{ id: number; name: string }[]>('/api/subjects').then(r => setSubjects(r.data)).catch(() => setSubjects([]));
+        apiClient.get<{ id: number; name: string }[]>('/api/exam-types').then(r => setExamTypes(r.data)).catch(() => setExamTypes([]));
     }, []);
 
     const totalPrice = selectedPapers.size * pricePerPaper;
@@ -195,7 +199,7 @@ function Builder() {
         setShowPayment(true);
     };
 
-    const clearFilters = () => { setSearchQuery(''); setTypeFilter('ALL'); setPastPaperOnly(false); setSubjectId(''); setSort('name'); setCurrentPage(1); };
+    const clearFilters = () => { setSearchQuery(''); setTypeFilter('ALL'); setPastPaperOnly(false); setSubjectId(''); setExamTypeId(''); setSort('name'); setCurrentPage(1); };
 
     const head = (
         <PageHead
@@ -252,8 +256,14 @@ function Builder() {
                                 ))}
                             </div>
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <SelectField label="Subject" value={subjectId} onChange={e => { setSubjectId(e.target.value); setCurrentPage(1); }}
-                                    options={[{ value: '', label: 'Any subject' }, ...subjects.map(x => ({ value: String(x.id), label: x.name }))]} />
+                                {examTypes.length > 0 ? (
+                                    <SelectField label="Exam" value={examTypeId} onChange={e => { setExamTypeId(e.target.value); setCurrentPage(1); }}
+                                        options={[{ value: '', label: 'Any exam' }, ...examTypes.map(x => ({ value: String(x.id), label: x.name }))]} />
+                                ) : null}
+                                {subjects.length > 0 ? (
+                                    <SelectField label="Subject" value={subjectId} onChange={e => { setSubjectId(e.target.value); setCurrentPage(1); }}
+                                        options={[{ value: '', label: 'Any subject' }, ...subjects.map(x => ({ value: String(x.id), label: x.name }))]} />
+                                ) : null}
                                 <SelectField label="Sort by" value={sort} onChange={e => { setSort(e.target.value as 'name' | 'newest' | 'marks'); setCurrentPage(1); }}
                                     options={[{ value: 'name', label: 'Name' }, { value: 'newest', label: 'Newest first' }, { value: 'marks', label: 'Most marks first' }]} />
                             </div>
@@ -264,7 +274,7 @@ function Builder() {
                             />
                             <p className="text-step--1 text-ink-soft" role="status">
                                 {totalPapers} paper{totalPapers !== 1 ? 's' : ''}
-                                {searchQuery || typeFilter !== 'ALL' || pastPaperOnly || subjectId ? ' match your filters' : ' available'}
+                                {searchQuery || typeFilter !== 'ALL' || pastPaperOnly || subjectId || examTypeId ? ' match your filters' : ' available'}
                             </p>
                         </Card>
 
