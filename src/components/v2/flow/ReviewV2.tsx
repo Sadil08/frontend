@@ -291,7 +291,7 @@ function DoubtRow({ doubt, chosen, missing, onChoose }: { doubt: ReviewDoubt; ch
         <Button variant="secondary" disabled={!free.trim()} onClick={() => onChoose(free.trim())}>Use this</Button>
       </div>
       {missing ? <p className="text-step--1 font-semibold text-pen" role="alert">We could not find that spot in the text any more. Fix it in the box above yourself.</p> : null}
-      {done ? <p className="flex items-center gap-1 text-step--1 font-semibold text-positive" role="status"><Icon name="tick" size={14} strokeWidth={3} />Resolved: {chosen}</p> : null}
+      {done ? <p className="flex items-center gap-1 text-step--1 font-semibold text-positive" role="status"><Icon name="tick" size={14} strokeWidth={3} />Resolved: <MathText text={asMath(chosen)} /></p> : null}
     </li>
   );
 }
