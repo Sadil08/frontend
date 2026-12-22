@@ -97,6 +97,27 @@ describe('PenCanvas in the v2 workspace', () => {
     expect(canvas().getAttribute('height')).toBe('340');
   });
 
+  it('a pen stroke that never got its end does not block the next one', () => {
+    const onChange = vi.fn();
+    render(<PenCanvas height={300} onChange={onChange} />);
+    const c = canvas();
+    fireEvent.pointerDown(c, ev('pen', 10, 10, { pointerId: 1 }));
+    fireEvent.pointerMove(c, ev('pen', 40, 30, { pointerId: 1 }));
+    // no pointerup for pointer 1 (the browser lost it); the pen comes down again as pointer 2
+    fireEvent.pointerDown(c, ev('pen', 100, 100, { pointerId: 2 }));
+    fireEvent.pointerMove(c, ev('pen', 140, 130, { pointerId: 2 }));
+    fireEvent.pointerUp(c, ev('pen', 140, 130, { pointerId: 2 }));
+    const last = onChange.mock.calls[onChange.mock.calls.length - 1][0] as PenChange;
+    expect(last.strokes.length).toBe(2);
+  });
+
+  it('the browser is told not to start its own touch gestures on the pad', () => {
+    render(<PenCanvas height={300} />);
+    const t = new Event('touchmove', { bubbles: true, cancelable: true });
+    canvas().dispatchEvent(t);
+    expect(t.defaultPrevented).toBe(true);
+  });
+
   it('draws with the student-ink token and repaints in the new colour when the theme switches', async () => {
     document.documentElement.style.setProperty('--c-student-ink', '31 58 138');
     document.documentElement.setAttribute('data-theme', 'day');
