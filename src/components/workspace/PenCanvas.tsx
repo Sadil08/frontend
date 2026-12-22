@@ -150,6 +150,23 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
   const measureAgain = useRef(false);
   const measureNow = useRef<(() => void) | null>(null);
 
+  // iPad Safari may start its own scroll, selection or magnifier gesture in the middle of a stroke and then
+  // cancels the pen: the rest of the word is lost. Pen and finger both reach us as pointer events, and a
+  // finger scrolls the page by hand (see scrollG), so the native touch gestures are never needed on the pad.
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const stop = (ev: TouchEvent) => {
+      if (ev.cancelable) ev.preventDefault();
+    };
+    el.addEventListener('touchstart', stop, { passive: false });
+    el.addEventListener('touchmove', stop, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', stop);
+      el.removeEventListener('touchmove', stop);
+    };
+  }, []);
+
   const apply = useCallback((fn: (h: History) => History) => {
     historyRef.current = fn(historyRef.current);
     setHistory(historyRef.current);
@@ -285,6 +302,10 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
         gesture.current = null;
         redraw();
       }
+    }
+    if (isPen && gesture.current && gesture.current.type === 'pen' && gesture.current.id !== e.pointerId) {
+      // a pen stroke whose end never arrived must not block every later stroke: close it and carry on
+      endGesture({ pointerId: gesture.current.id }, false);
     }
     if (gesture.current) return; // one drawing pointer at a time: a second finger or palm never starts a stroke
     if (penOnly && !isPen && !(mouseDraws && e.pointerType === 'mouse')) {
