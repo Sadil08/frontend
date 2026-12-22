@@ -127,6 +127,25 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
   /** states produced by a resize rescale: they are not edits and must not be reported or saved */
   const rescaled = useRef(new WeakSet<Stroke[]>());
   const firstRender = useRef(true);
+  // Debug readout: add ?pendebug=1 to the address. Counts what the browser really sends the pad, so a pen
+  // that "stops" can be told apart from one the browser cancelled (cancel / lostcapture) or never reported.
+  const debugOn = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('pendebug') === '1';
+  const counts = useRef<Record<string, number>>({});
+  const lastKind = useRef('');
+  const [debugText, setDebugText] = useState('');
+  const tally = (kind: string, e: React.PointerEvent) => {
+    if (!debugOn) return;
+    counts.current[kind] = (counts.current[kind] ?? 0) + 1;
+    lastKind.current = `${kind} ${e.pointerType} p=${e.pressure.toFixed(2)}`;
+  };
+  useEffect(() => {
+    if (!debugOn) return;
+    const t = setInterval(() => {
+      const c = counts.current;
+      setDebugText(`down ${c.down ?? 0}  move ${c.move ?? 0}  up ${c.up ?? 0}  cancel ${c.cancel ?? 0}  lostcapture ${c.lostcapture ?? 0}  | last: ${lastKind.current}`);
+    }, 250);
+    return () => clearInterval(t);
+  }, [debugOn]);
   /** a resize arrived while the pen was down; applied when it lifts */
   const measureAgain = useRef(false);
   const measureNow = useRef<(() => void) | null>(null);
@@ -388,15 +407,16 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
           width={Math.round(size.w * dpr)}
           height={Math.round(padH * dpr)}
           style={{ width: size.w, height: padH, touchAction: 'none', display: 'block', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } as React.CSSProperties}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={(e) => endGesture(e, false)}
-          onPointerCancel={(e) => endGesture(e, true)}
-          onLostPointerCapture={(e) => endGesture(e, false)}
+          onPointerDown={(e) => { tally('down', e); onPointerDown(e); }}
+          onPointerMove={(e) => { tally('move', e); onPointerMove(e); }}
+          onPointerUp={(e) => { tally('up', e); endGesture(e, false); }}
+          onPointerCancel={(e) => { tally('cancel', e); endGesture(e, true); }}
+          onLostPointerCapture={(e) => { tally('lostcapture', e); endGesture(e, false); }}
           onPointerEnter={detectPen}
           onContextMenu={(e) => e.preventDefault()}
         />
       </div>
+      {debugOn && <p role="status" data-testid="pen-debug" className="mt-1 break-words rounded bg-surface-sunken p-1 font-mono text-step--1 text-ink">{debugText || 'pen debug on: write on the pad'}</p>}
       {toolbar && (
         <p className={`${ui.muted} mt-t-2xs`}>
           {penOnly ? 'Pen only is on: your pen writes, your finger scrolls.' : 'Pen only is off: pen, finger or mouse can write.'}
