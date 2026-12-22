@@ -232,8 +232,11 @@ export function scaleHistory(h: History, factor: number): History {
   return { past: h.past.map((s) => scaleStrokes(s, factor)), present: scaleStrokes(h.present, factor), future: h.future.map((s) => scaleStrokes(s, factor)) };
 }
 
+/** Blank room kept under the lowest ink so the pad keeps growing (and scrolling) while the student writes a long answer. */
+export const PAD_ROOM_BELOW_INK = 200;
+
 /** Pad height needed to show all the ink (with a margin), never below `minHeight`. */
-export function neededHeight(strokes: Stroke[], minHeight: number, margin = 24): number {
+export function neededHeight(strokes: Stroke[], minHeight: number, margin = PAD_ROOM_BELOW_INK): number {
   const b = boundingBox(strokes);
   return b ? Math.max(minHeight, Math.ceil(b.maxY + margin)) : minHeight;
 }

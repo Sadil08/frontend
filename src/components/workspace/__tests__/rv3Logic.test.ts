@@ -108,3 +108,9 @@ describe('M11 math without regex lookbehind (Safari < 16.4)', () => {
     expect(splitMath('$a\nb$')).toEqual([{ type: 'text', value: '$a\nb$' }]);
   });
 });
+
+describe('pad room', () => {
+  it('keeps a generous blank band under the lowest ink', () => {
+    expect(neededHeight([stroke([pt(10, 500)])], 360)).toBeGreaterThanOrEqual(700);
+  });
+});

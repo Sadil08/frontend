@@ -13,7 +13,8 @@ import { Callout } from '@/ui/v2/Callout';
 import { Card } from '@/ui/v2/Card';
 import { Chip } from '@/ui/v2/Chip';
 import { Icon } from '@/ui/v2/icons';
-import { segments } from './reviewHighlight';
+import MathText from '@/components/workspace/MathText';
+import { asMath, richPieces } from './reviewHighlight';
 
 interface Props {
   jobId: string;
@@ -162,17 +163,18 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
                     {typed && item.doubts.length === 0 ? null : (
                       <>
                         <p className="text-step--1 font-semibold text-ink-soft">What we read</p>
-                        <p className="min-h-[3rem] whitespace-pre-wrap break-words rounded-t-md border border-line bg-surface-sunken p-3 font-mono text-step-0 text-ink" data-testid="reading-preview">
-                          {segments(text, spans.current[item.questionId] ?? {}, resolvedIds).map((s, i) =>
-                            s.doubtId ? (
+                        <p className="min-h-[3rem] whitespace-pre-wrap break-words rounded-t-md border border-line bg-surface-sunken p-3 text-step-0 text-ink" data-testid="reading-preview">
+                          {richPieces(text, spans.current[item.questionId] ?? {}, resolvedIds).map((s, i) => {
+                            const body = s.kind === 'math' ? <MathText text={s.display ? `$$${s.value}$$` : `$${s.value}$`} /> : s.value;
+                            return s.doubtId ? (
                               <span key={i} className="fl-doubt" data-resolved={!!s.resolved}>
-                                {s.text}
+                                {body}
                                 <span className="v2-sr-only">{s.resolved ? ' (resolved)' : ' (doubtful reading)'}</span>
                               </span>
                             ) : (
-                              <span key={i}>{s.text}</span>
-                            ),
-                          )}
+                              <span key={i}>{body}</span>
+                            );
+                          })}
                         </p>
                       </>
                     )}
@@ -183,6 +185,9 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
                       value={text}
                       onChange={(e) => setTranscripts((t) => ({ ...t, [item.questionId]: e.target.value }))}
                     />
+                    {typed && /[$\\]/.test(text) ? (
+                      <p className="m-0 rounded-t-md border border-line bg-surface-sunken p-3 text-step-0 text-ink" data-testid="typed-preview"><MathText text={text} /></p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -233,7 +238,7 @@ function DoubtRow({ doubt, chosen, missing, onChoose }: { doubt: ReviewDoubt; ch
       <div className="flex flex-wrap gap-2" role="group" aria-label={doubt.prompt}>
         {doubt.options.map((o) => (
           <Button key={o} variant={chosen === o ? 'primary' : 'secondary'} aria-pressed={chosen === o} className="min-w-[44px]" onClick={() => onChoose(o)}>
-            {o}
+            <MathText text={asMath(o)} />
           </Button>
         ))}
       </div>
