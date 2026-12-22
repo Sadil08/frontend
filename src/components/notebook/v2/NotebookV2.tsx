@@ -8,6 +8,7 @@ import MathText from '@/components/workspace/MathText';
 import { useLoad } from '@/components/mypapers/useLoad';
 import StudentFrame from '@/components/v2student/StudentFrame';
 import MistakeCard from './MistakeCard';
+import RetryAttempt from './RetryAttempt';
 import {
   applyFilters,
   emptyKind,
@@ -225,15 +226,7 @@ export function NotebookBody({
               <MathText text={retrying.questionText} />
             </div>
             {retrying.note ? <MarginNote seed={retrying.id}>{retrying.note}</MarginNote> : null}
-            <label className="flex flex-col gap-1 font-semibold">
-              Have a go on paper, or type your working here
-              <textarea
-                value={attempt}
-                onChange={(e) => setAttempt(e.target.value)}
-                className="v2-focus min-h-[7rem] w-full rounded-t-sm border border-line-strong bg-surface-sunken p-3 text-[16px] font-normal text-ink"
-              />
-              <span className="text-step--1 font-normal text-ink-soft">Your attempt is not saved or marked. You decide whether you got it.</span>
-            </label>
+            <RetryAttempt key={retrying.id} text={attempt} onText={setAttempt} />
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => markFixed(retrying)}>I can do it now</Button>
               <Button variant="secondary" onClick={() => setRetrying(null)}>

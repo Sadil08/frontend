@@ -122,6 +122,18 @@ describe('NotebookV2', () => {
     expect(screen.getAllByTestId('mistake')).toHaveLength(5);
   });
 
+  it('retry offers the writing pad first, then a photo, then typing', () => {
+    mount(all);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry question 2(a)' }));
+    const sheet = screen.getByTestId('retry-sheet');
+    expect(within(sheet).getByTestId('retry-pad')).toBeTruthy();
+    expect(within(sheet).queryByLabelText('Type your working here')).toBeNull();
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'Take a photo' }));
+    expect(within(sheet).getByTestId('retry-photo')).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'Type' }));
+    expect(within(sheet).getByLabelText('Type your working here')).toBeTruthy();
+  });
+
   it('retry: opens a sheet with the question, "I can do it now" fixes it, the meter moves and it persists', async () => {
     mount(all);
     const meter = screen.getByTestId('recovered-meter');
