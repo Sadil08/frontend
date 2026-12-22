@@ -121,6 +121,12 @@ export default function WorkspaceView({ paperId }: { paperId: string }) {
       reload();
     },
     onSaved: (qid) => serverHas.current.add(qid),
+    // A refused save that carried the picture of the pad: forget that picture, the next try uploads a new one.
+    onRejected: (qid) => {
+      if (!pngRef.current[qid]) return false;
+      delete pngRef.current[qid];
+      return true;
+    },
   });
 
   useEffect(() => {

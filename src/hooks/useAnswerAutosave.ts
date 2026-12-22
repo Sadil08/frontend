@@ -26,6 +26,8 @@ export interface AutosaveOptions {
   /** called after "Use theirs" so the page can reload the server copy (for that question only) */
   onUseTheirs?: (questionId: string) => void;
   onSaved?: (questionId: string, answer: Answer) => void;
+  /** The server refused this answer. Return true if something stale was dropped, so one more try can work. */
+  onRejected?: (questionId: string) => boolean;
 }
 
 export interface AnswerAutosave {
@@ -68,6 +70,7 @@ export function useAnswerAutosave(opts: AutosaveOptions): AnswerAutosave {
   const conflicts = useRef(new Set<string>());
   const lockedRef = useRef(false);
   const noRetry = useRef(false);
+  const rejectedHeals = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const attempts = useRef(0);
@@ -110,6 +113,7 @@ export function useAnswerAutosave(opts: AutosaveOptions): AnswerAutosave {
         const answer = await myPaperService.saveAnswer(paperId, qid, { ...draft, baseVersion: versions.current.get(qid) ?? 0 });
         versions.current.set(qid, answer.version);
         if (pending.current.get(qid) === provider) pending.current.delete(qid);
+        rejectedHeals.current = 0;
         optsRef.current.onSaved?.(qid, answer);
       } catch (e) {
         if (e instanceof PaperLockedError) {
@@ -128,9 +132,18 @@ export function useAnswerAutosave(opts: AutosaveOptions): AnswerAutosave {
               setErrorMessage(e.message);
             }
           } else if (e instanceof ValidationError) {
-            // retrying the same body cannot succeed; say so instead of looping
-            noRetry.current = true;
-            if (mounted.current) setErrorMessage('The server did not accept this answer. It may be too large: try a shorter answer or use Photo mode.');
+            if (optsRef.current.onRejected?.(qid)) {
+              // a picture of the pad the server had already replaced: drop it, the next try sends a fresh one
+              rejectedHeals.current += 1;
+              if (rejectedHeals.current > 3) {
+                noRetry.current = true;
+                if (mounted.current) setErrorMessage(`The server did not accept this answer: ${e.message}`);
+              }
+            } else {
+              // retrying the same body cannot succeed; say so instead of looping
+              noRetry.current = true;
+              if (mounted.current) setErrorMessage(`The server did not accept this answer (${e.message}). It may be too large: try a shorter answer or use Photo mode.`);
+            }
           }
         }
       }

@@ -6,7 +6,7 @@ vi.mock('@/services/myPaperService', () => ({ myPaperService: { saveAnswer: vi.f
 
 import { useAnswerAutosave } from '../useAnswerAutosave';
 import { myPaperService } from '@/services/myPaperService';
-import { ApiError, ConflictError } from '@/services/apiErrors';
+import { ApiError, ConflictError, ValidationError } from '@/services/apiErrors';
 
 const save = myPaperService.saveAnswer as unknown as ReturnType<typeof vi.fn>;
 const getWs = myPaperService.getWorkspace as unknown as ReturnType<typeof vi.fn>;
@@ -47,6 +47,19 @@ describe('useAnswerAutosave', () => {
     act(() => result.current.schedule('q1', typed('two')));
     await act(() => vi.advanceTimersByTimeAsync(1500));
     expect(save.mock.calls.map((c) => c[2].baseVersion)).toEqual([4, 1]);
+  });
+
+  it('a refused save that the page can heal (a stale pad picture) is tried again instead of giving up', async () => {
+    save.mockRejectedValueOnce(new ValidationError('Answer file is not available')).mockResolvedValue(ok(1));
+    const onRejected = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+    const { result } = setup({ onRejected });
+    act(() => result.current.schedule('q1', typed('x')));
+    await act(() => vi.advanceTimersByTimeAsync(1500));
+    expect(result.current.status).toBe('failed');
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(result.current.status).toBe('saved');
+    expect(onRejected).toHaveBeenCalledWith('q1');
   });
 
   it('flush saves immediately and reports whether everything is saved', async () => {

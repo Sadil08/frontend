@@ -157,12 +157,18 @@
   align-items: center;
   gap: 8px;
 }
+.ws2,
 .ws2-tools,
 .ws2-padarea:not([data-alt='true']) {
   /* a pen or finger resting here must never start a text selection (the iPad Copy / Look Up bubble) */
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+.ws2 textarea,
+.ws2 input {
+  -webkit-user-select: text;
+  user-select: text;
 }
 .ws2-tools {
   display: flex;
