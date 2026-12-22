@@ -179,6 +179,10 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
     if (!ctx) return;
     ctx.clearRect(0, 0, size.w, padH);
     drawAll(ctx, historyRef.current.present, tokenColor(inkToken, 'black'));
+    // a stroke still being written is not in the history yet; a repaint (resize, theme, save status moving the
+    // layout) must not wipe it, or the pen seems to stop in the middle of a word
+    const live = gesture.current;
+    if (live?.kind === 'pen' && live.stroke) drawStroke(ctx, live.stroke, tokenColor(inkToken, 'black'));
     // themeEpoch: repaint in the new theme's ink colour when data-theme flips
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getCtx, size.w, padH, inkToken, themeEpoch]);
