@@ -1,4 +1,49 @@
 import type { DoubtSpans } from '@/components/jobs/helpers';
+import { splitMath } from '@/components/workspace/math';
+
+export interface RichPiece {
+  kind: 'text' | 'math';
+  value: string;
+  display?: boolean;
+  doubtId?: string;
+  resolved?: boolean;
+}
+
+/**
+ * Like segments(), but splits the transcript into plain text and typeset maths first, so a reading can be shown
+ * as real maths. A formula that contains a doubtful reading is marked as a whole (a half formula cannot be typeset).
+ */
+export function richPieces(transcript: string, spans: DoubtSpans, resolved: ReadonlySet<string>): RichPiece[] {
+  const doubts = segments(transcript, spans, resolved).filter((s) => s.doubtId && s.text.trim());
+  const used = new Set<string>();
+  const out: RichPiece[] = [];
+  for (const part of splitMath(transcript)) {
+    if (part.type === 'math') {
+      const d = doubts.find((x) => !used.has(x.doubtId!) && part.value.includes(x.text.trim()));
+      if (d) used.add(d.doubtId!);
+      out.push({ kind: 'math', value: part.value, display: part.display, doubtId: d?.doubtId, resolved: d?.resolved });
+      continue;
+    }
+    let rest = part.value;
+    for (const d of doubts) {
+      if (used.has(d.doubtId!)) continue;
+      const at = rest.indexOf(d.text);
+      if (at < 0) continue;
+      used.add(d.doubtId!);
+      if (at > 0) out.push({ kind: 'text', value: rest.slice(0, at) });
+      out.push({ kind: 'text', value: d.text, doubtId: d.doubtId, resolved: d.resolved });
+      rest = rest.slice(at + d.text.length);
+    }
+    if (rest) out.push({ kind: 'text', value: rest });
+  }
+  return out;
+}
+
+/** A button label or answer that is bare LaTeX (no $ signs) is wrapped so it is typeset. */
+export function asMath(s: string): string {
+  if (s.includes('$')) return s;
+  return /[\\^_{}]/.test(s) ? `$${s}$` : s;
+}
 
 export interface Segment {
   text: string;
