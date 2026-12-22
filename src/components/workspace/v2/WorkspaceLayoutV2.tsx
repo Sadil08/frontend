@@ -132,6 +132,30 @@ export default function WorkspaceLayoutV2(p: WorkspaceV2Props) {
     return () => ro.disconnect();
   }, [p.mode]);
 
+  // A hand resting on the screen while the pen writes must not press buttons (Photo, Upload whole sheet, ...).
+  // Remember when the pen last touched, and which finger touches are big (a palm); drop their clicks.
+  const lastPen = useRef(-Infinity);
+  const palmTouches = useRef(new Set<number>());
+  const notePen = (e: React.PointerEvent) => {
+    if (e.pointerType === 'pen') lastPen.current = performance.now();
+  };
+  const notePointer = (e: React.PointerEvent) => {
+    notePen(e);
+    if (e.pointerType === 'touch' && (e.width > 30 || e.height > 30 || performance.now() - lastPen.current < 1500)) {
+      palmTouches.current.add(e.pointerId);
+    }
+  };
+  const dropPalmClick = (e: React.MouseEvent) => {
+    const ne = e.nativeEvent as PointerEvent;
+    const touch = ne.pointerType === 'touch' || ne.pointerType === undefined;
+    const recentPen = performance.now() - lastPen.current < 1500;
+    const palm = ne.pointerId !== undefined && palmTouches.current.delete(ne.pointerId);
+    if (touch && (palm || recentPen) && !fingerDraws) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   const changeMode = (m: AnswerMode) => {
     setLastMode(m);
     p.onMode(m);
@@ -154,7 +178,16 @@ export default function WorkspaceLayoutV2(p: WorkspaceV2Props) {
 
   return (
     <div className="ws2-wrap">
-      <div className="ws2" data-hand={hand === 'left' ? 'left' : 'right'} data-mode={p.mode} data-testid="workspace-v2" style={style}>
+      <div
+        className="ws2"
+        data-hand={hand === 'left' ? 'left' : 'right'}
+        data-mode={p.mode}
+        data-testid="workspace-v2"
+        style={style}
+        onPointerDownCapture={notePointer}
+        onPointerMoveCapture={notePen}
+        onClickCapture={dropPalmClick}
+      >
         <header className="ws2-top">
           <Link href={`/my-papers/${p.paperId}`} aria-label="Back to the paper" className="v2-focus v2-state ws2-back">
             <WsIcon name="back" />

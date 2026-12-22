@@ -74,6 +74,17 @@ describe('v2 workspace', () => {
     expect(screen.queryByRole('button', { name: 'Upload whole sheet' })).toBeNull();
   });
 
+  it('a hand resting on the screen while the pen writes does not press buttons', async () => {
+    getWs.mockResolvedValue(workspace({ paper: { ...workspace().paper, status: 'READY' } }));
+    await ready();
+    const root = screen.getByTestId('workspace-v2');
+    const pen = new MouseEvent('pointermove', { bubbles: true });
+    Object.defineProperty(pen, 'pointerType', { value: 'pen' });
+    root.dispatchEvent(pen);
+    fireEvent.click(screen.getByRole('button', { name: 'Upload whole sheet' }));
+    expect(screen.queryByText(/Already answered the whole paper/)).toBeNull();
+  });
+
   it('keeps the old workspace when the escape hatch (?ui=off) is stored', async () => {
     localStorage.setItem('edify.ui', 'off');
     render(<WorkspaceView paperId="p1" />);
