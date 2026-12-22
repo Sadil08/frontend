@@ -1,8 +1,11 @@
 "use client";
 
-import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
-import React from 'react';
+import { isFreePrice, priceWord } from '@/components/credits/v2/creditsModel';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { bundleService } from '@/services/bundleService';
+import { useToast } from '@/ui/v2';
 import { PaperBundleSummaryDto } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { Button, Card, Chip } from '@/ui/v2';
@@ -19,6 +22,22 @@ interface PublicBundleCardProps {
 export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle, owned = false }) => {
     const { addToCart, items } = useCart();
     const isInCart = items.some((item) => item.id === bundle.id);
+    const free = isFreePrice(bundle.price);
+    const router = useRouter();
+    const toast = useToast();
+    const [claiming, setClaiming] = useState(false);
+
+    // A free bundle never needs the cart: it is claimed straight away.
+    const claim = async () => {
+        setClaiming(true);
+        try {
+            await bundleService.purchaseBundle(bundle.id);
+            router.push(`/bundles/${bundle.id}`);
+        } catch {
+            toast.push({ tone: 'pen', title: 'Could not add this bundle. Please try again.' });
+            setClaiming(false);
+        }
+    };
 
     const handleAddToCart = async () => {
         await addToCart({
@@ -45,12 +64,14 @@ export const PublicBundleCard: React.FC<PublicBundleCardProps> = ({ bundle, owne
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
                 <p className="font-serif text-step-2 font-bold tabular-nums text-ink">
                     <span className="v2-sr-only">Price </span>
-                    {creditWord(asCredits(bundle.price))}
+                    {priceWord(bundle.price)}
                 </p>
                 {owned ? (
                     <ButtonLink href={`/bundles/${bundle.id}`} variant="secondary">Owned, open</ButtonLink>
                 ) : isInCart ? (
                     <ButtonLink href="/cart" variant="secondary">In cart, view</ButtonLink>
+                ) : free ? (
+                    <Button loading={claiming} loadingLabel="Adding" onClick={claim} aria-label={`Get ${bundle.name} for free`}>Get it free</Button>
                 ) : (
                     <Button onClick={handleAddToCart} aria-label={`Add ${bundle.name} to cart`}>Add to cart</Button>
                 )}
