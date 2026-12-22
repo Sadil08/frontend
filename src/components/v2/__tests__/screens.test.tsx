@@ -196,4 +196,16 @@ describe('Google sign-in button on the v2 form', () => {
     cb({ credential: 'x' });
     await waitFor(() => expect(onError).toHaveBeenCalledWith(expect.stringMatching(/did not work/)));
   });
+
+  it('keeps the raw box behind a Fix it button and inserts maths keys into it', async () => {
+    fn(jobService.getReview).mockResolvedValue(review);
+    render(<ReviewV2 jobId="j1" onSubmitted={vi.fn()} />);
+    await screen.findAllByTestId('review-item');
+    const box = document.querySelector('#tr-q2') as HTMLTextAreaElement;
+    expect(box.closest('[hidden]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Something wrong? Fix it' }));
+    expect(box.closest('[hidden]')).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Square root' })[0]);
+    expect(box.value).toContain('$\\sqrt{}$');
+  });
 });

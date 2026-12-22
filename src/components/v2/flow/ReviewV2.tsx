@@ -16,6 +16,17 @@ import { Icon } from '@/ui/v2/icons';
 import MathText from '@/components/workspace/MathText';
 import { asMath, richPieces } from './reviewHighlight';
 
+const MATH_KEYS = [
+  { label: '√', name: 'Square root', insert: '$\\sqrt{}$', back: 2 },
+  { label: 'a/b', name: 'Fraction', insert: '$\\frac{}{}$', back: 4 },
+  { label: 'xⁿ', name: 'Power', insert: '$x^{}$', back: 2 },
+  { label: 'xₙ', name: 'Subscript', insert: '$x_{}$', back: 2 },
+  { label: '×', name: 'Times', insert: '$\\times$', back: 0 },
+  { label: '÷', name: 'Divide', insert: '$\\div$', back: 0 },
+  { label: 'Σ', name: 'Sum', insert: '$\\sum$', back: 0 },
+  { label: 'π', name: 'Pi', insert: '$\\pi$', back: 0 },
+];
+
 interface Props {
   jobId: string;
   onSubmitted: () => void;
@@ -58,6 +69,17 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
   const spans = useRef<Record<string, DoubtSpans>>(Object.fromEntries(review.items.map((i) => [i.questionId, initialSpans(i.transcript, i.doubts)])));
   const [notFound, setNotFound] = useState<Record<string, boolean>>({});
   const [active, setActive] = useState(0);
+  const [fixOpen, setFixOpen] = useState<Record<string, boolean>>({});
+  /** Put a snippet at the caret (or around the selection) in a reading's box, leaving the caret inside the braces. */
+  const insertAtCursor = (qid: string, snippet: string, back = 0) => {
+    const el = document.getElementById(`tr-${qid}`) as HTMLTextAreaElement | null;
+    const cur = transcripts[qid] ?? '';
+    const from = el?.selectionStart ?? cur.length;
+    const to = el?.selectionEnd ?? from;
+    setTranscripts((t) => ({ ...t, [qid]: cur.slice(0, from) + snippet + cur.slice(to) }));
+    const caret = from + snippet.length - back;
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(caret, caret); });
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -178,13 +200,32 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
                         </p>
                       </>
                     )}
-                    <label htmlFor={`tr-${item.questionId}`} className="text-step-0 font-semibold text-ink">{typed ? 'Your typed answer' : 'Fix it here if it is wrong'}</label>
-                    <textarea
-                      id={`tr-${item.questionId}`}
-                      className="v2-focus min-h-[8rem] w-full rounded-t-sm border border-line-strong bg-surface-sunken p-3 font-mono text-[16px] text-ink"
-                      value={text}
-                      onChange={(e) => setTranscripts((t) => ({ ...t, [item.questionId]: e.target.value }))}
-                    />
+                    {typed ? (
+                      <label htmlFor={`tr-${item.questionId}`} className="text-step-0 font-semibold text-ink">Your typed answer</label>
+                    ) : (
+                      <div>
+                        <Button variant="secondary" aria-expanded={!!fixOpen[item.questionId]} onClick={() => setFixOpen((o) => ({ ...o, [item.questionId]: !o[item.questionId] }))}>
+                          {fixOpen[item.questionId] ? 'Done fixing' : 'Something wrong? Fix it'}
+                        </Button>
+                      </div>
+                    )}
+                    <div hidden={!typed && !fixOpen[item.questionId]} className="flex flex-col gap-2">
+                      {typed ? null : <label htmlFor={`tr-${item.questionId}`} className="text-step-0 font-semibold text-ink">Fix it here if it is wrong</label>}
+                      <div className="flex flex-wrap gap-2" role="group" aria-label="Insert a symbol">
+                        {MATH_KEYS.map((k) => (
+                          <Button key={k.label} variant="secondary" className="min-w-[44px]" aria-label={k.name} onClick={() => insertAtCursor(item.questionId, k.insert, k.back)}>
+                            {k.label}
+                          </Button>
+                        ))}
+                      </div>
+                      <textarea
+                        id={`tr-${item.questionId}`}
+                        className="v2-focus min-h-[8rem] w-full rounded-t-sm border border-line-strong bg-surface-sunken p-3 font-mono text-[16px] text-ink"
+                        value={text}
+                        onChange={(e) => setTranscripts((t) => ({ ...t, [item.questionId]: e.target.value }))}
+                      />
+                      {typed ? null : <p className="m-0 text-step--1 text-ink-soft">Maths goes between dollar signs, like $x^2$. The box above shows how it will look.</p>}
+                    </div>
                     {typed && /[$\\]/.test(text) ? (
                       <p className="m-0 rounded-t-md border border-line bg-surface-sunken p-3 text-step-0 text-ink" data-testid="typed-preview"><MathText text={text} /></p>
                     ) : null}
