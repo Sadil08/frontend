@@ -10,6 +10,11 @@ export const creditWord = (n: number) => `${n} ${n === 1 ? 'credit' : 'credits'}
 /** A bundle's price is kept in dollars; it is bought with credits, one a cent. */
 export const asCredits = (dollars: number | null | undefined) => Math.round((dollars ?? 0) * 100);
 
+/** What a bundle costs in words: "Free", or its credits. Never dollars: one wallet of credits pays for everything. */
+export const priceWord = (dollars: number | null | undefined) => (asCredits(dollars) <= 0 ? 'Free' : creditWord(asCredits(dollars)));
+
+export const isFreePrice = (dollars: number | null | undefined) => asCredits(dollars) <= 0;
+
 export const freePaperWord = (n: number) => (n === 1 ? '1 free paper' : `${n} free papers`);
 
 /** Terms exactly as the product works. */

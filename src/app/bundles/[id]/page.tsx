@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { PaperCard } from '@/components/PaperCard';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { Busy, Empty, PageHead, TypeChip, money } from '@/components/v2student/legacy/kit';
+import { Busy, Empty, PageHead, TypeChip } from '@/components/v2student/legacy/kit';
+import { isFreePrice, priceWord } from '@/components/credits/v2/creditsModel';
+import { useCart } from '@/context/CartContext';
 import { Button, Callout, Card, Chip, useToast } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { bundleService } from '@/services/bundleService';
@@ -18,6 +20,7 @@ import { PaperBundleDetailDto, PaperDto } from '@/types';
  */
 function BundleDetail() {
     const toast = useToast();
+    const { addToCart, items } = useCart();
     const params = useParams();
     const router = useRouter();
     const bundleId = parseInt(params.id as string);
@@ -94,7 +97,7 @@ function BundleDetail() {
         } catch (err: any) {
             console.error('Error purchasing bundle:', err);
             if (err.response?.status === 402) {
-                toast.push({ tone: 'info', title: 'This bundle is not free', body: 'Add it to your cart and check out.' });
+                toast.push({ tone: 'info', title: 'This bundle costs credits', body: 'Add it to your cart and check out.' });
                 return;
             }
             toast.push({ tone: 'pen', title: err.response?.data?.message || 'Failed to purchase bundle' });
@@ -102,6 +105,18 @@ function BundleDetail() {
             setPurchasing(false);
         }
     };
+
+    const free = bundle ? isFreePrice(bundle.price) : false;
+    const inCart = bundle ? items.some((i) => i.id === bundle.id) : false;
+    const buyButton = !bundle ? null : free ? (
+        <Button size="lg" loading={purchasing} loadingLabel="Adding" onClick={handlePurchase}>Get it free</Button>
+    ) : inCart ? (
+        <ButtonLink href="/cart" variant="secondary" size="lg">In your cart, view</ButtonLink>
+    ) : (
+        <Button size="lg" onClick={() => addToCart({ id: bundle.id, name: bundle.name, price: Number(bundle.price) || 0, description: bundle.description ?? '' })}>
+            Add to cart, {priceWord(bundle.price)}
+        </Button>
+    );
 
     return (
         <>
@@ -127,11 +142,11 @@ function BundleDetail() {
                         lead={bundle.description}
                         actions={
                             <>
-                                <p className="font-serif text-step-3 font-bold tabular-nums text-ink"><span className="v2-sr-only">Price </span>{money(bundle.price)}</p>
+                                <p className="font-serif text-step-3 font-bold tabular-nums text-ink"><span className="v2-sr-only">Price </span>{priceWord(bundle.price)}</p>
                                 {hasAccess ? (
                                     <Chip tone="positive">Purchased</Chip>
                                 ) : (
-                                    <Button size="lg" loading={purchasing} loadingLabel="Processing" onClick={handlePurchase}>Purchase now</Button>
+                                    {buyButton}
                                 )}
                             </>
                         }
@@ -165,7 +180,7 @@ function BundleDetail() {
                             <p className="max-w-prose text-step-0 text-ink-soft">
                                 Purchase this bundle to open all {papers.length > 0 ? papers.length : ''} papers and get feedback on your attempts.
                             </p>
-                            <Button size="lg" loading={purchasing} loadingLabel="Processing" onClick={handlePurchase}>Purchase for {money(bundle.price)}</Button>
+                            {buyButton}
                         </Card>
                     )}
                 </>

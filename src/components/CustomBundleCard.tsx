@@ -4,7 +4,7 @@ import React from 'react';
 import { CustomBundleDto } from '@/services/customBundleService';
 import { Card, Chip } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
-import { money } from '@/components/v2student/legacy/kit';
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 
 interface CustomBundleCardProps {
     bundle: CustomBundleDto;
@@ -29,7 +29,7 @@ export const CustomBundleCard: React.FC<CustomBundleCardProps> = ({ bundle }) =>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-sunken px-4 py-3">
                 <p className="text-step--1 text-ink-soft">
-                    {bundle.paperIds.length} {bundle.paperIds.length === 1 ? 'paper' : 'papers'}, <span className="font-semibold tabular-nums text-ink">{money(bundle.totalPrice)}</span>
+                    {bundle.paperIds.length} {bundle.paperIds.length === 1 ? 'paper' : 'papers'}, <span className="font-semibold tabular-nums text-ink">{creditWord(asCredits(bundle.totalPrice))}</span>
                 </p>
                 <ButtonLink href={draft ? '/bundles/create-custom' : `/custom-bundles/${bundle.id}`} variant={draft ? 'secondary' : 'primary'}>
                     {draft ? 'Edit draft' : 'View papers'}<span className="v2-sr-only">: {bundle.name}</span>

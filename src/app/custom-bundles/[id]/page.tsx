@@ -5,7 +5,8 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import BundleWorkList from '@/components/BundleWorkList';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { Busy, Empty, PageHead, money } from '@/components/v2student/legacy/kit';
+import { Busy, Empty, PageHead } from '@/components/v2student/legacy/kit';
+import { asCredits, creditWord } from '@/components/credits/v2/creditsModel';
 import { Callout, Chip, useToast } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { customBundleService, CustomBundleDto } from '@/services/customBundleService';
@@ -88,7 +89,7 @@ function CustomBundleDetail() {
                         actions={
                             <>
                                 <Chip tone={bundle.status === 'APPROVED' ? 'positive' : 'neutral'} icon={bundle.status === 'APPROVED' ? 'tick' : false}>{statusWord}</Chip>
-                                <p className="font-serif text-step-3 font-bold tabular-nums text-ink"><span className="v2-sr-only">Total value </span>{money(bundle.totalPrice)}</p>
+                                <p className="font-serif text-step-3 font-bold tabular-nums text-ink"><span className="v2-sr-only">Total value </span>{creditWord(asCredits(bundle.totalPrice))}</p>
                             </>
                         }
                     />
