@@ -234,3 +234,40 @@ export function firstSentence(text: string | null | undefined, max = 140): strin
   const s = m ? m[1] : t;
   return s.length > max ? `${s.slice(0, max - 1).trimEnd()}\u2026` : s;
 }
+
+export interface PlacedMark {
+  /** index into the question's reasons; also the React key */
+  reason: number;
+  code: string | null;
+  state: LineState;
+  /** the reason's own wording, for the button's label */
+  text: string;
+  line: number;
+  image?: number;
+  box?: [number, number, number, number];
+}
+
+/**
+ * The marks that say where in the student's work they were earned or lost. A reason whose wording has no clear verdict
+ * is left out (the list under the work still carries it), because a tick on a doubtful reason would be a guess.
+ */
+export function placedMarks(q: Pick<QuestionResult, 'reasons' | 'placements'>): PlacedMark[] {
+  const out: PlacedMark[] = [];
+  for (const p of q.placements ?? []) {
+    const reason = q.reasons[p.reason];
+    if (!reason) continue;
+    const state = verdictOf(reason);
+    if (!state) continue;
+    const m = CODE_RE.exec(reason);
+    out.push({
+      reason: p.reason,
+      code: m ? `${m[1].toUpperCase()}${m[2]}` : null,
+      state,
+      text: (m ? m[3] || reason : reason).trim(),
+      line: p.line,
+      image: p.image,
+      box: p.box && p.box.length === 4 ? p.box : undefined,
+    });
+  }
+  return out;
+}

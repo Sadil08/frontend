@@ -204,6 +204,17 @@ export interface ReviewSubmitItem {
   resolvedDoubtIds: string[];
 }
 
+/**
+ * Where one reason (an index into `reasons`) is shown in the student's work: `line` is the line of the confirmed
+ * answer; `image` and `box` ([yMin, xMin, yMax, xMax] on a 0 to 1000 scale) only when the line could be located.
+ */
+export interface Placement {
+  reason: number;
+  line: number;
+  image?: number;
+  box?: [number, number, number, number];
+}
+
 export interface QuestionResult {
   questionId: string;
   label: string;
@@ -211,6 +222,7 @@ export interface QuestionResult {
   max: number;
   reasons: string[];
   schemeLines: string[];
+  placements?: Placement[];
   feedback?: string | null;
   confidence?: number;
   flags: string[];

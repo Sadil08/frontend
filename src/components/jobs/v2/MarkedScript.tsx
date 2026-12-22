@@ -5,12 +5,15 @@ import type { QuestionResult, Workspace } from '@/types/marking';
 import MathText from '@/components/workspace/MathText';
 import { resolveFileUrl } from '@/components/workspace/PaperViewer';
 import { formatMarks } from '../helpers';
-import { firstSentence, needsReview, questionStatus, resolveLines } from './resultModel';
+import AnnotatedWork, { MarginMark } from './AnnotatedWork';
+import { firstSentence, needsReview, placedMarks, questionStatus, resolveLines } from './resultModel';
 
 export interface QuestionWork {
   questionText?: string;
   typed?: string;
   photoUrl?: string;
+  /** every page of the answer in order (photos, or the pen page picture): what the reader's boxes refer to */
+  images?: string[];
   stylus?: boolean;
 }
 
@@ -23,9 +26,10 @@ export function workByQuestion(ws: Workspace | null): Record<string, QuestionWor
     const key = String(a.questionId);
     const w: QuestionWork = { ...out[key] };
     if (a.mode === 'TYPED' && a.text?.trim()) w.typed = a.text;
-    if (a.mode === 'PHOTO' && a.fileIds?.length) {
-      const u = ws.fileUrls?.[a.fileIds[0]];
-      if (u) w.photoUrl = resolveFileUrl(u);
+    if ((a.mode === 'PHOTO' || a.mode === 'STYLUS') && a.fileIds?.length) {
+      const urls = a.fileIds.map((id) => ws.fileUrls?.[id]).filter((u): u is string => !!u).map(resolveFileUrl);
+      if (urls.length === a.fileIds.length) w.images = urls; // all or nothing: box image numbers count every page
+      if (a.mode === 'PHOTO' && urls[0]) w.photoUrl = urls[0];
     }
     if (a.mode === 'STYLUS' && a.strokesJson) w.stylus = true;
     out[key] = w;
@@ -62,6 +66,9 @@ export default function MarkedScript({
           const skipped = st === 'not-submitted';
           const { lines } = resolveLines(q);
           const w = work[q.questionId];
+          const placed = skipped ? [] : placedMarks(q);
+          const onWork = w?.images?.length ? placed.filter((m) => m.box) : [];
+          const typedLines = w?.typed ? w.typed.split(/\r?\n/).filter((l) => l.trim()) : [];
           const note = !skipped && (st !== 'full' || needsReview(q)) ? firstSentence(q.feedback) : '';
           return (
             <li key={q.questionId} className="v2s-row" data-selected={selected === q.questionId} data-testid="script-row">
@@ -85,8 +92,21 @@ export default function MarkedScript({
                     <MathText text={w.questionText} />
                   </p>
                 ) : null}
-                {w?.typed ? <p className="v2s-work text-step-0"><MathText text={w.typed} /></p> : null}
-                {w?.photoUrl ? (
+                {w?.typed && placed.some((m) => m.line >= 1) ? (
+                  <ol className="v2s-work m-0 list-none p-0 text-step-0" data-testid="typed-marked">
+                    {typedLines.map((line, i) => (
+                      <li key={i} className="flex flex-wrap items-center gap-x-2">
+                        <span className="min-w-0 flex-1"><MathText text={line} /></span>
+                        {placed.filter((m) => m.line === i + 1).map((m) => (
+                          <MarginMark key={m.reason} m={m} label={`${m.code ?? 'Mark'} ${m.state === 'awarded' ? 'earned' : 'lost'}`} seed={`${q.questionId}-t${m.reason}`} draw={draw} pressed={selected === q.questionId} onSelect={() => onSelect(q.questionId)} />
+                        ))}
+                      </li>
+                    ))}
+                  </ol>
+                ) : w?.typed ? <p className="v2s-work text-step-0"><MathText text={w.typed} /></p> : null}
+                {onWork.length > 0 ? (
+                  <AnnotatedWork images={w!.images!} marks={onWork} label={q.label} selected={selected === q.questionId} draw={draw} onSelect={() => onSelect(q.questionId)} />
+                ) : w?.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={w.photoUrl} alt={`Your handwritten answer to question ${q.label}`} className="max-h-64 w-auto max-w-full rounded-t-sm border border-line" />
                 ) : null}
