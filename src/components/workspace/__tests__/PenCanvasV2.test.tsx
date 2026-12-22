@@ -68,19 +68,33 @@ const setTheme = async (theme: 'day' | 'night', ink: string) => {
 };
 
 describe('PenCanvas in the v2 workspace', () => {
-  it('a repaint in the middle of a stroke keeps the stroke on screen', () => {
-    const { rerender } = render(<PenCanvas height={300} />);
+  it('a repaint in the middle of a stroke keeps the stroke on screen', async () => {
+    render(<PenCanvas height={300} />);
     const c = canvas();
     fireEvent.pointerDown(c, ev('pen', 10, 10));
     fireEvent.pointerMove(c, ev('pen', 40, 30));
     fireEvent.pointerMove(c, ev('pen', 80, 20));
     ctx.lineTo.mockClear();
-    // the layout moves (for example the save status appears), so the pad height changes and the canvas repaints
-    rerender(<PenCanvas height={340} />);
+    // anything that repaints the pad (here the theme flips) must not wipe the stroke being written
+    await act(async () => {
+      document.documentElement.setAttribute('data-theme', 'night');
+      await Promise.resolve();
+    });
     expect(ctx.lineTo).toHaveBeenCalled();
-    // and the stroke carries on and is stored when the pen lifts
     fireEvent.pointerMove(c, ev('pen', 120, 40));
     fireEvent.pointerUp(c, ev('pen', 120, 40));
+  });
+
+  it('the pad is not resized while the pen is down, only after it lifts', () => {
+    const { rerender } = render(<PenCanvas height={300} />);
+    const c = canvas();
+    fireEvent.pointerDown(c, ev('pen', 10, 10));
+    fireEvent.pointerMove(c, ev('pen', 40, 30));
+    rerender(<PenCanvas height={340} />);
+    expect(canvas().getAttribute('height')).toBe('300');
+    fireEvent.pointerMove(c, ev('pen', 80, 20));
+    fireEvent.pointerUp(c, ev('pen', 80, 20));
+    expect(canvas().getAttribute('height')).toBe('340');
   });
 
   it('draws with the student-ink token and repaints in the new colour when the theme switches', async () => {
