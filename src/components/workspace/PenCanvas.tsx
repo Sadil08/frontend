@@ -127,6 +127,9 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
   /** states produced by a resize rescale: they are not edits and must not be reported or saved */
   const rescaled = useRef(new WeakSet<Stroke[]>());
   const firstRender = useRef(true);
+  /** a resize arrived while the pen was down; applied when it lifts */
+  const measureAgain = useRef(false);
+  const measureNow = useRef<(() => void) | null>(null);
 
   const apply = useCallback((fn: (h: History) => History) => {
     historyRef.current = fn(historyRef.current);
@@ -136,10 +139,17 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
   /* size: follow the wrapper width, keep fixed height, scale the backing store by devicePixelRatio */
   useEffect(() => {
     const measure = () => {
+      // Never resize the canvas under a pen that is writing: that clears it and can cut the stroke short.
+      // Wait for the pen to lift, then measure once (see endGesture).
+      if (gesture.current) {
+        measureAgain.current = true;
+        return;
+      }
       const w = wrapRef.current?.getBoundingClientRect().width || wrapRef.current?.clientWidth || FALLBACK_WIDTH;
       setSize((s) => (Math.abs(s.w - w) < 0.5 && s.h === height ? s : { w: Math.round(w), h: height }));
       setDpr(window.devicePixelRatio || 1);
     };
+    measureNow.current = measure;
     measure();
     window.addEventListener('resize', measure); // also catches a devicePixelRatio change (window moved to another display)
     if (typeof ResizeObserver === 'undefined' || !wrapRef.current) return () => window.removeEventListener('resize', measure);
@@ -324,6 +334,10 @@ const PenCanvas = forwardRef<PenCanvasHandle, Props>(function PenCanvas(
     const g = gesture.current;
     if (!g || g.id !== e.pointerId) return;
     gesture.current = null;
+    if (measureAgain.current) {
+      measureAgain.current = false;
+      measureNow.current?.();
+    }
     if (g.kind === 'pen' && g.stroke) {
       if (cancelled && g.stroke.points.length < 2) {
         redraw();
