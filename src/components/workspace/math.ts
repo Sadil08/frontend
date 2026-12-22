@@ -48,3 +48,60 @@ export function splitMath(input: string): MathSegment[] {
   if (last < input.length) out.push({ type: 'text', value: text(input.slice(last)) });
   return out;
 }
+
+const STRONG = /[\\^_{}]/;
+const WEAK = /^[0-9.,:;=+\-*/()'<>[\]|!≤≥×÷±]+$|^[A-Za-z][.,;:)]?$/;
+
+/**
+ * The marking text often holds bare LaTeX with no $ signs ("\sum x^2 = 42261"). Wrap each run of maths-looking
+ * tokens in $...$ so it is typeset, and leave the words around it alone. Text that already has $ is left as it is.
+ */
+export function autoMath(input: string): string {
+  if (input.includes('$') || !STRONG.test(input)) return input;
+  // tokens are words and single whitespace characters; whitespace inside {} stays inside its token
+  const tokens: string[] = [];
+  let cur = '';
+  let depth = 0;
+  for (const ch of input) {
+    if (ch === '{') depth++;
+    if (ch === '}') depth = Math.max(0, depth - 1);
+    if (/\s/.test(ch) && depth === 0) {
+      if (cur) tokens.push(cur);
+      tokens.push(ch);
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur) tokens.push(cur);
+  const kind = (t: string) => (/^\s$/.test(t) ? 'space' : STRONG.test(t) ? 'strong' : WEAK.test(t) ? 'weak' : 'word');
+  // group the tokens: a run is strong/weak tokens joined by single spaces, and it needs at least one strong token
+  const parts: string[] = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const k = kind(tokens[i]);
+    if (k !== 'strong' && k !== 'weak') {
+      parts.push(tokens[i++]);
+      continue;
+    }
+    let end = i;
+    let j = i + 1;
+    while (j < tokens.length) {
+      const kj = kind(tokens[j]);
+      if (kj === 'strong' || kj === 'weak') end = j;
+      else if (kj === 'space' && j + 1 < tokens.length && ['strong', 'weak'].includes(kind(tokens[j + 1]))) {
+        // a space between two maths tokens: keep going
+      } else break;
+      j++;
+    }
+    const run = tokens.slice(i, end + 1);
+    if (!run.some((t) => kind(t) === 'strong')) parts.push(run.join(''));
+    else {
+      let body = run.join('');
+      const m = /[.,;:]+$/.exec(body);
+      const tail = m ? m[0] : '';
+      body = body.slice(0, body.length - tail.length);
+      parts.push(`$${body}$${tail}`);
+    }
+    i = end + 1;
+  }
+  return parts.join('');
+}

@@ -43,7 +43,7 @@ export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId 
           {notes.map((n) => (
             <li key={n.code}>
               <Chip tone={n.kind === 'review' ? 'review' : 'neutral'} icon={n.kind === 'review' ? 'wave' : 'info'} className="max-w-full whitespace-normal">
-                <span data-testid="flag">{n.text}</span>
+                <span data-testid="flag"><MathText text={n.text} /></span>
               </Chip>
             </li>
           ))}

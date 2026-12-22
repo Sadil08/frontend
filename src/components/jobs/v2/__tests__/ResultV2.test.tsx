@@ -191,7 +191,8 @@ describe('why-panel', () => {
       fileUrls: {},
     });
     await show('partial');
-    expect(await screen.findByText('dy/dx = 3x^2 - 9')).toBeTruthy();
+    await waitFor(() => expect(document.body.textContent).toContain('dy/dx'));
+    expect(document.querySelector('[data-math]')).toBeTruthy(); // the power is typeset
     expect(screen.getByText(/Find the stationary point/)).toBeTruthy();
   });
 });

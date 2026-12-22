@@ -183,7 +183,7 @@ function Coach({ r }: { r: JobResult }) {
             {c.practiceTopics.map((t) => (
               <li key={t.topic}>
                 <strong>{t.topic}</strong>
-                {t.reason ? `: ${t.reason}` : ''}
+                {t.reason ? <>: <MathText text={t.reason} /></> : null}
               </li>
             ))}
           </ul>

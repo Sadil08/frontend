@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { splitMath } from './math';
+import { autoMath, splitMath } from './math';
 
 const cache = new Map<string, string>();
 function render(value: string, display: boolean): string {
@@ -29,7 +29,7 @@ function render(value: string, display: boolean): string {
 function MathText({ text, className }: { text: string; className?: string }) {
   return (
     <span className={className} style={{ whiteSpace: 'pre-wrap' }}>
-      {splitMath(text).map((seg, i) => {
+      {splitMath(autoMath(text)).map((seg, i) => {
         if (seg.type === 'text') return <span key={i}>{seg.value}</span>;
         // katex output is escaped by katex itself; trust:false disables \href and friends
         return <span key={i} data-math="" style={seg.display ? { display: 'block', maxWidth: '100%', overflowX: 'auto', overflowY: 'hidden' } : undefined} dangerouslySetInnerHTML={{ __html: render(seg.value, !!seg.display) }} />;
