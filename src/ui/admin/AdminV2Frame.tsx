@@ -30,6 +30,7 @@ export function adminGroups(pathname: string): AdminGroup[] {
     ]),
     g('Money', [
       { href: '/admin/credits', label: 'Credits ledger', icon: 'coin' },
+      { href: '/admin/money', label: 'AI profit', icon: 'chart' },
       { href: '/admin/ai-credits', label: 'Credits and prices', icon: 'coin' },
     ]),
     g('People', [
