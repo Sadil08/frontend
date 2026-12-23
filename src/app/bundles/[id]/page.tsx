@@ -13,6 +13,7 @@ import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButt
 import { bundleService } from '@/services/bundleService';
 import { paperService } from '@/services/paperService';
 import { PaperBundleDetailDto, PaperDto } from '@/types';
+import type { AttemptInfo } from '@/types/attemptTypes';
 
 /**
  * Bundle Detail Page
@@ -28,6 +29,7 @@ function BundleDetail() {
     const [bundle, setBundle] = useState<PaperBundleDetailDto | null>(null);
     const [papers, setPapers] = useState<PaperDto[]>([]);
     const [attemptedPapers, setAttemptedPapers] = useState<Set<number>>(new Set());
+    const [attemptInfo, setAttemptInfo] = useState<Record<string, AttemptInfo>>({});
     const [hasAccess, setHasAccess] = useState(false);
     const [loading, setLoading] = useState(true);
     const [purchasing, setPurchasing] = useState(false);
@@ -67,6 +69,11 @@ function BundleDetail() {
                         }
                     }
                     setAttemptedPapers(attempted);
+                    try {
+                        if (papersData.length > 0) setAttemptInfo(await paperService.getAttemptInfo(papersData.map((p) => p.id), bundleId));
+                    } catch {
+                        // without the counts the cards still work, they just do not say how many are left
+                    }
                 }
             } catch (err) {
                 console.error('Error checking access:', err);
@@ -166,7 +173,7 @@ function BundleDetail() {
                                 <ul className="v2s-grid-cards">
                                     {papers.map((paper) => (
                                         <li key={paper.id}>
-                                            <PaperCard paper={paper} attemptsRemaining={paper.maxFreeAttempts} hasAttempted={attemptedPapers.has(paper.id)} disabled={false} bundleId={bundleId} />
+                                            <PaperCard paper={paper} attemptsRemaining={attemptInfo[String(paper.id)]?.remainingAttempts ?? paper.maxFreeAttempts} maxAttempts={attemptInfo[String(paper.id)]?.maxAttempts} inProgressAttemptId={attemptInfo[String(paper.id)]?.inProgressAttemptId} hasAttempted={attemptedPapers.has(paper.id)} disabled={false} bundleId={bundleId} />
                                         </li>
                                     ))}
                                 </ul>

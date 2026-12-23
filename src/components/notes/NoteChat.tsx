@@ -40,7 +40,7 @@ function SchemeLine({ r }: { r: NoteResult | undefined }) {
  * Ask about this note. The server reads the saved note, so asking waits until it is saved.
  * The price is shown before anything is sent; a failure charges nothing.
  */
-export default function NoteChat({ noteId, blocks, saved, results = {} }: { noteId: string; blocks: NoteBlock[]; saved: boolean; results?: Record<string, NoteResult> }) {
+export default function NoteChat({ noteId, blocks, saved, results = {}, onUnavailable }: { noteId: string; blocks: NoteBlock[]; saved: boolean; results?: Record<string, NoteResult>; onUnavailable?: () => void }) {
   const { t } = useI18n();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
@@ -72,8 +72,14 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
     setLoadFailed(false);
     noteChatService.list(noteId).then(
       (c) => setMessages(c.messages),
-      (e) => (e instanceof NotFoundError ? setOff(true) : setLoadFailed(true)),
+      (e) => {
+        if (e instanceof NotFoundError) {
+          setOff(true);
+          onUnavailable?.();
+        } else setLoadFailed(true);
+      },
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noteId]);
   useEffect(load, [load]);
 
@@ -178,14 +184,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {} }: { note
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto, saved, signature, autoUsed, noteId]);
 
-  if (off) {
-    return (
-      <section aria-label={t('chat.title')} className="rounded-lg border border-line bg-surface-raised p-3">
-        <h2 className="m-0 font-serif text-step-1 font-semibold text-ink">{t('chat.title')}</h2>
-        <p className="m-0 mt-2 text-step-0 text-ink-soft">{t('chat.off')}</p>
-      </section>
-    );
-  }
+  if (off) return null;
 
   return (
     <section aria-label={t('chat.title')} className="flex flex-col gap-3 rounded-t-lg border border-line bg-surface-raised p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">

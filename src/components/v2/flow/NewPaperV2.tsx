@@ -80,7 +80,7 @@ function Form({ upload }: { upload?: UploadFn }) {
     <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-6">
       <div>
         <h1 className="font-serif text-step-4 font-bold text-ink">Upload a paper</h1>
-        <p className="mt-1 text-step-0 text-ink-soft">Your files are private to you. Photos are deleted after 90 days.</p>
+        <p className="mt-1 text-step-0 text-ink-soft">Your files are private to you. Photos of your papers are deleted after 90 days; pictures you save in a notepad stay until you remove them.</p>
       </div>
 
       <Input label="Paper title" required placeholder="e.g. Pure Maths 1, June 2023" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
