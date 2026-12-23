@@ -21,6 +21,7 @@ import { endOfPage, movePage, pageTitle, pagesOf, removePage } from './notePages
 import AddCrop from './AddCrop';
 import NoteChat from './NoteChat';
 import PageCheck from './PageCheck';
+import { MovePage, readGotIt, writeGotIt } from './PageTools';
 import NoteImage from './NoteImage';
 import QuestionPicker, { questionLabel } from './QuestionPicker';
 import { useAutosave, type Draft, type SaveState } from './useAutosave';
@@ -151,7 +152,16 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
       return n;
     });
 
+  const [gotIt, setGotIt] = useState<string[]>([]);
+  useEffect(() => { setGotIt(readGotIt(note.id)); }, [note.id]);
   const pages = pagesOf(draft.blocks);
+  const pageKey = (pg: { start: number }) => draft.blocks[pg.start]?.id ?? '';
+  const toggleGotIt = (pg: { start: number }) => {
+    const k = pageKey(pg);
+    const next = gotIt.includes(k) ? gotIt.filter((x) => x !== k) : [...gotIt, k];
+    setGotIt(next);
+    writeGotIt(note.id, next);
+  };
   const pi = Math.min(pageIdx, Math.max(0, pages.length - 1));
   const page = pages[pi];
   const newInk = (): NoteBlock => ({ id: newId(), type: 'INK', strokesJson: '' });
@@ -277,6 +287,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
             return (
               <button key={pg.start} type="button" aria-current={n === pi ? 'true' : undefined} onClick={() => { setPageIdx(n); setDeletingPage(false); }} className={`v2-focus flex min-h-[44px] flex-none items-center gap-2 rounded-t-md border px-3 py-1 text-left text-step-0 font-semibold text-ink ${n === pi ? 'border-accent bg-surface-raised' : 'border-line'}`}>
                 <span>{pageTitle(pg, n)}</span>
+                {gotIt.includes(pageKey(pg)) ? <span aria-label="Got it" className="text-positive">✓</span> : null}
                 {r ? <span className={`rounded-full px-2 text-step--1 font-bold ${r.awarded >= r.max ? 'bg-positive-soft text-positive' : 'bg-caution-soft text-caution'}`}>{r.awarded}/{r.max}</span> : null}
               </button>
             );
@@ -343,6 +354,11 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
               <Button variant="secondary" disabled={pi === 0} onClick={() => shiftPage(-1)}>Move page earlier</Button>
               <Button variant="secondary" disabled={pi === pages.length - 1} onClick={() => shiftPage(1)}>Move page later</Button>
               <Button variant="secondary" onClick={() => setDeletingPage(true)}>Delete page</Button>
+              <Button variant="secondary" aria-pressed={gotIt.includes(pageKey(page))} onClick={() => toggleGotIt(page)}>{gotIt.includes(pageKey(page)) ? 'Got it ✓ (undo)' : 'I have got this page'}</Button>
+              {pages.some((pg, n) => n !== pi && !gotIt.includes(pageKey(pg))) ? (
+                <Button variant="secondary" onClick={() => { const order = [...pages.keys()].filter((n) => n !== pi && !gotIt.includes(pageKey(pages[n]))); setPageIdx(order.find((n) => n > pi) ?? order[0]); }}>Next page I have not got</Button>
+              ) : null}
+              <MovePage noteId={note.id} blocks={draft.blocks.slice(page.start, page.end)} saved={state === 'saved'} onMoved={dropPage} />
             </div>
           )}
         </section>

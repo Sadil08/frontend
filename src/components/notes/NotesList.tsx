@@ -7,6 +7,8 @@ import { useI18n } from '@/i18n';
 import { noteService, type NoteSummary } from '@/services/noteService';
 import { Button } from '@/ui/v2/Button';
 import StorageMeter from './StorageMeter';
+import { mistakeService } from '@/services/mistakeService';
+import { fillMistakesPad } from './mistakesPad';
 import { serverDate } from '@/utils/serverTime';
 
 export default function NotesList() {
@@ -38,6 +40,26 @@ export default function NotesList() {
     };
   }, [q, load]);
 
+  const [gathering, setGathering] = useState(false);
+  const [gatherMsg, setGatherMsg] = useState('');
+  const gather = async () => {
+    setGathering(true);
+    setGatherMsg('');
+    try {
+      const list = await mistakeService.list();
+      if (list.length === 0) {
+        setGatherMsg('You have not saved any mistakes yet.');
+      } else {
+        const r = await fillMistakesPad(list);
+        router.push(`/notes/${r.id}`);
+        return;
+      }
+    } catch {
+      setGatherMsg('We could not gather your mistakes. Please try again.');
+    }
+    setGathering(false);
+  };
+
   const create = async () => {
     setCreating(true);
     try {
@@ -56,6 +78,10 @@ export default function NotesList() {
         <Button onClick={create} disabled={creating}>{t('notes.new')}</Button>
       </div>
       <Link href="/notebook" className="v2-focus inline-flex min-h-[44px] items-center self-start rounded-t-md font-semibold text-accent underline underline-offset-2">{t('notes.mistakes')}</Link>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" onClick={gather} disabled={gathering}>Put my mistakes in a notepad</Button>
+        {gatherMsg ? <p role="status" className="m-0 text-step-0 text-ink-soft">{gatherMsg}</p> : null}
+      </div>
       <StorageMeter />
       <input type="search" aria-label={t('notes.search')} placeholder={t('notes.search')} value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} className="v2-focus min-h-[44px] w-full rounded-t-md border border-line-strong bg-surface-raised px-3 text-step-0 text-ink" />
       {failed ? (
