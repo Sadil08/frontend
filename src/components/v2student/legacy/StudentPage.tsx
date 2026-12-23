@@ -6,6 +6,7 @@ import PublicShell from '@/components/v2/PublicShell';
 import V2First from '@/components/v2/V2First';
 import ProfileGate from '@/components/profile/ProfileGate';
 import CreditChip from '@/components/credits/CreditChip';
+import BetaBadge from '@/components/BetaBadge';
 import { useBrand } from '@/config/brand';
 import { useAuth } from '@/context/AuthContext';
 import { AppShell, ToastProvider } from '@/ui/v2';
@@ -68,7 +69,8 @@ export default function StudentPage({ access = 'student', width = 'wide', roles,
         items={mainNav(pathname)}
         account={
           <div className="flex items-center gap-2">
-            <CreditChip />
+            <BetaBadge />
+<CreditChip />
             <StudentAccountMenu email={user?.email} role={user?.role} onSignOut={() => { logout(); router.push('/'); }} />
           </div>
         }
