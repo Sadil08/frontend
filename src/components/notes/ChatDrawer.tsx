@@ -44,7 +44,8 @@ export default function ChatDrawer({ children }: { children: ReactNode }) {
         id="note-ai-panel"
         aria-label="Ask AI about this notepad"
         aria-hidden={!open}
-        inert={!open}
+        // React 18 only passes inert through as a string; an empty string is the attribute switched on
+        inert={open ? undefined : ('' as unknown as boolean)}
         className={`fixed inset-y-0 right-0 z-40 flex w-[min(30rem,94vw)] flex-col gap-3 overflow-y-auto border-l border-line bg-surface-raised p-4 shadow-xl transition-transform duration-200 print:hidden ${open ? 'translate-x-0' : 'invisible translate-x-full'}`}
       >
         <div className="flex justify-end">
