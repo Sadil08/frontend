@@ -1,5 +1,6 @@
 import apiClient from '@/utils/apiClient';
 import { request } from './apiErrors';
+import { notifyCreditsChanged } from '@/components/credits/events';
 
 export type Point = [number, number];
 
@@ -104,7 +105,7 @@ export const explanationService = {
     request<Explanation | ''>(() => apiClient.get(`/api/explanations/note/${noteId}`, { silent: true })).then((e) => e || null),
   /** A video teaching the typed text and questions of the saved note. */
   noteCreate: (noteId: string, voice?: string, maxCredits?: number) =>
-    request<Explanation>(() => apiClient.post('/api/explanations/note', { noteId, voice, maxCredits }, { silent: true, timeout: 200_000 })),
+    request<Explanation>(() => apiClient.post('/api/explanations/note', { noteId, voice, maxCredits }, { silent: true, timeout: 200_000 })).finally(notifyCreditsChanged),
   create: (body: { paperId: number; questionId: number; notes?: string; jobId?: string; voice?: string; maxCredits?: number }) =>
-    request<Explanation>(() => apiClient.post('/api/explanations', body, { silent: true, timeout: 200_000 })),
+    request<Explanation>(() => apiClient.post('/api/explanations', body, { silent: true, timeout: 200_000 })).finally(notifyCreditsChanged),
 };

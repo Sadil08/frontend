@@ -1,5 +1,6 @@
 'use client';
 
+import PaperWalkthrough from '@/components/video/PaperWalkthrough';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button, ButtonLink, Callout, Card, Sheet } from '@/ui/v2';
 import { jobService } from '@/services/jobService';
@@ -155,6 +156,7 @@ function ResultBody({ jobId, r }: { jobId: string; r: JobResult }) {
         ) : null}
       </Sheet>
 
+      <PaperWalkthrough paperId={Number(r.paperId)} jobId={jobId} questions={r.perQuestion} />
       <Coach r={r} />
       <AttemptReport paperId={r.paperId} />
       <p className="text-step--1 text-ink-soft">AI marking can be wrong. If a mark looks off, check the scheme lines and the reasons.</p>
