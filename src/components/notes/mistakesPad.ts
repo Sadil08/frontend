@@ -4,7 +4,7 @@ import { noteService, type NoteBlock } from '@/services/noteService';
 export const MISTAKES_TITLE = 'Mistakes';
 
 const TAGS: Record<string, string> = { CARELESS: 'Careless slip', CONCEPT: 'Idea I had wrong', METHOD: 'Wrong method', TIME: 'Ran out of time' };
-const key = (id: string) => id.replace(/[^A-Za-z0-9-]/g, '').slice(0, 36);
+const key = (id: string | number) => String(id).replace(/[^A-Za-z0-9-]/g, '').slice(0, 36);
 
 /** One page per mistake: the question and what was lost, then room to work on it. The first block's id says which mistake it holds. */
 export function mistakePage(m: Mistake): NoteBlock[] {
