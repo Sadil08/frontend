@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
-import { explanationService, saveVoice, savedVoice, type Estimate, type Explanation } from '@/services/explanationService';
+import { explanationService, saveVoice, savedVoice, type Estimate, type Explanation, type VideoItem } from '@/services/explanationService';
 import { Button } from '@/ui/v2/Button';
 import VoicePicker from './VoicePicker';
 import WatchVideo from './WatchVideo';
+import VideoShelf from './VideoShelf';
 
 /** Turns the saved note (its typed text and questions) into a narrated video, paid with credits. */
 export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; saved: boolean; hasText: boolean }) {
@@ -16,17 +17,15 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
   const [voice, setVoice] = useState('Sulafat');
   useEffect(() => setVoice(savedVoice()), []);
   const [fresh, setFresh] = useState(false);
+  const [shelf, setShelf] = useState<VideoItem[]>([]);
+  const loadShelf = useCallback(() => explanationService.noteAll(noteId).then(setShelf, () => undefined), [noteId]);
+  useEffect(() => { void loadShelf(); }, [loadShelf]);
   const [price, setPrice] = useState<Estimate | null>(null);
 
   const ask = useCallback(() => explanationService.noteEstimate(noteId).then(setPrice, () => setPrice(null)), [noteId]);
   useEffect(() => {
     if (saved && hasText) void ask();
   }, [saved, hasText, ask]);
-  useEffect(() => {
-    let gone = false;
-    explanationService.noteLatest(noteId).then((e) => { if (!gone && e) setMade((now) => now ?? e); }, () => undefined);
-    return () => { gone = true; };
-  }, [noteId]);
   const short = price !== null && price.balance < price.credits;
 
   const make = async () => {
@@ -36,6 +35,7 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
       setMade(await explanationService.noteCreate(noteId, voice, price?.holdCredits));
       setFresh(true);
       void ask();
+      void loadShelf();
     } catch (e) {
       setError(e instanceof Error ? e.message : '');
       void ask();
@@ -46,10 +46,11 @@ export default function NoteVideo({ noteId, saved, hasText }: { noteId: string; 
 
   return (
     <section className="mt-4 flex flex-col gap-2 border-t border-line pt-3" aria-label={t('video.fromNote')}>
-      {made ? <WatchVideo key={made.id} explanation={made} fresh={fresh} /> : null}
+      {made && fresh ? <WatchVideo key={made.id} explanation={made} fresh /> : null}
+      <VideoShelf items={shelf} onChanged={loadShelf} />
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={make} disabled={busy || short || !saved || !hasText}>
-          {busy ? t('video.making') : made ? t('video.again') : t('video.fromNote')}
+          {busy ? t('video.making') : made || shelf.length > 0 ? t('video.again') : t('video.fromNote')}
         </Button>
         <VoicePicker value={voice} onChange={(v) => { setVoice(v); saveVoice(v); }} />
       </div>

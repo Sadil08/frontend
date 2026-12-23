@@ -90,7 +90,20 @@ export const saveVoice = (v: string) => {
   }
 };
 
+/** One line of a notepad's video shelf. */
+export interface VideoItem {
+  id: string;
+  title: string;
+  createdAt: string;
+  creditsCharged?: number;
+}
+
 export const explanationService = {
+  /** Every video made from a notepad, newest first. */
+  noteAll: (noteId: string) => request<VideoItem[]>(() => apiClient.get(`/api/explanations/note/${noteId}/all`, { silent: true })),
+  get: (id: string) => request<Explanation>(() => apiClient.get(`/api/explanations/${id}`, { silent: true })),
+  rename: (id: string, title: string) => request<VideoItem>(() => apiClient.patch(`/api/explanations/${id}`, { title }, { silent: true })),
+  remove: (id: string) => request<void>(() => apiClient.delete(`/api/explanations/${id}`, { silent: true })),
   estimate: (body: { paperId: number; questionId: number; notes?: string; jobId?: string }) =>
     request<Estimate>(() => apiClient.post('/api/explanations/estimate', body, { silent: true })),
   /** The video already made for this question, if any. */
