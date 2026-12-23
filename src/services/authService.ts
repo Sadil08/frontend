@@ -44,6 +44,20 @@ export const register = async (email: string, password: string, name: string, re
   return response.data;
 };
 
+/** Step two of sign-up: the code mailed to the new address. */
+export const verifyEmail = async (email: string, code: string): Promise<void> => {
+  await apiClient.post('/api/auth/verify-email', { email, code: code.trim() });
+};
+
+/** A new code for an unconfirmed account (guarded by the captcha, one a minute). */
+export const resendVerification = async (email: string): Promise<void> => {
+  await apiClient.post('/api/auth/resend-verification', { email });
+};
+
+/** The password was right but the email was never confirmed (the server marks this one refusal). */
+export const isEmailNotVerified = (err: unknown): boolean =>
+  (err as { response?: { data?: { emailNotVerified?: boolean } } })?.response?.data?.emailNotVerified === true;
+
 export const forgotPassword = async (email: string): Promise<void> => {
   await apiClient.post('/api/auth/forgot-password', { email });
 };
