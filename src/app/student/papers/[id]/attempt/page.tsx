@@ -9,6 +9,7 @@ import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButt
 import { studentSchoolService } from '@/services/studentSchoolService';
 import { SchoolQuestionDto, SchoolAttemptDto, StudentAttemptResultDto, SchoolPaperDto } from '@/types/school';
 import MathText from '@/components/workspace/MathText';
+import { serverDate } from '@/utils/serverTime';
 
 /** An answer not yet on the server: text for written questions, the option id for multiple choice. */
 type Unsaved = { text: string; optionId?: number };
@@ -92,11 +93,11 @@ function AttemptInner() {
       setPaper(p);
       // Window gating (the backend also enforces this; this is the UX).
       const now = Date.now();
-      if (p.examWindowStart && now < new Date(p.examWindowStart).getTime()) {
-        setNotOpen(`This paper opens at ${new Date(p.examWindowStart).toLocaleString()}.`);
+      if (p.examWindowStart && now < serverDate(p.examWindowStart).getTime()) {
+        setNotOpen(`This paper opens at ${serverDate(p.examWindowStart).toLocaleString()}.`);
         return;
       }
-      if (p.examWindowEnd && now > new Date(p.examWindowEnd).getTime()) {
+      if (p.examWindowEnd && now > serverDate(p.examWindowEnd).getTime()) {
         // The window is closed, but a student who already submitted must still reach their result.
         const done = await studentSchoolService.start(paperId).catch(() => null);
         if (done && done.status && done.status !== 'IN_PROGRESS') {

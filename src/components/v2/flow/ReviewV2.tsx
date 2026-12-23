@@ -15,6 +15,7 @@ import { Chip } from '@/ui/v2/Chip';
 import { Icon } from '@/ui/v2/icons';
 import MathText from '@/components/workspace/MathText';
 import { asMath, richPieces } from './reviewHighlight';
+import { serverDate } from '@/utils/serverTime';
 
 const MATH_KEYS = [
   { label: '√', name: 'Square root', insert: '$\\sqrt{}$', back: 2 },
@@ -128,7 +129,7 @@ function Form({ jobId, review, onSubmitted }: { jobId: string; review: JobReview
       </div>
 
       {review.deadline ? (
-        <Callout tone="info" title={`Confirm by ${new Date(review.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`}>
+        <Callout tone="info" title={`Confirm by ${serverDate(review.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`}>
           <span data-testid="review-deadline">{deadlineLine(review)}</span>
         </Callout>
       ) : null}

@@ -5,13 +5,14 @@ import { ButtonLink } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Card } from '@/ui/v2/Card';
 import Stepper, { type StepItem } from './Stepper';
+import { serverMs } from '@/utils/serverTime';
 
 /** A job that has not changed for this long is "slow": we say so and keep going. Never an error by itself. */
 export const SLOW_AFTER_MS = 3 * 60 * 1000;
 
 export function isSlow(job: Pick<Job, 'state' | 'updatedAt'>, now: number): boolean {
   if (job.state !== 'RUNNING' && job.state !== 'QUEUED') return false;
-  const t = Date.parse(job.updatedAt);
+  const t = serverMs(job.updatedAt);
   return Number.isFinite(t) && now - t > SLOW_AFTER_MS;
 }
 

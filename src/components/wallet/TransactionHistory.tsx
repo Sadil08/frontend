@@ -1,6 +1,7 @@
 import React from "react";
 import { WalletTransaction } from "@/types/wallet";
 import { Pagination } from "antd";
+import { serverDate } from '@/utils/serverTime';
 
 interface TransactionHistoryProps {
     transactions: WalletTransaction[];
@@ -37,7 +38,7 @@ export default function TransactionHistory({ transactions, pagination }: Transac
                             transactions.map((tx) => (
                                 <tr key={tx.id} className="hover:bg-gray-50/50 transition-colors">
                                     <td className="px-6 py-4 text-sm text-gray-600">
-                                        {new Date(tx.createdAt).toLocaleDateString()}
+                                        {serverDate(tx.createdAt).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4">
                                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${tx.type === 'TOP_UP' ? 'bg-green-100 text-green-700' :
