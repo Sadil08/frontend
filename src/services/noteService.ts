@@ -12,6 +12,8 @@ export interface NoteSummary {
   id: string;
   title: string;
   updatedAt: string;
+  /** Absent from an older server. */
+  pageCount?: number;
 }
 
 export interface Note extends NoteSummary {

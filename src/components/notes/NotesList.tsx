@@ -97,7 +97,7 @@ export default function NotesList() {
           <li key={n.id}>
             <Link href={`/notes/${n.id}`} className="v2-focus v2-state flex min-h-[44px] flex-col gap-1 rounded-t-lg border border-line bg-surface-raised p-4 no-underline hover:bg-surface-sunken">
               <span className="break-words font-serif text-step-1 font-semibold text-ink">{n.title}</span>
-              <span className="text-step--1 text-ink-soft">{t('notes.updated', { date: serverDate(n.updatedAt).toLocaleDateString(locale) })}</span>
+              <span className="text-step--1 text-ink-soft">{n.pageCount ? `${n.pageCount} ${n.pageCount === 1 ? 'page' : 'pages'} · ` : ''}{t('notes.updated', { date: serverDate(n.updatedAt).toLocaleDateString(locale) })}</span>
             </Link>
           </li>
         ))}
