@@ -34,12 +34,27 @@ export function newMistakePages(existing: NoteBlock[], mistakes: Mistake[]): Not
   return mistakes.filter((m) => !have.has(`m-${key(m.id)}`)).flatMap(mistakePage);
 }
 
-/** Make or top up the Mistakes notepad; returns its id and how many pages were added. */
-export async function fillMistakesPad(mistakes: Mistake[]): Promise<{ id: string; added: number }> {
-  const found = (await noteService.list(MISTAKES_TITLE)).find((n) => n.title === MISTAKES_TITLE);
+/** The mistakes of each paper that has a name, biggest first, for "one notepad per paper". */
+export function mistakesByPaper(mistakes: Mistake[]): { paperId: number; name: string; mistakes: Mistake[] }[] {
+  const by = new Map<number, { paperId: number; name: string; mistakes: Mistake[] }>();
+  for (const m of mistakes) {
+    if (!m.paperId || !m.paperName) continue;
+    const g = by.get(m.paperId) ?? { paperId: m.paperId, name: m.paperName, mistakes: [] };
+    g.mistakes.push(m);
+    by.set(m.paperId, g);
+  }
+  return [...by.values()].sort((a, b) => b.mistakes.length - a.mistakes.length);
+}
+
+/** The title of the pad for one paper. */
+export const paperPadTitle = (name: string) => `${MISTAKES_TITLE}: ${name}`.slice(0, 120);
+
+/** Make or top up a Mistakes notepad (all papers by default, or one paper's with its title); returns its id and how many pages were added. */
+export async function fillMistakesPad(mistakes: Mistake[], title: string = MISTAKES_TITLE): Promise<{ id: string; added: number }> {
+  const found = (await noteService.list(title)).find((n) => n.title === title);
   if (!found) {
     const blocks = newMistakePages([], mistakes);
-    const n = await noteService.create(MISTAKES_TITLE, blocks);
+    const n = await noteService.create(title, blocks);
     return { id: n.id, added: mistakes.length };
   }
   const note = await noteService.get(found.id);

@@ -8,7 +8,8 @@ import { noteService, type NoteSummary } from '@/services/noteService';
 import { Button } from '@/ui/v2/Button';
 import StorageMeter from './StorageMeter';
 import { mistakeService } from '@/services/mistakeService';
-import { fillMistakesPad, MISTAKES_TITLE } from './mistakesPad';
+import { fillMistakesPad, MISTAKES_TITLE, mistakesByPaper, paperPadTitle } from './mistakesPad';
+import type { Mistake } from '@/types/marking';
 import { serverDate } from '@/utils/serverTime';
 
 export interface NoteGroup {
@@ -77,8 +78,28 @@ export default function NotesList() {
     };
   }, [q, load]);
 
+  const [mistakeList, setMistakeList] = useState<Mistake[]>([]);
+  useEffect(() => {
+    let gone = false;
+    Promise.resolve(mistakeService.list()).then((l) => !gone && setMistakeList(l ?? []), () => undefined);
+    return () => {
+      gone = true;
+    };
+  }, []);
+  const perPaper = mistakesByPaper(mistakeList);
   const [gathering, setGathering] = useState(false);
   const [gatherMsg, setGatherMsg] = useState('');
+  const gatherPaper = async (g: { name: string; mistakes: Mistake[] }) => {
+    setGathering(true);
+    setGatherMsg('');
+    try {
+      const r = await fillMistakesPad(g.mistakes, paperPadTitle(g.name));
+      router.push(`/notes/${r.id}`);
+    } catch {
+      setGatherMsg('We could not gather your mistakes. Please try again.');
+      setGathering(false);
+    }
+  };
   const gather = async () => {
     setGathering(true);
     setGatherMsg('');
@@ -119,6 +140,18 @@ export default function NotesList() {
         <Button variant="secondary" onClick={gather} disabled={gathering}>Put my mistakes in a notepad</Button>
         {gatherMsg ? <p role="status" className="m-0 text-step-0 text-ink-soft">{gatherMsg}</p> : null}
       </div>
+      {perPaper.length > 0 ? (
+        <div className="flex flex-col gap-2" role="group" aria-label="Mistakes by paper">
+          <p className="m-0 text-step-0 text-ink-soft">Or make one mistakes notepad for a single paper:</p>
+          <div className="flex flex-wrap gap-2">
+            {perPaper.map((g) => (
+              <Button key={g.paperId} variant="secondary" disabled={gathering} onClick={() => gatherPaper(g)}>
+                {g.name} ({g.mistakes.length})
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <StorageMeter />
       <input type="search" aria-label={t('notes.search')} placeholder={t('notes.search')} value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} className="v2-focus min-h-[44px] w-full rounded-t-md border border-line-strong bg-surface-raised px-3 text-step-0 text-ink" />
       {failed ? (
