@@ -11,11 +11,11 @@ import { BOOTSTRAP_FORCED_SCRIPT } from '@/ui/v2/bootstrap';
 import { StudentAccountMenu, StudentFooter } from './StudentChrome';
 import './student.css';
 
-export type StudentSection = 'start' | 'papers' | 'notes' | 'notebook' | 'credits';
+export type StudentSection = 'start' | 'papers' | 'notes' | 'notebook' | 'credits' | 'bundles';
 const english = (k: MessageKey) => translate('en', k);
 
 /**
- * The student destinations, the same three on every student screen (UI-PLAN 4.1, decision 5): Start, My uploads, Notes (the mistake notebook is inside Notes).
+ * The student destinations, the same four on every student screen: Start, My uploads, Notes (the mistake notebook is inside Notes) and Bundles.
  * Credits are one tap away in the credit pill; Bundles, classes and feedback are in the account menu and footer;
  * leaderboard, progress, cart and custom bundles are reachable by URL only.
  */
@@ -24,6 +24,7 @@ export function studentNav(current: StudentSection | null, t: (k: MessageKey) =>
     { key: 'start', href: '/start', label: t('nav.start'), icon: 'home' },
     { key: 'papers', href: '/my-papers', label: t('nav.uploads'), icon: 'doc' },
     { key: 'notes', href: '/notes', label: t('nav.notes'), icon: 'book' },
+    { key: 'bundles', href: '/bundles', label: t('menu.bundles'), icon: 'queue' },
   ];
   return items.map(({ key, ...n }) => ({ ...n, current: key === current || (key === 'notes' && current === 'notebook') }));
 }

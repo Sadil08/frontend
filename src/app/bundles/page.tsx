@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, Empty, FilterChip, PageHead, Pager, Section } from '@/components/v2student/legacy/kit';
 import { Button } from '@/ui/v2';
+import { Callout } from '@/ui/v2/Callout';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { Input } from '@/ui/v2/Input';
 import { PublicBundleCard } from '@/components/PublicBundleCard';
@@ -102,7 +103,7 @@ function BundlesContent() {
     router.push(qs ? `/bundles?${qs}` : '/bundles', { scroll: false });
   };
 
-  const { bundles, total, loading } = useBundles(filters);
+  const { bundles, total, loading, failed, retry } = useBundles(filters);
 
   const handleSearch = (q: string) => updateFilters({ name: q || undefined, page: 0 });
   const handleFilterChange = (newFilters: BundleFilterParams) => updateFilters({ ...newFilters, page: 0 });
@@ -202,6 +203,11 @@ function BundlesContent() {
 
           {loading ? (
             <Busy label="Loading bundles" />
+          ) : failed ? (
+            <Callout tone="pen" title="We could not load the bundles">
+              Something went wrong on our side, not because nothing matches. Please try again.
+              <div className="mt-3"><Button variant="secondary" onClick={retry}>Try again</Button></div>
+            </Callout>
           ) : bundles.length > 0 ? (
             <>
               <ul className="v2s-grid-cards" aria-label="Bundles">

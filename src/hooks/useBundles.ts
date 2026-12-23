@@ -17,11 +17,14 @@ export const useBundles = (filters?: BundleFilterParams) => {
   const [bundles, setBundles] = useState<PaperBundleSummaryDto[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const filtersRef = useRef<string>('');
 
   useEffect(() => {
     const fetchBundles = async () => {
       setLoading(true);
+      setFailed(false);
       try {
         // Serialize filters for comparison
         const filtersString = JSON.stringify(filters || {});
@@ -66,6 +69,10 @@ export const useBundles = (filters?: BundleFilterParams) => {
         };
       } catch (error) {
         console.error('Failed to fetch bundles:', error);
+        setBundles([]);
+        setTotal(0);
+        setFailed(true);
+        filtersRef.current = ''; // a retry, or the same filters again, must ask again
       } finally {
         setLoading(false);
       }
@@ -74,11 +81,11 @@ export const useBundles = (filters?: BundleFilterParams) => {
     // Only fetch if filters have actually changed
     const filtersString = JSON.stringify(filters || {});
 
-    if (filtersRef.current !== filtersString) {
+    if (filtersRef.current !== filtersString || attempt > 0) {
       filtersRef.current = filtersString;
       fetchBundles();
     }
-  }, [filters]);
+  }, [filters, attempt]);
 
-  return { bundles, total, loading };
+  return { bundles, total, loading, failed, retry: () => { filtersRef.current = ''; setAttempt((a) => a + 1); } };
 };
