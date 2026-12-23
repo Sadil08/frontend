@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ToastProvider } from '@/ui/v2';
 
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/services/mistakeService', () => ({ mistakeService: { create: vi.fn() } }));
+vi.mock('@/services/noteService', () => ({ noteService: { create: vi.fn() } }));
+import { noteService } from '@/services/noteService';
+import { lessonText, noteBlocks } from '../NoteFromQuestion';
 import WhyPanel from '../WhyPanel';
+import { hasMaths } from '@/components/notes/NoteEditor';
 import type { QuestionResult } from '@/types/marking';
 
 afterEach(cleanup);
@@ -19,10 +25,10 @@ const base: QuestionResult = {
   flags: [],
 };
 
-function show(q: QuestionResult) {
+function show(q: QuestionResult, paperId?: number) {
   render(
     <ToastProvider>
-      <WhyPanel q={q} jobId="j1" saved={false} onSaved={() => undefined} headingId="h" />
+      <WhyPanel q={q} jobId="j1" saved={false} onSaved={() => undefined} headingId="h" paperId={paperId} />
     </ToastProvider>,
   );
 }
@@ -50,5 +56,30 @@ describe('lesson on a lost mark', () => {
     cleanup();
     show(base);
     expect(screen.queryByTestId('lesson')).toBeNull();
+  });
+
+  it('"Work on it in a note" makes a note with the question, the lesson and an empty pad, then opens it', async () => {
+    const create = noteService.create as unknown as ReturnType<typeof vi.fn>;
+    create.mockResolvedValue({ id: 'n1' });
+    show({ ...base, lesson: { steps: [{ reason: 1, wrong: 'Sign slip.', fix: 'Subtract 9.' }], remember: 'Check signs.' } }, 7);
+    fireEvent.click(screen.getByTestId('note-from-question'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/notes/n1'));
+    const [title, blocks] = create.mock.calls[0];
+    expect(title).toBe('Question 1(a)');
+    expect(blocks.map((b: { type: string }) => b.type)).toEqual(['QUESTION', 'TEXT', 'INK']);
+    expect(blocks[0]).toMatchObject({ paperId: 7, questionId: 1 });
+  });
+
+  it('keeps the button away when the paper is not known, and the note text stays inside the limit', () => {
+    show({ ...base });
+    expect(screen.queryByTestId('note-from-question')).toBeNull();
+    const text = lessonText({ ...base, lesson: { steps: [{ reason: 1, wrong: 'x'.repeat(700), fix: 'y'.repeat(700) }], remember: 'z'.repeat(300) } });
+    expect(text.length).toBeLessThanOrEqual(9500);
+    expect(noteBlocks(base, 3)).toHaveLength(3);
+  });
+
+  it('a note text with maths in it gets a typeset preview, plain words do not', () => {
+    expect(hasMaths('Differentiate: $3x^2 - 9$')).toBe(true);
+    expect(hasMaths('Check every sign before you move on.')).toBe(false);
   });
 });

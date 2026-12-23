@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '@/ui/v2';
 
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
+vi.mock('@/services/noteService', () => ({ noteService: { create: vi.fn() } }));
 vi.mock('@/services/jobService', () => ({ jobService: { getResult: vi.fn() } }));
 vi.mock('@/services/mistakeService', () => ({ mistakeService: { create: vi.fn() } }));
 vi.mock('@/services/myPaperService', () => ({ myPaperService: { getWorkspace: vi.fn() } }));

@@ -5,6 +5,7 @@ import type { QuestionResult } from '@/types/marking';
 import MathText from '@/components/workspace/MathText';
 import { formatMarks, marksLost } from '../helpers';
 import AddToNotebook from './AddToNotebook';
+import NoteFromQuestion from './NoteFromQuestion';
 import ExplainQuestion from '@/components/video/ExplainQuestion';
 import { explanationsOn } from '@/services/explanationService';
 import { flagNotes, questionStatus, resolveLines, STATUS_WORD } from './resultModel';
@@ -143,6 +144,8 @@ export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId 
       {!skipped && lost > 0 && paperId !== undefined && explanationsOn() ? (
         <ExplainQuestion paperId={paperId} questionId={Number(q.questionId)} notes="" jobId={jobId} />
       ) : null}
+
+      {!skipped && lost > 0 && paperId !== undefined ? <NoteFromQuestion q={q} paperId={paperId} /> : null}
 
       {!skipped && lost > 0 ? <AddToNotebook jobId={jobId} questionId={q.questionId} label={q.label} saved={saved} onSaved={onSaved} /> : null}
     </div>

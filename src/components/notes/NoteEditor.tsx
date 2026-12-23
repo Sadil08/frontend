@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import PenCanvas from '@/components/workspace/PenCanvas';
 import { deserialise, type Stroke } from '@/components/workspace/strokes';
 import MathText from '@/components/workspace/MathText';
+import { autoMath, splitMath } from '@/components/workspace/math';
 import { noteChatOn } from '@/services/noteChatService';
 import { useI18n, type MessageKey } from '@/i18n';
 import ExplainQuestion from '@/components/video/ExplainQuestion';
@@ -33,6 +34,11 @@ function navKind(b: NoteBlock, t: (k: MessageKey, v?: Record<string, string | nu
 }
 
 const newId = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
+
+/** Text with a maths run in it, which reads better typeset than as the typed source. */
+export function hasMaths(text: string): boolean {
+  return splitMath(autoMath(text)).some((p) => p.type === 'math');
+}
 
 /** The pad also reports when it only redraws; that is not an edit and must not be saved. */
 export function sameInk(saved: string, strokes: Stroke[]): boolean {
@@ -182,7 +188,15 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
             {/* A long part scrolls inside its own box, so the tools around it stay where they are. */}
             <div data-testid="note-part-body" tabIndex={0} className="v2-focus max-h-[70dvh] min-w-0 overflow-y-auto">
             {b.type === 'TEXT' ? (
-              <textarea aria-label={t('notes.textLabel')} placeholder={t('notes.textPlaceholder')} value={b.text} maxLength={10000} rows={Math.min(14, Math.max(3, b.text.split('\n').length + 1))} onChange={(e) => patch(b.id, { ...b, text: e.target.value })} className="v2-focus w-full resize-y rounded-t-md border border-line bg-surface-raised p-3 text-step-0 text-ink" />
+              <div className="flex flex-col gap-2">
+                <textarea aria-label={t('notes.textLabel')} placeholder={t('notes.textPlaceholder')} value={b.text} maxLength={10000} rows={Math.min(14, Math.max(3, b.text.split('\n').length + 1))} onChange={(e) => patch(b.id, { ...b, text: e.target.value })} className="v2-focus w-full resize-y rounded-t-md border border-line bg-surface-raised p-3 text-step-0 text-ink" />
+                {hasMaths(b.text) ? (
+                  <div data-testid="text-preview" className="rounded-t-md border border-line bg-surface-sunken p-3">
+                    <p className="m-0 text-step--1 font-semibold text-ink-soft">How it reads</p>
+                    <div className="mt-1 whitespace-pre-wrap break-words text-step-0 text-ink"><MathText text={b.text} /></div>
+                  </div>
+                ) : null}
+              </div>
             ) : b.type === 'INK' ? (
               <div role="group" aria-label={t('notes.inkLabel')}>
                 <PenCanvas initialStrokesJson={b.strokesJson} onChange={(c) => { if (!sameInk(b.strokesJson, c.strokes)) patch(b.id, { id: b.id, type: 'INK', strokesJson: c.strokesJson }); }} height={300} />
