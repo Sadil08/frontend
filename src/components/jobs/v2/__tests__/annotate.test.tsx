@@ -50,6 +50,13 @@ describe('placedMarks', () => {
     expect(m.map((x) => [x.code, x.state])).toEqual([['M1', 'awarded'], ['A1', 'lost']]);
     expect(m[0].text).toBe('earned: used the formula');
   });
+  it('names a lost mark by the mark it was, not by the marker\'s 0', () => {
+    const m = placedMarks({
+      reasons: ['B0 lost: wrong s', 'M0 lost: no root n', 'A0 lost: wrong interval', 'B1 earned: mean'],
+      placements: [0, 1, 2, 3].map((r) => ({ reason: r, line: r + 1 })),
+    });
+    expect(m.map((x) => x.code)).toEqual(['B1', 'M1', 'A1', 'B1']);
+  });
   it('is empty without placements', () => {
     expect(placedMarks(q({ placements: undefined }))).toEqual([]);
   });
