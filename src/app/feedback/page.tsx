@@ -1,5 +1,7 @@
 'use client';
 
+import CaptchaBox from '@/components/CaptchaBox';
+import { useCaptchaReady } from '@/services/captcha';
 import { useBrand } from '@/config/brand';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -33,6 +35,7 @@ function RatingField({ value, onChange }: { value: number; onChange: (n: number)
 }
 
 function FeedbackContent() {
+  const captchaReady = useCaptchaReady();
     const brand = useBrand();
     const { user } = useAuth();
     const toast = useToast();
@@ -136,7 +139,8 @@ function FeedbackContent() {
                         <h2 className="font-serif text-step-2 font-bold text-ink">Rate your experience</h2>
                         <RatingField value={rating} onChange={setRating} />
                         <TextAreaField label={`Your review (${reviewText.length}/500)`} value={reviewText} onChange={(e) => setReviewText(e.target.value)} maxLength={500} rows={5} placeholder={`Share your experience with ${brand.name}. What helped you improve?`} />
-                        <div><Button size="lg" loading={loading} loadingLabel="Submitting" onClick={handleSubmitReview}>Submit review</Button></div>
+                        <CaptchaBox />
+                        <div><Button size="lg" loading={loading} disabled={!captchaReady} loadingLabel="Submitting" onClick={handleSubmitReview}>Submit review</Button></div>
                     </Card>
 
                     <section aria-labelledby="mine-h">
@@ -167,7 +171,8 @@ function FeedbackContent() {
                         <h2 className="font-serif text-step-2 font-bold text-ink">Share your ideas</h2>
                         <TextAreaField label={`Improvement suggestion (${improvementText.length}/1000)`} value={improvementText} onChange={(e) => setImprovementText(e.target.value)} maxLength={1000} rows={6} placeholder={`How can we improve ${brand.name}? What would you like to see?`} />
                         <TextAreaField label={`Issues faced, optional (${issueDescription.length}/1000)`} value={issueDescription} onChange={(e) => setIssueDescription(e.target.value)} maxLength={1000} rows={4} placeholder="Describe any specific issues or bugs you have run into." />
-                        <div><Button size="lg" loading={loading} loadingLabel="Submitting" onClick={handleSubmitImprovement}>Submit suggestion</Button></div>
+                        <CaptchaBox />
+                        <div><Button size="lg" loading={loading} disabled={!captchaReady} loadingLabel="Submitting" onClick={handleSubmitImprovement}>Submit suggestion</Button></div>
                     </Card>
 
                     <section aria-labelledby="mine-h">

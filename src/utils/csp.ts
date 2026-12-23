@@ -7,16 +7,17 @@ export function buildCsp({ nonce, hashes, apiUrl, dev }: { nonce: string; hashes
   const api = /^https?:\/\//.test(apiUrl) ? [new URL(apiUrl).origin] : []; // empty: the API is on this address
   const storage = ['https://*.supabase.co', 'https://storage.googleapis.com']; // uploads and uploaded papers: Supabase or Google Cloud Storage
   const google = 'https://accounts.google.com/gsi/';
+  const turnstile = 'https://challenges.cloudflare.com'; // the captcha: its script, its frame, its check
   const policy: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", `'nonce-${nonce}'`, ...hashes.map((h) => `'${h}'`), "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])],
+    'script-src': ["'self'", `'nonce-${nonce}'`, ...hashes.map((h) => `'${h}'`), "'strict-dynamic'", turnstile, ...(dev ? ["'unsafe-eval'"] : [])],
     // styles stay inline-friendly: the maths renderer and the component library write style attributes
     'style-src': ["'self'", "'unsafe-inline'", `${google}style`],
     'img-src': ["'self'", 'data:', 'blob:', 'https:', ...api],
     'media-src': ["'self'", 'data:', 'blob:', 'https:', ...api],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", ...api, ...storage, google, ...(dev ? ['ws:'] : [])],
-    'frame-src': ["'self'", 'blob:', ...api, ...storage, google, 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
+    'connect-src': ["'self'", ...api, ...storage, google, turnstile, ...(dev ? ['ws:'] : [])],
+    'frame-src': ["'self'", 'blob:', ...api, ...storage, google, turnstile, 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
     'worker-src': ["'self'", 'blob:'],
     'form-action': ["'self'", 'https://www.payhere.lk', 'https://sandbox.payhere.lk'],
     'object-src': ["'none'"],

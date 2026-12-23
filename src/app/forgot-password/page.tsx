@@ -1,5 +1,7 @@
 "use client";
 
+import CaptchaBox from '@/components/CaptchaBox';
+import { useCaptchaReady } from '@/services/captcha';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -10,6 +12,7 @@ import { Input } from '@/ui/v2/Input';
 import { signInReason } from '@/services/apiErrors';
 
 function ForgotPasswordContent() {
+  const captchaReady = useCaptchaReady();
     const router = useRouter();
     const toast = useToast();
     const [step, setStep] = useState<1 | 2>(1);
@@ -98,14 +101,15 @@ function ForgotPasswordContent() {
                 {step === 1 ? (
                     <form onSubmit={onEmailFinish} noValidate className="flex flex-col gap-4">
                         <Input label="Email address" type="email" autoComplete="email" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} error={fieldErr.email} />
-                        <Button type="submit" size="lg" loading={loading} loadingLabel="Sending">Send code</Button>
+                        <CaptchaBox />
+                        <Button type="submit" size="lg" loading={loading} disabled={!captchaReady} loadingLabel="Sending">Send code</Button>
                     </form>
                 ) : (
                     <form onSubmit={onResetFinish} noValidate className="flex flex-col gap-4">
                         <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} error={fieldErr.otp} className="text-center font-mono tracking-widest" />
                         <Input label="New password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={fieldErr.pw} hint="At least 8 characters (10 for school staff). Avoid common words." />
                         <Button type="submit" size="lg" loading={loading} loadingLabel="Resetting">Reset password</Button>
-                        <Button variant="quiet" onClick={handleResendOtp} disabled={timer > 0 || loading}>
+                        <Button variant="quiet" onClick={handleResendOtp} disabled={timer > 0 || loading || !captchaReady}>
                             {timer > 0 ? `Resend code in ${timer}s` : 'Resend code'}
                         </Button>
                     </form>

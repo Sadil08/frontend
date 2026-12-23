@@ -4,6 +4,7 @@ import { message } from 'antd';
 import { API_URL } from '@/utils/apiUrl';
 import { isSessionHeld } from '@/utils/sessionHold';
 import { CLIENT_HEADERS, markSignedOut } from '@/utils/session';
+import { captcha } from '@/services/captcha';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -19,6 +20,12 @@ const apiClient = axios.create({
 });
 
 const isBrowser = () => typeof window !== 'undefined';
+
+// The captcha token goes with the forms the server guards, and is spent by them, win or lose.
+apiClient.interceptors.request.use((config) => {
+  if (captcha.isGuarded(config.url, config.method) && captcha.token()) config.headers.set('X-Captcha-Token', captcha.token());
+  return config;
+});
 
 // FE-A1.3: map status codes to fixed, user-friendly messages — never surface raw backend
 // error bodies (which could leak internal detail).
@@ -47,8 +54,12 @@ const RETRYABLE = new Set([429, 502, 503, 504]);
 const MAX_RETRIES = 2;
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (captcha.isGuarded(response.config.url, response.config.method)) captcha.spent();
+    return response;
+  },
   async (error) => {
+    if (captcha.isGuarded(error.config?.url, error.config?.method)) captcha.spent();
     const status = error.response?.status;
     const cfg = error.config;
     const url: string | undefined = cfg?.url;
