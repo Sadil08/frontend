@@ -10,7 +10,7 @@ vi.mock('@/services/noteService', () => ({ noteService: { create: vi.fn() } }));
 import { noteService } from '@/services/noteService';
 import { lessonText, noteBlocks } from '../NoteFromQuestion';
 import WhyPanel from '../WhyPanel';
-import { hasMaths } from '@/components/notes/NoteEditor';
+import { hasMaths, TextPart } from '@/components/notes/NoteEditor';
 import type { QuestionResult } from '@/types/marking';
 
 afterEach(cleanup);
@@ -81,5 +81,20 @@ describe('lesson on a lost mark', () => {
   it('a note text with maths in it gets a typeset preview, plain words do not', () => {
     expect(hasMaths('Differentiate: $3x^2 - 9$')).toBe(true);
     expect(hasMaths('Check every sign before you move on.')).toBe(false);
+  });
+
+  it('a typed note part with maths shows typeset, not the source, until Edit text is pressed', () => {
+    const onText = vi.fn();
+    render(<TextPart text={'Use $\\frac{s}{\\sqrt{n}}$ here'} label="Typed note" placeholder="" onText={onText} />);
+    expect(screen.queryByLabelText('Typed note')).toBeNull();
+    expect(screen.getByTestId('text-preview').querySelector('[data-math]')).toBeTruthy();
+    expect(screen.getByTestId('text-preview').querySelector('.katex-html')?.textContent ?? '').not.toContain('\\frac');
+    fireEvent.click(screen.getByText('Edit text'));
+    expect((screen.getByLabelText('Typed note') as HTMLTextAreaElement).value).toContain('\\frac');
+  });
+
+  it('plain or empty typed text opens as the box straight away', () => {
+    render(<TextPart text="" label="Typed note" placeholder="" onText={() => undefined} />);
+    expect(screen.getByLabelText('Typed note')).toBeTruthy();
   });
 });

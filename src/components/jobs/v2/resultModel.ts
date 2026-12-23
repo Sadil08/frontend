@@ -251,6 +251,12 @@ export interface PlacedMark {
  * The marks that say where in the student's work they were earned or lost. A reason whose wording has no clear verdict
  * is left out (the list under the work still carries it), because a tick on a doubtful reason would be a guess.
  */
+/** A mark that was lost is named by the mark it was (B1), not by the 0 the marker writes for none gained (B0). */
+function markCode(letter: string, digits: string, state: LineState): string {
+  const n = state === 'lost' && /^0+$/.test(digits) ? '1' : digits;
+  return `${letter.toUpperCase()}${n}`;
+}
+
 export function placedMarks(q: Pick<QuestionResult, 'reasons' | 'placements'>): PlacedMark[] {
   const out: PlacedMark[] = [];
   for (const p of q.placements ?? []) {
@@ -261,7 +267,7 @@ export function placedMarks(q: Pick<QuestionResult, 'reasons' | 'placements'>): 
     const m = CODE_RE.exec(reason);
     out.push({
       reason: p.reason,
-      code: m ? `${m[1].toUpperCase()}${m[2]}` : null,
+      code: m ? markCode(m[1], m[2], state) : null,
       state,
       text: (m ? m[3] || reason : reason).trim(),
       line: p.line,
