@@ -20,6 +20,7 @@ import { SegmentedControl } from '@/ui/v2';
 import { endOfPage, movePage, pageTitle, pagesOf, removePage } from './notePages';
 import AddCrop from './AddCrop';
 import NoteChat from './NoteChat';
+import PageCheck from './PageCheck';
 import NoteImage from './NoteImage';
 import QuestionPicker, { questionLabel } from './QuestionPicker';
 import { useAutosave, type Draft, type SaveState } from './useAutosave';
@@ -330,6 +331,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
               </div>
             </div>
           </div>
+          <PageCheck key={page.start} noteId={note.id} blockIds={[...(page.top ? [page.top.id] : []), ...page.body.map((b) => b.id)]} saved={state === 'saved'} />
           {deletingPage ? (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-step-0 text-ink">Delete this page and everything on it?</span>
