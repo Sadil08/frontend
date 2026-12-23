@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useBrand } from '@/config/brand';
 import { translate, useI18n, type MessageKey } from '@/i18n';
 import CreditChip from '@/components/credits/CreditChip';
+import { useFeatures } from '@/services/featureService';
 import { BOOTSTRAP_FORCED_SCRIPT } from '@/ui/v2/bootstrap';
 import { StudentAccountMenu, StudentFooter } from './StudentChrome';
 import './student.css';
@@ -32,6 +33,7 @@ export function studentNav(current: StudentSection | null, t: (k: MessageKey) =>
 /** Shell for every v2 student screen: rail / tab bar, credits, account menu with theme and sign out. */
 export default function StudentFrame({ current, children }: { current: StudentSection | null; children: ReactNode }) {
   const brand = useBrand();
+  const { beta } = useFeatures();
   const { logout, user } = useAuth();
   const router = useRouter();
   const { t } = useI18n();
@@ -43,6 +45,7 @@ export default function StudentFrame({ current, children }: { current: StudentSe
         items={studentNav(current, t)}
         account={
           <div className="flex items-center gap-2">
+            {beta ? <span className="rounded-full border border-line bg-caution-soft px-2 py-0.5 text-step--1 font-semibold text-ink" title="Edify is still in testing. Things may change.">Beta</span> : null}
             <CreditChip />
             <StudentAccountMenu email={user?.email} role={user?.role} onSignOut={() => { logout(); router.replace('/login'); }} />
           </div>

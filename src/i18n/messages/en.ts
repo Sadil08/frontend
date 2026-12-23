@@ -160,7 +160,7 @@ export const en = {
   'chat.ask': 'Ask',
   'chat.thinking': 'Reading your note…',
   'chat.saving': 'Waiting for your note to save…',
-  'chat.checkWorking': 'Check my working',
+  'chat.checkWorking': 'Review the whole notepad',
   'chat.checkAsk': 'Please check my working. Is anything wrong?',
   'chat.choose': 'Parts to send: {n} of {total}',
   'chat.part': 'Part {n}',

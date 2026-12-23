@@ -41,11 +41,11 @@ export default function PageCheck({ noteId, blockIds, saved }: { noteId: string;
   }
 
   return (
-    <section aria-label="Check my notes" data-testid="page-check" className="flex flex-col gap-2 rounded-t-md border border-line bg-surface-raised p-3">
+    <section aria-label="Check this page with AI" data-testid="page-check" className="flex flex-col gap-2 rounded-t-md border border-line bg-surface-raised p-3">
       {step.kind === 'idle' || step.kind === 'pricing' ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="secondary" onClick={price} disabled={!saved || step.kind === 'pricing'}>
-            {step.kind === 'pricing' ? 'Working out the price…' : 'Check my notes'}
+            {step.kind === 'pricing' ? 'Working out the price…' : 'Check this page with AI'}
           </Button>
           <p className="m-0 text-step--1 text-ink-soft">{saved ? 'The AI reads this page and tells you what is right and what to fix. You see the price first.' : 'Saving your page first…'}</p>
         </div>

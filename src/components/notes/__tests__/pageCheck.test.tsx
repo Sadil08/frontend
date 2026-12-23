@@ -24,7 +24,7 @@ describe('PageCheck', () => {
     estimate.mockResolvedValue(price);
     ask.mockResolvedValue({ balance: 88, message: { id: 'm', question: CHECK_QUESTION, answer: 'Your method is right.', mistakes: [{ part: 2, quote: 's = 13.0', why: 'It should be $13.1$.' }], followUp: 'Try the t value again.', creditsCharged: 12 } });
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Check my notes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check this page with AI' }));
     await screen.findByText(/costs about 12 credits/);
     expect(ask).not.toHaveBeenCalled();
     expect(estimate).toHaveBeenCalledWith('n1', { question: CHECK_QUESTION, blockIds: ['q', 'i'] });
@@ -39,7 +39,7 @@ describe('PageCheck', () => {
   it('says so, and offers nothing to pay for, when the check is not switched on', async () => {
     estimate.mockRejectedValue(new NotFoundError());
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Check my notes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check this page with AI' }));
     await screen.findByText(/not switched on yet/);
     expect(ask).not.toHaveBeenCalled();
   });
@@ -47,14 +47,14 @@ describe('PageCheck', () => {
   it('does not let a student with too few credits start it', async () => {
     estimate.mockResolvedValue({ ...price, balance: 5 });
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Check my notes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check this page with AI' }));
     await screen.findByText(/not have enough credits/);
     expect((screen.getByRole('button', { name: 'Check this page' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('waits for the page to be saved, because the server reads the saved copy', () => {
     show(false);
-    expect((screen.getByRole('button', { name: 'Check my notes' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Check this page with AI' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Saving your page first/)).toBeTruthy();
   });
 
@@ -62,7 +62,7 @@ describe('PageCheck', () => {
     estimate.mockResolvedValue(price);
     ask.mockRejectedValue(new Error('The check did not finish. You were not charged.'));
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Check my notes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check this page with AI' }));
     await screen.findByText(/costs about/);
     fireEvent.click(screen.getByRole('button', { name: 'Check this page' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('not charged'));

@@ -11,7 +11,7 @@ import { noteChatOn } from '@/services/noteChatService';
 import { useI18n, type MessageKey } from '@/i18n';
 import ExplainQuestion from '@/components/video/ExplainQuestion';
 import NoteVideo from '@/components/video/NoteVideo';
-import { explanationsOn } from '@/services/explanationService';
+import { useVideoOn } from '@/services/featureService';
 import { noteService, type Note, type NoteBlock, type NoteResult } from '@/services/noteService';
 import { PaperQuestion } from '@/types/marking';
 import { questionNumber, splitIntro } from '@/utils/sharedIntro';
@@ -116,6 +116,7 @@ export default function NoteEditor({ id }: { id: string }) {
 }
 
 function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
+  const videoOn = useVideoOn();
   const { t } = useI18n();
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>({ title: note.title === 'Untitled note' ? '' : note.title, blocks: note.blocks });
@@ -262,12 +263,12 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
                 </ul>
               ) : null}
               {results[b.id].feedback ? <p className="m-0 text-step-0 text-ink-soft">{results[b.id].feedback}</p> : null}
-              {explanationsOn() && results[b.id].awarded < results[b.id].max ? (
+              {videoOn && results[b.id].awarded < results[b.id].max ? (
                 <ExplainQuestion paperId={b.paperId} questionId={b.questionId} notes="" jobId={results[b.id].jobId} />
               ) : null}
             </section>
           ) : null}
-          {explanationsOn() ? (
+          {videoOn ? (
             <div className="mt-3">
               <ExplainQuestion paperId={b.paperId} questionId={b.questionId} notes={draft.blocks.map((x) => (x.type === 'TEXT' ? x.text : '')).filter(Boolean).join('\n')} />
             </div>
@@ -482,7 +483,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
       ) : null}
       {cropping ? <AddCrop onAdd={addImage} onClose={() => setCropping(false)} /> : null}
       {picking ? <QuestionPicker onPick={addQuestion} onClose={() => setPicking(false)} /> : null}
-      {explanationsOn() ? (
+      {videoOn ? (
         <NoteVideo noteId={note.id} saved={state === 'saved'} hasText={draft.blocks.some((b) => (b.type === 'TEXT' && !!b.text?.trim()) || (b.type === 'QUESTION' && !b.gone) || b.type === 'IMAGE' || (b.type === 'INK' && b.strokesJson.includes('"pts"')))} />
       ) : null}
 
