@@ -8,8 +8,30 @@ import { noteService, type NoteSummary } from '@/services/noteService';
 import { Button } from '@/ui/v2/Button';
 import StorageMeter from './StorageMeter';
 import { mistakeService } from '@/services/mistakeService';
-import { fillMistakesPad } from './mistakesPad';
+import { fillMistakesPad, MISTAKES_TITLE } from './mistakesPad';
 import { serverDate } from '@/utils/serverTime';
+
+export interface NoteGroup {
+  heading: string;
+  notes: NoteSummary[];
+}
+
+/** Notepads about one paper sit together under its name; the Mistakes pad and everything else get their own groups. Newest first inside each. */
+export function groupNotes(notes: NoteSummary[]): NoteGroup[] {
+  const byPaper = new Map<string, NoteSummary[]>();
+  const mistakes: NoteSummary[] = [];
+  const other: NoteSummary[] = [];
+  for (const n of notes) {
+    if (n.title === MISTAKES_TITLE) mistakes.push(n);
+    else if (n.paperName) byPaper.set(n.paperName, [...(byPaper.get(n.paperName) ?? []), n]);
+    else other.push(n);
+  }
+  const newest = (g: NoteSummary[]) => Math.max(...g.map((n) => serverDate(n.updatedAt).getTime()));
+  const groups: NoteGroup[] = [...byPaper.entries()].sort((a, b) => newest(b[1]) - newest(a[1])).map(([heading, list]) => ({ heading, notes: list }));
+  if (mistakes.length) groups.push({ heading: 'My mistakes, from all papers', notes: mistakes });
+  if (other.length) groups.push({ heading: groups.length ? 'Other notepads' : 'Notepads', notes: other });
+  return groups;
+}
 
 export default function NotesList() {
   const { t, locale } = useI18n();
@@ -18,6 +40,21 @@ export default function NotesList() {
   const [notes, setNotes] = useState<NoteSummary[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [newName, setNewName] = useState('');
+  const [renameError, setRenameError] = useState('');
+
+  const rename = async (id: string) => {
+    setRenameError('');
+    try {
+      const full = await noteService.get(id);
+      await noteService.save(id, { title: newName.trim().slice(0, 120), blocks: full.blocks, version: full.version });
+      setRenaming(null);
+      await load(q, () => false);
+    } catch {
+      setRenameError('We could not rename the notepad. Please try again.');
+    }
+  };
 
   const load = useCallback(async (term: string, stale: () => boolean) => {
     try {
@@ -92,16 +129,37 @@ export default function NotesList() {
       ) : null}
       {!notes && !failed ? <p role="status" className="text-ink-soft">{t('notes.loading')}</p> : null}
       {notes && notes.length === 0 ? <p className="text-step-0 text-ink-soft">{q ? t('notes.noMatch') : t('notes.empty')}</p> : null}
-      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-        {notes?.map((n) => (
-          <li key={n.id}>
-            <Link href={`/notes/${n.id}`} className="v2-focus v2-state flex min-h-[44px] flex-col gap-1 rounded-t-lg border border-line bg-surface-raised p-4 no-underline hover:bg-surface-sunken">
-              <span className="break-words font-serif text-step-1 font-semibold text-ink">{n.title}</span>
-              <span className="text-step--1 text-ink-soft">{n.pageCount ? `${n.pageCount} ${n.pageCount === 1 ? 'page' : 'pages'} · ` : ''}{t('notes.updated', { date: serverDate(n.updatedAt).toLocaleDateString(locale) })}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {renameError ? <p role="alert" className="m-0 text-step-0 text-negative">{renameError}</p> : null}
+      {notes ? groupNotes(notes).map((g) => (
+        <section key={g.heading} aria-label={g.heading} className="flex flex-col gap-3">
+          <h2 className="m-0 border-b border-line pb-1 font-serif text-step-1 font-semibold text-ink">{g.heading} <span className="text-step--1 font-normal text-ink-soft">({g.notes.length})</span></h2>
+          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+            {g.notes.map((n) => (
+              <li key={n.id} className="flex flex-col gap-2 rounded-t-lg border border-line bg-surface-raised p-4">
+                {renaming === n.id ? (
+                  <div className="flex flex-col gap-2">
+                    <input aria-label="Notepad name" maxLength={120} value={newName} onChange={(e) => setNewName(e.target.value)} className="v2-focus min-h-[44px] w-full rounded-md border border-line bg-surface px-3 text-step-0 text-ink" />
+                    <div className="flex gap-2">
+                      <Button onClick={() => rename(n.id)}>Save name</Button>
+                      <Button variant="secondary" onClick={() => setRenaming(null)}>Cancel</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <Link href={`/notes/${n.id}`} className="v2-focus v2-state flex min-h-[44px] flex-col gap-1 no-underline">
+                      <span className="break-words font-serif text-step-1 font-semibold text-ink">{n.title}</span>
+                      <span className="text-step--1 text-ink-soft">{n.pageCount ? `${n.pageCount} ${n.pageCount === 1 ? 'page' : 'pages'} · ` : ''}{t('notes.updated', { date: serverDate(n.updatedAt).toLocaleDateString(locale) })}</span>
+                    </Link>
+                    <div>
+                      <Button variant="secondary" aria-label={`Rename ${n.title}`} onClick={() => { setNewName(n.title === 'Untitled note' ? '' : n.title); setRenaming(n.id); }}>Rename</Button>
+                    </div>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )) : null}
     </div>
   );
 }
