@@ -14,6 +14,8 @@ export interface NoteSummary {
   updatedAt: string;
   /** Absent from an older server. */
   pageCount?: number;
+  /** The paper this notepad's first question is from. Absent from an older server, or when it has none. */
+  paperName?: string | null;
 }
 
 export interface Note extends NoteSummary {
