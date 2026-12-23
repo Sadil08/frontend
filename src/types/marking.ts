@@ -215,6 +215,18 @@ export interface Placement {
   box?: [number, number, number, number];
 }
 
+/** One lost mark explained: `reason` indexes `reasons`; `wrong` is what the work did, `fix` the correct step. */
+export interface LessonStep {
+  reason: number;
+  wrong: string;
+  fix: string;
+}
+
+export interface Lesson {
+  steps: LessonStep[];
+  remember?: string;
+}
+
 export interface QuestionResult {
   questionId: string;
   label: string;
@@ -223,6 +235,7 @@ export interface QuestionResult {
   reasons: string[];
   schemeLines: string[];
   placements?: Placement[];
+  lesson?: Lesson;
   feedback?: string | null;
   confidence?: number;
   flags: string[];
