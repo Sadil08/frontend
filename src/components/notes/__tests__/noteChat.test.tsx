@@ -54,7 +54,7 @@ describe('ask about this note', () => {
     await settle();
     expect(ask).toHaveBeenCalledWith('n1', { question: 'Is this right?', blockIds: undefined, maxCredits: 4 });
     expect(screen.getByText('Not quite.')).toBeTruthy();
-    expect(screen.getByText('Check part 1:')).toBeTruthy();
+    expect(screen.getByText('Check this:')).toBeTruthy();
     expect(screen.getByText('Which quadrant?')).toBeTruthy();
     expect((screen.getByLabelText('Your question') as HTMLTextAreaElement).value).toBe('');
   });

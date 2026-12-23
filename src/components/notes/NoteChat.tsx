@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import MathText from '@/components/workspace/MathText';
 import { useI18n } from '@/i18n';
 import { NotFoundError } from '@/services/apiErrors';
+import { CHECK_QUESTION } from './PageCheck';
 import { noteChatService, type ChatEstimate, type ChatMessage } from '@/services/noteChatService';
 import type { NoteBlock, NoteResult } from '@/services/noteService';
 import { Button } from '@/ui/v2/Button';
@@ -196,16 +197,16 @@ export default function NoteChat({ noteId, blocks, saved, results = {}, onUnavai
         </div>
       ) : null}
       {messages.length === 0 ? <p className="m-0 text-step-0 text-ink-soft">{t('chat.intro')}</p> : null}
-      <ol ref={thread} aria-live="polite" aria-label={t('chat.title')} tabIndex={messages.length ? 0 : undefined} className="v2-focus m-0 flex max-h-[50dvh] list-none flex-col gap-4 overflow-y-auto p-0">
+      <ol ref={thread} aria-live="polite" aria-label={t('chat.title')} tabIndex={messages.length ? 0 : undefined} className="v2-focus m-0 flex max-h-[50dvh] min-h-[14rem] list-none flex-col gap-4 overflow-y-auto p-0">
         {messages.map((m) => (
           <li key={m.id} className="flex flex-col gap-2">
-            <p className="m-0 break-words rounded-t-md bg-accent-soft p-2 text-step-0 font-semibold text-ink">{m.question}</p>
+            <div className="m-0 break-words rounded-t-md bg-accent-soft p-2 text-step-0 font-semibold text-ink">{m.question === CHECK_QUESTION ? 'Check this page' : <MathText text={m.question} />}</div>
             <div className="break-words text-step-0 text-ink"><MathText text={m.answer} /></div>
             {m.mistakes.length ? (
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {m.mistakes.map((x, i) => (
                   <li key={i} className="break-words rounded-t-md bg-caution-soft p-2 text-step-0 text-ink">
-                    <span className="font-semibold">{x.part ? t('chat.checkPart', { n: x.part }) : t('chat.check')}</span>
+                    <span className="font-semibold">{t('chat.check')}</span>
                     {x.quote ? <> <MathText text={`“${x.quote}”`} /></> : null}
                     <div><MathText text={x.why} /></div>
                     <SchemeLine r={x.part ? results[blocks[x.part - 1]?.id] : undefined} />
