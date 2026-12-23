@@ -21,6 +21,7 @@ import { endOfPage, movePage, pageTitle, pagesOf, removePage } from './notePages
 import AddCrop from './AddCrop';
 import NoteChat from './NoteChat';
 import PageCheck from './PageCheck';
+import NotePrint from './NotePrint';
 import { MovePage, readGotIt, writeGotIt } from './PageTools';
 import NoteImage from './NoteImage';
 import QuestionPicker, { questionLabel } from './QuestionPicker';
@@ -373,7 +374,9 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
 
   const chat = noteChatOn();
   return (
-    <div className={chat ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start' : 'flex flex-col gap-4'}>
+    <>
+    <NotePrint title={draft.title} blocks={draft.blocks} />
+    <div className={`${chat ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start' : 'flex flex-col gap-4'} print:hidden`}>
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/notes" className={BACK}>{t('notes.back')}</Link>
@@ -396,6 +399,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         onChange={(v) => { setView(v); setPasteAt(null); }}
         options={[{ value: 'pages', label: 'Pages' }, { value: 'parts', label: 'Parts' }]}
       />
+      <Button variant="secondary" onClick={() => window.print()} className="self-start">Print or save as PDF</Button>
       {view === 'pages' ? pagesView : null}
       {view === 'parts' && draft.blocks.length === 0 ? <p className="text-step-0 text-ink-soft">{t('notes.blank')}</p> : null}
       {view === 'parts' ? (
@@ -477,5 +481,6 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
     </div>
     {chat ? <NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} results={results} /> : null}
     </div>
+    </>
   );
 }
