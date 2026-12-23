@@ -1,5 +1,6 @@
 import apiClient from '@/utils/apiClient';
 import { request } from './apiErrors';
+import { notifyCreditsChanged } from '@/components/credits/events';
 
 export interface Mistake {
   part: number | null;
@@ -42,7 +43,7 @@ export const noteChatService = {
   list: (noteId: string) => request<{ messages: ChatMessage[]; balance: number }>(() => apiClient.get(`/api/notes/${noteId}/chat`, { silent: true })),
   estimate: (noteId: string, body: Ask) => request<ChatEstimate>(() => apiClient.post(`/api/notes/${noteId}/chat/estimate`, body, { silent: true })),
   ask: (noteId: string, body: Ask) =>
-    request<{ message: ChatMessage; balance: number }>(() => apiClient.post(`/api/notes/${noteId}/chat`, body, { silent: true, timeout: 180_000 })),
+    request<{ message: ChatMessage; balance: number }>(() => apiClient.post(`/api/notes/${noteId}/chat`, body, { silent: true, timeout: 180_000 })).finally(notifyCreditsChanged),
   /** "Report this answer": an admin reads a copy. Reporting twice changes nothing. */
   report: async (noteId: string, messageId: string, reason: string): Promise<void> => {
     await request(() => apiClient.post(`/api/notes/${noteId}/chat/${messageId}/report`, { reason }, { silent: true }));
