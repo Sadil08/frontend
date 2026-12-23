@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import ExplanationPlayer, { asMath, sceneMs } from '../ExplanationPlayer';
+import ExplanationPlayer, { asMath, joinSplitMath, sceneMs } from '../ExplanationPlayer';
 
 const EXPLANATION = { id: 'e1', questionId: 1, script: { title: 'Two answers', scenes: [
   { say: 'First we rearrange.', lines: ['cos x = -1/2'] },
@@ -35,5 +35,15 @@ describe('explanation player', () => {
     act(() => vi.advanceTimersByTime(sceneMs('Then look at the curve.')));
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
     expect(screen.getByText(/can be wrong/)).toBeTruthy();
+  });
+});
+
+describe('joinSplitMath', () => {
+  it('joins a formula the AI broke across two lines', () => {
+    expect(joinSplitMath(['$\\text{Degrees of freedom }', 'u = 12$', 't = 1.782'])).toEqual(['$\\text{Degrees of freedom } u = 12$', 't = 1.782']);
+  });
+  it('leaves whole lines alone and drops a dollar that never closes', () => {
+    expect(joinSplitMath(['so $x = 2$', 'next'])).toEqual(['so $x = 2$', 'next']);
+    expect(joinSplitMath(['cost is $5'])).toEqual(['cost is 5']);
   });
 });

@@ -13,6 +13,28 @@ export const sceneMs = (say: string) => Math.max(3000, say.split(/\s+/).length *
 /** A line of working often arrives as bare LaTeX, without the $ signs: then the whole line is maths. */
 export const asMath = (line: string) => (!line.includes('$') && /\\[a-zA-Z]+|[\^_]|^\s*=/.test(line) ? `$${line}$` : line);
 
+/** The AI sometimes breaks one $...$ formula across two lines. A line with an unclosed $ is joined to the next, so each formula is drawn whole. */
+export function joinSplitMath(lines: string[]): string[] {
+  const dollars = (l: string) => (l.replace(/\\\$/g, '').match(/\$/g) ?? []).length;
+  const out: string[] = [];
+  let open: string | null = null;
+  for (const l of lines) {
+    if (open !== null) {
+      open = `${open} ${l}`;
+      if (dollars(open) % 2 === 0) {
+        out.push(open);
+        open = null;
+      }
+    } else if (dollars(l) % 2 === 1) {
+      open = l;
+    } else {
+      out.push(l);
+    }
+  }
+  if (open !== null) out.push(open.replace(/\$/g, ''));
+  return out;
+}
+
 const stillPictures = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Fits the points into the box and draws the curve as the scene goes on; axes are drawn where zero falls inside. */
@@ -138,8 +160,9 @@ export default function ExplanationPlayer({ explanation }: { explanation: Explan
   };
   // Before the first play, and for people who turn motion off, each scene is shown finished.
   const p = !started || stillPictures() ? 1 : progress;
-  const lines = scene.lines.map((l, i) => (
-    <div key={`${at}-${i}`} className={`text-center font-hand text-step-3 text-ink transition-opacity ${p >= (i / (scene.lines.length + 1)) * 0.9 ? 'opacity-100' : 'opacity-0'}`}>
+  const shown = joinSplitMath(scene.lines);
+  const lines = shown.map((l, i) => (
+    <div key={`${at}-${i}`} className={`text-center font-hand text-step-3 text-ink transition-opacity ${p >= (i / (shown.length + 1)) * 0.9 ? 'opacity-100' : 'opacity-0'}`}>
       <MathText text={asMath(l)} />
     </div>
   ));
