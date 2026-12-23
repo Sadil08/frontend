@@ -2,6 +2,7 @@ import apiClient from '@/utils/apiClient';
 import { request } from './apiErrors';
 
 export type NoteBlock =
+  | { id: string; type: 'PAGE' }
   | { id: string; type: 'TEXT'; text: string }
   | { id: string; type: 'INK'; strokesJson: string }
   | { id: string; type: 'IMAGE'; fileId: string; caption: string }

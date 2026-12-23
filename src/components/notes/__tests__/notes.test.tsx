@@ -22,6 +22,10 @@ async function open() {
   render(<NoteEditor id="n1" />);
   await wait(0);
 }
+async function openParts() {
+  await open();
+  fireEvent.click(screen.getByRole('radio', { name: 'Parts' }));
+}
 const type = (text: string) => fireEvent.change(screen.getByLabelText('Typed note'), { target: { value: text } });
 
 beforeEach(() => {
@@ -86,7 +90,7 @@ describe('handwriting changes', () => {
 
 describe('question-centred layout', () => {
   it('keeps a long part inside its own scrolling box, with the tools outside it', async () => {
-    await open();
+    await openParts();
     const box = screen.getAllByTestId('note-part-body')[0];
     expect(box.className).toMatch(/overflow-y-auto/);
     expect(box.className).toMatch(/max-h-/);
@@ -99,7 +103,7 @@ describe('question-centred layout', () => {
     ] };
     get.mockResolvedValue(withQ);
     vi.mocked(noteService.results).mockResolvedValue({ q: { awarded: 1, max: 3, jobId: 'j1', reasons: ['You added 3 to 11.'], feedback: '', answer: '2x = 14' } });
-    await open();
+    await openParts();
     const nav = screen.getByRole('navigation', { name: 'In this note' });
     expect(nav.textContent).toContain('2(a)');
     expect(nav.textContent).toContain('1/3');
