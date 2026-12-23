@@ -289,7 +289,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
             <p className="m-0 text-step-0 font-semibold text-ink" data-testid="page-count">Page {pi + 1} of {pages.length}</p>
             <Button variant="secondary" disabled={pi === pages.length - 1} onClick={() => { setPageIdx(pi + 1); setDeletingPage(false); }}>Later page</Button>
           </div>
-          <div data-testid="a4-page" className="mx-auto flex aspect-[1/1.414] w-full max-w-[794px] flex-col rounded-t-lg border border-line bg-paper shadow-sm">
+          <div data-testid="a4-page" className="mx-auto flex min-h-[min(1123px,141vw)] w-full max-w-[794px] flex-col rounded-t-lg border border-line bg-paper shadow-sm">
             <div data-testid="page-top" className="flex min-w-0 flex-col gap-2 border-b border-dashed border-line p-4">
               {page.top ? (
                 <>
