@@ -120,6 +120,8 @@ export interface Mistake {
   createdAt: string;
   /** Absent on older servers. */
   paperId?: number | null;
+  /** Absent on older servers. */
+  paperName?: string | null;
 }
 
 export interface MistakeTopic {

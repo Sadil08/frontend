@@ -41,3 +41,18 @@ describe('notepads grouped by paper', () => {
     await waitFor(() => expect(noteService.save).toHaveBeenCalledWith('1', { title: 'Integration practice', blocks: [], version: 4 }));
   });
 });
+
+describe('one mistakes notepad per paper', () => {
+  const M = (id: string, paperId: number, paperName: string) => ({ id, jobId: 'j', questionId: '1', label: '1', questionText: 'q', awarded: 0, max: 2, topic: 't', subject: 'MATHS', board: 'CIE', tag: 'CARELESS' as const, createdAt: '2026-12-20T10:00:00', paperId, paperName });
+
+  it('offers a button per paper and makes that paper’s pad with its own title', async () => {
+    const { mistakeService } = await import('@/services/mistakeService');
+    vi.mocked(mistakeService.list).mockResolvedValue([M('1', 7, 'Stats 2022'), M('2', 7, 'Stats 2022'), M('3', 9, 'Pure 2023')]);
+    vi.mocked(noteService.create).mockResolvedValue({ ...LIST[0], id: 'new', version: 1, blocks: [] });
+    render(<NotesList />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Stats 2022 (2)' }));
+    await waitFor(() => expect(noteService.create).toHaveBeenCalled());
+    expect(vi.mocked(noteService.create).mock.calls[0][0]).toBe('Mistakes: Stats 2022');
+    expect(vi.mocked(noteService.create).mock.calls[0][1]).toHaveLength(6); // two mistakes, three blocks each
+  });
+});
