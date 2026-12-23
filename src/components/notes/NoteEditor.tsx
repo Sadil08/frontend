@@ -40,6 +40,32 @@ export function hasMaths(text: string): boolean {
   return splitMath(autoMath(text)).some((p) => p.type === 'math');
 }
 
+/**
+ * A typed part. Text with maths in it is shown typeset, because the typed source ($\\frac{s}{\\sqrt{n}}$) is not
+ * something a student should have to read; "Edit text" opens the box. Plain or empty text is the box straight away.
+ */
+export function TextPart({ text, label, placeholder, onText }: { text: string; label: string; placeholder: string; onText: (text: string) => void }) {
+  const [editing, setEditing] = useState(() => !hasMaths(text));
+  if (!editing) {
+    return (
+      <div className="flex flex-col gap-2">
+        <div data-testid="text-preview" className="whitespace-pre-wrap break-words rounded-t-md border border-line bg-surface-sunken p-3 text-step-0 text-ink">
+          <MathText text={text} />
+        </div>
+        <Button variant="secondary" onClick={() => setEditing(true)} className="self-start">Edit text</Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <textarea aria-label={label} placeholder={placeholder} value={text} maxLength={10000} rows={Math.min(14, Math.max(3, text.split('\n').length + 1))} onChange={(e) => onText(e.target.value)} className="v2-focus w-full resize-y rounded-t-md border border-line bg-surface-raised p-3 text-step-0 text-ink" />
+      {hasMaths(text) ? (
+        <Button variant="secondary" onClick={() => setEditing(false)} className="self-start">Done, show it typeset</Button>
+      ) : null}
+    </div>
+  );
+}
+
 /** The pad also reports when it only redraws; that is not an edit and must not be saved. */
 export function sameInk(saved: string, strokes: Stroke[]): boolean {
   const before = deserialise(saved).strokes;
@@ -188,15 +214,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
             {/* A long part scrolls inside its own box, so the tools around it stay where they are. */}
             <div data-testid="note-part-body" tabIndex={0} className="v2-focus max-h-[70dvh] min-w-0 overflow-y-auto">
             {b.type === 'TEXT' ? (
-              <div className="flex flex-col gap-2">
-                <textarea aria-label={t('notes.textLabel')} placeholder={t('notes.textPlaceholder')} value={b.text} maxLength={10000} rows={Math.min(14, Math.max(3, b.text.split('\n').length + 1))} onChange={(e) => patch(b.id, { ...b, text: e.target.value })} className="v2-focus w-full resize-y rounded-t-md border border-line bg-surface-raised p-3 text-step-0 text-ink" />
-                {hasMaths(b.text) ? (
-                  <div data-testid="text-preview" className="rounded-t-md border border-line bg-surface-sunken p-3">
-                    <p className="m-0 text-step--1 font-semibold text-ink-soft">How it reads</p>
-                    <div className="mt-1 whitespace-pre-wrap break-words text-step-0 text-ink"><MathText text={b.text} /></div>
-                  </div>
-                ) : null}
-              </div>
+              <TextPart text={b.text} label={t('notes.textLabel')} placeholder={t('notes.textPlaceholder')} onText={(text) => patch(b.id, { ...b, text })} />
             ) : b.type === 'INK' ? (
               <div role="group" aria-label={t('notes.inkLabel')}>
                 <PenCanvas initialStrokesJson={b.strokesJson} onChange={(c) => { if (!sameInk(b.strokesJson, c.strokes)) patch(b.id, { id: b.id, type: 'INK', strokesJson: c.strokesJson }); }} height={300} />
