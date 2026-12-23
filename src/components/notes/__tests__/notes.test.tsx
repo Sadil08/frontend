@@ -72,7 +72,7 @@ describe('note editor autosave', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
     expect(screen.getByLabelText('Typed note')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete note' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete notepad' }));
     expect(noteService.remove).not.toHaveBeenCalled();
   });
 });

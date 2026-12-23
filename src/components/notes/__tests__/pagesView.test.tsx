@@ -34,7 +34,7 @@ describe('pages view', () => {
     await open([q('q1', '1(a)'), ink('i1'), q('q2', '2(b)'), ink('i2')]);
     expect(screen.getByTestId('page-count').textContent).toBe('Page 1 of 2');
     const sheet = screen.getByTestId('a4-page');
-    expect(sheet.className).toMatch(/aspect-\[1\/1\.414\]/);
+    expect(sheet.className).toContain('min-h-[min(1123px,141vw)]'); // A4 at least, and it grows with what is on it
     expect(within(screen.getByTestId('page-top')).getByText(/Question 1\(a\)/)).toBeTruthy();
     expect(within(screen.getByTestId('page-writing')).getAllByTestId('pad')).toHaveLength(1);
     expect(screen.getAllByTestId('pad')).toHaveLength(1); // only this page's pad is mounted
