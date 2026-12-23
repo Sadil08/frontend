@@ -13,6 +13,7 @@ import { Sheet } from '@/ui/v2/Sheet';
 import TopicsOverview from './TopicsOverview';
 import StatusChipV2, { displayStatus, nextAction } from './status';
 import StudentShell from '../StudentShell';
+import { serverDate } from '@/utils/serverTime';
 
 export function filterPapers(papers: MyPaperSummary[], q: string): MyPaperSummary[] {
   const needle = q.trim().toLowerCase();
@@ -20,7 +21,7 @@ export function filterPapers(papers: MyPaperSummary[], q: string): MyPaperSummar
   return papers.filter((p) => p.title.toLowerCase().includes(needle) || p.board.toLowerCase().includes(needle));
 }
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = (iso: string) => serverDate(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function MyUploadsV2() {
   return (

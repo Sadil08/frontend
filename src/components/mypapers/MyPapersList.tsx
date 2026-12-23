@@ -8,6 +8,7 @@ import StatusChip from './StatusChip';
 import { jobLinkFor } from './jobLink';
 import { useLoad } from './useLoad';
 import { ui } from './ui';
+import { serverDate } from '@/utils/serverTime';
 
 export default function MyPapersList() {
   const { data, loading, error, reload, setData } = useLoad<MyPaperSummary[]>(() => myPaperService.list().then((l) => l.filter((p) => !p.bundlePaper)));
@@ -60,7 +61,7 @@ export default function MyPapersList() {
                 <Link href={`/my-papers/${p.id}`} className={`${ui.btnLink} text-step-1 font-semibold no-underline`}>{p.title}</Link>
                 <p className={ui.muted}>
                   {p.board} &middot; {p.questionCount} question{p.questionCount === 1 ? '' : 's'} &middot;{' '}
-                  {new Date(p.createdAt).toLocaleDateString()}
+                  {serverDate(p.createdAt).toLocaleDateString()}
                 </p>
               </div>
               <StatusChip status={p.status} />

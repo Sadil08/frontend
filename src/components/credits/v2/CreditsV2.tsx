@@ -10,6 +10,7 @@ import type { Credits } from '@/types/marking';
 import { useLoad } from '@/components/mypapers/useLoad';
 import StudentFrame from '@/components/v2student/StudentFrame';
 import { CREDIT_TERMS, creditLevel, creditWord, freePaperWord, paymentCopy, type PaymentView } from './creditsModel';
+import { serverDate } from '@/utils/serverTime';
 
 /** Credits screen (v2): balance as a numeral, how credits work, and the packs on sale. Calm, outside the marking flow. */
 export default function CreditsV2() {
@@ -82,7 +83,7 @@ function Balance({ credits }: { credits: Credits }) {
       {credits.trialCredits && credits.trialEndsAt ? (
         <p className="text-step--1 text-ink-soft" data-testid="trial-note">
           {credits.trialCredits} of these are your free trial. Use them by{' '}
-          {new Date(credits.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. They cannot buy bundles.
+          {serverDate(credits.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. They cannot buy bundles.
         </p>
       ) : null}
       {level !== 'zero' ? (

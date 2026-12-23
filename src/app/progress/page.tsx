@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
 import { Busy, Empty, PageHead } from '@/components/v2student/legacy/kit';
 import { Callout, Chip, useToast } from '@/ui/v2';
+import { serverDate } from '@/utils/serverTime';
 
 /** Progress per paper. Reachable by URL; not in the main navigation (decision 5). */
 function ProgressContent() {
@@ -58,7 +59,7 @@ function ProgressContent() {
                                     </td>
                                     <td className="px-3 py-3 tabular-nums text-ink">{p.completionPercentage}%</td>
                                     <td className="px-3 py-3 tabular-nums text-ink">{p.timeSpentMinutes}</td>
-                                    <td className="px-3 py-3 tabular-nums text-ink-soft">{new Date(p.updatedAt).toLocaleDateString()}</td>
+                                    <td className="px-3 py-3 tabular-nums text-ink-soft">{serverDate(p.updatedAt).toLocaleDateString()}</td>
                                 </tr>
                             ))}
                         </tbody>
