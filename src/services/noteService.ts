@@ -50,7 +50,7 @@ export const noteService = {
   results: (id: string) => request<Record<string, NoteResult>>(() => apiClient.get(`/api/notes/${id}/results`, { silent: true })),
   list: (q?: string) => request<NoteSummary[]>(() => apiClient.get('/api/notes', { params: q ? { q } : {} })),
   get: (id: string) => request<Note>(() => apiClient.get(`/api/notes/${id}`)),
-  create: (title: string) => request<Note>(() => apiClient.post('/api/notes', { title, blocks: [] })),
+  create: (title: string, blocks: NoteBlock[] = []) => request<Note>(() => apiClient.post('/api/notes', { title, blocks })),
   /** 409 (someone saved since `version`) surfaces as ConflictError. */
   save: (id: string, body: { title: string; blocks: NoteBlock[]; version: number }) =>
     request<Note>(() => apiClient.put(`/api/notes/${id}`, body, { silent: true })),
