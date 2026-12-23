@@ -10,6 +10,7 @@ import { UserOutlined, LogoutOutlined, DashboardOutlined, ShoppingCartOutlined, 
 import { Badge } from 'antd';
 import { useBrand } from '@/config/brand';
 import CreditChip from '@/components/credits/CreditChip';
+import BetaBadge from '@/components/BetaBadge';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { navLinks } from './headerLinks';
 
@@ -75,7 +76,8 @@ const Header: React.FC = () => {
           <div className="flex shrink-0 items-center space-x-4">
             {user ? (
               <>
-                <CreditChip />
+                <BetaBadge />
+<CreditChip />
                 {(user.role === 'STUDENT' || user.role === 'SCHOOL_STUDENT') && (
                   <Link href="/cart" aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`} className="v2-focus relative grid h-11 w-11 place-items-center rounded-t-md text-ink-soft hover:text-ink">
                     <Badge count={cartCount} size="small" offset={[0, 0]}>
