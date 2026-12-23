@@ -11,6 +11,9 @@ describe('mistakes pad', () => {
     expect((b[1] as { text: string }).text).toContain('1(a) (1/3)');
     expect((b[1] as { text: string }).text).toContain('Careless slip');
   });
+  it('copes with ids that arrive as numbers', () => {
+    expect(mistakePage(m(1 as unknown as string))[0].id).toBe('m-1');
+  });
   it('skips mistakes the pad already has', () => {
     const have = mistakePage(m('abc'));
     expect(newMistakePages(have, [m('abc')])).toEqual([]);
