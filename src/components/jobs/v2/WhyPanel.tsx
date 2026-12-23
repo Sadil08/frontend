@@ -7,7 +7,7 @@ import { formatMarks, marksLost } from '../helpers';
 import AddToNotebook from './AddToNotebook';
 import NoteFromQuestion from './NoteFromQuestion';
 import ExplainQuestion from '@/components/video/ExplainQuestion';
-import { explanationsOn } from '@/services/explanationService';
+import { useVideoOn } from '@/services/featureService';
 import { flagNotes, questionStatus, resolveLines, STATUS_WORD } from './resultModel';
 import { codeMeaning } from '@/ui/v2/pen/glyphs';
 
@@ -20,6 +20,7 @@ const STATUS_CHIP = { 'not-submitted': 'neutral', full: 'positive', partial: 'pe
 
 /** "Why this mark": scheme lines with a verdict each, the reasons, feedback, notes and the add-to-notebook action. */
 export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId }: { q: QuestionResult; jobId: string; saved: boolean; onSaved: () => void; headingId: string; paperId?: number }) {
+  const videoOn = useVideoOn();
   const status = questionStatus(q);
   const { lines, source } = resolveLines(q);
   const notes = flagNotes(q.flags);
@@ -141,7 +142,7 @@ export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId 
         </MarginNote>
       ) : null}
 
-      {!skipped && lost > 0 && paperId !== undefined && explanationsOn() ? (
+      {!skipped && lost > 0 && paperId !== undefined && videoOn ? (
         <ExplainQuestion paperId={paperId} questionId={Number(q.questionId)} notes="" jobId={jobId} />
       ) : null}
 

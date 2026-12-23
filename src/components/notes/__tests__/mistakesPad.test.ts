@@ -14,6 +14,12 @@ describe('mistakes pad', () => {
   it('copes with ids that arrive as numbers', () => {
     expect(mistakePage(m(1 as unknown as string))[0].id).toBe('m-1');
   });
+  it('puts the real question at the top of the page when the paper is known', () => {
+    const b = mistakePage({ ...m('5'), paperId: 7, questionId: '197' } as Mistake);
+    expect(b.map((x) => x.type)).toEqual(['QUESTION', 'TEXT', 'INK']);
+    expect(b[0]).toMatchObject({ id: 'm-5', paperId: 7, questionId: 197 });
+    expect((b[1] as { text: string }).text).toBe('Careless slip\n\ncheck signs');
+  });
   it('skips mistakes the pad already has', () => {
     const have = mistakePage(m('abc'));
     expect(newMistakePages(have, [m('abc')])).toEqual([]);

@@ -9,10 +9,19 @@ const key = (id: string | number) => String(id).replace(/[^A-Za-z0-9-]/g, '').sl
 /** One page per mistake: the question and what was lost, then room to work on it. The first block's id says which mistake it holds. */
 export function mistakePage(m: Mistake): NoteBlock[] {
   const k = key(m.id);
-  const lines = [`${m.label} (${m.awarded}/${m.max})`, m.questionText, TAGS[m.tag] ?? '', m.note ?? ''].filter(Boolean);
+  const why = [TAGS[m.tag] ?? '', m.note ?? ''].filter(Boolean).join('\n\n');
+  // With the paper known the real question sits at the top of the page (the first block's id still names the mistake);
+  // without it the question goes in as typed text, as before.
+  if (m.paperId) {
+    return [
+      { id: `m-${k}`, type: 'QUESTION', paperId: m.paperId, questionId: Number(m.questionId), label: m.label, text: m.questionText },
+      ...(why ? [{ id: `t-${k}`, type: 'TEXT' as const, text: why }] : []),
+      { id: `i-${k}`, type: 'INK', strokesJson: '' },
+    ];
+  }
   return [
     { id: `m-${k}`, type: 'PAGE' },
-    { id: `t-${k}`, type: 'TEXT', text: lines.join('\n\n') },
+    { id: `t-${k}`, type: 'TEXT', text: [`${m.label} (${m.awarded}/${m.max})`, m.questionText, why].filter(Boolean).join('\n\n') },
     { id: `i-${k}`, type: 'INK', strokesJson: '' },
   ];
 }
@@ -31,10 +40,10 @@ export async function fillMistakesPad(mistakes: Mistake[]): Promise<{ id: string
   if (!found) {
     const blocks = newMistakePages([], mistakes);
     const n = await noteService.create(MISTAKES_TITLE, blocks);
-    return { id: n.id, added: blocks.length / 3 };
+    return { id: n.id, added: mistakes.length };
   }
   const note = await noteService.get(found.id);
   const more = newMistakePages(note.blocks, mistakes);
   if (more.length) await noteService.save(note.id, { title: note.title, blocks: [...note.blocks, ...more], version: note.version });
-  return { id: note.id, added: more.length / 3 };
+  return { id: note.id, added: more.filter((b) => isMistakeBlock(b)).length };
 }

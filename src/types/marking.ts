@@ -118,6 +118,8 @@ export interface Mistake {
   tag: MistakeTag;
   note?: string | null;
   createdAt: string;
+  /** Absent on older servers. */
+  paperId?: number | null;
 }
 
 export interface MistakeTopic {
