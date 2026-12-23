@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+process.env.NEXT_PUBLIC_NOTE_CHAT = '0'; // these tests are about the editor, not the side chat
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

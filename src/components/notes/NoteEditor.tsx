@@ -279,14 +279,14 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
 
 
   const pagesView = (
-    <div className="flex flex-col gap-3" data-testid="pages-view">
+    <div className="flex flex-col gap-6" data-testid="pages-view">
       {pages.length === 0 ? <p className="m-0 text-step-0 text-ink-soft">This notepad has no pages yet. Add one below: paste in a question or a photo, or start with a blank page.</p> : null}
       {pages.length > 0 ? (
-        <nav aria-label="Pages" className="flex min-w-0 gap-1 overflow-x-auto pb-1">
+        <nav aria-label="Pages" className="flex min-w-0 gap-2 overflow-x-auto pb-2">
           {pages.map((pg, n) => {
             const r = pg.top?.type === 'QUESTION' ? results[pg.top.id] : undefined;
             return (
-              <button key={pg.start} type="button" aria-current={n === pi ? 'true' : undefined} onClick={() => { setPageIdx(n); setDeletingPage(false); }} className={`v2-focus flex min-h-[44px] flex-none items-center gap-2 rounded-t-md border px-3 py-1 text-left text-step-0 font-semibold text-ink ${n === pi ? 'border-accent bg-surface-raised' : 'border-line'}`}>
+              <button key={pg.start} type="button" aria-current={n === pi ? 'true' : undefined} onClick={() => { setPageIdx(n); setDeletingPage(false); }} className={`v2-focus flex min-h-[44px] flex-none items-center gap-2 rounded-t-md border px-4 py-2 text-left text-step-0 font-semibold text-ink ${n === pi ? 'border-accent bg-surface-raised shadow-sm' : 'border-line bg-surface-sunken hover:bg-surface-raised'}`}>
                 <span>{pageTitle(pg, n)}</span>
                 {gotIt.includes(pageKey(pg)) ? <span aria-label="Got it" className="text-positive">✓</span> : null}
                 {r ? <span className={`rounded-full px-2 text-step--1 font-bold ${r.awarded >= r.max ? 'bg-positive-soft text-positive' : 'bg-caution-soft text-caution'}`}>{r.awarded}/{r.max}</span> : null}
@@ -296,14 +296,15 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         </nav>
       ) : null}
       {page ? (
-        <section aria-label={`Page ${pi + 1} of ${pages.length}`} className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
+        <section aria-label={`Page ${pi + 1} of ${pages.length}`} className="flex flex-col gap-6">
+          <div className="flex items-center justify-between gap-3">
             <Button variant="secondary" disabled={pi === 0} onClick={() => { setPageIdx(pi - 1); setDeletingPage(false); }}>Earlier page</Button>
             <p className="m-0 text-step-0 font-semibold text-ink" data-testid="page-count">Page {pi + 1} of {pages.length}</p>
             <Button variant="secondary" disabled={pi === pages.length - 1} onClick={() => { setPageIdx(pi + 1); setDeletingPage(false); }}>Later page</Button>
           </div>
-          <div data-testid="a4-page" className="mx-auto flex min-h-[min(1123px,141vw)] w-full max-w-[794px] flex-col rounded-t-lg border border-line bg-paper shadow-sm">
-            <div data-testid="page-top" className="flex min-w-0 flex-col gap-2 border-b border-dashed border-line p-4">
+          <div className="rounded-t-xl bg-surface-sunken p-3 sm:p-8">
+          <div data-testid="a4-page" className="mx-auto flex min-h-[min(1123px,141vw)] w-full max-w-[794px] flex-col rounded-t-lg border border-line bg-paper shadow-md">
+            <div data-testid="page-top" className="flex min-w-0 flex-col gap-3 border-b border-dashed border-line p-6 sm:p-8">
               {page.top ? (
                 <>
                   <div className="min-w-0 break-words">{partBody(page.top, page.start)}</div>
@@ -319,7 +320,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
                 </div>
               )}
             </div>
-            <div data-testid="page-writing" className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+            <div data-testid="page-writing" className="flex min-w-0 flex-1 flex-col gap-5 p-6 sm:p-8">
               {page.body.map((b) => {
                 const bi = draft.blocks.indexOf(b);
                 return (
@@ -343,6 +344,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
               </div>
             </div>
           </div>
+          </div>
           <PageCheck key={page.start} noteId={note.id} blockIds={[...(page.top ? [page.top.id] : []), ...page.body.map((b) => b.id)]} saved={state === 'saved'} />
           {deletingPage ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -351,33 +353,47 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
               <Button variant="secondary" onClick={() => setDeletingPage(false)}>{t('notes.no')}</Button>
             </div>
           ) : (
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="secondary" disabled={pi === 0} onClick={() => shiftPage(-1)}>Move page earlier</Button>
-              <Button variant="secondary" disabled={pi === pages.length - 1} onClick={() => shiftPage(1)}>Move page later</Button>
-              <Button variant="secondary" onClick={() => setDeletingPage(true)}>Delete page</Button>
+            <div className="flex flex-col gap-4 rounded-t-lg border border-line bg-surface-raised p-4 sm:p-5" data-testid="page-actions">
+              <div className="flex flex-col gap-2">
+                <h3 className="m-0 text-step--1 font-semibold uppercase tracking-wide text-ink-soft">Revise</h3>
+                <div className="flex flex-wrap gap-2">
               <Button variant="secondary" aria-pressed={gotIt.includes(pageKey(page))} onClick={() => toggleGotIt(page)}>{gotIt.includes(pageKey(page)) ? 'Got it ✓ (undo)' : 'I have got this page'}</Button>
               {pages.some((pg, n) => n !== pi && !gotIt.includes(pageKey(pg))) ? (
                 <Button variant="secondary" onClick={() => { const order = [...pages.keys()].filter((n) => n !== pi && !gotIt.includes(pageKey(pages[n]))); setPageIdx(order.find((n) => n > pi) ?? order[0]); }}>Next page I have not got</Button>
               ) : null}
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <h3 className="m-0 text-step--1 font-semibold uppercase tracking-wide text-ink-soft">This page</h3>
+                <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" disabled={pi === 0} onClick={() => shiftPage(-1)}>Move page earlier</Button>
+              <Button variant="secondary" disabled={pi === pages.length - 1} onClick={() => shiftPage(1)}>Move page later</Button>
               <MovePage noteId={note.id} blocks={draft.blocks.slice(page.start, page.end)} saved={state === 'saved'} onMoved={dropPage} />
+              <Button variant="secondary" onClick={() => setDeletingPage(true)}>Delete page</Button>
+                </div>
+              </div>
             </div>
           )}
         </section>
       ) : null}
+      <div className="flex flex-col gap-2 border-t border-line pt-6">
+        <h3 className="m-0 text-step--1 font-semibold uppercase tracking-wide text-ink-soft">Add to this notepad</h3>
       <div className="flex flex-wrap gap-2">
         <Button onClick={addBlankPage}>Add a blank page</Button>
         <Button onClick={() => { setPasteAt(null); setPicking(true); }}>Add a page with a question</Button>
         <Button onClick={() => { setPasteAt(null); setCropping(true); }}>Add a page with a photo</Button>
       </div>
+      </div>
     </div>
   );
 
-  const chat = noteChatOn();
+  const [chatGone, setChatGone] = useState(false);
+  const chat = noteChatOn() && !chatGone;
   return (
     <>
     <NotePrint title={draft.title} blocks={draft.blocks} />
-    <div className={`${chat ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start' : 'flex flex-col gap-4'} print:hidden`}>
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className={`${chat ? 'flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8' : 'flex flex-col gap-6'} print:hidden`}>
+    <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/notes" className={BACK}>{t('notes.back')}</Link>
         <p role="status" className="m-0 text-step--1 text-ink-soft">
@@ -391,15 +407,19 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         </div>
       ) : null}
       <h1 className="v2-sr-only">{draft.title || t('notes.untitled')}</h1>
-      <input aria-label={t('notes.titleLabel')} placeholder={t('notes.untitled')} maxLength={120} value={draft.title} onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} className="v2-focus min-h-[52px] w-full rounded-t-md border border-line bg-surface-raised px-3 font-serif text-step-2 font-semibold text-ink" />
+      <input aria-label={t('notes.titleLabel')} placeholder={t('notes.untitled')} maxLength={120} value={draft.title} onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} className="v2-focus min-h-[60px] w-full rounded-t-md border border-line bg-surface-raised px-4 font-serif text-step-3 font-semibold text-ink" />
 
-      <SegmentedControl<'pages' | 'parts'>
-        label="How to show this notepad"
-        value={view}
-        onChange={(v) => { setView(v); setPasteAt(null); }}
-        options={[{ value: 'pages', label: 'Pages' }, { value: 'parts', label: 'Parts' }]}
-      />
-      <Button variant="secondary" onClick={() => window.print()} className="self-start">Print or save as PDF</Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full max-w-[16rem]">
+          <SegmentedControl<'pages' | 'parts'>
+            label="How to show this notepad"
+            value={view}
+            onChange={(v) => { setView(v); setPasteAt(null); }}
+            options={[{ value: 'pages', label: 'Pages' }, { value: 'parts', label: 'Parts' }]}
+          />
+        </div>
+        <Button variant="secondary" onClick={() => window.print()}>Print or save as PDF</Button>
+      </div>
       {view === 'pages' ? pagesView : null}
       {view === 'parts' && draft.blocks.length === 0 ? <p className="text-step-0 text-ink-soft">{t('notes.blank')}</p> : null}
       {view === 'parts' ? (
@@ -479,7 +499,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         {deleteFailed ? <p role="alert" className="mt-2 text-step-0 text-negative">{t('notes.loadFailed')}</p> : null}
       </div>
     </div>
-    {chat ? <NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} results={results} /> : null}
+    {chat ? <NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} results={results} onUnavailable={() => setChatGone(true)} /> : null}
     </div>
     </>
   );

@@ -6,7 +6,7 @@ import { ToastProvider } from '@/ui/v2';
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/services/mistakeService', () => ({ mistakeService: { create: vi.fn() } }));
-vi.mock('@/services/noteService', () => ({ noteService: { create: vi.fn() } }));
+vi.mock('@/services/noteService', () => ({ noteService: { create: vi.fn(), list: vi.fn().mockResolvedValue([]), get: vi.fn() } }));
 import { noteService } from '@/services/noteService';
 import { lessonText, noteBlocks } from '../NoteFromQuestion';
 import WhyPanel from '../WhyPanel';
@@ -68,6 +68,23 @@ describe('lesson on a lost mark', () => {
     expect(title).toBe('Question 1(a)');
     expect(blocks.map((b: { type: string }) => b.type)).toEqual(['QUESTION', 'TEXT', 'INK']);
     expect(blocks[0]).toMatchObject({ paperId: 7, questionId: 1 });
+  });
+
+  it('asks before making a second notepad for the same question, and can just open the first', async () => {
+    const list = noteService.list as unknown as ReturnType<typeof vi.fn>;
+    const get = noteService.get as unknown as ReturnType<typeof vi.fn>;
+    const create = noteService.create as unknown as ReturnType<typeof vi.fn>;
+    create.mockReset().mockResolvedValue({ id: 'n2' });
+    push.mockReset();
+    list.mockResolvedValue([{ id: 'old', title: 'Question 1(a)', updatedAt: '' }]);
+    get.mockResolvedValue({ id: 'old', title: 'Question 1(a)', version: 1, updatedAt: '', blocks: [{ id: 'x', type: 'QUESTION', paperId: 7, questionId: 1 }] });
+    show({ ...base }, 7);
+    fireEvent.click(screen.getByTestId('note-from-question'));
+    await screen.findByTestId('note-exists');
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('note-open-existing'));
+    expect(push).toHaveBeenCalledWith('/notes/old');
+    list.mockResolvedValue([]);
   });
 
   it('keeps the button away when the paper is not known, and the note text stays inside the limit', () => {

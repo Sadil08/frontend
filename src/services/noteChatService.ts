@@ -35,8 +35,8 @@ export interface Ask {
   typing?: boolean;
 }
 
-/** The panel shows only where the backend has the chat switched on too. */
-export const noteChatOn = () => process.env.NEXT_PUBLIC_NOTE_CHAT === '1';
+/** The panel is on unless a build says NEXT_PUBLIC_NOTE_CHAT=0. It hides itself where the backend has the chat switched off. */
+export const noteChatOn = () => process.env.NEXT_PUBLIC_NOTE_CHAT !== '0';
 
 export const noteChatService = {
   list: (noteId: string) => request<{ messages: ChatMessage[]; balance: number }>(() => apiClient.get(`/api/notes/${noteId}/chat`, { silent: true })),

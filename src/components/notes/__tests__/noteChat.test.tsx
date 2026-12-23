@@ -28,11 +28,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ask about this note', () => {
-  it('says plainly that it is not switched on, instead of a load error', async () => {
+  it('hides itself, and says so to the page, when the backend has it switched off', async () => {
     list.mockReset().mockRejectedValue(new NotFoundError());
-    render(<NoteChat noteId="n1" blocks={BLOCKS} saved />);
+    const gone = vi.fn();
+    const { container } = render(<NoteChat noteId="n1" blocks={BLOCKS} saved onUnavailable={gone} />);
     await settle();
-    expect(screen.getByText(/not switched on yet/)).toBeTruthy();
+    expect(gone).toHaveBeenCalled();
+    expect(screen.queryByText(/not switched on yet/)).toBeNull(); // the panel simply is not there
+    expect(container.textContent).toBe('');
     expect(screen.queryByText(/could not load/)).toBeNull();
     expect(screen.queryByLabelText('Your question')).toBeNull();
   });

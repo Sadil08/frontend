@@ -139,7 +139,7 @@ function StartBody() {
       ) : null}
 
       <p className="text-step--1 text-ink-soft">
-        Your papers are private to you. Photos are deleted after 90 days.{' '}
+        Your papers are private to you. Photos of your papers are deleted after 90 days; pictures you save in a notepad stay until you remove them.{' '}
         <Link data-inline-link href="/privacy" className="v2-focus rounded-t-sm text-accent underline">Privacy promise</Link>
       </p>
     </div>
