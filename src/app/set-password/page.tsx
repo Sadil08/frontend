@@ -1,5 +1,7 @@
 "use client";
 
+import CaptchaBox from '@/components/CaptchaBox';
+import { useCaptchaReady } from '@/services/captcha';
 import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -13,6 +15,7 @@ import { Input } from '@/ui/v2/Input';
 import { signInReason } from '@/services/apiErrors';
 
 function SetPasswordInner() {
+  const captchaReady = useCaptchaReady();
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
@@ -67,7 +70,8 @@ function SetPasswordInner() {
           <Input label="Email address" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errs.email} />
           <Input label="One-time code" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} error={errs.otp} />
           <Input label="Choose a password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errs.password} hint="At least 8 characters (10 for school staff). Avoid common words." />
-          <Button type="submit" size="lg" loading={loading} loadingLabel="Activating">Activate and sign in</Button>
+          <CaptchaBox />
+          <Button type="submit" size="lg" loading={loading} disabled={!captchaReady} loadingLabel="Activating">Activate and sign in</Button>
         </form>
         <Link href="/forgot-password" className="v2-focus inline-flex min-h-[44px] items-center rounded-t-sm text-step-0 font-semibold text-accent underline" data-inline-link>Need a new code?</Link>
       </Card>

@@ -1,5 +1,7 @@
 'use client';
 
+import CaptchaBox from '@/components/CaptchaBox';
+import { useCaptchaReady } from '@/services/captcha';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
@@ -53,6 +55,7 @@ export function validate(v: Fields, isRegister: boolean, born?: Birth): FieldErr
 
 /** Sign in / create account card. Google first (when the server has it on), then email and password. */
 export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
+  const captchaReady = useCaptchaReady();
   const { login: setAuth } = useAuth();
   const router = useRouter();
   const [v, setV] = useState<Fields>({ name: '', email: '', password: '' });
@@ -149,7 +152,8 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
             <Callout tone="pen" title={isRegister ? 'We could not create your account' : 'We could not sign you in'}>{formError}</Callout>
           </div>
         ) : null}
-        <Button type="submit" size="lg" loading={busy} loadingLabel={isRegister ? 'Creating your account' : 'Signing in'} className="w-full">
+        <CaptchaBox />
+        <Button type="submit" size="lg" loading={busy} disabled={!captchaReady} loadingLabel={isRegister ? 'Creating your account' : 'Signing in'} className="w-full">
           {isRegister ? 'Create account' : 'Sign in'}
         </Button>
       </form>
