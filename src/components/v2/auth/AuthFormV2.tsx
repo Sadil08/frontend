@@ -1,10 +1,10 @@
 'use client';
 
 import CaptchaBox from '@/components/CaptchaBox';
-import { useCaptchaReady } from '@/services/captcha';
+import { captcha, useCaptchaReady } from '@/services/captcha';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { useAuth } from '@/context/AuthContext';
 import { signInReason } from '@/services/apiErrors';
@@ -67,6 +67,8 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
 
   const set = (k: keyof Fields) => (e: { target: { value: string } }) => setV((p) => ({ ...p, [k]: e.target.value }));
 
+  const created = useRef(false);
+
   async function finish() {
     const user = await setAuth();
     router.push(homeFor(user?.role));
@@ -87,13 +89,20 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
     if (Object.keys(fe).length) return;
     setBusy(true);
     try {
-      if (isRegister) {
+      if (isRegister && !created.current) {
         await register(v.email.trim(), v.password, v.name.trim(), undefined, {
           country: born.country,
           birthYear: Number(born.year),
           birthMonth: Number(born.month),
           guardianAgreed: born.guardian,
         });
+        created.current = true;
+      }
+      if (isRegister && !(await captcha.fresh())) {
+        // The account exists; only the second check did not come back. Pressing the button again signs in.
+        setFormError('Your account is created. Complete the check above, then press the button again to sign in.');
+        setBusy(false);
+        return;
       }
       const jwt = await login(v.email.trim(), v.password);
       if (jwt.mfaRequired) {

@@ -52,3 +52,17 @@ describe('the captcha box', () => {
     expect(screen.getByText('ready')).toBeTruthy();
   });
 });
+
+describe('waiting for a fresh token', () => {
+  it('resolves when the widget makes one, and false when it never does', async () => {
+    captcha.clear();
+    expect(await captcha.fresh(10)).toBe(true); // captcha off
+    captcha.setRequired(true);
+    const p = captcha.fresh(1000);
+    captcha.setToken('new');
+    expect(await p).toBe(true);
+    captcha.spent();
+    expect(await captcha.fresh(10)).toBe(false);
+    captcha.clear();
+  });
+});

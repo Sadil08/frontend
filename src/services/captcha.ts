@@ -33,6 +33,25 @@ export const captcha = {
     emit();
     resetWidget?.();
   },
+  /**
+   * Resolves once the widget has made a fresh token (true), or after `ms` without one (false). Resolves at once when
+   * the captcha is off or a token is already there. Used when two guarded posts follow each other (sign up, then sign in).
+   */
+  fresh(ms = 20000): Promise<boolean> {
+    if (!required || token !== '') return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const done = (ok: boolean) => {
+        clearTimeout(timer);
+        listeners.delete(check);
+        resolve(ok);
+      };
+      const check = () => {
+        if (token !== '') done(true);
+      };
+      const timer = setTimeout(() => done(false), ms);
+      listeners.add(check);
+    });
+  },
   isGuarded(url: string | undefined, method: string | undefined): boolean {
     if (!url || method?.toLowerCase() !== 'post') return false;
     const path = url.split('?')[0].replace(/\/+$/, '');
