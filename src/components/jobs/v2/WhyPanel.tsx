@@ -10,6 +10,11 @@ import { explanationsOn } from '@/services/explanationService';
 import { flagNotes, questionStatus, resolveLines, STATUS_WORD } from './resultModel';
 import { codeMeaning } from '@/ui/v2/pen/glyphs';
 
+/** Lesson steps that point at a real reason; anything else from the server is ignored. */
+function lessonSteps(q: QuestionResult) {
+  return (q.lesson?.steps ?? []).filter((s) => Number.isInteger(s.reason) && s.reason >= 0 && s.reason < q.reasons.length && s.wrong && s.fix);
+}
+
 const STATUS_CHIP = { 'not-submitted': 'neutral', full: 'positive', partial: 'pen', none: 'pen' } as const;
 
 /** "Why this mark": scheme lines with a verdict each, the reasons, feedback, notes and the add-to-notebook action. */
@@ -82,6 +87,35 @@ export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId 
           {source === 'order' ? (
             <p className="text-step--1 text-ink-soft" data-testid="inferred-note">
               We could not tell exactly which lines you earned, so they follow the order of the scheme. Check the reasons below.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {lessonSteps(q).length > 0 ? (
+        <section aria-label="How to get these marks" className="flex flex-col gap-3" data-testid="lesson">
+          <h3 className="text-step-0 font-semibold">How to get {lessonSteps(q).length === 1 ? 'this mark' : 'these marks'} back</h3>
+          <ol className="flex flex-col gap-3">
+            {lessonSteps(q).map((st) => (
+              <li key={st.reason} className="rounded-md border border-line bg-surface-sunken p-3">
+                <p className="text-step--1 font-semibold text-ink-soft">
+                  <MathText text={q.reasons[st.reason]} />
+                </p>
+                <p className="mt-2 break-words">
+                  <span className="font-semibold">What went wrong: </span>
+                  <MathText text={st.wrong} />
+                </p>
+                <p className="mt-2 break-words">
+                  <span className="font-semibold">How to do it: </span>
+                  <MathText text={st.fix} />
+                </p>
+              </li>
+            ))}
+          </ol>
+          {q.lesson?.remember ? (
+            <p className="break-words rounded-md border border-line p-3" data-testid="remember">
+              <span className="font-semibold">Remember: </span>
+              <MathText text={q.lesson.remember} />
             </p>
           ) : null}
         </section>
