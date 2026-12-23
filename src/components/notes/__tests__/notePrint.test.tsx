@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/services/uploadService', () => ({ uploadService: { getUrl: vi.fn().mockResolvedValue({ url: 'https://files.test/a.png' }) } }));
 import NotePrint from '../NotePrint';
 import type { NoteBlock } from '@/services/noteService';
 
@@ -22,5 +24,10 @@ describe('print view', () => {
     expect(root.textContent).toContain('x = 2 or -2');
     expect(root.textContent).toContain('second page');
     expect(root.querySelector('.katex-html')).toBeTruthy();
+  });
+
+  it('prints pasted photos with their caption', async () => {
+    render(<NotePrint title="Pad" blocks={[{ id: 'a', type: 'IMAGE', fileId: 'f1', caption: 'Printed question' }]} />);
+    await waitFor(() => expect(screen.getByAltText('Printed question').getAttribute('src')).toBe('https://files.test/a.png'));
   });
 });

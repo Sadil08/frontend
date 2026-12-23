@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import MathText from '@/components/workspace/MathText';
 import { deserialise } from '@/components/workspace/strokes';
 import { renderStrokesToBlob } from '@/components/workspace/drawing';
+import { uploadService } from '@/services/uploadService';
 import type { NoteBlock } from '@/services/noteService';
 import { pagesOf, pageTitle } from './notePages';
 
@@ -23,11 +24,28 @@ function InkPicture({ json }: { json: string }) {
   return src ? <img src={src} alt="Handwriting" className="max-w-full" /> : null;
 }
 
+/** A pasted photo, fetched with a fresh signed address. */
+function PhotoPicture({ fileId, caption }: { fileId: string; caption: string }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    let live = true;
+    uploadService.getUrl(fileId).then((u) => live && setSrc(u.url), () => undefined);
+    return () => { live = false; };
+  }, [fileId]);
+  return (
+    <figure className="m-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src ? <img src={src} alt={caption || 'Photo'} className="max-w-full" /> : null}
+      {caption ? <figcaption>{caption}</figcaption> : null}
+    </figure>
+  );
+}
+
 function Part({ b }: { b: NoteBlock }) {
   if (b.type === 'TEXT') return <div className="break-words"><MathText text={b.text} /></div>;
   if (b.type === 'INK') return <InkPicture json={b.strokesJson} />;
   if (b.type === 'QUESTION') return <div className="break-words font-semibold">{b.label ? `${b.label}. ` : ''}<MathText text={b.text ?? ''} /></div>;
-  if (b.type === 'IMAGE') return b.caption ? <p className="m-0">{b.caption}</p> : null;
+  if (b.type === 'IMAGE') return <PhotoPicture fileId={b.fileId} caption={b.caption} />;
   return null;
 }
 
