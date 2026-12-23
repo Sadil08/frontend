@@ -36,6 +36,12 @@ export interface MoneySales {
   orders: number;
   amount: number;
 }
+export interface FixedCost {
+  id?: number | null;
+  name: string;
+  monthlyMicros: number;
+  note?: string | null;
+}
 export interface MoneyReport {
   days: number;
   creditValueMicros: number;
@@ -47,12 +53,23 @@ export interface MoneyReport {
   topStudents: MoneyStudent[];
   sales: MoneySales[];
   notes: string[];
+  fixedCosts: FixedCost[];
+  fixedMonthlyMicros: number;
+  fixedForPeriodMicros: number;
+  profitAfterFixedMicros: number;
 }
 
 export const adminMoneyService = {
   report: async (days: number): Promise<MoneyReport> => {
     try {
       return (await apiClient.get<MoneyReport>(`/api/admin/money?days=${days}`, { silent: true })).data;
+    } catch (e) {
+      throw mapOpsError(e);
+    }
+  },
+  saveFixedCosts: async (items: FixedCost[]): Promise<FixedCost[]> => {
+    try {
+      return (await apiClient.put<FixedCost[]>('/api/admin/money/fixed-costs', { items }, { silent: true })).data;
     } catch (e) {
       throw mapOpsError(e);
     }
