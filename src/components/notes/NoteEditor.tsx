@@ -20,6 +20,7 @@ import { SegmentedControl } from '@/ui/v2';
 import { endOfPage, movePage, pageTitle, pagesOf, removePage } from './notePages';
 import AddCrop from './AddCrop';
 import NoteChat from './NoteChat';
+import ChatDrawer from './ChatDrawer';
 import PageCheck from './PageCheck';
 import NotePrint from './NotePrint';
 import { MovePage, readGotIt, writeGotIt } from './PageTools';
@@ -393,7 +394,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
   return (
     <>
     <NotePrint title={draft.title} blocks={draft.blocks} />
-    <div className={`${chat ? 'flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8' : 'flex flex-col gap-6'} print:hidden`}>
+    <div className="flex flex-col gap-6 print:hidden">
     <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/notes" className={BACK}>{t('notes.back')}</Link>
@@ -500,7 +501,7 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
         {deleteFailed ? <p role="alert" className="mt-2 text-step-0 text-negative">{t('notes.loadFailed')}</p> : null}
       </div>
     </div>
-    {chat ? <NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} results={results} onUnavailable={() => setChatGone(true)} /> : null}
+    {chat ? <ChatDrawer><NoteChat noteId={note.id} blocks={draft.blocks} saved={state === 'saved'} results={results} onUnavailable={() => setChatGone(true)} /></ChatDrawer> : null}
     </div>
     </>
   );

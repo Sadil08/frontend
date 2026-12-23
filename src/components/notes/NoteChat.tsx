@@ -188,7 +188,7 @@ export default function NoteChat({ noteId, blocks, saved, results = {}, onUnavai
   if (off) return null;
 
   return (
-    <section aria-label={t('chat.title')} className="flex flex-col gap-3 rounded-t-lg border border-line bg-surface-raised p-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+    <section aria-label={t('chat.title')} className="flex flex-col gap-3 rounded-t-lg">
       <h2 className="m-0 font-serif text-step-1 font-semibold text-ink">{t('chat.title')}</h2>
       {loadFailed ? (
         <div role="alert" className="flex flex-col items-start gap-2">
