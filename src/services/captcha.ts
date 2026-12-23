@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** The paths the server checks (CaptchaFilter). */
-export const GUARDED = ['/api/auth/login', '/api/auth/register', '/api/auth/forgot-password', '/api/reviews', '/api/improvements'];
+export const GUARDED = ['/api/auth/login', '/api/auth/register', '/api/auth/forgot-password', '/api/auth/resend-verification', '/api/reviews', '/api/improvements'];
 
 let token = '';
 let required = false;

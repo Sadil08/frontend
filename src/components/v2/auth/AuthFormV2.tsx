@@ -8,7 +8,7 @@ import { FormEvent, useRef, useState } from 'react';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import { useAuth } from '@/context/AuthContext';
 import { signInReason } from '@/services/apiErrors';
-import { login, register } from '@/services/authService';
+import { isEmailNotVerified, login, register, resendVerification, verifyEmail } from '@/services/authService';
 import type { JwtResponse } from '@/types';
 import AdminSecondStep from './AdminSecondStep';
 import { Button } from '@/ui/v2/Button';
@@ -67,7 +67,10 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
 
   const set = (k: keyof Fields) => (e: { target: { value: string } }) => setV((p) => ({ ...p, [k]: e.target.value }));
 
-  const created = useRef(false);
+  const [confirming, setConfirming] = useState(false);
+  const [code, setCode] = useState('');
+  const [note, setNote] = useState<string | null>(null);
+  const confirmed = useRef(false);
 
   async function finish() {
     const user = await setAuth();
@@ -89,38 +92,125 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
     if (Object.keys(fe).length) return;
     setBusy(true);
     try {
-      if (isRegister && !created.current) {
+      if (isRegister) {
         await register(v.email.trim(), v.password, v.name.trim(), undefined, {
           country: born.country,
           birthYear: Number(born.year),
           birthMonth: Number(born.month),
           guardianAgreed: born.guardian,
         });
-        created.current = true;
-      }
-      if (isRegister && !(await captcha.fresh())) {
-        // The account exists; only the second check did not come back. Pressing the button again signs in.
-        setFormError('Your account is created. Complete the check above, then press the button again to sign in.');
+        // The account exists but cannot sign in until the mailed code is typed.
+        setNote('We sent a code to your email.');
+        setConfirming(true);
         setBusy(false);
         return;
       }
-      const jwt = await login(v.email.trim(), v.password);
-      if (jwt.mfaRequired) {
-        setSecond(jwt);
-        setBusy(false);
-        return;
-      }
-      await finish();
+      await signIn();
     } catch (err) {
+      if (isEmailNotVerified(err)) {
+        setNote('Please confirm your email first. Type the code we sent, or ask for a new one.');
+        setConfirming(true);
+        setBusy(false);
+        return;
+      }
       setFormError(authErrorMessage(err));
       setBusy(false);
     }
+  }
+
+  async function signIn() {
+    const jwt = await login(v.email.trim(), v.password);
+    if (jwt.mfaRequired) {
+      setSecond(jwt);
+      setBusy(false);
+      return;
+    }
+    await finish();
+  }
+
+  /** Check the mailed code, then sign in with the password still in the form (after the widget makes a new token). */
+  async function confirm(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    if (!confirmed.current && !code.trim()) {
+      setFormError('Type the code from your email.');
+      return;
+    }
+    setBusy(true);
+    try {
+      if (!confirmed.current) {
+        await verifyEmail(v.email.trim(), code);
+        confirmed.current = true;
+      }
+      if (!(await captcha.fresh())) {
+        setFormError('Your email is confirmed. Complete the check below, then press the button again to sign in.');
+        setBusy(false);
+        return;
+      }
+      await signIn();
+    } catch (err) {
+      const reason = (err as { response?: { data?: { error?: unknown } } })?.response?.data?.error;
+      setFormError(
+        typeof reason === 'string' && /code/i.test(reason) ? reason : authErrorMessage(err),
+      );
+      setBusy(false);
+    }
+  }
+
+  async function sendAgain() {
+    setFormError(null);
+    setBusy(true);
+    try {
+      await resendVerification(v.email.trim());
+      setNote('If that address needs confirming, a new code is on its way. It can take a minute.');
+    } catch (err) {
+      setFormError(authErrorMessage(err));
+    }
+    setBusy(false);
   }
 
   if (second) {
     return (
       <div className="w-full max-w-[420px] rounded-t-lg border border-line bg-surface-raised p-5 shadow-t-1">
         <AdminSecondStep challenge={second.challenge!} setup={second.setup} onSignedIn={finish} onStartAgain={startAgain} />
+      </div>
+    );
+  }
+
+  if (confirming) {
+    return (
+      <div className="w-full max-w-[420px] rounded-t-lg border border-line bg-surface-raised p-5 shadow-t-1">
+        <h1 className="font-serif text-step-3 font-bold text-ink">Confirm your email</h1>
+        <p className="mt-1 text-step-0 text-ink-soft">
+          {note} It was sent to <strong>{v.email.trim()}</strong>. Check your spam folder too.
+        </p>
+        <form onSubmit={confirm} noValidate className="mt-4 flex flex-col gap-4">
+          <Input
+            label="Confirmation code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={code}
+            onChange={(e: { target: { value: string } }) => setCode(e.target.value)}
+          />
+          {formError ? (
+            <div id="auth-error">
+              <Callout tone="pen" title="That did not work">{formError}</Callout>
+            </div>
+          ) : null}
+          <CaptchaBox />
+          <Button type="submit" size="lg" loading={busy} disabled={!captchaReady} loadingLabel="Checking" className="w-full">
+            Confirm and sign in
+          </Button>
+        </form>
+        <p className="mt-3 flex flex-wrap gap-x-4">
+          <button type="button" onClick={sendAgain} disabled={busy || !captchaReady} className="v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2 disabled:opacity-50">
+            Send a new code
+          </button>
+          <button type="button" onClick={() => { setConfirming(false); setCode(''); setFormError(null); confirmed.current = false; }} className="v2-focus inline-flex min-h-[44px] items-center rounded-t-md font-semibold text-accent underline underline-offset-2">
+            Use a different email
+          </button>
+        </p>
       </div>
     );
   }
