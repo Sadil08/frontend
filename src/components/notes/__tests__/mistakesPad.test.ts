@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { newMistakePages, mistakePage } from '../mistakesPad';
+import type { Mistake } from '@/types/marking';
+
+const m = (id: string): Mistake => ({ id, jobId: 'j', questionId: 'q', label: '1(a)', questionText: 'Solve x', awarded: 1, max: 3, topic: 't', subject: 's', board: 'b', tag: 'CARELESS', note: 'check signs', createdAt: '' });
+
+describe('mistakes pad', () => {
+  it('makes a page with the question, the tag and room to write', () => {
+    const b = mistakePage(m('abc'));
+    expect(b.map((x) => x.type)).toEqual(['PAGE', 'TEXT', 'INK']);
+    expect((b[1] as { text: string }).text).toContain('1(a) (1/3)');
+    expect((b[1] as { text: string }).text).toContain('Careless slip');
+  });
+  it('skips mistakes the pad already has', () => {
+    const have = mistakePage(m('abc'));
+    expect(newMistakePages(have, [m('abc')])).toEqual([]);
+    expect(newMistakePages(have, [m('abc'), m('def')]).length).toBe(3);
+  });
+});

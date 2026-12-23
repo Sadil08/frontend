@@ -1,0 +1,40 @@
+import type { Mistake } from '@/types/marking';
+import { noteService, type NoteBlock } from '@/services/noteService';
+
+export const MISTAKES_TITLE = 'Mistakes';
+
+const TAGS: Record<string, string> = { CARELESS: 'Careless slip', CONCEPT: 'Idea I had wrong', METHOD: 'Wrong method', TIME: 'Ran out of time' };
+const key = (id: string) => id.replace(/[^A-Za-z0-9-]/g, '').slice(0, 36);
+
+/** One page per mistake: the question and what was lost, then room to work on it. The first block's id says which mistake it holds. */
+export function mistakePage(m: Mistake): NoteBlock[] {
+  const k = key(m.id);
+  const lines = [`${m.label} (${m.awarded}/${m.max})`, m.questionText, TAGS[m.tag] ?? '', m.note ?? ''].filter(Boolean);
+  return [
+    { id: `m-${k}`, type: 'PAGE' },
+    { id: `t-${k}`, type: 'TEXT', text: lines.join('\n\n') },
+    { id: `i-${k}`, type: 'INK', strokesJson: '' },
+  ];
+}
+
+export const isMistakeBlock = (b: NoteBlock) => b.id.startsWith('m-');
+
+/** Pages for mistakes that the pad does not have yet. */
+export function newMistakePages(existing: NoteBlock[], mistakes: Mistake[]): NoteBlock[] {
+  const have = new Set(existing.filter(isMistakeBlock).map((b) => b.id));
+  return mistakes.filter((m) => !have.has(`m-${key(m.id)}`)).flatMap(mistakePage);
+}
+
+/** Make or top up the Mistakes notepad; returns its id and how many pages were added. */
+export async function fillMistakesPad(mistakes: Mistake[]): Promise<{ id: string; added: number }> {
+  const found = (await noteService.list(MISTAKES_TITLE)).find((n) => n.title === MISTAKES_TITLE);
+  if (!found) {
+    const blocks = newMistakePages([], mistakes);
+    const n = await noteService.create(MISTAKES_TITLE, blocks);
+    return { id: n.id, added: blocks.length / 3 };
+  }
+  const note = await noteService.get(found.id);
+  const more = newMistakePages(note.blocks, mistakes);
+  if (more.length) await noteService.save(note.id, { title: note.title, blocks: [...note.blocks, ...more], version: note.version });
+  return { id: note.id, added: more.length / 3 };
+}
