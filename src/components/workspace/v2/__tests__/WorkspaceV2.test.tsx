@@ -113,7 +113,7 @@ describe('v2 workspace', () => {
 
   it('Uploaded paper shows the image page and the PDF frame so a diagram can be looked at', async () => {
     await ready();
-    fireEvent.click(radio('Uploaded paper'));
+    fireEvent.click(radio('Full paper'));
     const body = screen.getByTestId('paper-body');
     expect(within(body).getByAltText('Uploaded paper: page1.png')).toBeTruthy();
     expect(body.querySelector('iframe')?.getAttribute('title')).toBe('Uploaded paper: paper.pdf');

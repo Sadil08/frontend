@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => '/jobs/j1', useParams: () => ({ id: 'j1' }) }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { role: 'STUDENT', email: 's@x.test' }, loading: false, logout: vi.fn() }) }));
@@ -38,6 +38,14 @@ describe('/jobs/[id] result in the v2 flow shell', () => {
     render(<JobViewV2 jobId="j1" />);
     expect(await screen.findByTestId('result-v2')).toBeTruthy();
     expect(await screen.findByTestId('why-inline')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /notebook/i })).toBeTruthy();
+    expect(screen.getByTestId('add-to-notebook')).toBeTruthy(); // the panel's button
+    expect(screen.getAllByTestId('row-add-to-notebook').length).toBeGreaterThan(0); // and one on each row that lost marks
+  });
+  it('the button on the row opens the notebook form in the panel', async () => {
+    render(<JobViewV2 jobId="j1" />);
+    await screen.findByTestId('why-inline');
+    expect(screen.queryByTestId('notebook-form')).toBeNull();
+    fireEvent.click(screen.getAllByTestId('row-add-to-notebook')[0]);
+    expect(await screen.findByTestId('notebook-form')).toBeTruthy();
   });
 });

@@ -12,8 +12,12 @@ import { TAGS } from '../SaveToNotebook';
  * "Add to notebook" for one question with marks lost: cause (careless / concept / method / time) + optional note.
  * The API is idempotent per user, job and question, so a second save only updates the tag and note.
  */
-export default function AddToNotebook({ jobId, questionId, label, saved, onSaved }: { jobId: string; questionId: string; label: string; saved: boolean; onSaved: () => void }) {
-  const [open, setOpen] = useState(false);
+export default function AddToNotebook({ jobId, questionId, label, saved, onSaved, startOpen = false }: { jobId: string; questionId: string; label: string; saved: boolean; onSaved: () => void; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
+  // the row's own "Add to notebook" button asks for the form to be open here
+  useEffect(() => {
+    if (startOpen) setOpen(true);
+  }, [startOpen]);
   const [tag, setTag] = useState<MistakeTag | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);

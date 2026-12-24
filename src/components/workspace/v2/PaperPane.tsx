@@ -55,7 +55,7 @@ export default function PaperPane({ question, files, urls }: Props) {
           className="w-full [&_button]:min-h-[48px]"
           options={[
             { value: 'question', label: 'Question' },
-            { value: 'paper', label: 'Uploaded paper' },
+            { value: 'paper', label: 'Full paper' },
           ]}
           value={view}
           onChange={setView}

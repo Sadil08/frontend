@@ -68,6 +68,7 @@ function ResultBody({ jobId, r }: { jobId: string; r: JobResult }) {
   const [selected, setSelected] = useState<string | null>(() => defaultSelection(r));
   const [sheet, setSheet] = useState(false);
   const [saved, setSaved] = useState<Set<string>>(new Set());
+  const [notebookFor, setNotebookFor] = useState<string | null>(null);
   const [ws, setWs] = useState<Workspace | null>(null);
   const headingId = useId();
   const panelHeading = useRef<HTMLDivElement>(null);
@@ -138,12 +139,12 @@ function ResultBody({ jobId, r }: { jobId: string; r: JobResult }) {
       <QuestionGrid questions={r.perQuestion} selected={selected} onSelect={select} />
 
       <div className="v2s-res-grid">
-        <MarkedScript questions={r.perQuestion} work={work} selected={selected} onSelect={select} draw={first} />
+        <MarkedScript questions={r.perQuestion} work={work} selected={selected} onSelect={select} draw={first} saved={saved} onNotebook={(id) => { setNotebookFor(id); select(id); }} />
         {!phone && current ? (
           <aside className="v2s-why v2s-why-inline" aria-label="Why this mark" data-testid="why-inline">
             <Card elevated className="flex flex-col gap-3">
               <div ref={panelHeading}>
-                <WhyPanel key={current.questionId} q={current} jobId={jobId} paperId={Number(r.paperId)} headingId={headingId} saved={saved.has(current.questionId)} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
+                <WhyPanel key={current.questionId} q={current} jobId={jobId} paperId={Number(r.paperId)} headingId={headingId} saved={saved.has(current.questionId)} notebookOpen={notebookFor === current.questionId} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
               </div>
             </Card>
           </aside>
@@ -152,7 +153,7 @@ function ResultBody({ jobId, r }: { jobId: string; r: JobResult }) {
 
       <Sheet open={phone && sheet && !!current} onClose={() => setSheet(false)} title="Why this mark">
         {current ? (
-          <WhyPanel key={current.questionId} q={current} jobId={jobId} paperId={Number(r.paperId)} headingId={`${headingId}-s`} saved={saved.has(current.questionId)} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
+          <WhyPanel key={current.questionId} q={current} jobId={jobId} paperId={Number(r.paperId)} headingId={`${headingId}-s`} saved={saved.has(current.questionId)} notebookOpen={notebookFor === current.questionId} onSaved={() => setSaved((s) => new Set(s).add(current.questionId))} />
         ) : null}
       </Sheet>
 
