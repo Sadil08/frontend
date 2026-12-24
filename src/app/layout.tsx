@@ -10,6 +10,7 @@ import { DEFAULT_BRAND } from "@/config/brandDefaults";
 import { BOOTSTRAP_SCRIPT } from "@/ui/v2/bootstrap";
 import ThemeSync from "@/ui/v2/ThemeSync";
 import LegacyChrome from "@/ui/v2/LegacyChrome";
+import AnalyticsConsent from "@/ui/v2/AnalyticsConsent";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${DEFAULT_BRAND.domain}`),
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AuthProvider>
           <CartProvider>
             <ThemeSync />
+            <AnalyticsConsent />
             <LegacyChrome><Header /></LegacyChrome>
             <main className="flex-grow">
               {children}
