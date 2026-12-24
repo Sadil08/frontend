@@ -16,8 +16,8 @@ export function pageMetadata(brand: Brand, o: { path: string; title: string; des
     description: o.description,
     alternates: { canonical: o.path },
     robots: o.index === false ? { index: false, follow: true } : { index: true, follow: true },
-    openGraph: { title: o.title, description: o.description, url, siteName: brand.name, type: 'website', locale: 'en' },
-    twitter: { card: 'summary', title: o.title, description: o.description },
+    openGraph: { title: o.title, description: o.description, url, siteName: brand.name, type: 'website', locale: 'en', images: [{ url: `${siteUrl(brand)}/og.png`, width: 1200, height: 630, alt: `${brand.name}: your maths past paper, marked line by line` }] },
+    twitter: { card: 'summary_large_image', title: o.title, description: o.description, images: [`${siteUrl(brand)}/og.png`] },
   };
 }
 

@@ -10,7 +10,7 @@ const brand = DEFAULT_BRAND;
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/about',
   title: `About ${brand.name}: marking your own maths paper, line by line | ${brand.name}`,
-  description: `What ${brand.name} is, how it marks a maths past paper against a scheme, and what it cannot do.`,
+  description: `What ${brand.name} is, how it marks a maths past paper against a scheme line by line, and what it cannot do. Made in Sri Lanka by BlackSeed Venture Lab.`,
 });
 
 /** About: only what is true and checkable today. No founding story, user counts or results are claimed. */

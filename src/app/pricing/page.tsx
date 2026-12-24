@@ -10,7 +10,7 @@ const brand = DEFAULT_BRAND;
 
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/pricing',
-  title: `Prices | ${brand.name}`,
+  title: `Prices: credits for AI maths past paper marking | ${brand.name}`,
   description: `Credit packs and what marking, videos and questions cost on ${brand.name}. No subscription; credits do not expire.`,
 });
 
