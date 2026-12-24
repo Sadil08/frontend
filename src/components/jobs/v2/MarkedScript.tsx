@@ -48,12 +48,18 @@ export default function MarkedScript({
   selected,
   onSelect,
   draw,
+  saved,
+  onNotebook,
 }: {
   questions: QuestionResult[];
   work: Record<string, QuestionWork>;
   selected: string | null;
   onSelect: (id: string) => void;
   draw: boolean;
+  /** questions already added to the notebook in this visit */
+  saved?: Set<string>;
+  /** opens the question's panel with the notebook form ready */
+  onNotebook?: (id: string) => void;
 }) {
   return (
     <section aria-labelledby="v2-script-h" data-testid="marked-script">
@@ -139,6 +145,15 @@ export default function MarkedScript({
                   <Button variant="quiet" onClick={() => onSelect(q.questionId)} aria-pressed={selected === q.questionId} aria-label={`Why question ${q.label} got these marks`}>
                     Why?
                   </Button>
+                  {!skipped && st !== 'full' && onNotebook ? (
+                    saved?.has(q.questionId) ? (
+                      <span className="inline-flex min-h-[44px] items-center px-2 text-step--1 font-semibold text-positive" data-testid="row-notebook-saved">In your notebook</span>
+                    ) : (
+                      <Button variant="quiet" onClick={() => onNotebook(q.questionId)} aria-label={`Add question ${q.label} to your notebook`} data-testid="row-add-to-notebook">
+                        Add to notebook
+                      </Button>
+                    )
+                  ) : null}
                 </div>
                 {note ? <MarginNote seed={q.questionId}>{note}</MarginNote> : null}
               </div>

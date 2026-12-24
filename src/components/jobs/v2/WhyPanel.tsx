@@ -19,7 +19,7 @@ function lessonSteps(q: QuestionResult) {
 const STATUS_CHIP = { 'not-submitted': 'neutral', full: 'positive', partial: 'pen', none: 'pen' } as const;
 
 /** "Why this mark": scheme lines with a verdict each, the reasons, feedback, notes and the add-to-notebook action. */
-export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId }: { q: QuestionResult; jobId: string; saved: boolean; onSaved: () => void; headingId: string; paperId?: number }) {
+export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId, notebookOpen = false }: { q: QuestionResult; jobId: string; saved: boolean; onSaved: () => void; headingId: string; paperId?: number; notebookOpen?: boolean }) {
   const videoOn = useVideoOn();
   const status = questionStatus(q);
   const { lines, source } = resolveLines(q);
@@ -148,7 +148,7 @@ export default function WhyPanel({ q, jobId, saved, onSaved, headingId, paperId 
 
       {!skipped && lost > 0 && paperId !== undefined ? <NoteFromQuestion q={q} paperId={paperId} /> : null}
 
-      {!skipped && lost > 0 ? <AddToNotebook jobId={jobId} questionId={q.questionId} label={q.label} saved={saved} onSaved={onSaved} /> : null}
+      {!skipped && lost > 0 ? <AddToNotebook jobId={jobId} questionId={q.questionId} label={q.label} saved={saved} onSaved={onSaved} startOpen={notebookOpen} /> : null}
     </div>
   );
 }
