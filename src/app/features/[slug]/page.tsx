@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DEFAULT_BRAND } from '@/config/brandDefaults';
-import { FEATURE_SLUGS, featurePages } from '@/content/features';
+import { FEATURE_SLUGS, LIVE_FEATURE_SLUGS, featurePages } from '@/content/features';
 import { breadcrumbLd, faqLd, pageMetadata } from '@/content/seo';
 import { ButtonLink } from '@/ui/v2/Button';
 import FaqList from '@/components/v2/FaqList';
@@ -25,7 +25,7 @@ const find = async (params: Props['params']) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await find(params);
-  return page ? pageMetadata(brand, { path: `/features/${page.slug}`, title: page.title, description: page.description }) : {};
+  return page ? pageMetadata(brand, { path: `/features/${page.slug}`, title: page.title, description: page.description, index: LIVE_FEATURE_SLUGS.includes(page.slug) }) : {};
 }
 
 export default async function FeaturePage({ params }: Props) {

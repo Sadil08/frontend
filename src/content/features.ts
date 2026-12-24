@@ -20,6 +20,9 @@ export interface FeaturePage {
 
 export const FEATURE_SLUGS = ['past-paper-marking', 'notes', 'ai-video-explanations'] as const;
 
+/** Only features that work today are offered to search engines. Add a slug here when notes or video are switched on. */
+export const LIVE_FEATURE_SLUGS: readonly string[] = ['past-paper-marking'];
+
 export function featurePages(brand: Brand): FeaturePage[] {
   return [
     {
