@@ -51,6 +51,21 @@ export const applicationLd = (brand: Brand): Json => ({
   inLanguage: 'en',
 });
 
+/** A guide. Author and both dates are shown on the page itself, so they may be marked up. */
+export const articleLd = (brand: Brand, o: { path: string; headline: string; description: string; author: string; published: string; updated: string }): Json => ({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: o.headline,
+  description: o.description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${siteUrl(brand)}${o.path}`,
+  datePublished: o.published,
+  dateModified: o.updated,
+  author: { '@type': 'Person', name: o.author },
+  publisher: { '@type': 'Organization', name: brand.name, url: siteUrl(brand) },
+  image: `${siteUrl(brand)}/og.png`,
+});
+
 export const faqLd = (faqs: Faq[]): Json => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
