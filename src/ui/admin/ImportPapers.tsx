@@ -77,7 +77,7 @@ export default function ImportPapers() {
       for (;;) {
         const j = await jobService.get(jobId);
         if (j.state === 'DONE') break;
-        if (j.state === 'FAILED') throw new Error('The questions could not be read');
+        if (j.state === 'FAILED') throw new Error(j.error ? `The questions could not be read: ${j.error}` : 'The questions could not be read');
         await sleep(3000);
       }
       patch(i, { step: 'publishing' });
