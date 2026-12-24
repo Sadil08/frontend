@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { autoMath } from '../math';
 
+describe('autoMath matrix blocks', () => {
+  it('typesets a whole vmatrix/pmatrix block, with & and row breaks inside, as one formula', () => {
+    const raw = String.raw`\begin{vmatrix} \mathbf{i} & j & k \\ 5 & -2 & 1 \end{vmatrix} = \begin{pmatrix} 0 \\ 8 \\ 16 \end{pmatrix} Finds direction of line.`;
+    const out = autoMath(raw);
+    expect(out).toContain(String.raw`$\begin{vmatrix} \mathbf{i} & j & k \\ 5 & -2 & 1 \end{vmatrix}$`);
+    expect(out).toContain(String.raw`$\begin{pmatrix} 0 \\ 8 \\ 16 \end{pmatrix}$`);
+    expect(out).toContain('Finds direction of line.');
+  });
+});
+
 describe('autoMath', () => {
   it('leaves prose and text with dollar signs alone', () => {
     expect(autoMath('Correct sum of marks')).toBe('Correct sum of marks');

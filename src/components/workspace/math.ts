@@ -58,6 +58,19 @@ const WEAK = /^[0-9.,:;=+\-*/()'<>[\]|!≤≥×÷±]+$|^[A-Za-z][.,;:)]?$/;
  */
 export function autoMath(input: string): string {
   if (input.includes('$') || !STRONG.test(input)) return input;
+  // A whole \begin{matrix}...\end{matrix} block (rows, & and \\ inside) is one formula, whatever is in it.
+  const env = /\\begin\{([A-Za-z]+\*?)\}[\s\S]*?\\end\{\1\}/g;
+  let out = '';
+  let last = 0;
+  for (let m = env.exec(input); m; m = env.exec(input)) {
+    out += autoMathRuns(input.slice(last, m.index)) + `$${m[0]}$`;
+    last = m.index + m[0].length;
+  }
+  return last === 0 ? autoMathRuns(input) : out + autoMathRuns(input.slice(last));
+}
+
+function autoMathRuns(input: string): string {
+  if (!STRONG.test(input)) return input;
   // tokens are words and single whitespace characters; whitespace inside {} stays inside its token
   const tokens: string[] = [];
   let cur = '';

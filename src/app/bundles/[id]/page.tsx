@@ -3,17 +3,15 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { PaperCard } from '@/components/PaperCard';
+import BundleWorkList from '@/components/BundleWorkList';
 import StudentPage from '@/components/v2student/legacy/StudentPage';
-import { Busy, Empty, PageHead, TypeChip } from '@/components/v2student/legacy/kit';
+import { Busy, PageHead, TypeChip } from '@/components/v2student/legacy/kit';
 import { isFreePrice, priceWord } from '@/components/credits/v2/creditsModel';
 import { useCart } from '@/context/CartContext';
 import { Button, Callout, Card, Chip, useToast } from '@/ui/v2';
 import { LinkButton as ButtonLink } from '@/components/v2student/legacy/LinkButton';
 import { bundleService } from '@/services/bundleService';
-import { paperService } from '@/services/paperService';
-import { PaperBundleDetailDto, PaperDto } from '@/types';
-import type { AttemptInfo } from '@/types/attemptTypes';
+import { PaperBundleDetailDto } from '@/types';
 
 /**
  * Bundle Detail Page
@@ -27,9 +25,6 @@ function BundleDetail() {
     const bundleId = parseInt(params.id as string);
 
     const [bundle, setBundle] = useState<PaperBundleDetailDto | null>(null);
-    const [papers, setPapers] = useState<PaperDto[]>([]);
-    const [attemptedPapers, setAttemptedPapers] = useState<Set<number>>(new Set());
-    const [attemptInfo, setAttemptInfo] = useState<Record<string, AttemptInfo>>({});
     const [hasAccess, setHasAccess] = useState(false);
     const [loading, setLoading] = useState(true);
     const [purchasing, setPurchasing] = useState(false);
@@ -50,31 +45,6 @@ function BundleDetail() {
                 const access = myBundles.find(b => b.bundleId === bundleId);
                 setHasAccess(!!access);
 
-                if (access) {
-                    // If purchased, fetch papers
-                    const papersData = await paperService.getBundlePapers(bundleId);
-                    setPapers(papersData);
-
-                    // Check which papers have been attempted (bundle-scoped)
-                    const attempted = new Set<number>();
-                    for (const paper of papersData) {
-                        try {
-                            const attempts = await paperService.getAttemptHistory(paper.id, bundleId);
-                            if (attempts.length > 0) {
-                                attempted.add(paper.id);
-                            }
-                        } catch (err) {
-                            // If we can't check attempts, assume not attempted
-                            console.log(`Could not check attempts for paper ${paper.id}:`, err);
-                        }
-                    }
-                    setAttemptedPapers(attempted);
-                    try {
-                        if (papersData.length > 0) setAttemptInfo(await paperService.getAttemptInfo(papersData.map((p) => p.id), bundleId));
-                    } catch {
-                        // without the counts the cards still work, they just do not say how many are left
-                    }
-                }
             } catch (err) {
                 console.error('Error checking access:', err);
                 // Continue showing bundle details even if access check fails (assume no access)
@@ -100,7 +70,7 @@ function BundleDetail() {
             await bundleService.purchaseBundle(bundleId);
             toast.push({ tone: 'positive', title: 'Bundle purchased' });
             setHasAccess(true);
-            fetchBundleData(); // Refresh to get papers
+            fetchBundleData(); // Refresh to show the papers
         } catch (err: any) {
             console.error('Error purchasing bundle:', err);
             if (err.response?.status === 402) {
@@ -166,26 +136,15 @@ function BundleDetail() {
 
                     {hasAccess ? (
                         <section aria-labelledby="papers-h">
-                            <h2 id="papers-h" className="mb-4 font-serif text-step-2 font-bold text-ink">
-                                Included papers <span className="text-ink-soft">({papers.length})</span>
-                            </h2>
-                            {papers.length > 0 ? (
-                                <ul className="v2s-grid-cards">
-                                    {papers.map((paper) => (
-                                        <li key={paper.id}>
-                                            <PaperCard paper={paper} attemptsRemaining={attemptInfo[String(paper.id)]?.remainingAttempts ?? paper.maxFreeAttempts} maxAttempts={attemptInfo[String(paper.id)]?.maxAttempts} inProgressAttemptId={attemptInfo[String(paper.id)]?.inProgressAttemptId} hasAttempted={attemptedPapers.has(paper.id)} disabled={false} bundleId={bundleId} />
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <Empty title="No papers yet">No papers are available in this bundle yet.</Empty>
-                            )}
+                            <h2 id="papers-h" className="mb-4 font-serif text-step-2 font-bold text-ink">Included papers</h2>
+                            {/* The same list as "my bundles": attempts left and results come from the papers you answered in the workspace. */}
+                            <BundleWorkList bundleId={bundleId} />
                         </section>
                     ) : (
                         <Card className="flex flex-col items-start gap-3 p-6">
                             <h2 className="font-serif text-step-2 font-bold text-ink">Unlock full access</h2>
                             <p className="max-w-prose text-step-0 text-ink-soft">
-                                Purchase this bundle to open all {papers.length > 0 ? papers.length : ''} papers and get feedback on your attempts.
+                                Purchase this bundle to open its papers and get feedback on your attempts.
                             </p>
                             {buyButton}
                         </Card>
