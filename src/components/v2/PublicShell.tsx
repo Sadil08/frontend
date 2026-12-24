@@ -7,6 +7,7 @@ import { ThemeSwitch } from '@/ui/v2/AccountMenu';
 import V2First from './V2First';
 import ThemeToggle from './ThemeToggle';
 import HeaderAuthLink from './HeaderAuthLink';
+import { AnalyticsChoiceLink } from '@/ui/v2/AnalyticsConsent';
 
 const LINK = 'v2-focus v2-state inline-flex min-h-[44px] items-center rounded-t-md px-3 font-semibold text-ink-soft no-underline hover:bg-surface-sunken hover:text-ink';
 const PAD = 'mx-auto w-full max-w-[1200px] px-[14px] md:px-6 lg:px-8';
@@ -68,6 +69,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
               <Link href="/pricing" className={LINK}>Prices</Link>
               <Link href="/about" className={LINK}>About</Link>
               <Link href="/privacy" className={LINK}>Privacy</Link>
+              <AnalyticsChoiceLink className={LINK} />
               <Link href="/terms" className={LINK}>Terms</Link>
               <Link href="/refunds" className={LINK}>Refunds</Link>
               <Link href="/contact" className={LINK}>Contact</Link>
