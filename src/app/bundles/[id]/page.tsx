@@ -123,7 +123,7 @@ function BundleDetail() {
                                 {hasAccess ? (
                                     <Chip tone="positive">Purchased</Chip>
                                 ) : (
-                                    {buyButton}
+                                    buyButton
                                 )}
                             </>
                         }
