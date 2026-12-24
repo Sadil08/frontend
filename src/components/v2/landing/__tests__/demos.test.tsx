@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import sitemap from '@/app/sitemap';
 import { DEFAULT_BRAND } from '@/config/brandDefaults';
-import { FEATURE_SLUGS, featurePages } from '@/content/features';
+import { FEATURE_SLUGS, LIVE_FEATURE_SLUGS, featurePages } from '@/content/features';
 import { DEMOS } from '@/content/marketing';
 import { isV2FirstRoute } from '@/ui/v2/routes';
 import DemoCard from '../DemoCard';
@@ -57,13 +57,18 @@ describe('video preview', () => {
 
 describe('feature pages', () => {
   const pages = featurePages(DEFAULT_BRAND);
-  it('has one per walkthrough, linked, in the sitemap and in the new look', () => {
+  it('has one per walkthrough, linked, in the new look, and in the sitemap only when built', () => {
     expect(pages.map((p) => p.slug)).toEqual([...FEATURE_SLUGS]);
     expect(DEMOS.map((d) => d.href)).toEqual(FEATURE_SLUGS.map((s) => `/features/${s}`));
     for (const d of DEMOS) {
       expect(isV2FirstRoute(d.href)).toBe(true);
-      expect(sitemap().some((e) => e.url.endsWith(d.href))).toBe(true);
+      // a feature that is not built yet stays out of the sitemap (and is noindex); a built one is listed
+      expect(sitemap().some((e) => e.url.endsWith(d.href)), d.href).toBe(!d.soon);
     }
+  });
+  it('offers to search engines exactly the features that are built', () => {
+    const built = DEMOS.filter((d) => !d.soon).map((d) => d.href.replace('/features/', ''));
+    expect([...LIVE_FEATURE_SLUGS].sort()).toEqual(built.sort());
   });
   it('says so in the title and description when a feature is not built', () => {
     for (const p of pages) {
