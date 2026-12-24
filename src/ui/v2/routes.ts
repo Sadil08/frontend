@@ -25,10 +25,13 @@ export function isV2LegacyStudentRoute(pathname: string | null | undefined): boo
   return LEGACY_STUDENT_PREFIXES.some((r) => p === r || p.startsWith(`${r}/`));
 }
 
+/** Public content pages built on the public shell: the guides and every feature page (not just the three built demos). */
+const CONTENT_PREFIXES = ['/guides', '/features'];
+
 export function isV2FirstRoute(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  return FIRST_EXACT.includes(p) || isV2LegacyStudentRoute(p);
+  return FIRST_EXACT.includes(p) || isV2LegacyStudentRoute(p) || CONTENT_PREFIXES.some((r) => p === r || p.startsWith(`${r}/`));
 }
 
 const FLOW_PREFIXES = ['/start', '/my-papers', '/jobs'];
