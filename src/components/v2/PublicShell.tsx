@@ -63,6 +63,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
               <Link href="/features/past-paper-marking" className={LINK}>Paper marking</Link>
               <Link href="/features/notes" className={LINK}>Notes</Link>
               <Link href="/features/ai-video-explanations" className={LINK}>AI video</Link>
+              <Link href="/guides" className={LINK}>Guides</Link>
               <Link href="/bundles" className={LINK}>Paper bundles</Link>
               <Link href="/pricing" className={LINK}>Prices</Link>
               <Link href="/about" className={LINK}>About</Link>
