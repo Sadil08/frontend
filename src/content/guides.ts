@@ -40,14 +40,15 @@ export const GUIDE_SLUGS = [
 ] as const;
 
 /** "Built for Cambridge and Edexcel, other papers work with a labelled AI-written scheme": the one scope sentence everywhere. */
-export const SCOPE_LINE =
-  'Edify is built and tested for Cambridge and Edexcel maths. You can also upload other papers: the AI writes a scheme and labels the result as AI-written, so check it. We have not measured accuracy outside Cambridge and Edexcel yet.';
+export const scopeLine = (brand: Brand): string =>
+  `${brand.name} is built and tested for Cambridge and Edexcel maths. You can also upload other papers: the AI writes a scheme and labels the result as AI-written, so check it. We have not measured accuracy outside Cambridge and Edexcel yet.`;
 
 export const formatDate = (iso: string): string =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export function guides(brand: Brand): Guide[] {
   const n = brand.name;
+  const SCOPE_LINE = scopeLine(brand);
   return [
     {
       slug: 'how-to-mark-your-own-maths-past-paper',
@@ -220,7 +221,7 @@ export function guides(brand: Brand): Guide[] {
       slug: 'cambridge-edexcel-maths-past-papers-sri-lanka',
       name: 'Cambridge and Edexcel maths past papers in Sri Lanka',
       title: `Cambridge and Edexcel maths past paper marking for Sri Lanka | ${n}`,
-      description: 'Edify marks Cambridge and Edexcel maths past papers for students in Sri Lanka. Other papers can be uploaded too, with an AI-written scheme.',
+      description: `${n} marks Cambridge and Edexcel maths past papers for students in Sri Lanka. Other papers can be uploaded too, with an AI-written scheme.`,
       h1: 'Marking Cambridge and Edexcel maths past papers, from Sri Lanka',
       answer: `${n} is made in Sri Lanka. You upload your own Cambridge or Edexcel maths past paper, answer it, check what the AI read, and see each mark explained against the mark scheme.`,
       published: '2026-12-24',
