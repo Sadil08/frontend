@@ -9,7 +9,7 @@ const brand = DEFAULT_BRAND;
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/contact',
   title: `Contact us | ${brand.name}`,
-  description: `How to reach the company behind ${brand.name}.`,
+  description: `How to reach the team and the company behind ${brand.name}, for support or a request about your data.`,
 });
 
 export default function ContactPage() {

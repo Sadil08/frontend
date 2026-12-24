@@ -19,7 +19,7 @@ const brand = DEFAULT_BRAND;
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/',
   title: `Get your maths past paper marked line by line | ${brand.name}`,
-  description: 'Upload a Cambridge or Edexcel maths past paper, answer it, check what we read, and see every mark explained against the scheme. Your first paper is free when you sign in with Google.',
+  description: 'Upload a Cambridge or Edexcel maths past paper and see every mark explained against the scheme. Your first paper is free with Google sign-in.',
 });
 
 const WRAP = 'mx-auto w-full max-w-[1200px] px-[14px] md:px-6 lg:px-8';

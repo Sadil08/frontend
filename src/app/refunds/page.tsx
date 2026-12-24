@@ -10,7 +10,7 @@ const brand = DEFAULT_BRAND;
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/refunds',
   title: `Refund and cancellation policy | ${brand.name}`,
-  description: `When money paid to ${brand.name} is returned, and how to ask.`,
+  description: `When money paid to ${brand.name} is returned, and how to ask for a refund.`,
 });
 
 export default function RefundsPage() {
