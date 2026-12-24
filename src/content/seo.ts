@@ -39,6 +39,9 @@ export const websiteLd = (brand: Brand): Json => ({
   inLanguage: 'en',
 });
 
+/** Date the home page copy was last checked. Change it only when the page text really changes. */
+export const HOME_UPDATED = '2026-12-24';
+
 /** The tool itself. No aggregateRating and no offers: there are no real reviews and no live prices yet. */
 export const applicationLd = (brand: Brand): Json => ({
   '@context': 'https://schema.org',
@@ -49,6 +52,7 @@ export const applicationLd = (brand: Brand): Json => ({
   url: siteUrl(brand),
   description: 'Upload your own Cambridge or Edexcel maths past paper and see every mark explained against the mark scheme.',
   inLanguage: 'en',
+  dateModified: HOME_UPDATED,
 });
 
 /** A guide. Author and both dates are shown on the page itself, so they may be marked up. */
