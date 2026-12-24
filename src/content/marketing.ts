@@ -13,7 +13,8 @@ export interface Faq {
 /** FAQ from positioning.md. The same list feeds the visible accordion and the FAQPage JSON-LD (only visible FAQs are marked up). */
 export function landingFaq(brand: Brand): Faq[] {
   return [
-    { q: 'Is the first paper really free?', a: 'Yes. Signing in with Google gives one free paper. No card is asked for.' },
+    { q: 'Is the first paper really free?', a: 'Yes. Signing in with Google gives one free paper, one for each new Google account. No card is asked for. Accounts made with an email and password do not get it.' },
+    { q: 'Can I write my answers on the screen?', a: 'Yes. On a tablet, write straight onto the page with a stylus, or photograph your handwriting, or type. You can mix them from one question to the next, and you check what we read before anything is marked.' },
     {
       q: 'How accurate is the marking?',
       a: 'We have not published accuracy figures yet. AI can misread handwriting or misjudge a method. That is why you see what we read first, can correct it, and every mark points to a scheme line you can check. Treat the result as practice feedback, not an official grade.',
