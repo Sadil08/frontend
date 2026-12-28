@@ -86,7 +86,7 @@ export const ms: Messages = {
   'profile.month': 'Bulan lahir',
   'profile.year': 'Tahun lahir',
   'profile.choose': 'Pilih…',
-  'profile.guardian': 'Ibu bapa atau penjaga saya bersetuju saya menggunakan Edify.',
+  'profile.guardian': 'Ibu bapa atau penjaga saya bersetuju saya menggunakan Ediwell.',
   'profile.guardianAsk': 'Tanya ibu bapa atau penjaga anda, kemudian tandakan kotak itu.',
   'profile.other': 'Tempat lain',
   'profile.keep': 'Kami hanya menyimpan bulan dan tahun, bukan hari.',

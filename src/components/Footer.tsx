@@ -1,7 +1,7 @@
 'use client';
 
 import { useBrand } from '@/config/brand';
-import { BUSINESS } from '@/config/brandDefaults';
+import { BUSINESS, FORMER_NAME } from '@/config/brandDefaults';
 import Link from 'next/link';
 
 const Footer = () => {
@@ -46,6 +46,7 @@ const Footer = () => {
                 </div>
                 <div className="mt-12 border-t border-line pt-8 text-sm text-center">
                     &copy; {new Date().getFullYear()} {BUSINESS.legalName}. All rights reserved.
+                    <p>{brand.name} was previously called {FORMER_NAME}.</p>
                 </div>
             </div>
         </footer>

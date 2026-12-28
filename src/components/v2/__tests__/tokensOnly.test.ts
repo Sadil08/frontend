@@ -29,7 +29,7 @@ describe('flow and public screens use tokens only', () => {
     const bad = roots
       .flatMap((r) => walk(join(process.cwd(), r)))
       .filter((f) => !f.endsWith('brandDefaults.ts'))
-      .filter((f) => /\bEdify\b/.test(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+      .filter((f) => /\b(Edify|Ediwell)\b/.test(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
     expect(bad).toEqual([]);
   });
 });

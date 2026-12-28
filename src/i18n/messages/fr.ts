@@ -86,7 +86,7 @@ export const fr: Messages = {
   'profile.month': 'Mois de naissance',
   'profile.year': 'Année de naissance',
   'profile.choose': 'Choisir…',
-  'profile.guardian': 'Mon parent ou tuteur accepte que j’utilise Edify.',
+  'profile.guardian': 'Mon parent ou tuteur accepte que j’utilise Ediwell.',
   'profile.guardianAsk': 'Demande à ton parent ou tuteur, puis coche la case.',
   'profile.other': 'Ailleurs',
   'profile.keep': 'Nous ne gardons que le mois et l\'année, pas le jour.',

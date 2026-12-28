@@ -31,8 +31,8 @@ describe('brand', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('defaults are Edify', () => {
-    expect(DEFAULT_BRAND.name).toBe('Edify');
+  it('defaults are Ediwell', () => {
+    expect(DEFAULT_BRAND.name).toBe('Ediwell');
   });
 
   it('mergeBrand falls back per field', () => {
