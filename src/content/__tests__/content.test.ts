@@ -33,7 +33,7 @@ describe('marked example fixture', () => {
 describe('marketing copy follows positioning.md', () => {
   const all = JSON.stringify([landingFaq(DEFAULT_BRAND), AUDIENCES, CAN_DO, CANNOT_DO, HERO_A, audiencePage('students', DEFAULT_BRAND), audiencePage('parents', DEFAULT_BRAND), audiencePage('teachers', DEFAULT_BRAND)]);
   it('uses the hero A promise and CTA', () => {
-    expect(HERO_A.h1).toBe('Get your own maths paper marked, line by line.');
+    expect(HERO_A.h1).toBe('Past paper marking that shows you where every mark went.');
     expect(HERO_A.cta).toBe('Mark my first paper free');
   });
   it('makes none of the claims the brief forbids', () => {
@@ -43,7 +43,7 @@ describe('marketing copy follows positioning.md', () => {
   });
   it('takes the product name from brand defaults, never a literal', () => {
     expect(boardDisclaimer(DEFAULT_BRAND)).toContain(DEFAULT_BRAND.name);
-    expect(landingFaq({ ...DEFAULT_BRAND, name: 'Zed' }).find((f) => f.q.includes('affiliated'))?.a).toContain('Zed');
+    expect(landingFaq({ ...DEFAULT_BRAND, name: 'Zed' }).find((f) => f.q.includes('connected'))?.a).toContain('Zed');
   });
   it('says the cannot-do list honestly, including accuracy not published', () => {
     expect(CANNOT_DO.join(' ')).toMatch(/not published accuracy/i);

@@ -1,0 +1,4 @@
+Contact: mailto:support@edifylabs.app
+Expires: 2027-12-28T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://ediwell.app/.well-known/security.txt

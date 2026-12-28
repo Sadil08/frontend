@@ -13,44 +13,44 @@ export interface Faq {
 /** FAQ from positioning.md. The same list feeds the visible accordion and the FAQPage JSON-LD (only visible FAQs are marked up). */
 export function landingFaq(brand: Brand): Faq[] {
   return [
-    { q: 'Is the first paper really free?', a: 'Yes. Signing in with Google gives one free paper, one for each new Google account. No card is asked for. Accounts made with an email and password do not get it.' },
-    { q: 'Can I write my answers on the screen?', a: 'Yes. On a tablet, write straight onto the page with a stylus, or photograph your handwriting, or type. You can mix them from one question to the next, and you check what we read before anything is marked.' },
+    { q: 'Do I pay for my first paper?', a: 'No. Sign in with Google and your first paper is free, one for each new Google account. We never ask for a card at that point. Accounts made with an email and password do not get the free paper.' },
+    { q: 'Can I handwrite my answers?', a: 'Yes. Write on a tablet with a stylus, photograph your page, or type. Switch between them from one question to the next. Before anything is marked you see what was read and can correct it.' },
     {
-      q: 'How accurate is the marking?',
-      a: 'We have not published accuracy figures yet. AI can misread handwriting or misjudge a method. That is why you see what we read first, can correct it, and every mark points to a scheme line you can check. Treat the result as practice feedback, not an official grade.',
+      q: 'How reliable is the AI marking?',
+      a: 'We have not published accuracy figures yet, and AI can misread handwriting or misjudge a method. So you see what was read before marking, you can correct it, and each mark points to a scheme line you can check. Use the result as practice feedback, not as an official grade.',
     },
     {
-      q: 'Do you use the official mark scheme?',
-      a: 'If you upload it, yes, and we label it "official scheme (uploaded)". If not, the AI writes a scheme from the questions and we label every result "AI-written scheme, check against the official one".',
+      q: 'Which mark scheme does it mark against?',
+      a: 'The official one, if you upload it; the result is labelled "official scheme (uploaded)". If you do not, the AI drafts a scheme from the questions and every result is labelled "AI-written scheme, check against the official one".',
     },
-    { q: 'How long do you keep photos?', a: 'Images of your papers and answers are deleted after 90 days; pictures you save inside a note stay until you remove them. Marks and feedback text stay in your account so you can keep your notebook. You can delete a paper and its data at any time.' },
-    { q: 'Which boards and subjects?', a: 'Maths (Pure, Mechanics, Statistics) for Cambridge and Edexcel, in English. Physics and other boards later.' },
-    { q: 'Do you replace a teacher?', a: 'No. It gives fast practice feedback between lessons.' },
-    { q: 'Is it affiliated with exam boards?', a: `No. Cambridge and Pearson Edexcel are not involved and do not endorse ${brand.name}.` },
-    { q: 'What if the AI gets a mark wrong?', a: 'Flagged answers show "needs review". You can also fix what we read before anything is marked.' },
-    { q: 'Does it write my answers?', a: 'No. It marks yours and explains the scheme; it does not do your paper for you.' },
-    { q: 'What does it cost after the first paper?', a: 'You buy credits and spend them on what you need: packs start at $3, and the price of each thing is shown before you start. There is no subscription. See the prices page.' },
+    { q: 'How long are my photos kept?', a: 'Pictures of your papers and answers are deleted after 90 days. Pictures you save inside a note stay until you remove them. Your marks and feedback text stay in your account for your notebook, and you can delete a paper and its data whenever you like.' },
+    { q: 'What can I get marked?', a: 'Maths papers (Pure, Mechanics and Statistics) from Cambridge and Edexcel, in English. Physics and other boards are planned for later.' },
+    { q: 'Is this a substitute for a teacher?', a: 'No. It gives quick practice feedback in between lessons.' },
+    { q: 'Are you connected to the exam boards?', a: `No. Cambridge and Pearson Edexcel are not involved and do not endorse ${brand.name}.` },
+    { q: 'What happens if the AI gets a mark wrong?', a: 'Answers it is unsure about show "needs review", and you can fix what was read before anything is marked.' },
+    { q: 'Will it do my paper for me?', a: 'No. It marks the answers you wrote and explains the scheme. It does not write answers for you.' },
+    { q: 'What does it cost after the first paper?', a: 'Marking uses credits, with no subscription, and the price of each thing is shown before you start. The prices page lists them. Buying credits on this address is not open yet.' },
   ];
 }
 
 export const HOW_IT_WORKS = [
-  { title: 'Upload', body: 'Add your past paper as photos or a PDF. Your own paper, not a fixed question bank.' },
-  { title: 'Answer', body: 'Write with a stylus, photograph your handwriting, or type. Whatever suits you.' },
-  { title: 'Check what we read', body: 'Doubtful readings come first. Fix them, then mark only what you confirm.' },
-  { title: 'See your marks', body: 'Every mark points to a scheme line, with what to fix next time.' },
+  { title: 'Upload', body: 'Add the past paper you want to work on, as photos or a PDF. It is your own paper, not a fixed question bank.' },
+  { title: 'Answer', body: 'Use a stylus, photograph your handwriting, or type: whichever is quickest for you.' },
+  { title: 'Confirm the reading', body: 'The parts it is least sure of are listed first. Correct them, then mark what you have confirmed.' },
+  { title: 'Read your marks', body: 'Each mark is tied to a scheme line, with a note on what to change next time.' },
 ];
 
 export const WHY_DIFFERENT = [
-  { title: 'Your paper, the whole paper', body: 'Upload any Cambridge or Edexcel Maths paper (PDF or photos), not a fixed question bank.' },
-  { title: 'Your working, marked', body: 'Marks follow method and accuracy line by line against the scheme, so you see where the method marks went.' },
-  { title: 'You check what we read', body: 'A review step puts doubtful readings at the top so you correct them before any mark is given.' },
+  { title: 'The whole paper you choose', body: 'Bring any Cambridge or Edexcel Maths paper as a PDF or photos. There is no fixed question bank to work within.' },
+  { title: 'Your working is marked, not just your answer', body: 'Method and accuracy are marked line by line against the scheme, so you can see exactly where a method mark was lost.' },
+  { title: 'A check before any mark', body: 'A review step lists doubtful readings first, so you can correct them before a single mark is given.' },
 ];
 
 export const CAN_DO = [
-  'Mark an uploaded Cambridge or Edexcel Maths paper, line by line, against a mark scheme.',
-  'Show you what it read from your handwriting first, with doubtful parts at the top.',
-  'Say whether the scheme is the official one you uploaded or one the AI wrote.',
-  'Turn lost marks into a notebook you can practise from.',
+  'Mark a Cambridge or Edexcel Maths paper you upload, line by line, against a mark scheme.',
+  'Show you what it read from your handwriting before marking, with the doubtful parts first.',
+  'Tell you whether the scheme used was the official one you uploaded or one the AI drafted.',
+  'Collect your lost marks in a notebook you can practise from.',
 ];
 
 export const CANNOT_DO = [
@@ -61,15 +61,15 @@ export const CANNOT_DO = [
 ];
 
 export const TRUST_POINTS = [
-  { title: 'Private by design', body: 'Your papers and answers are yours. We do not sell them and there are no ads.' },
-  { title: 'Photos deleted after 90 days', body: 'Marks and feedback stay so you keep your notebook. Delete a paper any time and its files go with it.' },
-  { title: 'Honest scheme labels', body: 'Every result says whether it was marked against the official scheme or an AI-written one.' },
+  { title: 'Your work stays private', body: 'Your papers and answers belong to you. We do not sell them, and there are no ads.' },
+  { title: 'Photos removed after 90 days', body: 'Your marks and feedback stay so your notebook is kept. Delete a paper at any time and its files go with it.' },
+  { title: 'Clear scheme labels', body: 'Each result states whether it was marked against the official scheme or an AI-written one.' },
 ];
 
 export const AUDIENCES = [
-  { slug: 'students', title: 'Students', body: 'Find the marks you lost and fix them for next time.', cta: 'For students' },
-  { slug: 'parents', title: 'Parents', body: 'Careful, explained marking for your child’s maths practice, with no ads and no pressure.', cta: 'For parents' },
-  { slug: 'teachers', title: 'Teachers', body: 'Mark-scheme-linked feedback your students can use between lessons.', cta: 'For teachers' },
+  { slug: 'students', title: 'Students', body: 'Work out where your marks went and what to fix before the exam.', cta: 'For students' },
+  { slug: 'parents', title: 'Parents', body: 'Marking that explains itself, for your child’s maths practice. No ads and no pressure.', cta: 'For parents' },
+  { slug: 'teachers', title: 'Teachers', body: 'Feedback tied to the mark scheme that your students can use between lessons.', cta: 'For teachers' },
 ];
 
 export const PRIVACY_PROMISE =
@@ -86,10 +86,10 @@ export const boardDisclaimer = (brand: Brand) => `Cambridge and Pearson Edexcel 
 
 /** Hero sets from positioning.md: A on the home page, C for students, D for parents. */
 export const HERO_A = {
-  h1: 'Get your own maths paper marked, line by line.',
-  sub: 'Upload a Cambridge or Edexcel past paper, write your answers on screen or photograph them, and see every mark explained against the scheme. Your first paper is free when you sign in with Google.',
+  h1: 'Past paper marking that shows you where every mark went.',
+  sub: 'Bring a Cambridge or Edexcel maths past paper, answer by hand or by typing, and get each mark explained against the mark scheme. Sign in with Google and your first paper is free.',
   cta: 'Mark my first paper free',
-  secondary: 'See a marked example',
+  secondary: 'Look at a marked example',
   small: 'Free with Google sign-in. No card needed.',
 };
 
@@ -110,10 +110,10 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
     case 'students':
       return {
         slug,
-        title: `Find the marks you lost and fix them for next time | ${brand.name}`,
-        description: 'See where each mark went on your own maths paper, tag the mistake, and build a notebook of what to practise. Your first paper is free when you sign in with Google.',
-        h1: 'Find the marks you lost. Fix them for next time.',
-        sub: 'See where each mark went, tag the mistake, and build a notebook that shows what to practise before the real exam.',
+        title: `Maths past paper marking for students: see where you lost marks | ${brand.name}`,
+        description: 'Get your own maths past paper marked against the scheme, tag each mistake and build a practice notebook. Sign in with Google for a free first paper.',
+        h1: 'Know exactly where your maths marks went.',
+        sub: 'Every lost mark is explained, tagged by the kind of mistake, and saved in a notebook so you know what to practise before the exam.',
         cta: 'Find my lost marks (free first paper)',
         secondary: { label: 'See a marked example', href: '/#example' },
         sections: [
@@ -122,15 +122,15 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
           { heading: 'The mistake notebook', body: ['Lost marks become a tagged list by topic: careless, concept, method or time. Come back to it before the real exam to see what is worth practising.'] },
           { heading: 'What the free paper includes', body: ['Signing in with Google gives one free paper. No card is asked for. After that you buy credits, and the price is shown before you start.'] },
         ],
-        faq: landingFaq(brand).filter((f) => ['How accurate is the marking?', 'Do you use the official mark scheme?', 'Does it write my answers?'].includes(f.q)),
+        faq: landingFaq(brand).filter((f) => ['How reliable is the AI marking?', 'Which mark scheme does it mark against?', 'Will it do my paper for me?'].includes(f.q)),
       };
     case 'parents':
       return {
         slug,
-        title: `Careful, explained marking for your child's maths practice | ${brand.name}`,
-        description: 'Marks tied to the mark scheme, work shown back to the student before marking, photos deleted after 90 days. No ads, no pressure.',
-        h1: 'Careful, explained marking for your child’s maths practice.',
-        sub: 'Marks tied to the mark scheme, work shown back to the student before marking, photos deleted after 90 days. No ads, no pressure.',
+        title: `Maths past paper practice for your child, marked and explained | ${brand.name}`,
+        description: 'Each mark is tied to the mark scheme, your child confirms what was read before marking, and photos are deleted after 90 days. No ads.',
+        h1: 'Maths practice for your child, marked with the reasons shown.',
+        sub: 'Each mark is tied to the mark scheme and your child confirms what was read before marking. Photos are deleted after 90 days. There are no ads.',
         cta: 'See how it works',
         secondary: { label: 'Read our privacy promise', href: '/privacy' },
         sections: [
@@ -140,15 +140,15 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
           { heading: 'Prices', body: ['Signing in with Google gives one free paper. After that, credit packs start at $3, with no subscription. The prices page lists what each thing costs.'] },
           { heading: 'Is it a replacement for a tutor?', body: ['No. It gives fast practice feedback between lessons. Your child’s teacher and the exam board decide real grades.'] },
         ],
-        faq: landingFaq(brand).filter((f) => ['Is the first paper really free?', 'How long do you keep photos?', 'Is it affiliated with exam boards?', 'What does it cost after the first paper?'].includes(f.q)),
+        faq: landingFaq(brand).filter((f) => ['Do I pay for my first paper?', 'How long are my photos kept?', 'Are you connected to the exam boards?', 'What does it cost after the first paper?'].includes(f.q)),
       };
     case 'teachers':
       return {
         slug,
-        title: `Mark-scheme-linked feedback your students can use | ${brand.name}`,
-        description: 'Every mark points to a scheme line, students check what the AI read before marking, and AI-written schemes are always labelled.',
-        h1: 'Mark-scheme-linked feedback your students can use between lessons.',
-        sub: 'Every mark points to a scheme line. Students check what the AI read before anything is marked, and AI-written schemes are always labelled.',
+        title: `Maths past paper feedback for your students, tied to the scheme | ${brand.name}`,
+        description: 'Marks that cite a scheme line, a review step before marking, and clear labels whenever the AI wrote the scheme. Try it with your students.',
+        h1: 'Scheme-based maths feedback your students can use between lessons.',
+        sub: 'Each mark cites a scheme line, students confirm what the AI read before marking, and any AI-drafted scheme is clearly labelled.',
         cta: 'Try it on a paper',
         secondary: { label: 'Read about limits', href: '/#limits' },
         sections: [
@@ -158,15 +158,15 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
           { heading: 'What is not built yet', body: ['Class dashboards are not built yet. If you would like to try the tool with students, get in touch for a pilot.'] },
           { heading: 'Data policy', body: [PRIVACY_PROMISE] },
         ],
-        faq: landingFaq(brand).filter((f) => ['How accurate is the marking?', 'Do you replace a teacher?', 'Is it affiliated with exam boards?'].includes(f.q)),
+        faq: landingFaq(brand).filter((f) => ['How reliable is the AI marking?', 'Is this a substitute for a teacher?', 'Are you connected to the exam boards?'].includes(f.q)),
       };
   }
 }
 
 /** The two ways in, shown right under the hero. Only things the product does today. */
 export const WAYS_IN = [
-  { title: 'Get your own paper marked', body: 'Add a past paper as photos or a PDF, answer it, and see every mark explained. Your first paper is free when you sign in with Google.', href: '/register', cta: 'Upload my paper' },
-  { title: 'Practise past paper bundles', body: 'Browse bundles of papers by exam type and subject, attempt them online and get them marked.', href: '/bundles', cta: 'Browse bundles' },
+  { title: 'Mark your own paper', body: 'Add a past paper as photos or a PDF, answer it, and read the reason for every mark. Sign in with Google and your first paper is free.', href: '/register', cta: 'Upload my paper' },
+  { title: 'Practise past paper bundles', body: 'Choose a bundle by exam type and subject, work through the papers online and have them marked.', href: '/bundles', cta: 'Browse bundles' },
 ];
 
 /** The example report. Invented numbers for an illustration, and labelled as such on the page. */
