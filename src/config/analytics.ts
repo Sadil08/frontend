@@ -1,7 +1,7 @@
 /** Google Analytics: the measurement ID is public (it is in the page of every site that uses it), not a secret. */
 export const GA_MEASUREMENT_ID = 'G-Q14JDCGJ7P';
 /** Only the live site is measured: staging and local runs never load Analytics or show the banner. */
-export const ANALYTICS_HOSTS = ['edifylabs.app', 'www.edifylabs.app'];
+export const ANALYTICS_HOSTS = ['edifylabs.app', 'www.edifylabs.app', 'ediwell.app', 'www.ediwell.app'];
 export const ANALYTICS_CHOICE_KEY = 'analytics-choice';
 /** The footer link fires this so the banner opens again. */
 export const ANALYTICS_REOPEN_EVENT = 'analytics-choice-reopen';

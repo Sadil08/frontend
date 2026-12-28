@@ -13,7 +13,7 @@ export const DEFAULT_BRAND: Brand = {
   name: 'Ediwell',
   tagline: 'Get your exam papers marked, and learn from every mistake.',
   supportEmail: 'support@edifylabs.app',
-  domain: 'edifylabs.app',
+  domain: 'ediwell.app',
 };
 
 /**
