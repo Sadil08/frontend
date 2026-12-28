@@ -240,7 +240,7 @@ export function guides(brand: Brand): Guide[] {
         {
           heading: 'What does it cost?',
           answer: 'Your first paper is free when you sign in with Google. After that, marking uses credits.',
-          body: ['The price of each thing is shown before you start, in US dollars. There is no subscription, and credits do not expire. Buying credits on this address is not open yet; the prices page lists what things cost.'],
+          body: ['The price of each thing is shown before you start, in US dollars. There is no subscription, and credits do not expire. The prices page lists what things cost.'],
         },
         { heading: 'Who can see my work?', answer: 'Only you: your papers are private, there are no ads, and photos of your papers are deleted after 90 days.', body: [boardDisclaimer(brand)] },
       ],

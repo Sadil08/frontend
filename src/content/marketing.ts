@@ -29,7 +29,7 @@ export function landingFaq(brand: Brand): Faq[] {
     { q: 'Are you connected to the exam boards?', a: `No. Cambridge and Pearson Edexcel are not involved and do not endorse ${brand.name}.` },
     { q: 'What happens if the AI gets a mark wrong?', a: 'Answers it is unsure about show "needs review", and you can fix what was read before anything is marked.' },
     { q: 'Will it do my paper for me?', a: 'No. It marks the answers you wrote and explains the scheme. It does not write answers for you.' },
-    { q: 'What does it cost after the first paper?', a: 'Marking uses credits, with no subscription, and the price of each thing is shown before you start. The prices page lists them. Buying credits on this address is not open yet.' },
+    { q: 'What does it cost after the first paper?', a: 'Marking uses credits, with no subscription, and the price of each thing is shown before you start. The prices page lists them. Credit packs start at $3.' },
   ];
 }
 
