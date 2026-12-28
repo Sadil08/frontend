@@ -260,10 +260,10 @@ function Editor({ note, onReload }: { note: Note; onReload: () => void }) {
               ) : null}
               {results[b.id].reasons.length ? (
                 <ul className="m-0 list-disc pl-5 text-step-0 text-ink">
-                  {results[b.id].reasons.map((x, k) => <li key={k}>{x}</li>)}
+                  {results[b.id].reasons.map((x, k) => <li key={k}><MathText text={x} /></li>)}
                 </ul>
               ) : null}
-              {results[b.id].feedback ? <p className="m-0 text-step-0 text-ink-soft">{results[b.id].feedback}</p> : null}
+              {results[b.id].feedback ? <p className="m-0 text-step-0 text-ink-soft"><MathText text={results[b.id].feedback} /></p> : null}
               {videoOn && results[b.id].awarded < results[b.id].max ? (
                 <ExplainQuestion paperId={b.paperId} questionId={b.questionId} notes="" jobId={results[b.id].jobId} />
               ) : null}
