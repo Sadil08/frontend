@@ -28,6 +28,7 @@ export const organizationLd = (brand: Brand): Json => ({
   '@type': 'Organization',
   name: brand.name,
   url: siteUrl(brand),
+  logo: `${siteUrl(brand)}/icon.png`,
   email: brand.supportEmail,
 });
 
