@@ -8,6 +8,7 @@ import V2First from './V2First';
 import ThemeToggle from './ThemeToggle';
 import HeaderAuthLink from './HeaderAuthLink';
 import { AnalyticsChoiceLink } from '@/ui/v2/AnalyticsConsent';
+import { socialProfiles } from '@/config/socials';
 
 const LINK = 'v2-focus v2-state inline-flex min-h-[44px] items-center rounded-t-md px-3 font-semibold text-ink-soft no-underline hover:bg-surface-sunken hover:text-ink';
 const PAD = 'mx-auto w-full max-w-[1200px] px-[14px] md:px-6 lg:px-8';
@@ -75,6 +76,13 @@ export default function PublicShell({ children, compact }: { children: ReactNode
               <Link href="/refunds" className={LINK}>Refunds</Link>
               <Link href="/contact" className={LINK}>Contact</Link>
             </nav>
+            {socialProfiles(brand.domain).length > 0 && (
+              <nav aria-label="Social channels" className="flex flex-wrap md:justify-end">
+                {socialProfiles(brand.domain).map((x) => (
+                  <a key={x.url} href={x.url} rel="me noopener noreferrer" target="_blank" className={LINK}>{x.label}</a>
+                ))}
+              </nav>
+            )}
             <ThemeSwitch />
           </div>
         </div>

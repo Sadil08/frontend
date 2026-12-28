@@ -5,6 +5,7 @@
  */
 import type { Metadata } from 'next';
 import type { Brand } from '@/config/brandDefaults';
+import { socialProfiles } from '@/config/socials';
 import type { Faq } from './marketing';
 
 export const siteUrl = (brand: Brand): string => `https://${brand.domain}`;
@@ -23,16 +24,6 @@ export function pageMetadata(brand: Brand, o: { path: string; title: string; des
 
 type Json = Record<string, unknown>;
 
-/** Official profiles, listed only on the domain they belong to. */
-const SOCIAL_PROFILES: Record<string, string[]> = {
-  'ediwell.app': [
-    'https://www.youtube.com/@ediwellapp',
-    'https://www.tiktok.com/@ediwellapp',
-    'https://www.instagram.com/ediwellapp/',
-    'https://www.facebook.com/profile.php?id=61598040602083',
-  ],
-};
-
 export const organizationLd = (brand: Brand): Json => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -40,7 +31,7 @@ export const organizationLd = (brand: Brand): Json => ({
   url: siteUrl(brand),
   logo: `${siteUrl(brand)}/icon.png`,
   email: brand.supportEmail,
-  ...(SOCIAL_PROFILES[brand.domain] ? { sameAs: SOCIAL_PROFILES[brand.domain] } : {}),
+  ...(socialProfiles(brand.domain).length ? { sameAs: socialProfiles(brand.domain).map((x) => x.url) } : {}),
 });
 
 export const websiteLd = (brand: Brand): Json => ({
