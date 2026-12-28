@@ -33,6 +33,10 @@ const nextConfig = {
     unoptimized: true,
     remotePatterns: imageRemotePatterns,
   },
+  async redirects() {
+    // the guide was renamed when the site's wording became worldwide rather than Sri Lanka-first
+    return [{ source: '/guides/cambridge-edexcel-maths-past-papers-sri-lanka', destination: '/guides/igcse-a-level-maths-past-papers-marked-online', permanent: true }];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

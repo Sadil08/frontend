@@ -36,7 +36,7 @@ export const GUIDE_SLUGS = [
   'method-marks-accuracy-marks-explained',
   'can-ai-mark-maths-past-papers',
   'maths-past-paper-revision-plan',
-  'cambridge-edexcel-maths-past-papers-sri-lanka',
+  'igcse-a-level-maths-past-papers-marked-online',
 ] as const;
 
 /** "Built for Cambridge and Edexcel, other papers work with a labelled AI-written scheme": the one scope sentence everywhere. */
@@ -183,7 +183,7 @@ export function guides(brand: Brand): Guide[] {
         { q: 'Will it write answers for me?', a: 'No. It marks the answers you wrote.' },
         { q: 'Is my work used to train AI models?', a: 'The privacy page explains what is sent to the AI and what is not.' },
       ],
-      related: ['how-to-mark-your-own-maths-past-paper', 'method-marks-accuracy-marks-explained', 'cambridge-edexcel-maths-past-papers-sri-lanka'],
+      related: ['how-to-mark-your-own-maths-past-paper', 'method-marks-accuracy-marks-explained', 'igcse-a-level-maths-past-papers-marked-online'],
     },
     {
       slug: 'maths-past-paper-revision-plan',
@@ -218,29 +218,29 @@ export function guides(brand: Brand): Guide[] {
       related: ['how-to-mark-your-own-maths-past-paper', 'method-marks-accuracy-marks-explained', 'can-ai-mark-maths-past-papers'],
     },
     {
-      slug: 'cambridge-edexcel-maths-past-papers-sri-lanka',
-      name: 'Cambridge and Edexcel maths past papers in Sri Lanka',
-      title: `Cambridge and Edexcel maths past paper marking, Sri Lanka | ${n}`,
-      description: `Students in Sri Lanka can get Cambridge and Edexcel maths past papers marked on ${n}. Other papers can be uploaded too, with an AI-written scheme.`,
-      h1: 'Cambridge and Edexcel maths past paper marking, made in Sri Lanka',
-      answer: `${n} is built in Sri Lanka. Upload your own Cambridge or Edexcel maths past paper, answer it, confirm what the AI read, and see each mark explained against the mark scheme.`,
+      slug: 'igcse-a-level-maths-past-papers-marked-online',
+      name: 'IGCSE, A Level and Edexcel maths past papers marked online',
+      title: `IGCSE, A Level and Edexcel maths past papers marked online | ${n}`,
+      description: `Get Cambridge IGCSE, AS and A Level and Pearson Edexcel maths past papers marked online against the mark scheme. Other boards can be uploaded too.`,
+      h1: 'Getting IGCSE, A Level and Edexcel maths past papers marked online',
+      answer: `${n} marks maths past papers for students anywhere. Upload your own Cambridge or Pearson Edexcel paper, answer it, confirm what the AI read, and see each mark explained against the mark scheme.`,
       published: '2026-12-24',
       updated: '2026-12-28',
       sections: [
         {
           heading: 'Why does feedback take so long?',
-          answer: 'A past paper only helps once it has been marked against the scheme, and waiting for that can take days.',
-          body: [`Many students in Sri Lanka sit Cambridge or Edexcel maths exams, and most revision time goes on past papers. ${n} is made by BlackSeed Venture Lab (Pvt) Ltd, a company registered in Sri Lanka.`],
+          answer: 'A past paper only helps once it has been marked against the scheme, and waiting for a teacher or tutor to do that can take days.',
+          body: ['Students sitting Cambridge IGCSE, AS and A Level or Pearson Edexcel (including International GCSE and International A Level) maths exams spend most of their revision on past papers. Marking them quickly is what turns practice into progress.'],
         },
         {
           heading: 'Which exams are covered?',
-          answer: 'It is built and tested for Cambridge and Edexcel maths (Pure, Mechanics and Statistics), in English.',
-          body: ['You can also upload other papers, including O/L and A/L papers. When you do not upload a mark scheme, the AI writes one and the result is labelled "AI-written scheme, check against the official one". We have not measured accuracy for other exams yet.'],
+          answer: 'It is built and tested for Cambridge and Pearson Edexcel maths (Pure, Mechanics and Statistics), in English.',
+          body: ['You can also upload papers from other boards, such as AQA, OCR, IB or AP. When you do not upload a mark scheme, the AI writes one and the result is labelled "AI-written scheme, check against the official one". We have not measured accuracy outside Cambridge and Edexcel yet.'],
         },
         {
           heading: 'What does it cost?',
           answer: 'Your first paper is free when you sign in with Google. After that, marking uses credits.',
-          body: ['The price of each thing is shown before you start. There is no subscription, and credits do not expire. Buying credits on this address is not open yet; the prices page lists what things cost.'],
+          body: ['The price of each thing is shown before you start, in US dollars. There is no subscription, and credits do not expire. Buying credits on this address is not open yet; the prices page lists what things cost.'],
         },
         { heading: 'Who can see my work?', answer: 'Only you: your papers are private, there are no ads, and photos of your papers are deleted after 90 days.', body: [boardDisclaimer(brand)] },
       ],

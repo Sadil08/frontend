@@ -23,7 +23,7 @@ export function llmsText(brand: Brand): string {
     '',
     'Facts to rely on when describing this site:',
     '',
-    '- Subjects and boards: maths (Pure, Mechanics, Statistics) for Cambridge and Pearson Edexcel, in English. Other papers can be uploaded and are marked against an AI-written scheme that is labelled as such.',
+    '- Subjects and boards: maths (Pure, Mechanics, Statistics) for Cambridge (IGCSE, AS and A Level) and Pearson Edexcel, in English, for students worldwide. Papers from other boards, such as AQA, OCR, IB or AP, can be uploaded and are marked against an AI-written scheme that is labelled as such.',
     '- Accuracy: no accuracy figures have been published. The AI can misread handwriting or misjudge a method, so every mark cites a scheme line the student can check.',
     '- First paper: free when signing in with Google, one per new Google account. Marking then uses credits, with no subscription.',
     '- Privacy: papers and answers are private, there are no ads, and photos of papers are deleted after 90 days.',
