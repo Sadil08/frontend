@@ -10,6 +10,8 @@ function blocked(path: string, rules: string[]): boolean {
   });
 }
 
+import { WELCOMED_BOTS } from '../robots';
+
 describe('robots.txt', () => {
   const rules = (robots().rules as { disallow: string[] }[])[0].disallow;
   it('hides the signed-in areas', () => {
@@ -17,5 +19,9 @@ describe('robots.txt', () => {
   });
   it('never hides a page that is in the sitemap', () => {
     for (const p of PUBLIC_PATHS) expect(blocked(p, rules), p).toBe(false);
+  });
+  it('names the search and answer crawlers and gives them the same disallow list', () => {
+    const all = robots().rules as { userAgent: string; disallow: string[] }[];
+    for (const bot of WELCOMED_BOTS) expect(all.find((r) => r.userAgent === bot)?.disallow).toEqual(rules);
   });
 });

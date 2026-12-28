@@ -18,8 +18,8 @@ const brand = DEFAULT_BRAND;
 
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/',
-  title: `Get your maths past paper marked line by line | ${brand.name}`,
-  description: 'Upload a Cambridge or Edexcel maths past paper and see every mark explained against the scheme. Your first paper is free with Google sign-in.',
+  title: `Maths past paper marking: see where every mark went | ${brand.name}`,
+  description: 'Bring a Cambridge or Edexcel maths past paper and get each mark explained against the mark scheme. Sign in with Google for a free first paper.',
 });
 
 const WRAP = 'mx-auto w-full max-w-[1200px] px-[14px] md:px-6 lg:px-8';
@@ -195,7 +195,7 @@ export default function LandingPage() {
       {/* 10. Final call to action */}
       <section className={`${WRAP} py-8 pb-24 md:py-12 md:pb-12`} aria-labelledby="final-h">
         <div className="flex flex-col items-start gap-4 rounded-t-lg border border-line bg-accent-soft p-6">
-          <h2 id="final-h" className="font-serif text-step-3 font-bold text-ink">Upload your own paper. See exactly where you lost marks.</h2>
+          <h2 id="final-h" className="font-serif text-step-3 font-bold text-ink">Bring your own paper and find out where the marks went.</h2>
           <ButtonLink href="/register" size="lg">{HERO_A.cta}</ButtonLink>
           <p className="text-step--1 text-ink-soft">{HERO_A.small}</p>
         </div>

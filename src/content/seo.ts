@@ -40,7 +40,7 @@ export const websiteLd = (brand: Brand): Json => ({
 });
 
 /** Date the home page copy was last checked. Change it only when the page text really changes. */
-export const HOME_UPDATED = '2026-12-24';
+export const HOME_UPDATED = '2026-12-28';
 
 /** The tool itself. No aggregateRating and no offers: there are no real reviews and no live prices yet. */
 export const applicationLd = (brand: Brand): Json => ({
@@ -50,7 +50,7 @@ export const applicationLd = (brand: Brand): Json => ({
   applicationCategory: 'EducationalApplication',
   operatingSystem: 'Web',
   url: siteUrl(brand),
-  description: 'Upload your own Cambridge or Edexcel maths past paper and see every mark explained against the mark scheme.',
+  description: 'Bring your own Cambridge or Edexcel maths past paper and get each mark explained against the mark scheme.',
   inLanguage: 'en',
   dateModified: HOME_UPDATED,
 });
