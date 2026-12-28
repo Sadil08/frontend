@@ -32,7 +32,7 @@ export default function PricingPage() {
       <section className="mt-12 max-w-prose" aria-labelledby="h-used-for">
         <h2 id="h-used-for" className="font-serif text-step-2 font-semibold text-ink">What your credits are used for</h2>
         <p className="mt-2 text-step-0 text-ink">
-          Edify is an online service that marks students&apos; maths past papers. Credits are how you pay for the work it does for you. Nothing is posted to you: everything is in your account as soon as you pay.
+          Ediwell is an online service that marks students&apos; maths past papers. Credits are how you pay for the work it does for you. Nothing is posted to you: everything is in your account as soon as you pay.
         </p>
         <ul className="mt-3 list-disc pl-5 text-step-0 text-ink">
           <li className="mt-1"><strong>Marking your own paper.</strong> Upload photos or a PDF of your answers. We read them, you check what we read, and each line is marked against the mark scheme with a reason for every mark. The price depends on how many marks the paper is worth, as listed above.</li>
@@ -44,7 +44,7 @@ export default function PricingPage() {
       <section className="mt-8 max-w-prose" aria-labelledby="h-paying">
         <h2 id="h-paying" className="font-serif text-step-2 font-semibold text-ink">Paying, and what happens next</h2>
         <ul className="mt-3 list-disc pl-5 text-step-0 text-ink">
-          <li className="mt-1">You pay by card on PayHere&apos;s secure page. Your card details go to PayHere and never reach Edify.</li>
+          <li className="mt-1">You pay by card on PayHere&apos;s secure page. Your card details go to PayHere and never reach Ediwell.</li>
           <li className="mt-1">Prices are in US dollars. Your bank may show the amount in your own currency.</li>
           <li className="mt-1">The credits are added to your account straight after the payment is confirmed.</li>
           <li className="mt-1">Credits you buy do not expire. There is no subscription and nothing renews by itself.</li>

@@ -7,7 +7,7 @@ export default function BetaBadge() {
   const { beta } = useFeatures();
   if (!beta) return null;
   return (
-    <span data-testid="beta-badge" className="rounded-full border border-line bg-caution-soft px-2 py-0.5 text-step--1 font-semibold text-ink" title="Edify is still in testing. Things may change.">
+    <span data-testid="beta-badge" className="rounded-full border border-line bg-caution-soft px-2 py-0.5 text-step--1 font-semibold text-ink" title="Ediwell is still in testing. Things may change.">
       Beta
     </span>
   );

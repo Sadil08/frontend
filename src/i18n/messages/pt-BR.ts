@@ -86,7 +86,7 @@ export const ptBR: Messages = {
   'profile.month': 'Mês de nascimento',
   'profile.year': 'Ano de nascimento',
   'profile.choose': 'Escolha…',
-  'profile.guardian': 'Meu pai, mãe ou responsável concorda que eu use o Edify.',
+  'profile.guardian': 'Meu pai, mãe ou responsável concorda que eu use o Ediwell.',
   'profile.guardianAsk': 'Pergunte ao seu pai, mãe ou responsável e marque a caixa.',
   'profile.other': 'Outro lugar',
   'profile.keep': 'Guardamos só o mês e o ano, não o dia.',

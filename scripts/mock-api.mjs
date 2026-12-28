@@ -119,7 +119,7 @@ export function handle(method, url, token) {
   const p = u.pathname;
   let m;
   if (p === '/api/auth/me') return [200, { id: 1, role: 'STUDENT', email: 'student@example.test', name: 'Test Student', schoolId: null, referralCode: 'X' }];
-  if (p === '/api/public/brand') return [200, { name: 'Edify', tagline: 'Get your exam papers marked, and learn from every mistake.', supportEmail: 'support@edifylabs.app', domain: 'edifylabs.app' }];
+  if (p === '/api/public/brand') return [200, { name: 'Ediwell', tagline: 'Get your exam papers marked, and learn from every mistake.', supportEmail: 'support@edifylabs.app', domain: 'edifylabs.app' }];
   if (p === '/api/carts/my-cart') return [200, { items: [] }];
   if (p === '/api/credits') return [200, CREDITS[token] ?? CREDITS['mock-ok']];
   if ((m = /^\/api\/jobs\/([^/]+)$/.exec(p))) return [200, jobFor(m[1])];

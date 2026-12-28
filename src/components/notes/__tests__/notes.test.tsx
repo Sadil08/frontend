@@ -116,4 +116,12 @@ describe('question-centred layout', () => {
     fireEvent.click(screen.getByRole('button', { name: /2\(a\)/ }));
     expect(screen.getByLabelText('Typed note').closest('li')?.hasAttribute('hidden')).toBe(true);
   });
+  it('typesets the maths in marking reasons and feedback', async () => {
+    get.mockResolvedValue({ ...NOTE, blocks: [{ id: 'q', type: 'QUESTION', paperId: 1, questionId: 2, label: '1', text: 'Differentiate' }] });
+    vi.mocked(noteService.results).mockResolvedValue({ q: { awarded: 1, max: 3, jobId: 'j1', reasons: ['Correct: $3x^2 - 12$'], feedback: 'Now set $x = 2$.', answer: '' } });
+    await open();
+    const marked = screen.getByRole('region', { name: 'Marked result' });
+    expect(marked.querySelectorAll('.katex')).toHaveLength(2);
+    expect(marked.textContent).not.toContain('$');
+  });
 });

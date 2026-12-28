@@ -10,7 +10,7 @@ export interface Brand {
 }
 
 export const DEFAULT_BRAND: Brand = {
-  name: 'Edify',
+  name: 'Ediwell',
   tagline: 'Get your exam papers marked, and learn from every mistake.',
   supportEmail: 'support@edifylabs.app',
   domain: 'edifylabs.app',
@@ -29,3 +29,6 @@ export const BUSINESS = {
 };
 
 export const companyLine = `${BUSINESS.legalName}, company number ${BUSINESS.companyNumber}, ${BUSINESS.country}`;
+
+/** Shown in the public footers while people may still know the old name. */
+export const FORMER_NAME = 'Edify';

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { DEFAULT_BRAND, companyLine } from '@/config/brandDefaults';
+import { DEFAULT_BRAND, companyLine, FORMER_NAME } from '@/config/brandDefaults';
 import { boardDisclaimer } from '@/content/marketing';
 import { Wordmark } from '@/ui/v2/AppShell';
 import { ThemeSwitch } from '@/ui/v2/AccountMenu';
@@ -54,6 +54,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
           <div className="flex flex-col gap-3">
             <Wordmark name={brand.name} />
             <p className="max-w-prose text-step--1 text-ink-soft">{boardDisclaimer(brand)}</p>
+            <p className="max-w-prose text-step--1 text-ink-soft">{brand.name} was previously called {FORMER_NAME}.</p>
             <p className="max-w-prose text-step--1 text-ink-soft">
               Questions? <a data-inline-link className="v2-focus rounded-t-sm text-accent underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
             </p>
