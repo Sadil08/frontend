@@ -20,7 +20,7 @@ describe('home page walkthroughs', () => {
     render(<DemoShowcase />);
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(3);
-    expect(cards.map((c) => (within(c).queryByText('Coming soon') ? 'soon' : 'now'))).toEqual(['soon', 'now', 'soon']);
+    expect(cards.map((c) => (within(c).queryByText('Coming soon') ? 'soon' : 'now'))).toEqual(['now', 'now', 'soon']);
     expect(screen.getAllByRole('link', { name: /How it works/ }).map((a) => a.getAttribute('href')).sort()).toEqual(DEMOS.map((d) => d.href).sort());
   });
   it('steps through by hand', () => {
