@@ -207,7 +207,7 @@ export const DEMOS = [
   {
     id: 'notes',
     href: '/features/notes',
-    soon: true,
+    soon: false,
     title: 'Papers, handwriting and AI in one note',
     captions: [
       'Put questions from different papers on one page.',
@@ -218,7 +218,7 @@ export const DEMOS = [
       'It points to the exact line with the mistake.',
       'It asks a question, and you answer it.',
       'Your note is corrected in your own words.',
-      'It sets a practice question and checks your answer.',
+      'It asks one more question to check you understand.',
     ],
   },
   {
@@ -241,5 +241,5 @@ export const DEMOS = [
 export const DEMOS_HEAD = {
   title: 'See how it works',
   lead: 'They play as you scroll. Parts marked "Coming soon" are being built and are not available yet.',
-  costNote: 'AI help in notes and AI videos will use credits, and you will see an estimate before you start.',
+  costNote: 'AI help in notes and AI videos use credits, and you see an estimate before you start.',
 };

@@ -51,12 +51,16 @@ const Header: React.FC = () => {
   ];
 
   const links = navLinks(user?.role);
+  // A student has too many links to fit beside the badge, credits and name below 1536px: use the menu button there.
+  const long = links.length > 6;
+  const navAt = !user ? 'hidden md:flex' : long ? 'hidden 2xl:flex' : 'hidden xl:flex';
+  const menuAt = !user ? 'md:hidden' : long ? '2xl:hidden' : 'xl:hidden';
   const linkClass = (path: string) =>
     `v2-focus inline-flex min-h-[44px] items-center rounded-t-md no-underline ${pathname === path ? 'font-semibold text-accent' : 'text-ink-soft hover:text-ink'}`;
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-surface-raised">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
@@ -66,7 +70,7 @@ const Header: React.FC = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Main" className={`${user ? 'hidden xl:flex' : 'hidden md:flex'} min-w-0 items-center gap-5 whitespace-nowrap`}>
+          <nav aria-label="Main" className={`${navAt} min-w-0 items-center gap-5 whitespace-nowrap`}>
             {links.map((l) => (
               <Link key={l.href} href={l.href} className={linkClass(l.href)}>{l.label}</Link>
             ))}
@@ -100,7 +104,7 @@ const Header: React.FC = () => {
             )}
 
             {/* Mobile Menu Button */}
-            <div className={user ? 'xl:hidden' : 'md:hidden'}>
+            <div className={menuAt}>
               <button type="button" aria-label="Open the menu" onClick={() => setMobileMenuOpen(true)} className="v2-focus grid h-11 w-11 place-items-center rounded-t-md text-ink hover:bg-surface-sunken">
                 <MenuOutlined style={{ fontSize: '20px' }} />
               </button>

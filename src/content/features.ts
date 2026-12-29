@@ -20,8 +20,8 @@ export interface FeaturePage {
 
 export const FEATURE_SLUGS = ['past-paper-marking', 'notes', 'ai-video-explanations'] as const;
 
-/** Only features that work today are offered to search engines. Add a slug here when notes or video are switched on. */
-export const LIVE_FEATURE_SLUGS: readonly string[] = ['past-paper-marking'];
+/** Only features that work today are offered to search engines. Add a slug here when video is ready. */
+export const LIVE_FEATURE_SLUGS: readonly string[] = ['past-paper-marking', 'notes'];
 
 export function featurePages(brand: Brand): FeaturePage[] {
   return [
@@ -58,26 +58,26 @@ export function featurePages(brand: Brand): FeaturePage[] {
       slug: 'notes',
       demo: 'notes',
       name: 'Notes with AI',
-      title: `Maths revision notes with past paper questions and AI help (coming soon) | ${brand.name}`,
-      description: 'Being built: one note for questions from several past papers, your handwriting, your typed notes and an AI that points out mistakes and asks questions.',
+      title: `Maths revision notes with past paper questions and AI help | ${brand.name}`,
+      description: 'Keep questions, your handwriting and your typed notes in one notepad, and ask the AI to check a page and point out mistakes.',
       h1: 'One note for your past papers, your handwriting and your questions',
-      intro: 'This feature is being built and is not available yet. Here is how it is planned to work.',
+      intro: 'Make a notepad, add pages, and work on them by hand or by typing.',
       sections: [
-        { heading: 'Collect questions from any paper', body: ['Add whole papers or single cropped questions to a note, including questions from different papers on the same topic.'] },
-        { heading: 'Write on it your way', body: ['Write by hand with a stylus or type. Your reminders and worked steps sit next to the questions they belong to.'] },
+        { heading: 'Collect your questions', body: ['Start a page with a question from a paper you uploaded, a pasted question, a photo of a printed one, or nothing at all.'] },
+        { heading: 'Write on it your way', body: ['Write with a stylus, finger or mouse, or type, including maths. You can print a notepad or save it as a PDF.'] },
         {
           heading: 'An AI beside the note',
           body: [
-            'The AI will be able to read the note and your questions about it. It can point out a mistake, ask you to correct it and ask a question that leads you to the answer.',
-            'Checking while you write will be something you switch on, with a credit limit you set. The AI can be wrong, so check what it says.',
+            'Ask the AI to check a page or ask it a question about your note. It can point out a mistake, say why and ask a follow-up question.',
+            'The AI can be wrong, so check what it says. It cannot give or change marks.',
           ],
         },
-        { heading: 'Credits', body: [DEMOS_HEAD.costNote] },
+        { heading: 'Credits', body: ['Typing and handwriting are free. AI help uses credits, and you see the price before you start.'] },
         { heading: 'Your work stays yours', body: [PRIVACY_PROMISE] },
       ],
       faq: [
-        { q: 'Can I use notes today?', a: 'Not yet. Notes are being built. The mistake notebook is the closest thing available now.' },
-        { q: 'Will one note hold several papers?', a: 'Yes, that is the plan.' },
+        { q: 'Can I use notes today?', a: 'Yes. Sign in as a student and open Notes.' },
+        { q: 'Will one note hold several papers?', a: 'Yes. Each page can have a question from a different paper.' },
       ],
     },
     {

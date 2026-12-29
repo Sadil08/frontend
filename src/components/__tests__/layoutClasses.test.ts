@@ -23,8 +23,8 @@ describe('layout contracts', () => {
 
   it('H2: the inline nav only appears from xl for signed-in users, never wraps, and the hamburger covers the gap', () => {
     const h = read('components/Header.tsx');
-    expect(h).toMatch(/user \? 'hidden xl:flex' : 'hidden md:flex'/);
+    expect(h).toMatch(/!user \? 'hidden md:flex' : long \? 'hidden 2xl:flex' : 'hidden xl:flex'/);
     expect(h).toMatch(/whitespace-nowrap/);
-    expect(h).toMatch(/user \? 'xl:hidden' : 'md:hidden'/);
+    expect(h).toMatch(/!user \? 'md:hidden' : long \? '2xl:hidden' : 'xl:hidden'/);
   });
 });

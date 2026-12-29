@@ -16,7 +16,7 @@ describe('llms.txt', () => {
     expect(text).not.toMatch(/\d+\s?%|guarantee|thousands|best /i);
   });
   it('does not list features that are not live', () => {
-    expect(text).not.toContain('/features/notes');
+    expect(text).toContain('/features/notes');
     expect(text).not.toContain('/features/ai-video-explanations');
   });
 });
