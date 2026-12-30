@@ -18,8 +18,8 @@ const brand = DEFAULT_BRAND;
 
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/',
-  title: `Maths past paper marking: see where every mark went | ${brand.name}`,
-  description: 'Bring a Cambridge or Edexcel maths past paper and get each mark explained against the mark scheme. Sign in with Google for a free first paper.',
+  title: `AI maths past paper marking, handwritten or typed | ${brand.name}`,
+  description: 'AI marks your Cambridge or Edexcel maths past paper line by line, handwritten or typed, with every mark explained. Sign in with Google for a free first paper.',
 });
 
 const WRAP = 'mx-auto w-full max-w-[1200px] px-[14px] md:px-6 lg:px-8';

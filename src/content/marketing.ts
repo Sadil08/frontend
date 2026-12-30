@@ -110,7 +110,7 @@ export function audiencePage(slug: AudiencePage['slug'], brand: Brand): Audience
     case 'students':
       return {
         slug,
-        title: `Maths past paper marking for students: see where you lost marks | ${brand.name}`,
+        title: `AI maths past paper marking for students | ${brand.name}`,
         description: 'Get your own maths past paper marked against the scheme, tag each mistake and build a practice notebook. Sign in with Google for a free first paper.',
         h1: 'Know exactly where your maths marks went.',
         sub: 'Every lost mark is explained, tagged by the kind of mistake, and saved in a notebook so you know what to practise before the exam.',
