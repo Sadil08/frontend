@@ -24,6 +24,7 @@ export function studentNav(pathname: string | null, t: (k: MessageKey) => string
     { href: '/my-papers', label: t('nav.uploads'), icon: 'doc', current: at('/my-papers') || at('/jobs') },
     { href: '/notes', label: t('nav.notes'), icon: 'book', current: at('/notes') || at('/notebook') },
     { href: '/bundles', label: t('menu.bundles'), icon: 'queue', current: at('/bundles') },
+    { href: '/questions', label: t('nav.questions'), icon: 'info', current: at('/questions') },
   ];
 }
 

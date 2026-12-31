@@ -5,6 +5,7 @@ export const ms: Messages = {
   'nav.start': 'Mula',
   'nav.uploads': 'Muat naik saya',
   'nav.notes': 'Nota',
+  'nav.questions': 'Soalan',
   'nav.more': 'Lagi',
   'menu.account': 'Akaun',
   'menu.signOut': 'Log keluar',

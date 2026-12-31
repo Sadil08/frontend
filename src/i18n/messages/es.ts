@@ -5,6 +5,7 @@ export const es: Messages = {
   'nav.start': 'Inicio',
   'nav.uploads': 'Mis archivos',
   'nav.notes': 'Apuntes',
+  'nav.questions': 'Preguntas',
   'nav.more': 'Más',
   'menu.account': 'Cuenta',
   'menu.signOut': 'Cerrar sesión',

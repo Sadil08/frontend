@@ -6,7 +6,7 @@ import { siteUrl } from '@/content/seo';
  * Signed-in areas and the API are not for crawlers (search-plan.md, technical checklist). Rules match by prefix, so
  * '/student' would also hide the public '/students' page: those two use '/x/' and '/x$' (Google reads '$' as end of path).
  */
-export const DISALLOWED = ['/api', '/my-papers', '/jobs', '/notebook', '/notes', '/start', '/admin', '/school', '/teacher/', '/teacher$', '/student/', '/student$', '/dashboard', '/wallet', '/cart', '/payment'];
+export const DISALLOWED = ['/api', '/my-papers', '/jobs', '/notebook', '/notes', '/start', '/admin', '/school', '/teacher/', '/teacher$', '/student/', '/student$', '/dashboard', '/wallet', '/cart', '/payment', '/questions/ask'];
 
 /**
  * Search and answer-engine crawlers named on purpose, so it is clear they are welcome on the public pages. They get

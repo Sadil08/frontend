@@ -5,6 +5,7 @@ export const it: Messages = {
   'nav.start': 'Home',
   'nav.uploads': 'I miei caricamenti',
   'nav.notes': 'Appunti',
+  'nav.questions': 'Domande',
   'nav.more': 'Altro',
   'menu.account': 'Account',
   'menu.signOut': 'Esci',

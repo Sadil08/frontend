@@ -5,6 +5,7 @@ export const fr: Messages = {
   'nav.start': 'Accueil',
   'nav.uploads': 'Mes envois',
   'nav.notes': 'Notes',
+  'nav.questions': 'Questions',
   'nav.more': 'Plus',
   'menu.account': 'Compte',
   'menu.signOut': 'Se déconnecter',

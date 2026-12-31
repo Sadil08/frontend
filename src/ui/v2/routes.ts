@@ -26,7 +26,7 @@ export function isV2LegacyStudentRoute(pathname: string | null | undefined): boo
 }
 
 /** Public content pages built on the public shell: the guides and every feature page (not just the three built demos). */
-const CONTENT_PREFIXES = ['/guides', '/features'];
+const CONTENT_PREFIXES = ['/guides', '/features', '/questions'];
 
 export function isV2FirstRoute(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

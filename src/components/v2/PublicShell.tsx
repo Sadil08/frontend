@@ -35,7 +35,8 @@ export default function PublicShell({ children, compact }: { children: ReactNode
               <Link href="/pricing" className={LINK}>Prices</Link>
             </nav>
           ) : (
-            <nav aria-label="Main" className="order-last flex w-full flex-wrap md:order-none md:w-auto">
+            <nav aria-label="Main" className="order-last flex w-full flex-wrap lg:order-none lg:w-auto">
+              <Link href="/questions" className={LINK}>Questions</Link>
               <Link href="/bundles" className={LINK}>Bundles</Link>
               <Link href="/pricing" className={LINK}>Prices</Link>
               <Link href="/students" className={LINK}>Students</Link>
@@ -66,6 +67,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
               <Link href="/features/past-paper-marking" className={LINK}>Paper marking</Link>
               <Link href="/features/notes" className={LINK}>Notes</Link>
               <Link href="/features/ai-video-explanations" className={LINK}>AI video (coming soon)</Link>
+              <Link href="/questions" className={LINK}>Questions and answers</Link>
               <Link href="/guides" className={LINK}>Guides</Link>
               <Link href="/bundles" className={LINK}>Paper bundles</Link>
               <Link href="/pricing" className={LINK}>Prices</Link>
