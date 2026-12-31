@@ -14,7 +14,7 @@ import AdminSecondStep from './AdminSecondStep';
 import { Button } from '@/ui/v2/Button';
 import { Callout } from '@/ui/v2/Callout';
 import { Input } from '@/ui/v2/Input';
-import { homeFor } from '../home';
+import { afterSignIn } from '@/components/community/returnTo';
 import RedirectIfSignedIn from '../landing/RedirectIfSignedIn';
 import BirthFields, { underAge, type Birth } from '@/components/profile/BirthFields';
 
@@ -74,7 +74,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
 
   async function finish() {
     const user = await setAuth();
-    router.push(homeFor(user?.role));
+    router.push(afterSignIn(user?.role));
   }
 
   /** Back to the password, which is typed again. */
@@ -224,7 +224,7 @@ export default function AuthFormV2({ isRegister }: { isRegister: boolean }) {
       </p>
 
       <div className="mt-4">
-        <GoogleSignInButton variant="v2" redirectFor={homeFor} onError={setFormError} />
+        <GoogleSignInButton variant="v2" redirectFor={afterSignIn} onError={setFormError} />
       </div>
 
       <form onSubmit={submit} noValidate className="flex flex-col gap-4" aria-describedby={formError ? 'auth-error' : undefined}>

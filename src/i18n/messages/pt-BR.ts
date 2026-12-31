@@ -5,6 +5,7 @@ export const ptBR: Messages = {
   'nav.start': 'Início',
   'nav.uploads': 'Meus envios',
   'nav.notes': 'Anotações',
+  'nav.questions': 'Perguntas',
   'nav.more': 'Mais',
   'menu.account': 'Conta',
   'menu.signOut': 'Sair',

@@ -3,6 +3,7 @@ export const en = {
   'nav.start': 'Start',
   'nav.uploads': 'My uploads',
   'nav.notes': 'Notepads',
+  'nav.questions': 'Questions',
   'nav.more': 'More',
   'menu.account': 'Account',
   'menu.signOut': 'Sign out',
