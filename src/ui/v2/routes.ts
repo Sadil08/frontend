@@ -6,7 +6,7 @@
  *    Old screens stay as they are until the flag is on.
  */
 
-const FIRST_EXACT = ['/', '/login', '/register', '/about', '/privacy', '/terms', '/refunds', '/contact', '/pricing', '/students', '/parents', '/teachers',
+const FIRST_EXACT = ['/', '/login', '/register', '/about', '/privacy', '/terms', '/refunds', '/contact', '/pricing', '/students', '/parents', '/teachers', '/try',
   '/features/past-paper-marking', '/features/notes', '/features/ai-video-explanations'];
 
 /**
