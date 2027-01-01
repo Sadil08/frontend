@@ -22,7 +22,37 @@ export interface Box {
   right: number;
 }
 
+export interface PreviewQuestion {
+  id: number;
+  number: string;
+  partLabel: string;
+  label: string;
+  text: string;
+  maxMarks: number | null;
+  hasDiagram: boolean;
+  imageUrl: string | null;
+  stem: string | null;
+  partText: string | null;
+  showsFigure: boolean | null;
+  answerIsDrawing: boolean | null;
+}
+
+export interface PaperPreview {
+  paperId: number;
+  name: string;
+  totalMarks: number | null;
+  questions: PreviewQuestion[];
+}
+
 export const adminFigureService = {
+  /** The paper in the order and shape a student's workspace shows it. */
+  preview: (paperId: number) => request<PaperPreview>(() => apiClient.get(`/api/admin/catalog-papers/${paperId}/preview`)),
+  /** Put a picture made by hand on a question (no AI). */
+  upload: (paperId: number, number: string, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request<FigureItem>(() => apiClient.post(`/api/admin/catalog-papers/${paperId}/figures/${encodeURIComponent(number)}/image`, form));
+  },
   list: (paperId: number) => request<FigureItem[]>(() => apiClient.get(`/api/admin/catalog-papers/${paperId}/figures`)),
   recrop: (paperId: number, number: string, box: Box) =>
     request<FigureItem>(() => apiClient.put(`/api/admin/catalog-papers/${paperId}/figures/${encodeURIComponent(number)}`, box)),

@@ -70,6 +70,20 @@ function Row({ paperId, item, onChanged }: { paperId: number; item: FigureItem; 
       )}
       <p className="m-0 text-step--1 text-ink-soft">The box is measured on the page from 0 to 1000: Top and Left from the top-left corner. {problem ? <span className="font-semibold text-caution">{problem}</span> : null}</p>
       <div className="flex flex-wrap items-center gap-3">
+        <label className="v2-focus inline-flex min-h-[44px] cursor-pointer items-center rounded-md border border-line-strong bg-surface-raised px-3 text-step-0 font-semibold">
+          Upload a picture
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            disabled={busy}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void run(() => adminFigureService.upload(paperId, item.number, f));
+            }}
+          />
+        </label>
         <Button variant="secondary" onClick={() => void run(() => adminFigureService.remove(paperId, item.number))} loading={busy} loadingLabel="Saving" disabled={!item.imageUrl && !item.showsFigure}>
           This question has no figure
         </Button>

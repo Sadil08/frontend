@@ -21,7 +21,8 @@ export const adminSchemeService = {
 /** Marks the lines add up to: "M1 method", "A2 answer", "B1 ...". Lines without a code count for nothing. */
 export function linesMarks(lines: string[]): number {
   return lines.reduce((sum, l) => {
-    const m = /^\s*(?:SC|M|A|B|E|D|R)(\d+)\b/i.exec(l);
+    // Edexcel/Cambridge forms: "M1", "A1*", "A1ft", "dM1", "DB1", "1st M1", "SC1".
+    const m = /^\s*(?:(?:1st|2nd|3rd)\s+)?(?:d{1,2})?(?:SC|M|A|B|E|D|R)(\d+)(?!\d)/i.exec(l);
     return sum + (m ? Number(m[1]) : 0);
   }, 0);
 }
