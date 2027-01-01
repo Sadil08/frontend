@@ -138,6 +138,9 @@ export function PaperEditorScreen({ paperId }: { paperId: number }) {
     <>
       <PageHeader eyebrow="Paper" title={paper.name}>
         {back}
+        <ButtonLink href={`/admin/preview/${paperId}`} variant="secondary">
+          Student view
+        </ButtonLink>
       </PageHeader>
       {paper.description ? <p className="max-w-prose text-ink-soft">{paper.description}</p> : null}
       <div className="flex flex-wrap gap-2">
