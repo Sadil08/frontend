@@ -6,7 +6,7 @@ export const ANALYTICS_CHOICE_KEY = 'analytics-choice';
 /** The footer link fires this so the banner opens again. */
 export const ANALYTICS_REOPEN_EVENT = 'analytics-choice-reopen';
 
-const PUBLIC = ['/', '/students', '/parents', '/teachers', '/about', '/privacy', '/terms', '/refunds', '/contact', '/pricing', '/bundles', '/guides'];
+const PUBLIC = ['/', '/students', '/parents', '/teachers', '/about', '/privacy', '/terms', '/refunds', '/contact', '/pricing', '/bundles', '/guides', '/try'];
 
 /** Only the public pages are measured. Papers, results, notes, accounts and any link that carries a token are not. */
 export function isMeasuredPath(path: string): boolean {
