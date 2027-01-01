@@ -54,7 +54,7 @@ export default function StudentPreview({ paperId }: { paperId: number }) {
             </Chip>
           </div>
           {d.questions.map((q) => (
-            <div key={q.id} className="rounded-md border border-line p-2" data-testid="preview-question">
+            <div key={q.id} className="adm-preview rounded-md border border-line p-2" data-testid="preview-question">
               <PaperPane question={toPaperQuestion(q)} files={[]} urls={NO_URLS} />
             </div>
           ))}

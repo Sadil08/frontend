@@ -423,3 +423,12 @@
     grid-template-columns: minmax(560px, 1.2fr) minmax(280px, 0.8fr) 200px;
   }
 }
+
+/* ---- admin student view: the whole question is shown, with no inner scrolling ---------------------------------- */
+.adm-preview .ws2-paper-body {
+  max-height: none;
+  overflow: visible;
+}
+.adm-preview .ws2-expand {
+  display: none;
+}
