@@ -13,6 +13,7 @@ import JsonLd from '@/components/v2/JsonLd';
 import PublicShell from '@/components/v2/PublicShell';
 import MarkedExample from '@/components/v2/landing/MarkedExample';
 import StickyCta from '@/components/v2/landing/StickyCta';
+import TryLink from '@/components/try/TryLink';
 
 const brand = DEFAULT_BRAND;
 
@@ -44,6 +45,7 @@ export default function LandingPage() {
             <ButtonLink href="#example" variant="secondary" size="lg">{HERO_A.secondary}</ButtonLink>
           </div>
           <p className="text-step--1 text-ink-soft">{HERO_A.small}</p>
+          <TryLink />
         </div>
         <div id="example" className="min-w-0 scroll-mt-4">
           <MarkedExample compact />
