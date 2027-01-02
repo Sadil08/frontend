@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { studyService, type LessonWork, type Marked, type StudyLessonContent } from '@/services/studyService';
 import MathText from '@/components/workspace/MathText';
 import { Button } from '@/ui/v2/Button';
+import Notepad from './Notepad';
 import WritingPad from './WritingPad';
 
 /** The server's own words when it refuses; a plain line otherwise. */
@@ -27,6 +28,7 @@ export default function Written({ lesson, subject, slug, work, onMarked }: {
   const [model, setModel] = useState(false);
   const q = questions[at];
   const state = work.questions[q.key];
+  const byAi = work.marked.includes(q.key);
   const left = work.attemptsAllowed - (state?.used ?? 0);
   const go = (i: number) => { setAt(i); setProblem(''); setModel(false); };
 
@@ -56,11 +58,11 @@ export default function Written({ lesson, subject, slug, work, onMarked }: {
         })}
       </div>
       <p className="whitespace-pre-line text-step-1 text-ink"><b>{at + 1}.</b> {q.text}</p>
-      <p className="text-step--1 text-ink-soft">{q.max} {q.max === 1 ? 'mark' : 'marks'} · {q.label} · {left} of {work.attemptsAllowed} attempts left</p>
-      {left > 0 ? <WritingPad key={`${q.key}-${state?.used ?? 0}`} busy={busy} onMark={mark} /> : <p className="font-semibold text-ink">You have used both attempts.</p>}
+      <p className="text-step--1 text-ink-soft">{q.max} {q.max === 1 ? 'mark' : 'marks'} · {q.label} · {byAi ? `marked by AI · ${left} of ${work.attemptsAllowed} attempts left` : 'check it yourself'}</p>
+      {!byAi ? <Notepad key={q.key} id={`${subject}/${slug}:${q.key}`} /> : left > 0 ? <WritingPad key={`${q.key}-${state?.used ?? 0}`} busy={busy} onMark={mark} /> : <p className="font-semibold text-ink">You have used both attempts.</p>}
       <p role="alert" className="text-step-0 text-pen">{problem}</p>
-      {state && <Result m={state.last} />}
-      {(state || left <= 0) && (model
+      {byAi && state && <Result m={state.last} />}
+      {(!byAi || state || left <= 0) && (model
         ? <div className="rounded-t-md bg-surface-sunken p-3">{q.model.map((l) => <p key={l} className="text-ink">{l}</p>)}</div>
         : <Button variant="secondary" className="self-start" onClick={() => setModel(true)}>Show the model answer</Button>)}
       {at + 1 < questions.length && <Button variant="secondary" className="self-end" disabled={busy} onClick={() => go(at + 1)}>Next question →</Button>}

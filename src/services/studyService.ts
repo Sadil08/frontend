@@ -20,7 +20,7 @@ export interface StudyLessonContent {
 
 export interface Marked { awarded: number; max: number; lines: string[]; reasons: string[]; evidence: number[]; feedback: string }
 export interface QuestionState { used: number; best: number; max: number; last: Marked }
-export interface LessonWork { attemptsAllowed: number; parts: string[]; questions: Record<string, QuestionState> }
+export interface LessonWork { attemptsAllowed: number; marked: string[]; parts: string[]; questions: Record<string, QuestionState> }
 export interface LessonProgress {
   subjectId: string; slug: string; title: string; partsDone: number; partsTotal: number;
   questionsTried: number; questionsTotal: number; marks: number; marksTried: number;

@@ -4,16 +4,17 @@ import { useEffect, useState } from 'react';
 import type { Step } from '@/content/lessons';
 import { Button } from '@/ui/v2/Button';
 import { StepCard } from '../LessonPlayer';
+import Notepad from './Notepad';
 
 /** `t` is how far the voice is through this part, in seconds; `done` marks the part finished. */
-export interface SceneProps { t: number; done: () => void; steps: Step[] }
+export interface SceneProps { t: number; done: () => void; steps: Step[]; scope: string }
 
 const PAPER = 'w-full max-w-[520px] rounded-t-md bg-[#fffdf6] text-[#1d1b18]';
 const MATHS = 'font-serif text-step-2 font-bold text-ink';
 const INK = '#1d1b18';
 
-function Choices({ ask, options, right, wrong, yes, done }: {
-  ask: string; options: string[]; right: number; wrong: (i: number) => string; yes: string; done: () => void;
+function Choices({ ask, options, right, wrong, yes, done, pad }: {
+  ask: string; options: string[]; right: number; wrong: (i: number) => string; yes: string; done: () => void; pad: string;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
   return (
@@ -25,6 +26,7 @@ function Choices({ ask, options, right, wrong, yes, done }: {
       <p role="status" className={`text-step-0 font-semibold ${picked === right ? 'text-positive' : 'text-pen'}`}>
         {picked === null ? '' : picked === right ? yes : wrong(picked)}
       </p>
+      <Notepad id={pad} />
     </div>
   );
 }
@@ -38,12 +40,12 @@ function Tile({ x, y, w, h, fill, label }: { x: number; y: number; w: number; h:
   );
 }
 
-function Guess({ done }: SceneProps) {
+function Guess({ done, scope }: SceneProps) {
   const why = ['Try x = −1: 1 − 6 + 5 = 0, which is smaller than 5.', 'Try x = −3: 9 − 18 + 5 = −4. It goes below zero.', '', 'It never gets that low. Keep your guess in mind and watch.'];
   return (
     <>
       <p className={MATHS}>x² + 6x + 5</p>
-      <Choices ask="What is the smallest value this can ever be?" options={['5', '0', '−4', '−9']} right={2} wrong={(i) => why[i]} yes="Good instinct. Now see why." done={done} />
+      <Choices ask="What is the smallest value this can ever be?" options={['5', '0', '−4', '−9']} right={2} wrong={(i) => why[i]} yes="Good instinct. Now see why." done={done} pad={`${scope}:guess`} />
       <Button variant="secondary" onClick={done}>I am not sure yet</Button>
     </>
   );
@@ -77,7 +79,7 @@ function See({ t, done }: SceneProps) {
   );
 }
 
-function Build({ done }: SceneProps) {
+function Build({ done, scope }: SceneProps) {
   const [k, setK] = useState(1);
   const s = 14 * k;
   return (
@@ -94,7 +96,7 @@ function Build({ done }: SceneProps) {
         <input type="range" min={1} max={10} value={k} onChange={(e) => setK(+e.target.value)} className="w-full" />
       </label>
       <p className={`font-semibold ${k === 5 ? 'text-positive' : 'text-pen'}`}>{k === 5 ? '5x + 5x = 10x. Now, how big is the missing corner?' : `Your strips make ${2 * k}x. You need exactly 10x.`}</p>
-      {k === 5 && <Choices ask="x² + 10x = (x + 5)² − ?" options={['5', '10', '25', '100']} right={2} wrong={() => 'The corner is a square. Its side is the width of a strip.'} yes="Yes. Half of 10 is 5, and the corner is 5² = 25." done={done} />}
+      {k === 5 && <Choices ask="x² + 10x = (x + 5)² − ?" options={['5', '10', '25', '100']} right={2} wrong={() => 'The corner is a square. Its side is the width of a strip.'} yes="Yes. Half of 10 is 5, and the corner is 5² = 25." done={done} pad={`${scope}:build`} />}
     </>
   );
 }
@@ -168,42 +170,42 @@ function Working({ t, lines, every, children }: { t: number; lines: string[]; ev
   );
 }
 
-function Coefficient({ t, done }: SceneProps) {
+function Coefficient({ t, done, scope }: SceneProps) {
   return (
     <Working t={t} every={3.6} lines={['3x² + 12x + 5', '= 3(x² + 4x) + 5', '= 3[(x + 2)² − 4] + 5', '= 3(x + 2)² − 12 + 5', '= 3(x + 2)² − 7']}>
       <Choices ask="Your turn: 2x² − 8x + 3 = ?" options={['2(x − 2)² − 5', '2(x − 2)² − 1', '2(x − 4)² − 29']} right={0}
         wrong={(i) => (i === 1 ? 'The −4 inside the bracket must be multiplied by 2 as well.' : 'Take the 2 out first, then halve −4, not −8.')}
-        yes="Yes: 2[(x − 2)² − 4] + 3 = 2(x − 2)² − 5." done={done} />
+        yes="Yes: 2[(x − 2)² − 4] + 3 = 2(x − 2)² − 5." done={done} pad={`${scope}:coefficient`} />
     </Working>
   );
 }
 
-function Negative({ done }: SceneProps) {
+function Negative({ done, scope }: SceneProps) {
   const [a, setA] = useState(1);
   const [flipped, setFlipped] = useState(false);
   return (
     <>
       <p className={MATHS}>y = {num(a)}(x − 1)² + 2</p>
       <Graph f={(x) => a * (x - 1) ** 2 + 2} mark={[1, 2]} />
-      <Slider label={`The number in front: ${num(a)}`} value={a} min={-3} max={3} onChange={(v) => { setA(v); if (v < 0) setFlipped(true); }} />
+      <Slider label={`The number in front: ${num(a)}`} value={a} min={-3} max={3} onChange={(v) => { const n = v === 0 ? (v > a ? 1 : -1) : v; setA(n); if (n < 0) setFlipped(true); }} />
       {flipped && <Choices ask="What is the greatest value of 9 − (x − 3)²?" options={['3', '9', '−9']} right={1}
         wrong={(i) => (i === 0 ? '3 is where it happens, not the value.' : 'The square is subtracted from 9, so 9 is the most you can get.')}
-        yes="Yes. The greatest value is 9, when x = 3." done={done} />}
+        yes="Yes. The greatest value is 9, when x = 3." done={done} pad={`${scope}:negative`} />}
     </>
   );
 }
 
-function Solve({ t, done }: SceneProps) {
+function Solve({ t, done, scope }: SceneProps) {
   return (
     <Working t={t} every={2.6} lines={['x² + 6x − 11 = 0', '(x + 3)² − 20 = 0', '(x + 3)² = 20', 'x + 3 = ±√20', 'x = −3 ± 2√5']}>
       <Choices ask="Your turn: solve (x − 4)² = 7." options={['x = 4 + √7', 'x = 4 ± √7', 'x = −4 ± √7']} right={1}
         wrong={(i) => (i === 0 ? 'There are two roots. Take the negative one too.' : 'x − 4 = ±√7, so add 4 to both sides.')}
-        yes="Yes. Both roots, and exact." done={done} />
+        yes="Yes. Both roots, and exact." done={done} pad={`${scope}:solve`} />
     </Working>
   );
 }
 
-function Range({ done }: SceneProps) {
+function Range({ done, scope }: SceneProps) {
   const [from, setFrom] = useState(3);
   const [to, setTo] = useState(5);
   const f = (x: number) => (x - 2) ** 2 + 5;
@@ -219,15 +221,15 @@ function Range({ done }: SceneProps) {
       <p role="status" className="font-serif text-step-1 text-ink">{low} ≤ y ≤ {Math.max(f(from), f(to))} {inside ? '(the vertex is inside)' : '(the vertex is outside, so use the ends)'}</p>
       {seen && <Choices ask="For 0 ≤ x ≤ 3, the values of y are:" options={['6 ≤ y ≤ 9', '5 ≤ y ≤ 9', '5 ≤ y ≤ 6']} right={1}
         wrong={(i) => (i === 0 ? 'x = 2 is inside, so the least value is at the vertex.' : 'Check the left end: at x = 0, y = 9.')}
-        yes="Yes: least at the vertex, greatest at the far end." done={done} />}
+        yes="Yes: least at the vertex, greatest at the far end." done={done} pad={`${scope}:range`} />}
     </>
   );
 }
 
-function Checks({ steps, done }: SceneProps) {
+function Checks({ steps, done, scope }: SceneProps) {
   const [i, setI] = useState(0);
   return i < steps.length
-    ? <div className="w-full text-left"><StepCard key={i} step={steps[i]} n={i + 1} of={steps.length} onNext={() => { if (i + 1 === steps.length) done(); setI(i + 1); }} /></div>
+    ? <div className="w-full text-left"><StepCard key={i} step={steps[i]} n={i + 1} of={steps.length} onNext={() => { if (i + 1 === steps.length) done(); setI(i + 1); }} /><Notepad key={`pad-${i}`} id={`${scope}:checks-${i}`} /></div>
     : <p className="font-semibold text-positive">All checks done. Now write it.</p>;
 }
 

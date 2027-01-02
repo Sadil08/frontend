@@ -27,7 +27,7 @@ export default function Progress() {
         <li key={`${r.subjectId}/${r.slug}`} className="rounded-t-lg border border-line bg-surface-raised p-4">
           <Link href={`/lessons/library/${r.subjectId}/${r.slug}`} className="v2-focus font-serif text-step-2 font-bold text-accent underline">{r.title}</Link>
           <p className="mt-1 text-ink">{r.partsDone} of {r.partsTotal} parts done</p>
-          <p className="text-ink">{r.questionsTried} of {r.questionsTotal} questions marked{r.questionsTried > 0 && ` · ${r.marks} of ${r.marksTried} marks`}</p>
+          <p className="text-ink">{r.questionsTried} of {r.questionsTotal} handwritten questions marked{r.questionsTried > 0 && ` · ${r.marks} of ${r.marksTried} marks`}</p>
         </li>
       ))}
     </ul>

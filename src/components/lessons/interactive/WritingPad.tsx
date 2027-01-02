@@ -6,12 +6,19 @@ import { Button } from '@/ui/v2/Button';
 type Stroke = [number, number][];
 const WIDTH = 1000;
 
-/** Write with a finger, a pen or the mouse. Gives a white PNG of the page to whoever marks it. */
-export default function WritingPad({ busy, onMark }: { busy: boolean; onMark: (png: string) => void }) {
+const SAVE_MAX = 150_000;
+
+/**
+ * Write with a finger, a pen or the mouse. With `onMark` it gives a white PNG of the page to whoever marks it; without
+ * it, it is a notepad for working that stays on this device (under `storageKey`) and is never sent anywhere.
+ */
+export default function WritingPad({ busy = false, onMark, storageKey, startHeight = 560 }: {
+  busy?: boolean; onMark?: (png: string) => void; storageKey?: string; startHeight?: number;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Stroke[]>([]);
   const drawing = useRef(false);
-  const [height, setHeight] = useState(560);
+  const [height, setHeight] = useState(startHeight);
   const [count, setCount] = useState(0);
 
   const redraw = useCallback(() => {
@@ -31,12 +38,33 @@ export default function WritingPad({ busy, onMark }: { busy: boolean; onMark: (p
   }, []);
   useEffect(redraw, [height, redraw]);
 
+  const save = useCallback(() => {
+    if (!storageKey) return;
+    try {
+      const text = JSON.stringify(strokes.current.map((s) => s.map(([x, y]) => [Math.round(x), Math.round(y)])));
+      if (text.length < SAVE_MAX) localStorage.setItem(storageKey, text);
+    } catch { /* storage full or blocked: the notes last until the page closes */ }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      if (Array.isArray(saved)) {
+        strokes.current = saved.filter((s): s is Stroke => Array.isArray(s) && s.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)));
+        setCount(strokes.current.length);
+        redraw();
+      }
+    } catch { /* nothing usable saved */ }
+  }, [storageKey, redraw]);
+
   const point = (e: React.PointerEvent<HTMLCanvasElement>): [number, number] => {
     const r = e.currentTarget.getBoundingClientRect();
     return [((e.clientX - r.left) * WIDTH) / r.width, ((e.clientY - r.top) * height) / r.height];
   };
 
   const send = () => {
+    if (!onMark) return;
     const page = document.createElement('canvas');
     page.width = WIDTH;
     page.height = height;
@@ -59,13 +87,13 @@ export default function WritingPad({ busy, onMark }: { busy: boolean; onMark: (p
         style={{ background: 'repeating-linear-gradient(#fffef9 0 34px, #c9d6ee 34px 35px)' }}
         onPointerDown={(e) => { drawing.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); strokes.current.push([point(e)]); redraw(); }}
         onPointerMove={(e) => { if (drawing.current) { strokes.current[strokes.current.length - 1].push(point(e)); redraw(); } }}
-        onPointerUp={() => { drawing.current = false; setCount(strokes.current.length); }}
-        onPointerCancel={() => { drawing.current = false; setCount(strokes.current.length); }}
+        onPointerUp={() => { drawing.current = false; setCount(strokes.current.length); save(); }}
+        onPointerCancel={() => { drawing.current = false; setCount(strokes.current.length); save(); }}
       />
       <div className="flex flex-wrap gap-2">
-        <Button onClick={send} disabled={busy || count === 0}>{busy ? 'Reading and marking…' : 'Mark my work'}</Button>
-        <Button variant="secondary" disabled={busy || count === 0} onClick={() => { strokes.current.pop(); setCount(strokes.current.length); redraw(); }}>Undo</Button>
-        <Button variant="secondary" disabled={busy || count === 0} onClick={() => { strokes.current = []; setCount(0); redraw(); }}>Clear</Button>
+        {onMark && <Button onClick={send} disabled={busy || count === 0}>{busy ? 'Reading and marking…' : 'Mark my work'}</Button>}
+        <Button variant="secondary" disabled={busy || count === 0} onClick={() => { strokes.current.pop(); setCount(strokes.current.length); redraw(); save(); }}>Undo</Button>
+        <Button variant="secondary" disabled={busy || count === 0} onClick={() => { strokes.current = []; setCount(0); redraw(); save(); }}>Clear</Button>
         <Button variant="secondary" disabled={busy} onClick={() => setHeight((h) => Math.min(h + 280, 1400))}>More space</Button>
       </div>
     </div>
