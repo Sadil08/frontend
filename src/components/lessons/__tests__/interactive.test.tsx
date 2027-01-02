@@ -42,15 +42,41 @@ describe('interactive lesson', () => {
     localStorage.setItem('lesson-parts:cambridge-p1/01', '["guess"]');
     auth.user = { id: 1 };
     api.finishPart.mockResolvedValue(undefined);
-    api.work.mockResolvedValue({ attemptsAllowed: 2, parts: ['guess', 'see'], questions: {} });
+    api.work.mockResolvedValue({ attemptsAllowed: 2, marked: ['p0'], parts: ['guess', 'see'], questions: {} });
     render(<InteractiveLesson lesson={lesson} subject="cambridge-p1" slug="01" />);
     await waitFor(() => expect(screen.getByRole('button', { name: '✓ See it' })).toBeTruthy());
     expect(api.finishPart).toHaveBeenCalledWith('cambridge-p1', '01', 'guess');
   });
 
+  it('gives a notepad, not the AI, for a question that is checked by the student', () => {
+    render(<Written lesson={lesson} subject="a" slug="b" onMarked={() => {}} work={{ attemptsAllowed: 2, marked: ['p0'], parts: [], questions: {} }} />);
+    fireEvent.click(screen.getByRole('button', { name: '2' })); // the exam-style question is not marked by the AI
+    expect(screen.getByText(/check it yourself/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Mark my work' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Work it out here first' }));
+    expect(screen.getByText(/not marked and stays on this device/)).toBeTruthy();
+  });
+
+  it('puts a notepad under a multiple choice question', () => {
+    render(<InteractiveLesson lesson={lesson} subject="cambridge-p1" slug="01" />);
+    expect(screen.getByRole('button', { name: 'Work it out here first' })).toBeTruthy();
+  });
+
+  it('shows hostile marking text as plain text: no link, no image, no script', () => {
+    const last = {
+      awarded: 0, max: 1,
+      lines: ['$\\href{javascript:alert(1)}{click}$', '<img src=x onerror="window.__hit=1">', '<script>window.__hit=2</script>'],
+      reasons: ['$\\includegraphics{http://evil.test/x.png}$ <a href="javascript:alert(1)">x</a>'], evidence: [1], feedback: '<iframe src="http://evil.test"></iframe>',
+    };
+    const { container } = render(<Written lesson={lesson} subject="a" slug="b" onMarked={() => {}} work={{ attemptsAllowed: 2, marked: ['p0'], parts: [], questions: { p0: { used: 1, best: 0, max: 1, last } } }} />);
+    expect(container.querySelector('a[href^="javascript"], img, script, iframe')).toBeNull();
+    expect((window as unknown as { __hit?: number }).__hit).toBeUndefined();
+    expect(container.textContent).toContain('<img src=x');
+  });
+
   it('takes no more work after two attempts, and then shows the model answer', () => {
     const last = { awarded: 0, max: 1, lines: ['x'], reasons: ['B0'], evidence: [1], feedback: '' };
-    render(<Written lesson={lesson} subject="a" slug="b" onMarked={() => {}} work={{ attemptsAllowed: 2, parts: [], questions: { p0: { used: 2, best: 0, max: 1, last } } }} />);
+    render(<Written lesson={lesson} subject="a" slug="b" onMarked={() => {}} work={{ attemptsAllowed: 2, marked: ['p0'], parts: [], questions: { p0: { used: 2, best: 0, max: 1, last } } }} />);
     expect(screen.getByText('You have used both attempts.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Mark my work' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Show the model answer' }));

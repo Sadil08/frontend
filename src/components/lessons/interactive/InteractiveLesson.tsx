@@ -13,7 +13,7 @@ import Written from './Written';
 const CARD = 'rounded-t-lg border border-line bg-surface-raised p-4 md:p-6';
 /** This many parts can be tried before an account is needed. */
 const OPEN_PARTS = 2;
-const EMPTY: LessonWork = { attemptsAllowed: 2, parts: [], questions: {} };
+const EMPTY: LessonWork = { attemptsAllowed: 2, marked: [], parts: [], questions: {} };
 const ALL = [...SCENES.map((s) => ({ id: s.id, name: s.name })), { id: 'written', name: 'Write it' }];
 
 /** A lesson that talks, stops and hands over: short animated parts, then written questions that are marked. */
@@ -70,7 +70,7 @@ export default function InteractiveLesson({ lesson, subject, slug }: { lesson: S
     return { ...w, questions: { ...w.questions, [key]: { used: (was?.used ?? 0) + 1, best: Math.max(was?.best ?? 0, m.awarded), max: m.max, last: m } } };
   });
 
-  const total = lesson.practice.length + lesson.exam.length;
+  const total = work.marked.length;
   const tried = Object.keys(work.questions).length;
 
   return (
@@ -103,7 +103,7 @@ export default function InteractiveLesson({ lesson, subject, slug }: { lesson: S
             <p className="text-step-0 text-ink">{LINES[part.id]}</p>
           </div>
           {scene ? (
-            <scene.Scene key={`${scene.id}-${run}`} t={t} done={finish} steps={lesson.steps} />
+            <scene.Scene key={`${scene.id}-${run}`} t={t} done={finish} steps={lesson.steps} scope={`${subject}/${slug}`} />
           ) : (
             <div className="w-full text-left">
               <Written lesson={lesson} subject={subject} slug={slug} work={work} onMarked={(k, m) => { marked(k, m); if (tried + 1 >= total) finish(); }} />
@@ -114,7 +114,7 @@ export default function InteractiveLesson({ lesson, subject, slug }: { lesson: S
       )}
 
       <p className="text-step-0 text-ink-soft">
-        {done.filter((d) => d !== 'written').length} of {SCENES.length} parts done · {tried} of {total} questions marked
+        {done.filter((d) => d !== 'written').length} of {SCENES.length} parts done · {tried} of {total} handwritten questions marked
         {user && <> · <Link href="/lessons/progress" className="v2-focus font-semibold text-accent underline" data-inline-link>My lesson progress</Link></>}
       </p>
 
