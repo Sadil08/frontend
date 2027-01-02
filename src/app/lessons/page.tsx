@@ -4,6 +4,7 @@ import { DEFAULT_BRAND } from '@/config/brandDefaults';
 import { pageMetadata } from '@/content/seo';
 import { LESSONS } from '@/content/lessons';
 import PublicShell from '@/components/v2/PublicShell';
+import Library from '@/components/lessons/Library';
 
 export const metadata: Metadata = pageMetadata(DEFAULT_BRAND, {
   path: '/lessons',
@@ -29,6 +30,7 @@ export default function LessonsPage() {
             </li>
           ))}
         </ul>
+        <Library />
       </div>
     </PublicShell>
   );

@@ -37,7 +37,7 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
   );
 }
 
-function StepCard({ step, n, of, onNext }: { step: Step; n: number; of: number; onNext: () => void }) {
+export function StepCard({ step, n, of, onNext }: { step: Step; n: number; of: number; onNext: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === step.answer;
   return (
@@ -68,7 +68,7 @@ function StepCard({ step, n, of, onNext }: { step: Step; n: number; of: number; 
   );
 }
 
-function SchemeQuestion({ q, n }: { q: ExamQuestion; n: number }) {
+export function SchemeQuestion({ q, n }: { q: ExamQuestion; n: number }) {
   const [shown, setShown] = useState(false);
   const [ticked, setTicked] = useState<number[]>([]);
   const got = ticked.reduce((sum, i) => sum + q.scheme[i].marks, 0);
@@ -79,7 +79,7 @@ function SchemeQuestion({ q, n }: { q: ExamQuestion; n: number }) {
         <>
           <ul className="mt-3 list-none p-0">
             {q.scheme.map((s, i) => (
-              <li key={s.text}>
+              <li key={i}>
                 <label className="flex min-h-[44px] items-center gap-3 text-step-0 text-ink">
                   <input type="checkbox" className="h-5 w-5 shrink-0" checked={ticked.includes(i)} onChange={() => setTicked((t) => (t.includes(i) ? t.filter((x) => x !== i) : [...t, i]))} />
                   <span>{s.text} <span className="text-ink-soft">({s.marks})</span></span>
@@ -97,7 +97,7 @@ function SchemeQuestion({ q, n }: { q: ExamQuestion; n: number }) {
 }
 
 /** Notes stay in this browser only; nothing is sent to us. */
-function Notes({ slug }: { slug: string }) {
+export function Notes({ slug }: { slug: string }) {
   const key = `lesson-notes:${slug}`;
   const [text, setText] = useState('');
   useEffect(() => {
