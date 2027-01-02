@@ -5,6 +5,7 @@ import { boardDisclaimer } from '@/content/marketing';
 import { Wordmark } from '@/ui/v2/AppShell';
 import { ThemeSwitch } from '@/ui/v2/AccountMenu';
 import V2First from './V2First';
+import PublicNav from './PublicNav';
 import ThemeToggle from './ThemeToggle';
 import HeaderAuthLink from './HeaderAuthLink';
 import { AnalyticsChoiceLink } from '@/ui/v2/AnalyticsConsent';
@@ -34,16 +35,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
             <nav aria-label="Main" className="flex">
               <Link href="/pricing" className={LINK}>Prices</Link>
             </nav>
-          ) : (
-            <nav aria-label="Main" className="order-last flex w-full flex-wrap lg:order-none lg:w-auto">
-              <Link href="/questions" className={LINK}>Questions</Link>
-              <Link href="/bundles" className={LINK}>Bundles</Link>
-              <Link href="/pricing" className={LINK}>Prices</Link>
-              <Link href="/students" className={LINK}>Students</Link>
-              <Link href="/parents" className={LINK}>Parents</Link>
-              <Link href="/teachers" className={LINK}>Teachers</Link>
-            </nav>
-          )}
+          ) : <PublicNav />}
           <ThemeToggle />
           <HeaderAuthLink />
         </div>
@@ -52,7 +44,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
         {children}
       </main>
       <footer className="mt-12 border-t border-line bg-surface-raised">
-        <div className={`${PAD} grid gap-6 pb-24 pt-8 md:grid-cols-[1fr_auto] md:pb-8`}>
+        <div className={`${PAD} grid gap-6 pb-24 pt-8 md:grid-cols-[minmax(260px,1fr)_minmax(0,2fr)] md:pb-8`}>
           <div className="flex flex-col gap-3">
             <Wordmark name={brand.name} />
             <p className="max-w-prose text-step--1 text-ink-soft">{boardDisclaimer(brand)}</p>
@@ -64,6 +56,7 @@ export default function PublicShell({ children, compact }: { children: ReactNode
           </div>
           <div className="flex flex-col gap-3 md:items-end">
             <nav aria-label="Footer" className="flex flex-wrap md:justify-end">
+              <Link href="/lessons" className={LINK}>Lessons</Link>
               <Link href="/features/past-paper-marking" className={LINK}>Paper marking</Link>
               <Link href="/features/notes" className={LINK}>Notes</Link>
               <Link href="/features/ai-video-explanations" className={LINK}>AI video (coming soon)</Link>
