@@ -86,6 +86,12 @@ function Balance({ credits }: { credits: Credits }) {
           {serverDate(credits.trialEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. They cannot buy bundles.
         </p>
       ) : null}
+      {credits.expiring?.map((e) => (
+        <p key={e.expiresAt} className="text-step--1 text-ink-soft" data-testid="expiring-note">
+          {Math.floor(e.credits)} of these are from your Exam year pack. Use them by{' '}
+          {serverDate(e.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.
+        </p>
+      ))}
       {level !== 'zero' ? (
         <div>
           <ButtonLink href="/start">Mark a paper</ButtonLink>
@@ -122,26 +128,70 @@ function Packs() {
         </Callout>
       ) : null}
       {problem ? <Callout tone="pen" title="Checkout did not start">{problem}</Callout> : null}
-      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
+      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
         {data?.packs.map((p) => (
           <li key={p.code}>
             <Card className="flex h-full flex-col items-start gap-2 p-4" data-testid={`pack-${p.code}`}>
               <h3 className="font-serif text-step-1 font-bold text-ink">{p.label}</h3>
               <p className="font-serif text-step-3 font-bold tabular-nums text-ink">{money(p)}</p>
-              <p className="text-step-0 tabular-nums text-ink-soft">{p.credits} credits</p>
+              <p className="text-step-0 tabular-nums text-ink-soft">
+                {p.credits} credits{p.validMonths ? ` for ${p.validMonths} months` : ''}
+              </p>
               <Button className="mt-auto" loading={buying === p.code} loadingLabel="Opening PayHere" disabled={buying !== null} onClick={() => void buy(p.code)}>
                 Buy {p.label}
               </Button>
+              <AskParent pack={p.code} />
             </Card>
           </li>
         ))}
       </ul>
       <p className="text-step--1 text-ink-soft">
-        You enter your card details on PayHere&apos;s secure page, never here. Credits do not expire.{' '}
+        You enter your card details on PayHere&apos;s secure page, never here. Credits do not expire, except the Exam year pack&apos;s.{' '}
         <Link href="/pricing" className="v2-focus rounded-t-sm text-accent underline">What things cost</Link>{' · '}
         <Link href="/refunds" className="v2-focus rounded-t-sm text-accent underline">Refunds</Link>
       </p>
     </section>
+  );
+}
+
+/** Makes the link a student sends to a parent, and copies it. */
+function AskParent({ pack }: { pack: string }) {
+  const [link, setLink] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function ask() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const url = await paymentService.parentLink(pack);
+      setLink(url);
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+      } catch {
+        setCopied(false); // the link is on screen to copy by hand
+      }
+    } catch {
+      setFailed(true);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className="w-full">
+      <button type="button" className="v2-focus rounded-t-sm text-step--1 font-semibold text-accent underline" disabled={busy} onClick={() => void ask()}>
+        Ask a parent to pay
+      </button>
+      {link ? (
+        <p role="status" className="mt-1 break-all text-step--1 text-ink-soft">
+          {copied ? 'Link copied. Send it to them: ' : 'Copy this link and send it to them: '}
+          <span className="text-ink">{link}</span>
+        </p>
+      ) : null}
+      {failed ? <p role="alert" className="mt-1 text-step--1 text-ink">Could not make the link. Please try again.</p> : null}
+    </div>
   );
 }
 

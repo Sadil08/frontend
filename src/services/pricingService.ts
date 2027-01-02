@@ -8,6 +8,8 @@ export interface CreditPack {
   price: number;
   currency: string;
   credits: number;
+  /** Months the credits last, or null/absent if they never expire. */
+  validMonths?: number | null;
 }
 
 export interface ActionPrice {
