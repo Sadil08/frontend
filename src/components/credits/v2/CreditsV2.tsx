@@ -146,7 +146,7 @@ function Packs() {
         ))}
       </ul>
       <p className="text-step--1 text-ink-soft">
-        You enter your card details on PayHere&apos;s secure page, never here. Credits do not expire, except the Exam year pack's.{' '}
+        You enter your card details on PayHere&apos;s secure page, never here. Credits do not expire, except the Exam year pack&apos;s.{' '}
         <Link href="/pricing" className="v2-focus rounded-t-sm text-accent underline">What things cost</Link>{' · '}
         <Link href="/refunds" className="v2-focus rounded-t-sm text-accent underline">Refunds</Link>
       </p>
