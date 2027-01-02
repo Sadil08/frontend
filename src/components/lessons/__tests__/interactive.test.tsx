@@ -29,6 +29,15 @@ describe('interactive lesson', () => {
     expect(api.work).not.toHaveBeenCalled();
   });
 
+  it('opens the next part once the picture has been shown', () => {
+    render(<InteractiveLesson lesson={lesson} subject="cambridge-p1" slug="01" />);
+    fireEvent.click(screen.getByRole('button', { name: 'See it' }));
+    const next = () => screen.getByRole('button', { name: 'Next: Build it →' }) as HTMLButtonElement;
+    expect(next().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Show the whole picture' }));
+    expect(next().disabled).toBe(false);
+  });
+
   it('sends what a visitor finished to the account after sign-in', async () => {
     localStorage.setItem('lesson-parts:cambridge-p1/01', '["guess"]');
     auth.user = { id: 1 };

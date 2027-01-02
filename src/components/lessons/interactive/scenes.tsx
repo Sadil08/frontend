@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Step } from '@/content/lessons';
 import { Button } from '@/ui/v2/Button';
 import { StepCard } from '../LessonPlayer';
@@ -54,6 +54,8 @@ const SLIDE = { transition: 'transform 1.4s cubic-bezier(.6,0,.2,1), opacity .8s
 function See({ t, done }: SceneProps) {
   const [skip, setSkip] = useState(false);
   const at = skip ? 99 : t;
+  const shown = at > 16.5;
+  useEffect(() => { if (shown) done(); }, [shown, done]); // watching to the end finishes the part
   return (
     <>
       <svg viewBox="0 0 460 330" className={PAPER} role="img" aria-label="A square of side x and a strip of area six x, cut in two to make most of a bigger square">
@@ -70,7 +72,7 @@ function See({ t, done }: SceneProps) {
         </g>
       </svg>
       <p className={MATHS}>{at > 16.5 ? 'x² + 6x = (x + 3)² − 9' : 'x² + 6x'}</p>
-      <Button variant="secondary" onClick={() => { setSkip(true); done(); }}>{at > 16.5 ? 'I have got it' : 'Show the whole picture'}</Button>
+      {!shown && <Button variant="secondary" onClick={() => setSkip(true)}>Show the whole picture</Button>}
     </>
   );
 }
