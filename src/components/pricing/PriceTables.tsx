@@ -24,13 +24,15 @@ export default function PriceTables() {
     <div className="mt-6 flex flex-col gap-8">
       <section aria-labelledby="packs-h">
         <h2 id="packs-h" className="font-serif text-step-2 font-semibold text-ink">Credit packs</h2>
-        <ul className="m-0 mt-3 grid list-none gap-3 p-0 sm:grid-cols-3">
+        <ul className="m-0 mt-3 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
           {data.packs.map((p) => (
             <li key={p.code}>
               <Card className="flex h-full flex-col gap-1 p-4">
                 <h3 className="font-serif text-step-1 font-bold text-ink">{p.label}</h3>
                 <p className="font-serif text-step-3 font-bold tabular-nums text-ink">{money(p)}</p>
-                <p className="tabular-nums text-ink-soft">{p.credits} credits</p>
+                <p className="tabular-nums text-ink-soft">
+                  {p.credits} credits{p.validMonths ? `, valid for ${p.validMonths} months` : ''}
+                </p>
                 {smallPaper ? (
                   <p className="text-ink-soft">About {Math.floor(p.credits / smallPaper.credits)} papers of up to 25 marks</p>
                 ) : null}
@@ -39,6 +41,7 @@ export default function PriceTables() {
           ))}
         </ul>
         <div className="mt-3"><ButtonLink href="/wallet">Buy credits</ButtonLink></div>
+        <p className="mt-2 text-ink-soft">Student? On the credits page you can ask a parent to pay: they get a link and need no account.</p>
       </section>
       <section aria-labelledby="actions-h">
         <h2 id="actions-h" className="font-serif text-step-2 font-semibold text-ink">What things cost</h2>

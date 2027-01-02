@@ -11,7 +11,7 @@ const brand = DEFAULT_BRAND;
 export const metadata: Metadata = pageMetadata(brand, {
   path: '/pricing',
   title: `Prices: credits for AI maths past paper marking | ${brand.name}`,
-  description: `Credit packs and what marking, videos and questions cost on ${brand.name}. No subscription; credits do not expire.`,
+  description: `Credit packs and what marking, videos and questions cost on ${brand.name}. No subscription.`,
 });
 
 export default function PricingPage() {
@@ -19,7 +19,7 @@ export default function PricingPage() {
     <ProsePage
       before={<JsonLd data={breadcrumbLd(brand, [{ name: brand.name, path: '/' }, { name: 'Prices', path: '/pricing' }])} />}
       title="Prices"
-      intro="Buy credits once and spend them on what you need. There is no subscription, and credits you buy do not expire."
+      intro="Buy credits once and spend them on what you need. There is no subscription, and credits you buy do not expire, except Exam year pack credits, which last 12 months."
       sections={[
         { heading: 'How it works', body: [
           'Signing in with Google gives you one free paper.',
@@ -47,7 +47,7 @@ export default function PricingPage() {
           <li className="mt-1">You pay by card on PayHere&apos;s secure page. Your card details go to PayHere and never reach Ediwell.</li>
           <li className="mt-1">Prices are in US dollars. Your bank may show the amount in your own currency.</li>
           <li className="mt-1">The credits are added to your account straight after the payment is confirmed.</li>
-          <li className="mt-1">Credits you buy do not expire. There is no subscription and nothing renews by itself.</li>
+          <li className="mt-1">Credits you buy do not expire, except Exam year pack credits, which last 12 months. There is no subscription and nothing renews by itself.</li>
           <li className="mt-1">If something fails on our side, the credits for that work are returned. Our <Link href="/refunds" className="v2-focus font-semibold text-accent underline">refund and cancellation policy</Link> explains the rest, and you can write to <a href={`mailto:${brand.supportEmail}`} className="v2-focus font-semibold text-accent underline">{brand.supportEmail}</a> with any question.</li>
         </ul>
       </section>

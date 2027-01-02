@@ -24,7 +24,7 @@ export const CREDIT_TERMS: string[] = [
   'Credits are set aside when work starts. If it fails on our side, nothing is charged.',
   'Confirm what we read within 7 days. After that, what reading your answers cost is not returned.',
   'Your first paper is free when you sign in with Google.',
-  'Credits you buy do not expire. There is no subscription and nothing renews by itself.',
+  'Credits you buy do not expire, except Exam year pack credits, which last 12 months. There is no subscription and nothing renews by itself.',
 ];
 
 export type PaymentView = 'checking' | 'paid' | 'slow' | 'failed' | 'cancelled';

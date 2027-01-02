@@ -131,6 +131,7 @@ export interface MistakeTopic {
 }
 
 export interface Credits {
+  expiring?: { credits: number; expiresAt: string }[];
   paperCredits: number;
   videoCredits: number;
   aiCredits?: number;

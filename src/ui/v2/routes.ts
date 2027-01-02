@@ -16,7 +16,7 @@ const FIRST_EXACT = ['/', '/login', '/register', '/about', '/privacy', '/terms',
  */
 const LEGACY_STUDENT_PREFIXES = [
   '/bundles', '/papers', '/cart', '/custom-bundles', '/dashboard', '/leaderboard', '/progress', '/feedback',
-  '/notes', '/forgot-password', '/set-password', '/invite', '/unauthorized', '/student', '/payment', '/wallet', '/welcome', '/parent-consent',
+  '/notes', '/forgot-password', '/set-password', '/invite', '/unauthorized', '/student', '/payment', '/wallet', '/welcome', '/parent-consent', '/pay',
 ];
 
 export function isV2LegacyStudentRoute(pathname: string | null | undefined): boolean {
