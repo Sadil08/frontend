@@ -5,10 +5,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { studyService, type StudyCatalog, type StudyLessonContent } from '@/services/studyService';
 import { Button } from '@/ui/v2/Button';
 import { Notes, SchemeQuestion, StepCard } from './LessonPlayer';
+import InteractiveLesson from './interactive/InteractiveLesson';
 import Unlock from './Unlock';
 
 const CARD = 'rounded-t-lg border border-line bg-surface-raised p-4 md:p-6';
 const H2 = 'font-serif text-step-2 font-bold text-ink';
+const INTERACTIVE = 'cambridge-p1/01-completing-the-square';
 const NOT_APPROVED: Record<string, string> = {
   Cambridge: 'Cambridge has not approved, and is not involved with, this lesson.',
   Edexcel: 'Pearson Edexcel has not approved, and is not involved with, this lesson.',
@@ -44,7 +46,8 @@ export default function LibraryLesson({ subject, slug }: { subject: string; slug
       </header>
       {!open && <div className={CARD}><p className="mb-3 text-ink">This lesson is part of the paid subject.</p><Unlock subject={subject} title={entry.title} price={catalog.priceCredits} onDone={load} /></div>}
       {open && failed && <p className="text-pen">The lesson did not load. Please refresh.</p>}
-      {open && lesson && <Body lesson={lesson} slug={`${subject}-${slug}`} />}
+      {open && lesson && `${subject}/${slug}` === INTERACTIVE && <InteractiveLesson lesson={lesson} subject={subject} slug={slug} />}
+      {open && lesson && `${subject}/${slug}` !== INTERACTIVE && <Body lesson={lesson} slug={`${subject}-${slug}`} />}
       <nav aria-label="Lessons" className="flex flex-wrap gap-6">
         <Link href="/lessons" className="v2-focus inline-flex min-h-[44px] items-center font-semibold text-accent underline">All lessons</Link>
         {next && <Link href={`/lessons/library/${subject}/${next.slug}`} className="v2-focus inline-flex min-h-[44px] items-center font-semibold text-accent underline">Next: {next.title}</Link>}
